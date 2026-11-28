@@ -630,3 +630,15 @@ html, body { background: #202125; }
   radial-gradient(ellipse at center, transparent 62%, rgba(0, 0, 0, 0.12) 100%),
   repeating-linear-gradient(to bottom, transparent 0 calc(0.6 * var(--u)), rgba(0, 0, 0, 0.05) calc(0.6 * var(--u)) var(--u)),
   repeating-linear-gradient(to right, rgba(255, 40, 40, 0.025) 0 calc(var(--u) / 3), rgba(40, 255, 40, 0.025) calc(var(--u) / 3) calc(2 * var(--u) / 3), rgba(40, 80, 255, 0.025) calc(2 * var(--u) / 3) var(--u)); }
+
+/* bottom row: a smaller hero (half the old size on PC); Health orb to its right, the power's status label underneath
+   (not over the portrait), so nothing overlaps */
+#stage .my-hero, #stage .my-hero .hero-portrait { width: calc(28 * var(--u)); height: calc(28 * var(--u)); }
+#stage .my-hero .hero-portrait .hp { width: calc(16 * var(--u)) !important; height: calc(16 * var(--u)) !important; font-size: var(--fs-text);
+  left: auto !important; right: calc(-18 * var(--u)) !important; top: calc(6 * var(--u)) !important; bottom: auto !important; transform: none; }
+#stage .my-hero .tb-cost { top: calc(-4 * var(--u)); right: calc(-4 * var(--u)); }
+#stage .my-hero .hero-count { top: calc(100% + 2 * var(--u)); bottom: auto; }
+#stage.portrait .my-hero .hero-portrait .hp { width: calc(20 * var(--u)) !important; height: calc(20 * var(--u)) !important; font-size: var(--fs-big);
+  left: auto !important; right: calc(-22 * var(--u)) !important; top: auto !important; bottom: 0 !important; }
+#stage .my-hero .hero-count { font-family: var(--text); font-size: var(--fs-text) !important; line-height: var(--lh-text); padding: var(--u) calc(3 * var(--u)) 0; }
+#stage .my-hero .tb-cost { top: calc(-6 * var(--u)) !important; right: calc(-7 * var(--u)) !important; }

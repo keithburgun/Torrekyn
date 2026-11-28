@@ -64,7 +64,7 @@ export const LANDSCAPE: Layout = {
   shopBig: false, shopCardW: 150, shopCardH: 150, handCardW: 130, handCardH: 130,
   slotX: (i) => 263 + i * 154, slotW: 150, slotTop: 382, slotH: 236,
   boardY: 425, shopY: 170, shopStep: 160, tavernY: 14,
-  heroY: 680, handY: 758, handWidth: 1040,
+  heroY: 668, handY: 758, handWidth: 1040,
   shopDrop: 372, boardTop: 372, boardBottom: 625,
   leader: { x: 14, y: 14, w: 228, h: 800, horizontal: false },
   endTurn: { x: 1410, y: 374 }, gold: { x: 1400, y: 640 }, gear: { x: 1494, y: 12, size: 44 }, mute: { x: 1546, y: 12, size: 44 },
@@ -101,7 +101,7 @@ export function portraitLayout(H: number): Layout {
   const slotTop = y; y += sizes.board + gap;
   const heroTop = y; y += sizes.hero + gap;
   const handY = Math.min(y, H - sizes.hand - 16);
-  const heroSize = tall ? 200 : 170;
+  const heroSize = tall ? 140 : 120; // small enough that the Health orb and status label sit clear of everything
   const kp = tall ? 172 : 150;
   const btn = tall ? 128 : 116;
   const btnSize = 88;
@@ -122,10 +122,10 @@ export function portraitLayout(H: number): Layout {
     phone: {
       tavern: { kp, btn, up: 450 - 228, refresh: 450 + 172, freeze: 450 + 312, btnTop: tavernY + kp / 2 - btn / 2 },
       heroSize,
-      pillY: heroTop + 24 + heroSize,
+      pillY: heroTop + 72 + heroSize, // below the portrait and its status label
       trinket: { x: 270, y: heroTop + 10, size: 80, step: 96 },
       quest: { x: 22, y: heroTop + 104, w: 236 },
-      turnLabel: { x: 626, y: heroTop, w: 252 },
+      turnLabel: { x: 626, y: heroTop - 10, w: 252 },
       endTurnW: 252,
       cardsW: 252,
       tribesH: 100,

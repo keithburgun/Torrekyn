@@ -820,19 +820,19 @@ export class App {
       return `<div class="tip-power"><b>${esc(h.power)}</b> ${h.passive ? '(Passive)' : `(${powerCost(g, p, h)} gold)`}${st.note ? ` · <i>${esc(st.note)}</i>` : ''}<br>${esc(h.text)}</div>`;
     }).join('');
     const hint = powers.length > 1 ? 'Click your hero to choose a power.' : main ? (p.usedPowers.includes(main.id) ? 'Used this turn.' : 'Click your hero to use it.') : '';
-    let h = `<div class="my-hero ${state}" ${act} style="left:${L.cx - 70}px;top:${L.heroY - 70}px">
+    let h = `<div class="my-hero ${state}" ${act} style="left:${L.cx - 35}px;top:${L.heroY - 35}px">
       <div class="hero-portrait" style="background-image:url('${heroArt(p.hero)}')"><div class="hp">${p.health}</div></div>
       ${costBadge}${this.heroCountHtml()}
       ${powers.length ? `<div class="tip">${tipRows}${hint ? `<i>${hint}</i>` : ''}</div>` : ''}
     </div>`;
     p.trinkets.forEach((t, i) => {
       const td = trinketDef(t);
-      h += `<div class="trinket-orb ${td.greater ? 'greater' : ''}" style="left:${L.cx - 150 - i * 70}px;top:${L.heroY - 30}px">
+      h += `<div class="trinket-orb ${td.greater ? 'greater' : ''}" style="left:${L.cx - 118 - i * 70}px;top:${L.heroY - 30}px">
         <div class="tip"><b>${esc(td.name)}</b><br>${esc(td.text)}${td.progress ? `<br><i>${esc(td.progress(p))}</i>` : ""}</div></div>`;
     });
     const quests = p.quests.filter((q) => q.have < q.need);
     if (quests.length) {
-      h += `<div class="quest-chip" style="left:${L.cx - 140 - p.trinkets.length * 70 - 120}px;top:${L.heroY - 16}px">${quests.map((q) => `${q.kind === 'bill' ? 'Demons' : 'Kindred'} ${q.have}/${q.need}`).join('<br>')}</div>`;
+      h += `<div class="quest-chip" style="left:${L.cx - 108 - p.trinkets.length * 70 - 120}px;top:${L.heroY - 16}px">${quests.map((q) => `${q.kind === 'bill' ? 'Demons' : 'Kindred'} ${q.have}/${q.need}`).join('<br>')}</div>`;
     }
     return h;
   }
@@ -844,7 +844,7 @@ export class App {
     const pips = Array.from({ length: Math.min(max, 12) }, (_, i) => `<span class="pip ${i < p.gold ? 'full' : ''}"></span>`).join('');
     const ph = L.phone;
     return `
-      <div class="turn-label" style="${ph ? `left:${ph.turnLabel.x}px;top:${ph.turnLabel.y}px;width:${ph.turnLabel.w}px` : `left:${L.endTurn.x + 6}px;top:${L.endTurn.y - 30}px`}">Turn ${this.g!.round}</div>
+      <div class="turn-label" style="${ph ? `left:${ph.turnLabel.x}px;top:${ph.turnLabel.y}px;width:${ph.turnLabel.w}px` : `left:${L.endTurn.x + 6}px;top:${L.endTurn.y - 40}px`}">Turn ${this.g!.round}</div>
       <button class="end-turn" data-act="end-turn" style="left:${L.endTurn.x}px;top:${L.endTurn.y}px${ph ? `;width:${ph.endTurnW}px` : ''}">Begin Battle</button>
       <div class="gold-bar" style="left:${L.gold.x}px;top:${L.gold.y}px">
         <div class="gold-display"><span class="coin"></span>${p.gold}<span class="gmax">/${max}</span></div>
