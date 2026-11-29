@@ -482,6 +482,8 @@ export function play(g: GameState, p: Player, handIdx: number, pos: number, targ
     const e = EFFECTS[b.cardId]?.onPlayOther;
     if (b !== u && e) withFx(g, p, { unit: b }, 'Ability', () => e({ g, p, self: b, m: mult(b), board: p.board }, u));
   }
+  // Trapdoor: while in your hand, each Cloister unit you play gives it +6/+6 (Golden +12/+12)
+  if (isTribe(u, 'cloister')) for (const t of p.hand) if (t.cardId === 'trapdoor') withFx(g, p, { unit: t }, 'Ability', () => { t.atk += 6 * mult(t); t.hp += 6 * mult(t); });
   heroHooks.onPlay(g, p, u);
   if (u.cardId === 'merge_o' && target && target !== u && isTribe(target, 'alcove')) mergeInto(g, p, u, target);
   drainOverflow(g, p); // a card waiting for room takes the freed hand slot

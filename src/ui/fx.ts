@@ -41,7 +41,8 @@ export function dust(layer: HTMLElement, cx: number, bottom: number, width: numb
   d.style.left = `${cx - s / 2}px`;
   d.style.top = `${bottom - s * (29 / 32)}px`; // the frames' lowest pixels sit on the card's bottom edge
   d.style.width = d.style.height = `${s}px`;
-  d.style.setProperty('--life', `${life}ms`);
   layer.appendChild(d);
+  // (a script animation, not CSS: it survives the screen being redrawn under it, see App.render)
+  d.animate([{ backgroundPosition: '0% 0' }, { backgroundPosition: '100% 0' }], { duration: life, easing: 'steps(9, jump-none)', fill: 'forwards' });
   setTimeout(() => d.remove(), life + 60);
 }

@@ -1637,6 +1637,19 @@
    "allTribes": true
   },
   {
+   "id": "rumbler",
+   "name": "The Rumbler",
+   "tribe": "cloister",
+   "tier": 5,
+   "atk": 4,
+   "hp": 5,
+   "text": "Bubble. Start of Combat: Gain the Attack of the highest-Attack unit in your hand.",
+   "goldenText": "Bubble. Start of Combat: Gain double the Attack of the highest-Attack unit in your hand.",
+   "keywords": [
+    "divineShield"
+   ]
+  },
+  {
    "id": "blue_dragon",
    "name": "Blue Dragon",
    "tribe": "azure",
@@ -1645,6 +1658,17 @@
    "hp": 30,
    "text": "Avenge (3): Give a random friendly unit Bubble.",
    "goldenText": "Avenge (3): Give 2 random friendly units Bubble.",
+   "keywords": []
+  },
+  {
+   "id": "peridot",
+   "name": "Peridot",
+   "tribe": "cloister",
+   "tier": 6,
+   "atk": 6,
+   "hp": 6,
+   "text": "Start of Combat: Gain the stats of all the units in your hand.",
+   "goldenText": "Start of Combat: Gain double the stats of all the units in your hand.",
    "keywords": []
   },
   {
@@ -1836,6 +1860,17 @@
    "keywords": []
   },
   {
+   "id": "assassin_bug",
+   "name": "Assassin Bug",
+   "tribe": "cloister",
+   "tier": 2,
+   "atk": 5,
+   "hp": 3,
+   "text": "Whenever this kills a unit, give a unit in your hand +3/+3.",
+   "goldenText": "Whenever this kills a unit, give a unit in your hand +6/+6.",
+   "keywords": []
+  },
+  {
    "id": "igloo_tank",
    "name": "Igloo Tank",
    "tribe": "azure",
@@ -1857,6 +1892,17 @@
    "hp": 1,
    "text": "Activate (2): Trigger a friendly unit's Rally.",
    "goldenText": "Activate (2): Trigger a friendly unit's Rally twice.",
+   "keywords": []
+  },
+  {
+   "id": "teacher",
+   "name": "Teacher",
+   "tribe": "cloister",
+   "tier": 3,
+   "atk": 2,
+   "hp": 6,
+   "text": "Whenever this takes damage, give a unit in your hand +2/+1.",
+   "goldenText": "Whenever this takes damage, give a unit in your hand +4/+2.",
    "keywords": []
   },
   {
@@ -1901,6 +1947,17 @@
    "hp": 5,
    "text": "Rally: Gain 2 random Tier 1 Spells.",
    "goldenText": "Rally: Gain 4 random Tier 1 Spells.",
+   "keywords": []
+  },
+  {
+   "id": "trapdoor",
+   "name": "Trapdoor",
+   "tribe": "cloister",
+   "tier": 4,
+   "atk": 6,
+   "hp": 6,
+   "text": "While this is in your hand, after you play a Cloister unit, gain +6/+6.",
+   "goldenText": "While this is in your hand, after you play a Cloister unit, gain +12/+12.",
    "keywords": []
   },
   {

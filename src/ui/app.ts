@@ -211,7 +211,8 @@ export class App {
     const lbBefore = new Map([...this.stage.querySelectorAll<HTMLElement>(lbRows)].map((el) => [el.dataset.id!, { x: el.offsetLeft, y: el.offsetTop }]));
     // messages on screen survive the redraw (a failed buy is followed straight away by one, which used to wipe
     // its "Not enough gold" / "Your hand is full" message, so the card just seemed to snap back)
-    const toasts = [...this.stage.querySelectorAll('.toast')];
+    // (and so does a dust puff still playing: a hover right after a drop redraws the screen)
+    const toasts = [...this.stage.querySelectorAll('.toast, .fx.dust')];
     this.stage.innerHTML = html;
     for (const t of toasts) this.stage.appendChild(t);
     placeHud(this.stage, L);
@@ -439,7 +440,7 @@ export class App {
       if (!before || (before.zone !== now.zone && now.zone === 'board')) {
         el.classList.add('summon-in');
         el.style.setProperty('--life', '650ms');
-        if (now.zone === 'board') dust(this.stage, parseFloat(el.style.left) + el.offsetWidth / 2, L.slotTop + L.slotH, L.slotW * 1.3, 650);
+        if (now.zone === 'board') dust(this.stage, parseFloat(el.style.left) + el.offsetWidth / 2, L.slotTop + L.slotH, L.cardW, 650);
         continue;
       }
       const da = now.atk - before.atk;
@@ -1533,7 +1534,7 @@ export class App {
               el.style.visibility = '';
               el.classList.add('summon-in');
               // the puff at the bottom of its slot (army units), over the card
-              dust(this.stage, to.x, el.dataset.zone === 'board' ? L.slotTop + L.slotH : to.y + el.offsetHeight / 2, L.slotW * 1.3, 650);
+              dust(this.stage, to.x, el.dataset.zone === 'board' ? L.slotTop + L.slotH : to.y + el.offsetHeight / 2, L.cardW, 650);
               sfx.puff();
               return;
             }

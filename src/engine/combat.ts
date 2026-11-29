@@ -324,7 +324,7 @@ export class Combat {
       const k = EFFECTS[source.cardId]?.onKill;
       if (k) { k(this.ctx(source), t); if (!this.inExchange) this.snap('trigger', { source: source.id, note: `${def(source.cardId).name}` }); }
     }
-    if (t.hp > 0) EFFECTS[t.cardId]?.onDamaged?.(this.ctx(t));
+    if (t.hp > 0 || t.cardId === 'teacher') EFFECTS[t.cardId]?.onDamaged?.(this.ctx(t)); // (Teacher: even the hit that kills it)
     // Pyro only spills when it's the one attacking (not when it's hit back while defending)
     if (t.hp <= 0 && !spill && attacking && source?.cardId === 'pyro' && source.hp > 0) {
       const excess = amount - before;

@@ -1128,6 +1128,23 @@ export const EFFECTS: Record<string, Effect> = {
       }
     },
   },
+  assassin_bug: {
+    // whenever it kills a unit (any way), a random unit in your hand gets +3/+3 for good (Golden +6/+6)
+    onKill: (c) => { if (c.side.persistent) buff(pick(c.g, handUnits(c.p)), 3 * c.m, 3 * c.m); },
+  },
+  teacher: {
+    // whenever it takes damage (and lives), a random unit in your hand gets +2/+1 for good (Golden +4/+2)
+    onDamaged: (c) => { if (c.side.persistent) buff(pick(c.g, handUnits(c.p)), 2 * c.m, c.m); },
+  },
+  rumbler: {
+    // Start of Combat: the Attack of the highest-Attack unit in your hand (Golden: double), for this battle
+    soc: (c) => { const us = handUnits(c.p); if (us.length) c.self.atk += Math.max(...us.map((u) => atkOf(c.p, u))) * c.m; },
+  },
+  peridot: {
+    // Start of Combat: the Attack and Health of every unit in your hand (Golden: double), for this battle
+    soc: (c) => { for (const u of handUnits(c.p)) { c.self.atk += atkOf(c.p, u) * c.m; c.self.hp += hpOf(c.p, u) * c.m; } },
+  },
+  trapdoor: {}, // in your hand: grows when you play a Cloister unit (game.ts play)
   adder: {
     // Poisonous. When it attacks and kills a unit, a random unit in your hand gets that unit's Attack and max Health (Golden: double)
     onAttackKill: (c, _dead, atk, maxHp) => buff(pick(c.g, handUnits(c.p)), atk * c.m, maxHp * c.m),

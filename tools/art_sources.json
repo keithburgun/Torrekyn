@@ -1378,6 +1378,55 @@
     "px": true,
     "K": 6
    }
+  },
+  "assassin_bug": {
+   "src": "X/virus_wall.png",
+   "px": true,
+   "retro": {
+    "src": "X/virus_wall.png",
+    "px": true,
+    "K": 6
+   }
+  },
+  "teacher": {
+   "src": "S/Skelly/evewilliams.png",
+   "px": true,
+   "retro": {
+    "src": "S/Skelly/evewilliams.png",
+    "px": true,
+    "K": 7,
+    "fw": 32,
+    "lift": 0.18,
+    "outline": true
+   }
+  },
+  "trapdoor": {
+   "src": "X/building-warp-on.png",
+   "px": true,
+   "retro": {
+    "src": "X/building-warp-on.png",
+    "px": true,
+    "K": 6
+   }
+  },
+  "rumbler": {
+   "src": "X/towercannon.png",
+   "px": true,
+   "retro": {
+    "src": "X/towercannon.png",
+    "px": true,
+    "K": 6
+   }
+  },
+  "peridot": {
+   "src": "X/biggem.png",
+   "px": true,
+   "retro": {
+    "src": "X/biggem.png",
+    "px": true,
+    "K": 6,
+    "tint": "hue:150"
+   }
   }
  }
 }

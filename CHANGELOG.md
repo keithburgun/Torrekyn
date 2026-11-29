@@ -2,6 +2,9 @@
 
 Newest first. The version shows on the title screen.
 
+## 0.16.25 — 2026-11-29
+- Dust puff now survives the hover redraw after a drop, card-width. New Cloister units: Assassin Bug, Teacher, Trapdoor, The Rumbler, Peridot.
+
 ## 0.16.24 — 2026-11-29
 - Dust puff when a unit is played or summoned: at the bottom centre of its slot, over the card, a little bigger.
 

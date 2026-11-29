@@ -250,6 +250,16 @@ def draw_coin(n=28):
     return im
 
 def tinted(im, tint):
+    if tint and tint.startswith('hue:'):  # every colour turned round the colour wheel by that many degrees (Peridot: a green Big Gem)
+        turn = float(tint[4:]) / 360
+        px = im.load()
+        for y in range(im.height):
+            for x in range(im.width):
+                c = px[x, y]
+                if c == BG: continue
+                hh, ll, ss = colorsys.rgb_to_hls(*(v / 255 for v in c))
+                px[x, y] = tuple(int(v * 255) for v in colorsys.hls_to_rgb((hh + turn) % 1, ll, ss))
+        return im
     if tint == 'pearl':  # every colour to a warm yellow-white (White Gem): yellow hue, low saturation, lifted
         px = im.load()
         for y in range(im.height):
