@@ -1317,13 +1317,13 @@
    }
   },
   "bunnker": {
-   "src": "S/Generic/bunnyfighter.png",
+   "src": "L/bunnker.png",
    "px": true,
+   "_note": "frame 1 of Keith's maincharacter.aseprite",
    "retro": {
-    "src": "S/Generic/bunnyfighter.png",
+    "src": "L/bunnker.png",
     "px": true,
-    "K": 9,
-    "fw": 32
+    "K": 8
    }
   },
   "keeper": {
@@ -1337,13 +1337,15 @@
    }
   },
   "conjurer": {
-   "src": "S/Demons/wizardold.png",
+   "src": "S/Potato/wizard_andromeda.png",
    "px": true,
    "retro": {
-    "src": "S/Demons/wizardold.png",
+    "src": "S/Potato/wizard_andromeda.png",
     "px": true,
-    "K": 5,
-    "fw": 24
+    "K": 7,
+    "fw": 32,
+    "lift": 0.15,
+    "outline": true
    }
   },
   "spelltank": {

@@ -2,6 +2,9 @@
 
 Newest first. The version shows on the title screen.
 
+## 0.16.20 — 2026-11-29
+- New art for Bunnker and Conjurer (their first sprites matched Fighter and Warlock).
+
 ## 0.16.19 — 2026-11-29
 - New keyword Activate (once per turn, pay Gold, click). New units: Wishing Well, Conjurer, Mausoleum, Bunnker, Slinger, Keeper, Spelltank. Andromeda Robin (the unit) is now Enchantress.
 
