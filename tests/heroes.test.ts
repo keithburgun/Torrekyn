@@ -288,7 +288,7 @@ describe('hero powers', () => {
     expect(s.units.filter((u) => u.kw.includes('reborn')).length).toBe(1);
   });
 
-  it('Mazrael Bettencourt: skips turn 1 and Discovers Tier 3, 4 and 5 units that unlock at those Tavern Tiers', () => {
+  it('Mazrael: skips turn 1 and Discovers Tier 3, 4 and 5 units that unlock at those Tavern Tiers', () => {
     const g2 = newGame(5, 'You', ALL_TRIBES);
     selectHero(g2, 'mazrael_bettencourt');
     const m = human(g2);

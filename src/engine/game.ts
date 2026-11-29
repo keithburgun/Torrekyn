@@ -193,7 +193,7 @@ export function startTurn(g: GameState, p: Player) {
     }
   }
   for (const u of p.board) { u.mem.pv = u.hp; u.mem.pa = u.atk; } // stats lost as those wear off aren't a change Turtlepult tracks
-  // a skipped turn (Mazrael Bettencourt's first): no shop and no gold
+  // a skipped turn (Mazrael's first): no shop and no gold
   if (p.heroMem.skipRound === g.round) {
     for (const u of p.shop) returnToPool(g, u);
     p.shop = [];
@@ -347,7 +347,7 @@ function takeDiscover(g: GameState, p: Player, d: Discover, idx: number) {
   gainCard(g, p, u);
 }
 
-/** a card in hand that can't be played until your Tavern reaches its tier (Mazrael Bettencourt) */
+/** a card in hand that can't be played until your Tavern reaches its tier (Mazrael) */
 export function handLocked(p: Player, u: Unit): boolean {
   return (u.mem.unlockTier ?? 0) > p.tier;
 }

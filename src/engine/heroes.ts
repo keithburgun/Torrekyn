@@ -211,8 +211,8 @@ export const HEROES: HeroDef[] = [
     progress: (g, p) => `Dragons ${1 + (p.heroMem.brood ?? 0)}/${1 + (p.heroMem.brood ?? 0)}`,
   },
   {
-    id: 'mazrael_bettencourt', name: 'Mazrael Bettencourt', title: 'Vampire of the Secret Arts', power: '1000 Years Old', avatar: 14, passive: true, startOnly: true,
-    text: 'Skip your first turn. Discover a Tier 3, a Tier 4 and a Tier 5 unit. Each unlocks once your Tavern reaches its Tier.',
+    id: 'mazrael_bettencourt', name: 'Mazrael', title: 'Vampire of the Secret Arts', power: '1000 Years Old', avatar: 14, passive: true, startOnly: true,
+    text: 'Skip your first turn. Discover a Tier 3, 4, and 5 unit. They unlock when you reach those tiers.',
     startTurn: (g, p) => {
       if (g.round !== 1 || p.heroMem.longGame) return;
       p.heroMem.longGame = 1;

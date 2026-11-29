@@ -2,6 +2,9 @@
 
 Newest first. The version shows on the title screen.
 
+## 0.16.28 — 2026-11-29
+- Mazrael Bettencourt is now just Mazrael, with new power text.
+
 ## 0.16.27 — 2026-11-29
 - Purveyor art recoloured from its own sprite. Pink Gem and Blue Gem swap abilities. Omni-Gem also improves every Gem. Tavern cards you already own glow softly instead of an outline (TRIPLE! tag stays).
 

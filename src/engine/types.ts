@@ -59,7 +59,7 @@ export interface Discover {
   /** choosing a Hero Power instead of a card (Abragail) */
   powers?: boolean;
   golden?: boolean;
-  /** the unit waits in your hand until your Tavern reaches this tier (Mazrael Bettencourt) */
+  /** the unit waits in your hand until your Tavern reaches this tier (Mazrael) */
   unlockTier?: number;
   reason: string;
   /** a Hero Power choice: the power the chosen one replaces */
