@@ -2,6 +2,9 @@
 
 Newest first. The version shows on the title screen.
 
+## 0.16.11 — 2026-11-29
+- Trinkets use the new scroll icon: pink for Lesser, blue for Greater.
+
 ## 0.16.10 — 2026-11-28
 - Smaller hero at the bottom (half size on PC): Health orb beside it and the power's status label below it, so nothing overlaps; Turn label no longer touches Begin Battle.
 

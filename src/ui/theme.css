@@ -642,3 +642,6 @@ html, body { background: #202125; }
   left: auto !important; right: calc(-22 * var(--u)) !important; top: auto !important; bottom: 0 !important; }
 #stage .my-hero .hero-count { font-family: var(--text); font-size: var(--fs-text) !important; line-height: var(--lh-text); padding: var(--u) calc(3 * var(--u)) 0; }
 #stage .my-hero .tb-cost { top: calc(-6 * var(--u)) !important; right: calc(-7 * var(--u)) !important; }
+/* trinkets: Keith's scroll (pink = Lesser, blue = Greater), one art pixel per UI pixel on the cards */
+#stage .trinketcard .gem { width: calc(32 * var(--u)); height: calc(32 * var(--u)); }
+#stage .trinket-orb { width: calc(24 * var(--u)) !important; height: calc(24 * var(--u)) !important; }
