@@ -2,6 +2,9 @@
 
 Newest first. The version shows on the title screen.
 
+## 0.16.34 — 2026-11-29
+- D6 Potion die: twice as big, rounded, no outline, a slower top-down toss from the bottom-right that bounces to rest in the middle.
+
 ## 0.16.33 — 2026-11-29
 - Targeting arrow without its dark outline. Oren Bark's D6 Potion: a die bounces out, shows the roll and pays out the Gold.
 
