@@ -645,3 +645,7 @@ html, body { background: #202125; }
 /* trinkets: Keith's scroll (pink = Lesser, blue = Greater), one art pixel per UI pixel on the cards */
 #stage .trinketcard .gem { width: calc(32 * var(--u)); height: calc(32 * var(--u)); }
 #stage .trinket-orb { width: calc(24 * var(--u)) !important; height: calc(24 * var(--u)) !important; }
+/* This Match: one pixel density for every tribe sprite (5 stage px per art pixel in play, 3 when banned; 4 on phones) */
+#stage .tribe-badge .tb-face { --fp: 5px; background-size: calc(var(--fw, 24) * var(--fp)) calc(var(--fh, 24) * var(--fp)) !important; }
+#stage .an-row.small .tribe-badge .tb-face, #stage .an-row.small .tb-face { --fp: 3px; }
+#stage.portrait .an-row.small .tribe-badge .tb-face, #stage.portrait .an-row.small .tb-face { --fp: 4px; }

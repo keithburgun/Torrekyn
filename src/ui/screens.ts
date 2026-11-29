@@ -11,12 +11,19 @@ import { HEROES, TRINKETS, heroHealth } from '../engine/heroes';
 /** a sprite for each tribe on the announcement screen (no backdrop: the tribe's colour is on its name) */
 const TRIBE_FACE = import.meta.glob('../assets/tribes/*.png', { eager: true, import: 'default' }) as Record<string, string>;
 const tribeFace = (t: Tribe) => TRIBE_FACE[`../assets/tribes/${t}.png`] ?? '';
+/** each face's size in its own art pixels (the source sprites come at different zooms), so every face is drawn at one pixel
+ *  density: the CSS multiplies these by one stage size per art pixel (--fp) */
+const FACE_ART: Record<string, [number, number]> = {
+  neverending: [31, 24.75], azure: [31, 28], brambor: [25, 28], cloister: [24, 20], kindred: [16, 16],
+  alcove: [10, 18], demons: [28, 27], neutral: [16, 16],
+};
+const faceSize = (t: Tribe) => { const [w, h] = FACE_ART[t] ?? [24, 24]; return `--fw:${w};--fh:${h}`; };
 
 export function tribesAnnounceHtml(g: GameState) {
   const banned = ALL_TRIBES.filter((t) => !g.tribes.includes(t));
   const badge = (t: Tribe, i: number, on: boolean) => `
     <div class="tribe-badge ${on ? 'in' : 'out'} t-${t}" style="animation-delay:${on ? 200 + i * 220 : 1000 + i * 260}ms">
-      <div class="tb-face" style="background-image:url('${tribeFace(t)}')"></div>
+      <div class="tb-face" style="background-image:url('${tribeFace(t)}');${faceSize(t)}"></div>
       <div class="tb-name">${esc(TRIBE_NAMES[t])}</div>
       ${on ? '' : `<div class="tb-stamp" style="animation-delay:${1250 + i * 260}ms">BANNED</div>`}
     </div>`;

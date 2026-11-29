@@ -2,6 +2,9 @@
 
 Newest first. The version shows on the title screen.
 
+## 0.16.12 — 2026-11-29
+- This Match: every tribe sprite drawn at the same pixel density.
+
 ## 0.16.11 — 2026-11-29
 - Trinkets use the new scroll icon: pink for Lesser, blue for Greater.
 
