@@ -2,6 +2,9 @@
 
 Newest first. The version shows on the title screen.
 
+## 0.16.24 — 2026-11-29
+- Dust puff when a unit is played or summoned: at the bottom centre of its slot, over the card, a little bigger.
+
 ## 0.16.23 — 2026-11-29
 - Sword is now a Tier 1 Spell (+4 Attack to a unit). New Tier 4 Spells: Favor and Swordfactory. Card Viewer: a Neutral filter.
 

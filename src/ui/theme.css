@@ -481,7 +481,7 @@ html, body { background: #202125; }
 #stage .tk-tier { margin-top: calc(-12 * var(--u)); }
 #stage .tk-tier { margin-top: calc(-6 * var(--u)); }
 /* the dust puff where a unit lands (src/ui/fx.ts dust) */
-#stage .fx.dust { position: absolute; z-index: 40; pointer-events: none; image-rendering: auto;
+#stage .fx.dust { position: absolute; z-index: 70; pointer-events: none; image-rendering: auto;
   background: url('../assets/ui/dust.png') 0 0 / 900% 100% no-repeat; animation: dust-play var(--life, 600ms) steps(9, jump-none) forwards; }
 @keyframes dust-play { to { background-position: 100% 0; } }
 
