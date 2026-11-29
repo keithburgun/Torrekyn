@@ -1113,13 +1113,13 @@ export class App {
     const p = this.me;
     const offer = p.trinketOffer!;
     const greater = trinketDef(offer[0]).greater;
-    return `<div class="modal"><button class="btn modal-hide" data-act="modal-hide" title="Look at your army, then come back">Look at army ▼</button><h2>${greater ? 'Greater' : 'Lesser'} Trinket</h2>
+    return `<div class="modal"><button class="btn modal-hide" data-act="modal-hide" title="Look at your army, then come back">Look at army ▼</button><h2 class="trinket-title ${greater ? 'greater' : ''}"><i class="tk-ico"></i><span>${greater ? 'Greater' : 'Lesser'} Trinket</span><i class="tk-ico"></i></h2>
       <div class="hint lead">${p.trinketFree ? 'Devotion: choose one, free.' : `Choose one to buy. You have ${p.gold} gold.`}</div>
       <div class="choices pairs">${offer.map((id) => {
         const t = trinketDef(id);
         const cost = p.trinketFree ? 0 : t.cost;
         return `<div class="choice trinketcard ${t.greater ? 'greater' : ''} ${cost > p.gold ? 'cant' : ''}" data-act="trinket" data-id="${id}">
-          <div class="gem"></div><div class="tn">${esc(t.name)}</div><div class="tt">${esc(t.text)}</div>
+          <div class="tn">${esc(t.name)}</div><div class="tt">${esc(t.text)}</div>
           <div class="pc" style="font-family:var(--display);color:#e6a10f;font-size:18px">${p.trinketFree ? 'Free' : `${t.cost} <span class="coin"></span>`}</div></div>`;
       }).join('')}</div>
       <button class="btn" data-act="trinket-skip">Skip</button></div>`;

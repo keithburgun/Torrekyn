@@ -2,6 +2,9 @@
 
 Newest first. The version shows on the title screen.
 
+## 0.16.13 — 2026-11-29
+- No outline on the 'damage!' float; white Taunt frame; Trinket offer: scrolls beside the title, text at the top of each option; Another Chance reworded.
+
 ## 0.16.12 — 2026-11-29
 - This Match: every tribe sprite drawn at the same pixel density.
 

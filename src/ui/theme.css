@@ -152,7 +152,7 @@ html, body { background: #202125; }
 /* keywords on the card itself */
 #stage .card.kw-taunt { filter: none; }
 #stage .card.kw-taunt .face { inset: 0; top: 0; left: 0; right: 0; bottom: 0; -webkit-mask: none; mask: none; background: none;
-  box-shadow: 0 0 0 var(--u) var(--ink-dark), 0 0 0 calc(3 * var(--u)) #8d93a6, 0 0 0 calc(4 * var(--u)) var(--ink-dark); }
+  box-shadow: 0 0 0 var(--u) var(--ink-dark), 0 0 0 calc(3 * var(--u)) #ffffff, 0 0 0 calc(4 * var(--u)) var(--ink-dark); }
 #stage .card.kw-taunt .face::before { display: none; }
 #stage .card.kw-taunt .stat { bottom: calc(1 * var(--u)); }
 #stage .card.kw-divineShield::after { inset: calc(-5 * var(--u)); border-radius: 0; background: rgba(246, 226, 122, 0.12); animation: none;
@@ -649,3 +649,17 @@ html, body { background: #202125; }
 #stage .tribe-badge .tb-face { --fp: 5px; background-size: calc(var(--fw, 24) * var(--fp)) calc(var(--fh, 24) * var(--fp)) !important; }
 #stage .an-row.small .tribe-badge .tb-face, #stage .an-row.small .tb-face { --fp: 3px; }
 #stage.portrait .an-row.small .tribe-badge .tb-face, #stage.portrait .an-row.small .tb-face { --fp: 4px; }
+
+/* "3 damage!": no outline */
+#stage .float-num.hero-dmg { text-shadow: none !important; }
+/* Trinket offer: the scroll beside the title instead of on each option; each option's text starts at the top */
+#stage .trinket-title { display: flex; align-items: center; justify-content: center; gap: calc(6 * var(--u)); }
+#stage .trinket-title .tk-ico { width: calc(24 * var(--u)); height: calc(24 * var(--u)); flex: none; background: url('../assets/ui/gem_lesser.png') center / contain no-repeat; }
+#stage .trinket-title.greater .tk-ico { background-image: url('../assets/ui/gem_greater.png'); }
+#stage .modal .trinketcard { justify-content: flex-start; }
+#stage .modal .trinketcard { width: 280px; }
+#stage.portrait .trinket-title { gap: calc(3 * var(--u)); }
+#stage.portrait .trinket-title span { white-space: nowrap; }
+#stage.portrait .trinket-title .tk-ico { width: calc(16 * var(--u)); height: calc(16 * var(--u)); }
+#stage.portrait .modal .trinketcard { width: 400px !important; }
+#stage.portrait .modal h2.trinket-title { font-size: calc(22 * var(--u)) !important; }
