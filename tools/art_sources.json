@@ -1121,7 +1121,10 @@
     0.5,
     0.5,
     1.0
-   ]
+   ],
+   "retro": {
+    "tint": "pearl"
+   }
   },
   "coin": {
    "src": "K/goldcoin rgb.png",

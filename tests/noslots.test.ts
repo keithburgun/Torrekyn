@@ -1089,7 +1089,7 @@ describe('new units (v0.12.39)', () => {
     }
   });
 
-  it("The Tree Man: a summon that doesn't fit gives all your units +2/+4, once per summon effect", () => {
+  it("The Tree Man: a summon that doesn't fit gives all your units +2/+4 for each unit that didn't fit", () => {
     const { g, p, o } = setup();
     // a full army; the Skeleton's Deathrattle (summon 2) has no room
     const mine = [U(g, 'tree_man', 0, 50), U(g, 'skeleton', 0, 1), ...[1, 2, 3, 4, 5].map(() => U(g, 'ash', 0, 50))];

@@ -1809,8 +1809,8 @@
    "tier": 4,
    "atk": 7,
    "hp": 1,
-   "text": "Whenever you summon units that don't fit in your army, give all your units +2/+4.",
-   "goldenText": "Whenever you summon units that don't fit in your army, give all your units +4/+8.",
+   "text": "After you summon units in battle, give your units +2/+4 for each that didn't fit.",
+   "goldenText": "After you summon units in battle, give your units +4/+8 for each that didn't fit.",
    "keywords": []
   },
   {

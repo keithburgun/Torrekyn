@@ -125,18 +125,19 @@ describe('hero powers', () => {
     for (const id of p.discovers[0].options as string[]) expect(ids).toContain(id);
   });
 
-  it('Locas Clare: steals the whole Tavern, then the cost resets to 7 and drops by 1 each turn', () => {
+  it('Locas Clare: steals every card in the Tavern (the Spell too), then the cost resets to 7 and drops by 1 each turn', () => {
     const { g, p } = setup('locas_clare');
     const h = heroDef('locas_clare')!;
     expect(powerCost(g, p, h)).toBe(7);
     g.round += 3;
     expect(powerCost(g, p, h)).toBe(4);
     p.hand = [];
-    const n = p.shop.filter((u) => !def(u.cardId).spell).length;
-    expect(n).toBeGreaterThan(0);
+    const n = p.shop.length;
+    expect(p.shop.some((u) => def(u.cardId).spell)).toBe(true);
     expect(useHeroPower(g, p)).toBe(true);
-    expect(p.shop.map((u) => def(u.cardId).spell)).toEqual([true]); // the Spell stays
+    expect(p.shop).toEqual([]); // every card, the Spell too
     expect(p.hand.length).toBe(n);
+    expect(p.hand.some((u) => def(u.cardId).spell)).toBe(true);
     g.round += 1;
     expect(powerCost(g, p, h)).toBe(7);
     g.round += 2;

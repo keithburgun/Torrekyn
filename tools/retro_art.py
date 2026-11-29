@@ -250,6 +250,16 @@ def draw_coin(n=28):
     return im
 
 def tinted(im, tint):
+    if tint == 'pearl':  # every colour to a warm yellow-white (White Gem): yellow hue, low saturation, lifted
+        px = im.load()
+        for y in range(im.height):
+            for x in range(im.width):
+                c = px[x, y]
+                if c == BG: continue
+                hh, ll, ss = colorsys.rgb_to_hls(*(v / 255 for v in c))
+                if ll < 0.18: continue  # keep the dark outline
+                px[x, y] = tuple(int(v * 255) for v in colorsys.hls_to_rgb(0.135, min(0.96, 0.22 + ll * 0.85), 0.55 if ll < 0.75 else 0.7))
+        return im
     if tint != 'silver': return im
     px = im.load()
     for y in range(im.height):

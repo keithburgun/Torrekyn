@@ -7,7 +7,7 @@
  */
 import { addEnch, addKw, cloneUnit, def, effStats, has, isTribe, mult, ownerBonus, pick, rand, removeKw, sample, tribeOf, CONFIG } from './core';
 import { EFFECTS, balloonRally, hasBattlecry, battlecryTimes, type CCtx } from './effects';
-import { gainNew, combatDamage, drawFromPool, BASE_DAMAGE, DAMAGE_PER_UNIT, onBattlecryTriggered } from './game';
+import { gainNew, combatDamage, drawFromPool, baseDamage, DAMAGE_PER_UNIT, onBattlecryTriggered } from './game';
 import { heroHooks, heroSoc, trinketCount } from './heroes';
 import { withFx } from './fx';
 import type { Body, CombatFrame, CombatFrameUnit, CombatFx, CombatResult, GameState, Keyword, Player, Tribe, Unit } from './types';
@@ -196,14 +196,12 @@ export class Combat {
   }
 
   /**
-   * A summon that doesn't fit in the army: The Tree Man gives all your units +2/+4 (Golden +4/+8).
-   * Once per event: a summon effect that runs out of room for several units counts once.
+   * A summon that doesn't fit in the army: The Tree Man gives all your units +2/+4 (Golden +4/+8) for each unit that
+   * didn't fit (a summon effect that runs out of room for 2 units buffs twice).
    */
-  private noRoomAt = [-1, -1];
   noRoom(s: Side): null {
     const trees = s.units.filter((u) => u.cardId === 'tree_man' && u.hp > 0);
-    if (!trees.length || this.noRoomAt[s.idx] === this.frames.length) return null;
-    this.noRoomAt[s.idx] = this.frames.length;
+    if (!trees.length) return null;
     for (const t of trees) for (const u of s.units) if (u.hp > 0) { u.atk += 2 * mult(t); u.hp += 4 * mult(t); }
     this.snap('trigger', { note: `The Tree Man: No room! All units +${2 * mult(trees[0])}/+${4 * mult(trees[0])}` });
     return null;
@@ -647,15 +645,15 @@ export function runCombat(g: GameState, a: Player, b: Player, bIsGhost: boolean)
     const ws = c.sides[winner];
     const survivors = ws.units.filter((u) => u.hp > 0);
     const bonusFrom: number[] = [];
-    damage = combatDamage(ws.tier, survivors.length, bonusFrom.length);
-    dmgParts = { tier: BASE_DAMAGE, perUnit: DAMAGE_PER_UNIT, units: survivors.map((u) => u.id), bonus: bonusFrom }; // tier: the base damage, stars on the winner's hero
+    damage = combatDamage(ws.tier, survivors.length, bonusFrom.length, g.round);
+    dmgParts = { tier: baseDamage(g.round), perUnit: DAMAGE_PER_UNIT, units: survivors.map((u) => u.id), bonus: bonusFrom }; // tier: the base damage, stars on the winner's hero
   }
   // both armies still standing when time runs out: both players take damage (otherwise two huge armies could
   // draw forever and the game would never end)
   let stalemate: CombatResult['stalemate'];
   if (winner === -1) {
     const left = c.sides.map((s) => s.units.filter((u) => u.hp > 0).length);
-    if (left[0] && left[1]) stalemate = [combatDamage(c.sides[1].tier, left[1]), combatDamage(c.sides[0].tier, left[0])];
+    if (left[0] && left[1]) stalemate = [combatDamage(c.sides[1].tier, left[1], 0, g.round), combatDamage(c.sides[0].tier, left[0], 0, g.round)];
   }
   for (const s of c.sides) {
     if (!s.persistent) continue;

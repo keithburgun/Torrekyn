@@ -5,7 +5,7 @@ import { friendly, supabase } from '../save/providers/supabase';
 import { reloadAchievements } from './achievements';
 import { reloadArtStyle } from './view';
 import {
-  buy, chooseDiscover, endTurn, maxGoldFor, move, needsTarget, newGame, play, reroll, selectHero, sell, sellValue, toggleFreeze, upgrade, validTargets, handLocked,
+  LATE_DAMAGE_BONUS, LATE_DAMAGE_TURN, buy, chooseDiscover, endTurn, maxGoldFor, move, needsTarget, newGame, play, reroll, selectHero, sell, sellValue, toggleFreeze, upgrade, validTargets, handLocked,
 } from '../engine/game';
 import { HEROES, buyCost, canUseHeroPower, heroDef, heroHealth, mainActive, pickTrinket, powerCost, powersOf, trinketDef, useHeroPower, type HeroDef } from '../engine/heroes';
 import type { CombatResult, GameState, Player } from '../engine/types';
@@ -390,7 +390,7 @@ export class App {
     const ob = btn?.getBoundingClientRect();
     const ox = ob ? (ob.left + ob.width / 2 - st.left) / scale : this.stage.offsetWidth / 2;
     const oy = ob ? (ob.top + ob.height / 2 - st.top) / scale : 0;
-    const step = 85;
+    const step = 110;
     fresh.forEach((el, i) => {
       const x = parseFloat(el.style.left) + el.offsetWidth / 2;
       const y = parseFloat(el.style.top) + el.offsetHeight / 2;
@@ -468,7 +468,7 @@ export class App {
     return `<div class="title-wrap"><div class="panel rules">
       <h3>The Goal</h3>
       Six players draft armies of units and battle automatically each round. Everyone starts at about ${CONFIG.startHealth} Health (stronger heroes start with less).
-      Lose a battle and you take 1 damage, plus 1 for each of the winner's surviving units. If time runs out with both armies still standing, both players take damage that way.
+      Lose a battle and you take 1 damage, plus 1 for each of the winner's surviving units. On or after Turn 15, the base damage is 3 instead of 1. If time runs out with both armies still standing, both players take damage that way.
       Be the last one standing.
       <h3>Your Turn</h3>
       Buy units from the Tavern for ${CONFIG.buyCost} gold, then play them from your hand into your army (up to ${CONFIG.boardSize}).
@@ -844,7 +844,7 @@ export class App {
     const pips = Array.from({ length: Math.min(max, 12) }, (_, i) => `<span class="pip ${i < p.gold ? 'full' : ''}"></span>`).join('');
     const ph = L.phone;
     return `
-      <div class="turn-label" style="${ph ? `left:${ph.turnLabel.x}px;top:${ph.turnLabel.y}px;width:${ph.turnLabel.w}px` : `left:${L.endTurn.x + 6}px;top:${L.endTurn.y - 40}px`}">Turn ${this.g!.round}</div>
+      <div class="turn-label" style="${ph ? `left:${ph.turnLabel.x}px;top:${ph.turnLabel.y}px;width:${ph.turnLabel.w}px` : `left:${L.endTurn.x + 6}px;top:${L.endTurn.y - 40}px`}">Turn ${this.g!.round} <span class="late-dmg${this.g!.round >= LATE_DAMAGE_TURN ? ' on' : ''}" tabindex="0">(!)<span class="tip">On or after Turn ${LATE_DAMAGE_TURN}, player base damage is increased by ${LATE_DAMAGE_BONUS}.</span></span></div>
       <button class="end-turn" data-act="end-turn" style="left:${L.endTurn.x}px;top:${L.endTurn.y}px${ph ? `;width:${ph.endTurnW}px` : ''}">Begin Battle</button>
       <div class="gold-bar" style="left:${L.gold.x}px;top:${L.gold.y}px">
         <div class="gold-display"><span class="coin"></span>${p.gold}<span class="gmax">/${max}</span></div>
@@ -1502,6 +1502,7 @@ export class App {
       }
     } finally {
       this.stage.removeEventListener('pointerdown', hurry);
+      this.fxHurry = false; // a click that hurried these effects mustn't also skip the next Refresh's deal
       for (const e of events) for (const uid of [...e.gains, ...e.summons]) { const el = card(uid); if (el) el.style.visibility = ''; }
     }
   }
@@ -2049,17 +2050,6 @@ export class App {
     if (!this.dragging) {
       if (Math.hypot(pt.x - this.press.x, pt.y - this.press.y) < 10) return;
       if (this.targeting || this.me.discovers.length || this.me.trinketOffer) return;
-      // dragging a targeted Spell up out of your hand goes straight into aiming (as in Battlegrounds):
-      // the arrow follows the pointer, and letting go on a unit casts it
-      const sp = this.press.zone === 'hand' ? this.me.hand[this.press.idx] : undefined;
-      if (sp && isSpell(sp) && needsTarget(sp.cardId) && pt.y < this.press.y - 8) {
-        if (!validTargets(this.me, sp.cardId).length) { this.press = null; this.doCast(this.me.hand.indexOf(sp)); return; }
-        const press = { ...this.press, aiming: true };
-        this.doCast(this.press.idx);
-        this.press = press;
-        this.drawArrow(pt);
-        return;
-      }
       if (this.press.zone === 'board' && this.me.board[this.press.idx]?.mem.locked) return;
       this.dragging = true;
       // the enlarged card would cover the army while you drag
@@ -2286,12 +2276,11 @@ export class App {
       if (pt.y > L.shopDrop) { this.lastShopPos = { x: shopX(press.idx, p.shop.length), y: L.shopY }; this.result(buy(g, p, press.idx), sfx.buy, 'bought'); }
       else if (Math.hypot(pt.x - press.x, pt.y - press.y) > 80) this.toast('Drag it down onto your army to buy it (or tap it, then Buy)');
     } else if (press.zone === 'hand' && isSpell(p.hand[press.idx])) {
-      // a Spell: dropped on a unit it can take, it lands there; dropped anywhere above your hand, it's cast (or aimed)
+      // a Spell dropped anywhere above your hand is cast; one that needs a target always goes on to the aiming step
+      // (the arrow appears and you tap the unit), even when it was dropped right on a unit
       if (pt.y < L.boardBottom) {
-        const u = p.hand[press.idx];
-        const on = needsTarget(u.cardId) ? this.boardUnitAt(pt) : undefined;
-        if (on && validTargets(p, u.cardId).includes(on)) { this.doCast(press.idx, on.uid); return; }
         this.doCast(press.idx);
+        if (this.targeting) this.drawArrow(pt);
         return;
       }
     } else if (press.zone === 'hand') {

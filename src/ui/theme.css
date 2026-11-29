@@ -663,3 +663,8 @@ html, body { background: #202125; }
 #stage.portrait .trinket-title .tk-ico { width: calc(16 * var(--u)); height: calc(16 * var(--u)); }
 #stage.portrait .modal .trinketcard { width: 400px !important; }
 #stage.portrait .modal h2.trinket-title { font-size: calc(22 * var(--u)) !important; }
+/* the (!) by the turn counter: late-game damage warning, red once it applies */
+#stage .turn-label .late-dmg { position: relative; pointer-events: auto; cursor: help; color: var(--gold-c); }
+#stage .turn-label .late-dmg.on { color: var(--hp-num); }
+#stage .turn-label .late-dmg .tip { left: auto; right: calc(-4 * var(--u)); transform: translateY(calc(-3 * var(--u))); width: 250px; white-space: normal; text-align: left; color: var(--body); }
+#stage .turn-label .late-dmg:hover .tip, #stage .turn-label .late-dmg:focus .tip { display: block; }

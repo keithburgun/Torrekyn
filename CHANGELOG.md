@@ -2,6 +2,9 @@
 
 Newest first. The version shows on the title screen.
 
+## 0.16.14 — 2026-11-29
+- Refresh deals its cards out again (a click during effects had switched it off); The Tree Man buffs per unit that didn't fit; targeted Spells always go to the aiming step after you drop them; White Gem art yellow-white; from Turn 15 base damage is 3, with a (!) by the turn counter; Locas Clare steals every card, the Spell too.
+
 ## 0.16.13 — 2026-11-29
 - No outline on the 'damage!' float; white Taunt frame; Trinket offer: scrolls beside the title, text at the top of each option; Another Chance reworded.
 
