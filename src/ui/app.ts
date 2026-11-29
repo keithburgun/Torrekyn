@@ -40,12 +40,16 @@ interface HeroTargeting { kind: 'hero'; id: string; shop?: boolean }
 let L: Layout = LANDSCAPE;
 const boardCardX = (i: number) => L.slotX(i) + (L.slotW - L.cardW) / 2;
 
+/** where the Tavern's Spells start (they come after its units), set each render: they sit a little apart */
+let shopSpellFrom = -1;
 function shopX(i: number, n: number) {
   // a full Tavern (units plus the Spell) overlaps its cards a little rather than run off the screen
   const room = L.portrait ? L.W - 12 : L.W - 560;
   const step = Math.min(L.shopStep, Math.floor((room - L.shopCardW) / Math.max(1, n - 1)));
   const total = (n - 1) * step + L.shopCardW;
-  return L.cx - total / 2 + i * step;
+  // a gap between the units and the Spells, so the Spells read as a different kind of card
+  const gap = shopSpellFrom > 0 && shopSpellFrom < n ? (L.portrait ? 14 : 8) : 0;
+  return L.cx - total / 2 + i * step + (i >= shopSpellFrom ? gap / 2 : -gap / 2);
 }
 function handX(i: number, n: number) {
   const w = L.handCardW;
@@ -565,6 +569,7 @@ export class App {
     // copies you already own (hand + army, not Golden; locked ones count too): 1 = shimmer, 2 = one buy away
     const owned = new Map<string, number>();
     for (const u of [...p.hand, ...p.board]) if (!u.golden && !isSpell(u)) owned.set(u.cardId, (owned.get(u.cardId) ?? 0) + 1);
+    shopSpellFrom = p.shop.findIndex((x) => isSpell(x));
     p.shop.forEach((u, i) => {
       const sel = this.sel?.zone === 'shop' && this.sel.idx === i ? 'selected' : '';
       const v = unitView(p, u, 'shop', i);

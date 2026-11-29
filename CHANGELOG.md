@@ -2,6 +2,9 @@
 
 Newest first. The version shows on the title screen.
 
+## 0.16.16 — 2026-11-29
+- Tavern: Spells sit a little apart from the units.
+
 ## 0.16.15 — 2026-11-29
 - Tripling: the three cards come together without spinning.
 
