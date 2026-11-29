@@ -2,6 +2,9 @@
 
 Newest first. The version shows on the title screen.
 
+## 0.16.33 — 2026-11-29
+- Targeting arrow without its dark outline. Oren Bark's D6 Potion: a die bounces out, shows the roll and pays out the Gold.
+
 ## 0.16.32 — 2026-11-29
 - New: Robolo (Alcove), Trooper, Trained Drake, Academic (Azure). Front and Center is now Winchip. Red Banner improves future Banners. Card Viewer: hover a card to see it enlarged.
 

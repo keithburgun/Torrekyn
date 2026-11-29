@@ -15,6 +15,7 @@ import { clearSave, loadSave, save } from './save';
 import { debugOn, setDebug } from './debug';
 import { checkForUpdates, versionLabel } from './update';
 import { isMuted, setMuted, sfx } from './sfx';
+import { rollDie } from './dice';
 import { statsPanelHtml, type StatsTab, cardViewerHtml, tribesAnnounceHtml, viewerCount, viewerGridHtml, type ViewerState } from './screens';
 import { playTriple } from './ceremony';
 import { placeBoardBg, placeHud } from './hud';
@@ -2073,6 +2074,23 @@ export class App {
           this.targeting = { kind: 'hero', id: h.id };
           this.aimPt = null;
           this.render();
+        } else if (h.id === 'oren_bark') {
+          // D6 Potion: the die rolls across the screen; the Gold counter catches up when it lands
+          const before = p!.gold, fx0 = p!.fx?.length ?? 0;
+          if (!useHeroPower(g!, p!, undefined, h.id)) { this.commit(); break; }
+          sfx.power(); bump('heroPowers'); noteGame('heroPower');
+          p!.fx?.splice(fx0); // (the die shows it instead of the usual hero-power effect)
+          const roll = p!.heroMem.potionWait ?? p!.gold - before;
+          this.commit();
+          const gd = this.stage.querySelector('.gold-display') as HTMLElement | null;
+          const num = gd ? [...gd.childNodes].find((x) => x.nodeType === 3) : undefined;
+          if (num) num.textContent = String(before);
+          void rollDie(this.stage, roll, L.W, L.H, () => {
+            const g2 = this.stage.querySelector('.gold-display') as HTMLElement | null;
+            const t = g2 ? [...g2.childNodes].find((x) => x.nodeType === 3) : undefined;
+            if (t) t.textContent = String(p!.gold);
+            g2?.classList.remove('count-pop'); void g2?.offsetWidth; g2?.classList.add('count-pop');
+          });
         } else { if (useHeroPower(g!, p!, undefined, h.id)) { sfx.power(); bump('heroPowers'); noteGame('heroPower'); } this.commit(); }
         break;
       }
