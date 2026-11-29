@@ -7,7 +7,7 @@
  * m = 1 for normal, 2 for golden.
  */
 import type { Body, Keyword, Player, Tribe, Unit, GameState } from './types';
-import { ALL_TRIBES, SPELLS, TRIBE_NAMES, addKw, addShopBuff, noteHave, CARDS, cloneUnit, def, effStats, handUnits, has, isSpell, isTribe, log, makeUnit, mult, pick, rand, removeKw, sample, tribeOf, CONFIG } from './core';
+import { ALL_TRIBES, SPELLS, TRIBE_NAMES, addEnch, addKw, addShopBuff, noteHave, CARDS, cloneUnit, def, effStats, handUnits, has, isSpell, isTribe, log, makeUnit, mult, pick, rand, removeKw, sample, tribeOf, CONFIG } from './core';
 import type { CUnit, Combat, Side } from './combat';
 import {
   destroyUnit, discoverOptions, gainNew, gainCard, inPlay, maxGoldFor, queueDiscover, randomCardOfTier, sellUnit, drawFromPool, runBattlecry,
@@ -702,12 +702,14 @@ export const EFFECTS: Record<string, Effect> = {
     },
   },
   tinker: {
-    // while in play: each Refresh gives a random shop unit Doomstrike, Bubble or Reborn (game.ts reroll)
+    // while in play: each Refresh gives the Tavern unit that gets every Refresh effect (game.ts reroll) Doomstrike,
+    // Bubble or Reborn, one it doesn't have yet (Golden: two)
     onRefresh: (c) => {
-      for (const u of sample(c.g, c.p.shop.filter((x) => !isSpell(x)), c.m)) {
-        const opts = (['venomous', 'divineShield', 'reborn'] as Keyword[]).filter((k) => !has(u, k));
-        const k = pick(c.g, opts);
-        if (k) addKw(u, k);
+      const u = c.target;
+      if (!u) return;
+      for (let i = 0; i < c.m; i++) {
+        const k = pick(c.g, (['venomous', 'divineShield', 'reborn'] as Keyword[]).filter((x) => !has(u, x)));
+        if (k) { addKw(u, k); addEnch(u as Unit, 'Tinker', 0, 0, [k]); }
       }
     },
   },

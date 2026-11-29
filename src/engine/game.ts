@@ -642,15 +642,16 @@ export function reroll(g: GameState, p: Player): ActionResult {
   }
   p.frozen = false;
   rollShop(g, p);
-  // Root (played this game): random Tavern units get +6/+6 each Refresh
-  for (let i = 0; i < (p.rootRefresh ?? 0); i++) {
-    const u = pick(g, p.shop.filter((x) => !isSpell(x)));
-    if (u) withFx(g, p, { name: 'Root' }, 'Refresh', () => { u.atk += 6; u.hp += 6; });
-  }
-  // "when you Refresh" (Tinker)
-  for (const b of [...p.board]) {
-    const e = EFFECTS[b.cardId]?.onRefresh;
-    if (e) withFx(g, p, { unit: b }, 'Refresh', () => e({ g, p, self: b, m: mult(b), board: p.board }));
+  // Root (played this game) and Tinker: every "when you Refresh" effect lands on the same random Tavern unit, all at
+  // once, and is already there when the new Tavern is dealt (no effects played one by one)
+  const target = pick(g, p.shop.filter((x) => !isSpell(x)));
+  if (target) {
+    const roots = p.rootRefresh ?? 0;
+    if (roots) { target.atk += 6 * roots; target.hp += 6 * roots; addEnch(target, 'Root', 6 * roots, 6 * roots); }
+    for (const b of [...p.board]) {
+      const e = EFFECTS[b.cardId]?.onRefresh;
+      if (e) e({ g, p, self: b, m: mult(b), board: p.board, target });
+    }
   }
   return OK;
 }

@@ -280,6 +280,20 @@ describe('Spells', () => {
     }
   });
 
+  it('Root: every Root (and Tinker) lands on the same Tavern unit, all at once, with no effects played one by one', async () => {
+    const { reroll } = await import('../src/engine/game');
+    const { g, p } = setup();
+    p.tier = 3; p.board = [makeUnit(g, 'tinker')]; p.hand = [];
+    p.rootRefresh = 6; // three Golden Roots played
+    p.gold = 99; p.fx = [];
+    reroll(g, p);
+    const buffed = p.shop.filter((u) => !isSpell(u) && u.atk > def(u.cardId).atk);
+    expect(buffed.length).toBe(1);
+    expect(buffed[0].atk - def(buffed[0].cardId).atk).toBe(36);
+    expect(buffed[0].kw.some((k) => ['venomous', 'divineShield', 'reborn'].includes(k) && !def(buffed[0].cardId).keywords.includes(k))).toBe(true);
+    expect(p.fx.length).toBe(0);
+  });
+
   it('Chosen Name is 5/5', () => { expect([def('chosen_name').atk, def('chosen_name').hp]).toEqual([5, 5]); });
 
   it('Igloo Tank (Tier 3 Azure 1/8 Taunt): each Azure unit appearing in the Tavern: it and the Igloo get +2 Attack', async () => {
