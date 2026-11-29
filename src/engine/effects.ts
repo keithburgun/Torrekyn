@@ -446,7 +446,7 @@ export const EFFECTS: Record<string, Effect> = {
   },
   honeysuckle_kindred: {
     deathrattle: (c) => {
-      const best = handUnits(c.p).filter((u) => isTribe(u, 'kindred')).sort((a, b) => hpOf(c.p, b) - hpOf(c.p, a)).slice(0, c.m);
+      const best = handUnits(c.p).filter((u) => isTribe(u, 'kindred') && c.c.handFree(u)).sort((a, b) => hpOf(c.p, b) - hpOf(c.p, a)).slice(0, c.m);
       let pos = c.pos;
       for (const u of best) if (c.c.spawnUnit(c.side, u, pos)) pos++;
     },
@@ -566,7 +566,7 @@ export const EFFECTS: Record<string, Effect> = {
   orange_ninja: {}, // Green Ninja: joins from your hand at Start of Combat (see combat)
   ambush: {
     deathrattle: (c) => {
-      const best = handUnits(c.p).filter((u) => isTribe(u, 'cloister')).sort((a, b) => atkOf(c.p, b) - atkOf(c.p, a)).slice(0, c.m);
+      const best = handUnits(c.p).filter((u) => isTribe(u, 'cloister') && c.c.handFree(u)).sort((a, b) => atkOf(c.p, b) - atkOf(c.p, a)).slice(0, c.m);
       let pos = c.pos;
       const spawned: CUnit[] = [];
       for (const u of best) {

@@ -668,3 +668,7 @@ html, body { background: #202125; }
 #stage .turn-label .late-dmg.on { color: var(--hp-num); }
 #stage .turn-label .late-dmg .tip { left: auto; right: calc(-4 * var(--u)); transform: translateY(calc(-3 * var(--u))); width: 250px; white-space: normal; text-align: left; color: var(--body); }
 #stage .turn-label .late-dmg:hover .tip, #stage .turn-label .late-dmg:focus .tip { display: block; }
+/* Last 3 Battles: Won in green, Lost in red */
+#stage .lh-row b.w { color: var(--good-c) !important; }
+#stage .lh-row b.l { color: var(--hp-num) !important; }
+#stage .card.hand-used { filter: grayscale(1) brightness(0.55); }

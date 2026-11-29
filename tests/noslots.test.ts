@@ -1103,6 +1103,19 @@ describe('new units (v0.12.39)', () => {
   });
 });
 
+describe('summoning from hand', () => {
+  it('a hand card is summoned into a battle once, then locked (a Honeysuckle in hand can\'t keep summoning itself)', () => {
+    const { g, p, o } = setup();
+    p.hand = [U(g, 'honeysuckle_kindred', 1, 1)];
+    const c = fight(g, p, o, [U(g, 'honeysuckle_kindred', 1, 1)], [U(g, 'skel', 1, 999, false)]);
+    c.run();
+    const summons = c.frames.filter((f) => (f.note ?? '').startsWith('Summon Honeysuckle')).length;
+    expect(summons).toBe(1);
+    expect(c.frames.length).toBeLessThan(200);
+    expect(c.frames.at(-1)!.hand![0].used).toBe(true);
+  });
+});
+
 describe('Gems (v0.13.2)', () => {
   it('Green Gem: +3 Attack and Twinstrike, twice for a Cloister unit', () => {
     for (const golden of [false]) {

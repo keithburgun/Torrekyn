@@ -171,8 +171,8 @@ export class CombatPlayer {
       seen.add(c.uid);
       const { x, y } = pos(i);
       const html = cardHtml({ cardId: c.cardId, golden: c.golden, atk: c.atk, hp: c.hp, kw: c.kw }, on
-        ? { zone: 'combat', idx: i, x, y, small: on.handSize.small, large: on.handSize.large, extraClass: 'in-hand battle-hand' }
-        : { zone: 'combat', idx: i, x, y, small: L.small, extraClass: 'combat-hand' });
+        ? { zone: 'combat', idx: i, x, y, small: on.handSize.small, large: on.handSize.large, extraClass: `in-hand battle-hand${c.used ? ' hand-used' : ''}` }
+        : { zone: 'combat', idx: i, x, y, small: L.small, extraClass: `combat-hand${c.used ? ' hand-used' : ''}` });
       const tmp = document.createElement('div');
       tmp.innerHTML = html;
       const fresh = tmp.firstElementChild as HTMLElement;
