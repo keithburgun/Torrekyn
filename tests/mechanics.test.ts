@@ -199,9 +199,9 @@ describe('heroes', () => {
     g.round = 5;
     p.gold = 10;
     expect(powerCost(g, p, heroDef('locas_clare')!)).toBe(3);
-    const n = p.shop.filter((u) => !def(u.cardId).spell).length;
+    const n = p.shop.length;
     expect(useHeroPower(g, p, undefined, 'locas_clare')).toBe(true);
-    expect(p.shop.length).toBe(1); // (the Spell stays)
+    expect(p.shop.length).toBe(0); // the Spell too
     expect(p.hand.length).toBe(n);
     g.round = 6;
     expect(powerCost(g, p, heroDef('locas_clare')!)).toBe(7);

@@ -74,8 +74,8 @@ export async function playTriple(stage: HTMLElement, L: Layout, cardId: string, 
     (el.querySelector('.whiteout') as HTMLElement).animate([{ opacity: 0 }, { opacity: 1 }], { duration: pull, easing: 'ease-in', fill: 'forwards' });
     return el.animate(
       [
-        { transform: 'translate(0px, 0px) rotate(0deg) scale(1)', filter: 'drop-shadow(0 0 0 rgba(255,255,255,0))' },
-        { transform: `translate(${cx - sx}px, ${cy - sy}px) rotate(900deg) scale(${grow})`, filter: 'drop-shadow(0 0 26px #fff)' },
+        { transform: 'translate(0px, 0px) scale(1)', filter: 'drop-shadow(0 0 0 rgba(255,255,255,0))' },
+        { transform: `translate(${cx - sx}px, ${cy - sy}px) scale(${grow})`, filter: 'drop-shadow(0 0 26px #fff)' },
       ],
       { duration: pull, easing: 'cubic-bezier(.55,0,.75,.4)', fill: 'forwards' },
     ).finished.catch(() => undefined);
@@ -116,7 +116,6 @@ export async function playTriple(stage: HTMLElement, L: Layout, cardId: string, 
   cw.className = 'whiteout';
   (card.firstElementChild as HTMLElement).appendChild(cw);
   ov.appendChild(card);
-  card.animate([{ transform: 'rotate(0deg)' }, { transform: 'rotate(360deg)' }], { duration: ms(900), easing: 'cubic-bezier(.15,.75,.3,1)' });
   cw.animate([{ opacity: 1 }, { opacity: 1, offset: 0.15 }, { opacity: 0 }], { duration: ms(1000), easing: 'ease-out', fill: 'forwards' });
 
   const banner = document.createElement('div');
