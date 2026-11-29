@@ -5,7 +5,9 @@ import { makeUnit, def, CARDS, isTribe } from '../src/engine/core';
 import { Combat } from '../src/engine/combat';
 import { gemLevel } from '../src/engine/effects';
 import { peebSync } from '../src/engine/fx';
-import { pickTrinket } from '../src/engine/heroes';
+import { pickTrinket, TRINKETS } from '../src/engine/heroes';
+// a test-only Trinket: +3/+3 to your units at Start of Combat (what Bannerlord's Standard used to do)
+if (!TRINKETS.some((t) => t.id === 'test_soc33')) TRINKETS.push({ id: 'test_soc33', name: 'Test +3/+3', cost: 0, greater: true, text: '', soc: (_c, s) => { for (const u of s.units) { u.atk += 3; u.hp += 3; } } });
 import type { GameState, Player, Unit } from '../src/engine/types';
 
 function setup(seed = 11) {
@@ -72,7 +74,7 @@ describe('cards rewritten without slots', () => {
   it('Remember: damage taken is not "lost" stats, and Health buffs are kept', () => {
     const { g, p, o } = setup();
     const az = U(g, 'longbow', 1, 30); az.kw = [];
-    p.trinkets = ['bannerlords_standard']; // +3/+3 at Start of Combat
+    p.trinkets = ['test_soc33']; // +3/+3 at Start of Combat
     p.board = [U(g, 'remember', 1, 30), az];
     fight(g, p, o, p.board, [U(g, 'skel', 5, 5)]).run();
     expect([az.atk, az.hp]).toEqual([4, 33]);
@@ -221,9 +223,9 @@ describe('cards rewritten without slots', () => {
 });
 
 describe('trinkets rewritten without slots', () => {
-  it('Phoenix Feather: Reborn (left-most unit); Bannerlord: +3/+3 at Start of Combat', () => {
+  it('Phoenix Feather: Reborn (left-most unit); a +3/+3 Start of Combat Trinket', () => {
     const { g, p, o } = setup();
-    p.trinkets = ['phoenix_feather', 'bannerlords_standard'];
+    p.trinkets = ['phoenix_feather', 'test_soc33'];
     const c = fight(g, p, o, [U(g, 'doctor', 1, 50), U(g, 'doctor', 1, 50)], [U(g, 'skel', 1, 999)]);
     c.run();
     const f = c.frames[afterSoc(c)];
@@ -538,7 +540,7 @@ describe('v0.12.3 Kindred', () => {
       play(g, p, 0, 3);
       expect(pb.hp).toBe(hp0);
       // in battle: Bannerlord's Standard gives everyone +3/+3 at Start of Combat
-      p.trinkets = ['bannerlords_standard'];
+      p.trinkets = ['test_soc33'];
       const a = U(g, 'doctor', 1, 50), b = U(g, 'doctor', 1, 50), bub = U(g, 'peebnup_bubber', 1, 8, golden);
       const c = fight(g, p, o, [a, b, bub], [U(g, 'skel', 0, 99)]);
       c.run();
@@ -625,7 +627,7 @@ describe('v0.12.3 Kindred', () => {
     p.hand = [U(g, 'tourmaline')]; play(g, p, 0, 3, A.uid);
     expect([A.hp, B.hp]).toEqual([13, 12]);
     // in battle: Bannerlord's +3/+3 to all 3 units; each Turtlepult gets +2 for each of the 3 on top of its own 3
-    p.trinkets = ['bannerlords_standard'];
+    p.trinkets = ['test_soc33'];
     const c = fight(g, p, o, [U(g, 'doctor', 1, 50), U(g, 'peebnup_bubber', 1, 8), U(g, 'peebnup_bubber', 1, 8)], [U(g, 'skel', 0, 99)]);
     c.run();
     const f = afterSoc(c);
@@ -885,9 +887,12 @@ describe('new trinkets (v0.12.12)', () => {
     p.trinketOffer = ['double_thing']; pickTrinket(g, p, 'double_thing');
     p.trinketOffer = ['bannerlords_standard']; pickTrinket(g, p, 'bannerlords_standard');
     expect(p.trinkets).toEqual(['bannerlords_standard', 'bannerlords_standard']);
-    const c = fight(g, p, o, [U(g, 'skel', 1, 1)], [U(g, 'skel', 0, 99)]);
-    c.run();
-    expect(c.frames[afterSoc(c)].sides[0][0].atk).toBe(7); // +3/+3 twice
+    // Bannerguy's Story: End of Turn +3/+3, twice
+    const s = U(g, 'skel', 1, 1);
+    p.board = [s];
+    endTurnEffects(g, p);
+    expect([s.atk, s.hp]).toEqual([7, 7]);
+    void o;
   });
 
   it('Incense: left-most and right-most Neverending units get Reborn at Start of Combat', () => {

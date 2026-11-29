@@ -1178,7 +1178,8 @@ export class App {
     }
     return `<div class="modal"><button class="btn modal-hide" data-act="modal-hide" title="Look at your army, then come back">Look at army ▼</button><h2>${esc(d.reason)}</h2><div class="choices">${d.options.map((id, i) => {
       // with the stats it will have once it's yours (War Mech's Deathrattles and so on), not its base stats
-      return `<div class="choice" data-act="discover" data-idx="${i}">${bigCardHtml(offeredUnit(id, !!d.golden, this.me), '', this.me)}</div>`;
+      const u = d.units?.[i] ?? offeredUnit(id, !!d.golden, this.me);
+      return `<div class="choice" data-act="discover" data-idx="${i}">${bigCardHtml(u, '', this.me)}</div>`;
     }).join('')}</div></div>`;
   }
 

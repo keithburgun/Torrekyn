@@ -2,6 +2,9 @@
 
 Newest first. The version shows on the title screen.
 
+## 0.16.35 — 2026-11-29
+- Knocking out an opponent lets you Discover a unit from their army (as it was). Corrivath Harp is now Cori Harp. Bannerlord's Standard is now Bannerguy's Story: End of Turn: your units +3/+3.
+
 ## 0.16.34 — 2026-11-29
 - D6 Potion die: twice as big, rounded, no outline, a slower top-down toss from the bottom-right that bounces to rest in the middle.
 

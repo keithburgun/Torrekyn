@@ -64,6 +64,8 @@ export interface Discover {
   reason: string;
   /** a Hero Power choice: the power the chosen one replaces */
   replace?: string;
+  /** a choice of actual units (from a defeated opponent's army), stats and enchantments kept: options[i] is units[i].cardId */
+  units?: Unit[];
 }
 
 /**
@@ -132,7 +134,7 @@ export interface Player {
   haveSrc?: Record<string, Record<string, [number, number]>>;
   /** Spells cast this game */
   spellsCast?: number;
-  /** the last Gem this player played from hand (Corrivath Harp) */
+  /** the last Gem this player played from hand (Cori Harp) */
   lastGem?: string;
   redGemBonus: number;
   battlecriesThisTurn: number;

@@ -346,10 +346,28 @@ function takeDiscover(g: GameState, p: Player, d: Discover, idx: number) {
     log(p, `Learned ${heroDef(id)?.power}.`);
     return;
   }
+  const offered = d.units?.[Math.max(0, Math.min(idx, d.options.length - 1))];
+  if (offered) {
+    // a unit from a defeated opponent's army: as it was (stats, keywords, enchantments)
+    const u = cloneUnit(offered);
+    u.uid = g.nextUid++;
+    delete u.mem.pv; delete u.mem.pa; delete u.mem.actRound; delete u.mem.locked;
+    gainCard(g, p, u);
+    return;
+  }
   if (g.pool[id] > 0) g.pool[id]--;
   const u = makeUnit(g, id, !!d.golden);
   if (d.unlockTier) u.mem.unlockTier = d.unlockTier;
   gainCard(g, p, u);
+}
+
+/** you knocked `loser` out: Discover one of (up to) 3 units from their army, kept as it was (stats, enchantments) */
+export function discoverFromDefeated(g: GameState, killer: Player, loser: Player) {
+  if (!loser.board.length) return;
+  const units = sample(g, loser.board, 3);
+  const d: Discover = { options: units.map((u) => u.cardId), units, reason: `You defeated ${loser.name}! Discover a unit from their army` };
+  if (killer.human && !g.simulateAll) killer.discovers.push(d);
+  else takeDiscover(g, killer, d, aiChooseDiscover(g, killer, d));
 }
 
 /** a card in hand that can't be played until your Tavern reaches its tier (Mazrael) */
@@ -510,7 +528,7 @@ export function castSpell(g: GameState, p: Player, handIdx: number, targetUid?: 
   }
   p.hand.splice(handIdx, 1);
   if (GEMS.includes(u.cardId)) {
-    p.lastGem = u.cardId; // (Corrivath Harp)
+    p.lastGem = u.cardId; // (Cori Harp)
     // Gem Wizard (Kindred): +5/+5 whenever you play a Gem (Golden +10/+10)
     for (const b of [...p.board]) if (b.cardId === 'gem_wizard_kindred') withFx(g, p, { unit: b }, 'Ability', () => { b.atk += 5 * mult(b); b.hp += 5 * mult(b); });
   }
@@ -808,6 +826,11 @@ export function endTurn(g: GameState): CombatResult[] {
   const dying = alivePlayers(g).filter((p) => p.health <= 0).sort((a, b) => a.health - b.health);
   let place = aliveBefore;
   for (const p of dying) {
+    // whoever knocked them out Discovers a unit from their army, as it was (stats and enchantments kept)
+    const r = results.find((x) => x.winner !== -1 && (x.winner === 0 ? x.b : x.a) === p.id);
+    const winnerId = r ? (r.winner === 0 ? r.a : r.b) : -1;
+    const killer = winnerId >= 0 ? g.players[winnerId] : undefined;
+    if (killer && killer.alive && killer.health > 0) discoverFromDefeated(g, killer, p);
     p.alive = false;
     p.placement = place--;
     p.ghost = { board: p.board.map(cloneUnit), tier: p.tier };

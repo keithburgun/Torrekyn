@@ -325,6 +325,21 @@ describe('Spells', () => {
     for (const id of GEMS) expect(gemLevel(p, id)).toBe(1);
   });
 
+  it('defeating an opponent: Discover a unit from their army, kept as it was', async () => {
+    const { discoverFromDefeated, chooseDiscover } = await import('../src/engine/game');
+    const { g, p } = setup();
+    const them = g.players[1];
+    const k = makeUnit(g, 'knight'); k.atk = 20; k.hp = 30; k.ench = [{ s: 'Test', a: 15, h: 25 }];
+    them.board = [k]; p.hand = []; p.discovers = [];
+    discoverFromDefeated(g, p, them);
+    expect(p.discovers[0].options).toEqual(['knight']);
+    chooseDiscover(g, p, 0);
+    const got = p.hand.find((u) => u.cardId === 'knight')!;
+    expect([got.atk, got.hp]).toEqual([20, 30]);
+    expect(got.ench?.[0].s).toBe('Test');
+    expect(got.uid).not.toBe(k.uid);
+  });
+
   it('Chosen Name is 5/5', () => { expect([def('chosen_name').atk, def('chosen_name').hp]).toEqual([5, 5]); });
 
   it('Igloo Tank (Tier 3 Azure 1/8 Taunt): each Azure unit appearing in the Tavern: it and the Igloo get +2 Attack', async () => {

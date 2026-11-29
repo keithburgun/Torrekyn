@@ -716,7 +716,7 @@ export function aiChooseDiscover(g: GameState, p: Player, d: Discover): number {
     let s: number;
     if (on(p, 'discover')) {
       // judge it like a shop unit, including triples
-      const u = { uid: -1, cardId: id, golden: !!d.golden, atk: dd.atk * (d.golden ? 2 : 1), hp: dd.hp * (d.golden ? 2 : 1), kw: [...dd.keywords], mem: {} };
+      const u = d.units?.[i] ?? { uid: -1, cardId: id, golden: !!d.golden, atk: dd.atk * (d.golden ? 2 : 1), hp: dd.hp * (d.golden ? 2 : 1), kw: [...dd.keywords], mem: {} };
       s = shopScore(g, p, u);
     } else s = dd.tier * 10 + dd.atk * 0.3 + dd.hp * 0.3 + (p.favoriteTribe === dd.tribe ? 15 : 0);
     if (s > bs) { bs = s; best = i; }
