@@ -56,6 +56,7 @@ const ABILITIES: [string, (c: CardDef) => boolean][] = [
   ['Arrive', (c) => !!EFFECTS[c.id]?.battlecry],
   ['Deathrattle', (c) => !!EFFECTS[c.id]?.deathrattle],
   ['Rally', (c) => !!EFFECTS[c.id]?.rally],
+  ['Activate', (c) => !!EFFECTS[c.id]?.activate],
   ['Avenge', (c) => !!EFFECTS[c.id]?.avenge],
   ['Start of Combat', (c) => !!EFFECTS[c.id]?.soc],
   ['End of Turn', (c) => !!EFFECTS[c.id]?.endTurn],

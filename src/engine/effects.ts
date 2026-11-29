@@ -7,10 +7,10 @@
  * m = 1 for normal, 2 for golden.
  */
 import type { Body, Keyword, Player, Tribe, Unit, GameState } from './types';
-import { ALL_TRIBES, SPELLS, TRIBE_NAMES, addKw, addShopBuff, noteHave, CARDS, def, effStats, handUnits, has, isSpell, isTribe, log, makeUnit, pick, rand, removeKw, sample, tribeOf, CONFIG } from './core';
+import { ALL_TRIBES, SPELLS, TRIBE_NAMES, addKw, addShopBuff, noteHave, CARDS, cloneUnit, def, effStats, handUnits, has, isSpell, isTribe, log, makeUnit, mult, pick, rand, removeKw, sample, tribeOf, CONFIG } from './core';
 import type { CUnit, Combat, Side } from './combat';
 import {
-  destroyUnit, discoverOptions, gainNew, inPlay, maxGoldFor, queueDiscover, randomCardOfTier, sellUnit, drawFromPool,
+  destroyUnit, discoverOptions, gainNew, gainCard, inPlay, maxGoldFor, queueDiscover, randomCardOfTier, sellUnit, drawFromPool, runBattlecry,
 } from './game';
 
 export interface Ctx {
@@ -69,7 +69,16 @@ export interface Effect {
   onKill?(c: CCtx, dead: CUnit): void;
   /** another friendly unit was summoned during battle */
   onSummonFriendly?(c: CCtx, u: CUnit): void;
+  /**
+   * Activate (cost): once per turn, in the Tavern, click the unit and pay `cost` Gold to do this. `target`: which of
+   * your units it's aimed at ('other': any other unit; 'neverending': another Neverending unit; 'rally' / 'arrive':
+   * another unit with a Rally / an Arrive). game.ts activate() runs it.
+   */
+  activate?: { cost: number; target?: ActTarget; run(c: Ctx): void };
+  /** what this unit's Rally does when it's triggered in the Tavern (Slinger): no attack, so no target */
+  rallyShop?(c: Ctx): void;
 }
+export type ActTarget = 'other' | 'neverending' | 'rally' | 'arrive';
 
 // ---------------- helpers ----------------
 /** the Gems: improvable, and what "a random Gem" picks from (Omni-Gem isn't one of them) */
@@ -184,6 +193,71 @@ const randomTribeUpTo = (c: { g: GameState; p: Player }, tribe: string) =>
 
 // ---------------- the cards ----------------
 export const EFFECTS: Record<string, Effect> = {
+
+  spelltank: {
+    // Rally: 2 random Tier 1 Spells to your hand (Golden: 4)
+    rally: (c) => { for (let i = 0; i < 2 * c.m; i++) gain(c, pick(c.g, SPELLS.filter((d) => d.tier === 1).map((d) => d.id))); },
+    rallyShop: (c) => { for (let i = 0; i < 2 * c.m; i++) gain(c, pick(c.g, SPELLS.filter((d) => d.tier === 1).map((d) => d.id))); },
+  },
+
+  // ---------------- Activate units: once per turn, pay Gold and click them ----------------
+  wishing_well: {
+    activate: { cost: 1, target: 'other', run: (c) => buff(c.target, 3 * c.m, 3 * c.m) },
+  },
+  mausoleum: {
+    // destroy another Neverending unit; a copy of it (its stats and keywords too) goes to your hand (Golden: 2 copies)
+    activate: {
+      cost: 2, target: 'neverending',
+      run: (c) => {
+        const t = c.target as Unit | undefined;
+        if (!t) return;
+        destroyUnit(c.g, c.p, t);
+        for (let i = 0; i < c.m; i++) {
+          const copy = cloneUnit(t);
+          copy.uid = c.g.nextUid++;
+          copy.mem = { ...t.mem };
+          delete copy.mem.pv; delete copy.mem.pa; delete copy.mem.actRound;
+          gainCard(c.g, c.p, copy);
+        }
+      },
+    },
+  },
+  slinger: {
+    // the chosen unit's Rally happens now, in the Tavern, without an attack (one that needs a target does nothing)
+    activate: {
+      cost: 2, target: 'rally',
+      run: (c) => {
+        const t = c.target as Unit | undefined;
+        if (!t) return;
+        for (let i = 0; i < c.m; i++) EFFECTS[t.cardId]?.rallyShop?.({ g: c.g, p: c.p, self: t, m: mult(t), board: c.p.board });
+      },
+    },
+  },
+  bunnker: {
+    activate: { cost: 1, run: (c) => { for (let i = 0; i < c.m; i++) gain(c, pick(c.g, SPELLS.filter((d) => d.tier === 2).map((d) => d.id))); } },
+  },
+  keeper: {
+    // the chosen unit's Arrive happens again (a targeted one picks its own target at random)
+    activate: {
+      cost: 1, target: 'arrive',
+      run: (c) => { const t = c.target as Unit | undefined; if (t) for (let i = 0; i < c.m; i++) runBattlecry(c.g, c.p, t); },
+    },
+  },
+  conjurer: {
+    // the unit in the Tavern with the most Attack goes to your hand, free (Golden: the top 2)
+    activate: {
+      cost: 2,
+      run: (c) => {
+        for (let i = 0; i < c.m; i++) {
+          const units = c.p.shop.filter((u) => !isSpell(u));
+          if (!units.length) return;
+          const best = units.reduce((a, b) => (b.atk > a.atk ? b : a));
+          c.p.shop.splice(c.p.shop.indexOf(best), 1);
+          gainCard(c.g, c.p, best);
+        }
+      },
+    },
+  },
   // ===== Neverending Party =====
   skeleton: {
     deathrattle: (c) => c.c.spawnMany(c.side, 'skel', false, c.m === 2 ? 4 : 2, c.pos),
@@ -317,6 +391,7 @@ export const EFFECTS: Record<string, Effect> = {
     },
   },
   knight: {
+    rallyShop: (c) => { for (const u of c.board) if (isTribe(u, 'azure')) u.atk += 4 * c.m; },
     rally: (c) => { for (const u of c.side.units) if (isTribe(u, 'azure')) u.atk += 4 * c.m; },
   },
   longbow: {
@@ -358,6 +433,14 @@ export const EFFECTS: Record<string, Effect> = {
   },
   // ===== Kindred Society =====
   doctor: {
+    rallyShop: (c) => {
+      const ids = CARDS.filter((d) => !d.token && !d.spell && d.tier === 1 && inPlay(c.g, d.id)).map((d) => d.id);
+      for (let i = 0; i < c.m; i++) {
+        const id = pick(c.g, ids);
+        if (!id || c.p.board.length >= CONFIG.boardSize) return;
+        c.p.board.splice(c.p.board.indexOf(c.self as Unit) + 1 + i, 0, makeUnit(c.g, id));
+      }
+    },
     // Fighter: Rally summons random Tier 1 units
     rally: (c) => {
       const ids = CARDS.filter((d) => !d.token && !d.spell && d.tier === 1 && inPlay(c.g, d.id)).map((d) => d.id);
@@ -491,6 +574,7 @@ export const EFFECTS: Record<string, Effect> = {
     soc: (c) => { const u = pick(c.g, c.side.units.filter((x) => x !== c.self && x.hp > 0 && isTribe(x, 'brambor'))); if (u) u.atk += c.self.atk * c.m; },
   },
   cursed_vines: {
+    rallyShop: (c) => { for (const u of sample(c.g, c.board.filter((x) => x !== c.self), c.m)) buff(u, 4, 4); },
     // +4/+4 to another friendly unit (Golden: two others), for this battle
     rally: (c) => { for (const u of sample(c.g, c.side.units.filter((x) => x.hp > 0 && x !== c.self), c.m)) buff(u, 4, 4); },
   },
@@ -512,7 +596,7 @@ export const EFFECTS: Record<string, Effect> = {
   },
   andromeda_robin: {
     // Arrive: Discover a Spell, any up to your Tier (Golden: 2)
-    battlecry: (c) => discoverFrom(c, SPELLS.filter((d) => d.tier <= c.p.tier).map((d) => d.id), 'Andromeda Robin: Discover a Spell', c.m),
+    battlecry: (c) => discoverFrom(c, SPELLS.filter((d) => d.tier <= c.p.tier).map((d) => d.id), 'Enchantress: Discover a Spell', c.m),
   },
   // ===== Cloister =====
   green_gem: {
@@ -557,6 +641,7 @@ export const EFFECTS: Record<string, Effect> = {
     avengeFn: (c) => buff(pick(c.g, handUnits(c.p)), 6 * c.m, 6 * c.m),
   },
   red_sea_snake: {
+    rallyShop: (c) => { for (const u of sample(c.g, c.board.filter((u) => u !== c.self && isTribe(u, 'cloister') && !has(u, 'venomous')), c.m)) addKw(u, 'venomous'); },
     rally: (c) => {
       const cands = c.side.units.filter((u) => u !== c.self && isTribe(u, 'cloister') && !has(u, 'venomous'));
       for (const u of sample(c.g, cands, c.m)) addKw(u, 'venomous');
@@ -600,6 +685,10 @@ export const EFFECTS: Record<string, Effect> = {
 
   // ===== Alcove Prefex =====
   left_twinbot: {
+    rallyShop: (c) => {
+      c.p.twinBonus = (c.p.twinBonus ?? 0) + c.m;
+      noteHave(c.p, 'twin', 'Left Twinbot', c.m, 0);
+    },
     // all your Twinbots get +1 Attack for the rest of the game (ownerBonus), including the ones in this battle
     rally: (c) => {
       if (c.side.persistent) { c.p.twinBonus = (c.p.twinBonus ?? 0) + c.m; noteHave(c.p, 'twin', 'Left Twinbot', c.m, 0); }
@@ -758,6 +847,7 @@ export const EFFECTS: Record<string, Effect> = {
     },
   },
   miner: {
+    rallyShop: (c) => { for (let i = 0; i < c.m; i++) { gain(c, 'red_gem'); playGemOn(c, 'red_gem', c.self); } },
     // Bulldozer: gain a Red Gem and play one (on its own army)
     rally: (c) => { for (let i = 0; i < c.m; i++) { gain(c, 'red_gem'); playGemOn(cctx(c), 'red_gem', c.self); } },
   },
@@ -889,6 +979,7 @@ export const EFFECTS: Record<string, Effect> = {
   },
   tree_man: {}, // its ability lives in Combat.noRoom (a summon that doesn't fit)
   ballooneer: {
+    rallyShop: (c) => buff(pick(c.g, c.board.filter((u) => u !== c.self && isTribe(u, 'azure'))), c.m, c.m), // (not the Rally itself: that's for a battle)
     rally: (c) => balloonRally(c, c.m),
   },
   deathberry_bush: {}, // see Combat.spawn: summons happen 2x (Golden 3x)
@@ -1009,6 +1100,9 @@ export const EFFECTS: Record<string, Effect> = {
     },
   },
   archnode: {
+    rallyShop: (c) => {
+      for (const t of ALL_TRIBES) { const u = pick(c.g, c.board.filter((x) => tribeOf(x) === t)); buff(u, 3 * c.m, 3 * c.m); }
+    },
     // Rally: one random unit of each tribe in your army (not Neutral: it isn't a tribe) gets +3/+3 (Golden +6/+6) for good
     rally: (c) => {
       const byTribe = new Map<string, CUnit[]>();
@@ -1029,6 +1123,7 @@ export const EFFECTS: Record<string, Effect> = {
     onAttackKill: (c, _dead, atk, maxHp) => buff(pick(c.g, handUnits(c.p)), atk * c.m, maxHp * c.m),
   },
   potato_lord: {
+    rallyShop: (c) => { for (let i = 0; i < c.m; i++) gain(c, randomTier(c, 5)); },
     rally: (c) => { for (let i = 0; i < c.m; i++) gain(c, randomTier(c, 5)); },
   },
   blue_dragon: {

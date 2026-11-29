@@ -8,8 +8,8 @@
  */
 import { ALL_TRIBES, CONFIG, def, effStats, handUnits, isSpell, isTribe, rand, shuffle, tribeOf } from './core';
 import { Combat } from './combat';
-import { EFFECTS, gemLevel, scoutTier } from './effects';
-import { buy, play, reroll, sell, upgrade, chooseDiscover, validTargets, move, toggleFreeze, handLocked, maxGoldFor, startTurn, endTurnEffects } from './game';
+import { EFFECTS, gemLevel, hasBattlecry, scoutTier } from './effects';
+import { buy, play, reroll, sell, upgrade, chooseDiscover, validTargets, move, toggleFreeze, handLocked, maxGoldFor, startTurn, endTurnEffects, activate, activateBlocked, activateTargets, activation } from './game';
 import { getFxPhase, setFxPhase } from './fx';
 import { buyCost, canUseHeroPower, pickTrinket, powerCost, powersOf, trinketDef, useHeroPower } from './heroes';
 import type { BotProfile, Discover, GameState, Player, Unit, Tribe } from './types';
@@ -634,6 +634,7 @@ export function aiTakeTurn(g: GameState, p: Player) {
     break;
   }
   useHeroPowers(g, p);
+  useActivations(g, p);
   // leftover gold that can't buy anything: look for a triple piece or a strong unit to freeze for next turn
   if (on(p, 'spend') && !blunder) {
     const worthFreezing = () => p.shop.some((u) => {
@@ -653,6 +654,28 @@ export function aiTakeTurn(g: GameState, p: Player) {
     const copies = [...p.board, ...p.hand].filter((x) => x.cardId === u.cardId && !x.golden).length;
     return copies >= 2 || (copies === 1 && def(u.cardId).tier >= 3) || (on(p, 'plans') && missingPieces(p).includes(u.cardId));
   })) toggleFreeze(p);
+}
+
+/** Activate units: use each one the bot can afford, on the unit it helps most (or not at all when it wouldn't help) */
+function useActivations(g: GameState, p: Player) {
+  for (const u of [...p.board]) {
+    const a = activation(u.cardId);
+    if (!a || activateBlocked(g, p, u)) continue;
+    const room = p.hand.length < CONFIG.handSize;
+    const best = (us: Unit[]) => [...us].sort((x, y) => unitScore(p, y, 'board') - unitScore(p, x, 'board'))[0];
+    const ts = activateTargets(p, u);
+    let target: Unit | undefined;
+    if (u.cardId === 'wishing_well') target = best(ts);
+    else if (u.cardId === 'keeper') target = best(ts);
+    else if (u.cardId === 'slinger') target = best(ts.filter((t) => EFFECTS[t.cardId]?.rallyShop));
+    else if (u.cardId === 'mausoleum') target = room ? best(ts.filter((t) => hasBattlecry(t.cardId))) : undefined;
+    else if (!room) continue; // Bunnker, Conjurer: the card goes to your hand
+    else if (u.cardId === 'bunnker' && p.hand.filter((x) => isSpell(x)).length >= 2) continue; // Spells it isn't casting pile up
+    if (a.target && !target) continue;
+    const i = p.board.indexOf(u);
+    if (i >= 0) activate(g, p, i, target?.uid);
+    while (p.discovers.length) chooseDiscover(g, p, aiChooseDiscover(g, p, p.discovers[0]));
+  }
 }
 
 function useHeroPowers(g: GameState, p: Player) {

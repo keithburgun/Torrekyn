@@ -54,6 +54,7 @@ export const KEYWORD_HELP: Record<string, string> = {
   Arrive: 'Happens when you play it from your hand.',
   Deathrattle: 'Happens when it dies.',
   Rally: 'Happens whenever this attacks.',
+  Activate: 'Once per turn in the Tavern, click this unit and pay the Gold shown to do it.',
   Avenge: 'Happens after the given number of friendly units die.',
   'Start of Combat': 'Happens before the first attack.',
   Discover: 'Choose one of three cards.',
@@ -120,6 +121,7 @@ export function abilityTags(cardId: string): string[] {
   if (e.battlecry) tags.push('Arrive');
   if (e.deathrattle) tags.push('Deathrattle');
   if (e.rally) tags.push('Rally');
+  if (e.activate) tags.push('Activate');
   if (e.avenge) tags.push('Avenge');
   if (e.soc) tags.push('Start');
   if (e.endTurn) tags.push('End');

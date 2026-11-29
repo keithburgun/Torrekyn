@@ -572,6 +572,57 @@ export function onBattlecryTriggered(g: GameState, p: Player) {
   }
 }
 
+// ---------------- Activate ----------------
+
+/** an Activate unit's ability (cost, target), or undefined */
+export function activation(cardId: string) {
+  return EFFECTS[cardId]?.activate;
+}
+
+/** your units an Activate can be aimed at (never the unit itself) */
+export function activateTargets(p: Player, u: Unit): Unit[] {
+  const t = EFFECTS[u.cardId]?.activate?.target;
+  if (!t) return [];
+  return p.board.filter((b) => b !== u && (t === 'other'
+    || (t === 'neverending' && isTribe(b, 'neverending'))
+    || (t === 'rally' && !!EFFECTS[b.cardId]?.rally)
+    || (t === 'arrive' && hasBattlecry(b.cardId))));
+}
+
+/** why this unit can't Activate right now (null: it can) */
+export function activateBlocked(g: GameState, p: Player, u: Unit): string | null {
+  const a = activation(u.cardId);
+  if (!a || !p.board.includes(u)) return 'Nothing to activate';
+  if (u.mem.actRound === g.round) return 'Already activated this turn';
+  if (p.gold < a.cost) return `Needs ${a.cost} Gold`;
+  if (a.target && !activateTargets(p, u).length) return a.target === 'neverending' ? 'No other Neverending unit' : a.target === 'rally' ? 'No other unit with a Rally' : a.target === 'arrive' ? 'No other unit with an Arrive' : 'No other unit';
+  if (u.cardId === 'conjurer' && !p.shop.some((x) => !isSpell(x))) return 'No unit in the Tavern';
+  return null;
+}
+
+/** Activate a unit in your army: pay its cost, once per turn (on `targetUid`, or a random valid unit) */
+export function activate(g: GameState, p: Player, boardIdx: number, targetUid?: number): ActionResult {
+  if (busy(p)) return fail('Choose a card first');
+  const u = p.board[boardIdx];
+  if (!u) return fail('Nothing there');
+  const why = activateBlocked(g, p, u);
+  if (why) return fail(why);
+  const a = activation(u.cardId)!;
+  let target: Unit | undefined;
+  if (a.target) {
+    const ok = activateTargets(p, u);
+    target = targetUid !== undefined ? ok.find((b) => b.uid === targetUid) : pick(g, ok);
+    if (!target) return fail("That unit can't take it");
+  }
+  p.gold -= a.cost;
+  u.mem.actRound = g.round;
+  withFx(g, p, { unit: u }, 'Activate', () => a.run({ g, p, self: u, m: mult(u), board: p.board, target }));
+  log(p, `Activated ${def(u.cardId).name}.`);
+  checkTriples(g, p);
+  drainOverflow(g, p);
+  return OK;
+}
+
 export function move(p: Player, from: number, to: number): ActionResult {
   const u = p.board[from];
   if (!u) return fail('Nothing there');

@@ -174,8 +174,9 @@ describe('Spells', () => {
       cast = players.reduce((s, pl) => s + (pl.spellsCast ?? 0), 0);
     }
     expect(cast).toBeGreaterThan(5);
-    // (Gems that arrive at End of Turn or after the battle, e.g. Corrivath Harp's, wait in hand for the next turn)
-    for (const pl of players) expect(pl.hand.filter((u) => isSpell(u)).length).toBeLessThanOrEqual(6);
+    // (Gems that arrive at End of Turn or after the battle, e.g. Corrivath Harp's, wait in hand for the next turn;
+    // a Gem-heavy bot can end with 7 on this seed since the Activate units joined the pool)
+    for (const pl of players) expect(pl.hand.filter((u) => isSpell(u)).length).toBeLessThanOrEqual(7);
   });
 
   it('Corn Snail (Tier 1 Kindred 2/2): after 3 Spells played while it is in your army, +6/+6, only once; Librarian is a Tier 3 2/4', () => {

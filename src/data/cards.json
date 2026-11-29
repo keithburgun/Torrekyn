@@ -730,7 +730,7 @@
   },
   {
    "id": "andromeda_robin",
-   "name": "Andromeda Robin",
+   "name": "Enchantress",
    "tribe": "brambor",
    "tier": 5,
    "atk": 30,
@@ -1735,6 +1735,17 @@
    "keywords": []
   },
   {
+   "id": "wishing_well",
+   "name": "Wishing Well",
+   "tribe": "azure",
+   "tier": 1,
+   "atk": 1,
+   "hp": 1,
+   "text": "Activate (1): Give another unit +3/+3.",
+   "goldenText": "Activate (1): Give another unit +6/+6.",
+   "keywords": []
+  },
+  {
    "id": "avenger",
    "name": "Demon Bear",
    "tribe": "brambor",
@@ -1790,6 +1801,39 @@
    "keywords": []
   },
   {
+   "id": "conjurer",
+   "name": "Conjurer",
+   "tribe": "neutral",
+   "tier": 2,
+   "atk": 3,
+   "hp": 4,
+   "text": "Activate (2): Steal the highest-Attack unit in the Tavern.",
+   "goldenText": "Activate (2): Steal the 2 highest-Attack units in the Tavern.",
+   "keywords": []
+  },
+  {
+   "id": "mausoleum",
+   "name": "Mausoleum",
+   "tribe": "neverending",
+   "tier": 2,
+   "atk": 1,
+   "hp": 4,
+   "text": "Activate (2): Destroy another Neverending unit to get a copy of it.",
+   "goldenText": "Activate (2): Destroy another Neverending unit to get 2 copies of it.",
+   "keywords": []
+  },
+  {
+   "id": "bunnker",
+   "name": "Bunnker",
+   "tribe": "kindred",
+   "tier": 2,
+   "atk": 3,
+   "hp": 3,
+   "text": "Activate (1): Get a random Tier 2 Spell.",
+   "goldenText": "Activate (1): Get 2 random Tier 2 Spells.",
+   "keywords": []
+  },
+  {
    "id": "igloo_tank",
    "name": "Igloo Tank",
    "tribe": "azure",
@@ -1801,6 +1845,17 @@
    "keywords": [
     "taunt"
    ]
+  },
+  {
+   "id": "slinger",
+   "name": "Slinger",
+   "tribe": "neutral",
+   "tier": 3,
+   "atk": 4,
+   "hp": 1,
+   "text": "Activate (2): Trigger a friendly unit's Rally.",
+   "goldenText": "Activate (2): Trigger a friendly unit's Rally twice.",
+   "keywords": []
   },
   {
    "id": "tree_man",
@@ -1822,6 +1877,28 @@
    "hp": 8,
    "text": "Whenever you summon units in battle, summon twice as many.",
    "goldenText": "Whenever you summon units in battle, summon three times as many.",
+   "keywords": []
+  },
+  {
+   "id": "keeper",
+   "name": "Keeper",
+   "tribe": "neutral",
+   "tier": 4,
+   "atk": 5,
+   "hp": 5,
+   "text": "Activate (1): Trigger a friendly unit's Arrive.",
+   "goldenText": "Activate (1): Trigger a friendly unit's Arrive twice.",
+   "keywords": []
+  },
+  {
+   "id": "spelltank",
+   "name": "Spelltank",
+   "tribe": "alcove",
+   "tier": 4,
+   "atk": 3,
+   "hp": 5,
+   "text": "Rally: Gain 2 random Tier 1 Spells.",
+   "goldenText": "Rally: Gain 4 random Tier 1 Spells.",
    "keywords": []
   },
   {

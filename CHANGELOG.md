@@ -2,6 +2,9 @@
 
 Newest first. The version shows on the title screen.
 
+## 0.16.19 — 2026-11-29
+- New keyword Activate (once per turn, pay Gold, click). New units: Wishing Well, Conjurer, Mausoleum, Bunnker, Slinger, Keeper, Spelltank. Andromeda Robin (the unit) is now Enchantress.
+
 ## 0.16.18 — 2026-11-29
 - Replays: start paused; show the turn; previous/next turn buttons and Exit; the other players' panel stays on the left; your hand shows.
 

@@ -5,7 +5,7 @@ import { friendly, supabase } from '../save/providers/supabase';
 import { reloadAchievements } from './achievements';
 import { reloadArtStyle } from './view';
 import {
-  LATE_DAMAGE_BONUS, LATE_DAMAGE_TURN, buy, chooseDiscover, endTurn, maxGoldFor, move, needsTarget, newGame, play, reroll, selectHero, sell, sellValue, toggleFreeze, upgrade, validTargets, handLocked,
+  LATE_DAMAGE_BONUS, LATE_DAMAGE_TURN, activate, activateBlocked, activateTargets, activation, buy, chooseDiscover, endTurn, maxGoldFor, move, needsTarget, newGame, play, reroll, selectHero, sell, sellValue, toggleFreeze, upgrade, validTargets, handLocked,
 } from '../engine/game';
 import { HEROES, buyCost, canUseHeroPower, heroDef, heroHealth, mainActive, pickTrinket, powerCost, powersOf, trinketDef, useHeroPower, type HeroDef } from '../engine/heroes';
 import type { CombatResult, GameState, Player } from '../engine/types';
@@ -35,6 +35,8 @@ interface Sel { zone: Zone; idx: number }
 interface Press { zone: Zone; idx: number; x: number; y: number; el: HTMLElement; pointerId: number; aiming?: boolean }
 interface Targeting { kind: 'play'; handIdx: number; pos: number; spell?: boolean } // play a card that needs a target (a Spell: aimed from your hand)
 interface HeroTargeting { kind: 'hero'; id: string; shop?: boolean }
+/** aiming an Activate unit's ability at another of your units (`uid`: the unit being activated) */
+interface ActTargeting { kind: 'act'; uid: number }
 
 // ---- layout: see layout.ts (landscape mirrors Battlegrounds on PC; portrait is for phones) ----
 let L: Layout = LANDSCAPE;
@@ -79,7 +81,7 @@ export class App {
   press: Press | null = null;
   dragging = false;
   ghost: HTMLElement | null = null;
-  targeting: Targeting | HeroTargeting | null = null;
+  targeting: Targeting | HeroTargeting | ActTargeting | null = null;
   inspect: number | null = null; // player id shown in rival modal
   options = false; // options window open
   /** the cloud-save sign-in window: which form, and any message to show */
@@ -226,6 +228,7 @@ export class App {
     if (!t) return null;
     const el = (t.kind === 'play'
       ? this.stage.querySelector(t.spell ? '.card.casting' : '.card.placing')
+      : t.kind === 'act' ? this.stage.querySelector(`.card[data-zone="board"][data-id="${t.uid}"]`)
       : this.stage.querySelector('.my-hero')) as HTMLElement | null;
     if (!el) return null;
     const c = this.centre(el);
@@ -563,7 +566,8 @@ export class App {
     const tgt = this.targeting;
     const targetUids = tgt?.kind === 'play'
       ? new Set(validTargets(p, p.hand[tgt.handIdx]?.cardId ?? '', p.hand[tgt.handIdx]).map((u) => u.uid))
-      : tgt?.kind === 'hero' ? new Set((tgt.shop ? p.shop.filter((u) => !isSpell(u)) : p.board).map((u) => u.uid)) : null;
+      : tgt?.kind === 'hero' ? new Set((tgt.shop ? p.shop.filter((u) => !isSpell(u)) : p.board).map((u) => u.uid))
+      : tgt?.kind === 'act' ? new Set(activateTargets(p, p.board.find((b) => b.uid === tgt.uid) ?? p.board[0]).map((u) => u.uid)) : null;
     let h = this.leaderboardHtml();
     h += this.tavernBarHtml();
     // copies you already own (hand + army, not Golden; locked ones count too): 1 = shimmer, 2 = one buy away
@@ -595,7 +599,13 @@ export class App {
       const sel = this.sel?.zone === 'board' && this.sel.idx === i ? 'selected' : '';
       const tg = targetUids?.has(u.uid) ? 'targetable' : '';
       const at = placing && i >= placing.pos ? i + 1 : i;
-      h += cardHtml(unitView(p, u, 'board', i), { zone: 'board', idx: i, x: boardCardX(at), y: L.boardY, small: L.small, extraClass: `${sel} ${tg}`, id: u.uid });
+      h += cardHtml(unitView(p, u, 'board', i), { zone: 'board', idx: i, x: boardCardX(at), y: L.boardY, small: L.small, extraClass: `${sel} ${tg} ${tgt?.kind === 'act' && tgt.uid === u.uid ? 'activating' : ''}`, id: u.uid });
+      // Activate units: a button under the card (its cost; greyed once used this turn or when you can't pay)
+      const act = activation(u.cardId);
+      if (act && !placing) {
+        const why = activateBlocked(this.g!, p, u);
+        h += `<button class="abs act-pill ${why ? 'off' : ''}" data-act="activate" data-idx="${i}" title="${esc(why ?? `Activate: pay ${act.cost} Gold`)}" style="left:${boardCardX(at) + L.cardW / 2}px;top:${L.boardY + L.cardH + 29}px">${L.portrait ? '' : 'Activate '}<span class="cost">${act.cost}<span class="coin"></span></span></button>`;
+      }
     });
     if (placing) {
       const u = p.hand[placing.handIdx];
@@ -614,7 +624,7 @@ export class App {
     if (tgt) {
       const merging = tgt.kind === 'play' && p.hand[tgt.handIdx]?.cardId === 'merge_o';
       h += `<div class="abs panel target-bar" style="left:${L.targetBar.x}px;top:${L.targetBar.y}px;width:${L.targetBar.w}px">
-        <span>${tgt.kind === 'hero' ? (tgt.shop ? 'Choose a unit in the Tavern to load' : 'Choose a unit for your Hero Power') : merging ? `Choose an Alcove unit to Merge ${esc(def('merge_o').name)} into` : `Choose a target for ${esc(def(p.hand[tgt.handIdx]?.cardId ?? 'skel').name)}`}</span>
+        <span>${tgt.kind === 'act' ? `Choose a unit for ${esc(def(p.board.find((b) => b.uid === tgt.uid)?.cardId ?? 'skel').name)}` : tgt.kind === 'hero' ? (tgt.shop ? 'Choose a unit in the Tavern to load' : 'Choose a unit for your Hero Power') : merging ? `Choose an Alcove unit to Merge ${esc(def('merge_o').name)} into` : `Choose a target for ${esc(def(p.hand[tgt.handIdx]?.cardId ?? 'skel').name)}`}</span>
         ${tgt.kind === 'play' && !tgt.spell ? `<button class="btn" data-act="no-target">${merging ? "Don't Merge" : 'No target'}</button>` : ''}
         <button class="btn" data-act="cancel-target">Cancel</button></div>`;
     }
@@ -1041,6 +1051,7 @@ export class App {
         : isSpell(u) ? `<button class="btn primary" data-act="play">Cast</button>`
         : `<button class="btn primary" data-act="play" ${p.board.length >= CONFIG.boardSize ? 'disabled' : ''}>Play</button>`;
       if (s.zone === 'board') actions = `<button class="btn" data-act="left" ${s.idx === 0 || u.mem.locked ? 'disabled' : ''}>◀</button>
+        ${activation(u.cardId) ? `<button class="btn primary" data-act="activate" data-idx="${s.idx}" ${activateBlocked(this.g!, p, u) ? 'disabled' : ''}>Activate <span class="cost">${activation(u.cardId)!.cost}<span class="coin"></span></span></button>` : ''}
         <button class="btn primary" data-act="sell" ${u.mem.locked ? 'disabled' : ''}>Sell <span class="cost">+${sellValue(u, p)}<span class="coin"></span></span></button>
         <button class="btn" data-act="right" ${s.idx >= p.board.length - 1 || u.mem.locked ? 'disabled' : ''}>▶</button>`;
     }
@@ -2034,6 +2045,18 @@ export class App {
         this.commit();
       } break;
       case 'cancel-target': this.targeting = null; this.render(); break;
+      case 'activate': {
+        const i = Number(el.dataset.idx);
+        const u = p!.board[i];
+        if (!u) break;
+        const why = activateBlocked(g!, p!, u);
+        if (why) { this.toast(why); break; }
+        this.sel = null;
+        if (activation(u.cardId)!.target) { this.targeting = { kind: 'act', uid: u.uid }; sfx.click(); this.render(); this.drawArrow(); break; }
+        this.result(activate(g!, p!, i), sfx.power, 'activated');
+        this.commit();
+        break;
+      }
       case 'inspect': this.inspect = Number(el.dataset.id); this.render(); break;
       case 'close-inspect': this.inspect = null; this.render(); break;
     }
@@ -2302,6 +2325,11 @@ export class App {
           if (!validTargets(p, p.hand[t.handIdx].cardId).includes(u)) return;
           this.targeting = null;
           this.result(play(g, p, t.handIdx, t.pos, u.uid), sfx.deploy, 'played');
+        } else if (t.kind === 'act') {
+          const src = p.board.findIndex((b) => b.uid === t.uid);
+          if (src < 0 || !activateTargets(p, p.board[src]).includes(u)) return;
+          this.targeting = null;
+          this.result(activate(g, p, src, u.uid), sfx.power, 'activated');
         } else {
           this.targeting = null;
           if (useHeroPower(g, p, u, t.id)) { sfx.power(); bump('heroPowers'); noteGame('heroPower'); }

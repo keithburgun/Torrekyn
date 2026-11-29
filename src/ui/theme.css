@@ -678,3 +678,11 @@ html, body { background: #202125; }
 #stage .replay-bar .btn[disabled] { opacity: 0.35; pointer-events: none; }
 #stage .replay-lb { pointer-events: none; }
 #stage.portrait .replay-bar .rb-turn { font-size: var(--fs-big); }
+/* Activate units: the button under the card in your army (just the cost on phones) */
+#stage .act-pill { transform: translateX(-50%); z-index: 6; display: flex; align-items: center; gap: calc(2 * var(--u)); white-space: nowrap;
+  font-family: var(--text); font-size: var(--fs-text); line-height: var(--lh-text); color: var(--gold-c); cursor: pointer;
+  background: var(--ink-dark); border: 0; box-shadow: 0 0 0 var(--u) var(--gold-c); padding: var(--u) calc(4 * var(--u)) 0; }
+#stage .act-pill .cost { display: inline-flex; align-items: center; gap: var(--u); }
+#stage .act-pill.off { color: #77737c; box-shadow: 0 0 0 var(--u) #55525a; cursor: default; }
+#stage .act-pill.off .coin { filter: grayscale(1) brightness(0.6); }
+#stage .card.activating { outline: calc(var(--u)) solid var(--gold-c); }

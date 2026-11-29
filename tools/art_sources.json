@@ -1287,6 +1287,74 @@
     "px": true,
     "K": 5
    }
+  },
+  "wishing_well": {
+   "src": "X/well.png",
+   "px": true,
+   "retro": {
+    "src": "X/well.png",
+    "px": true,
+    "K": 5
+   }
+  },
+  "mausoleum": {
+   "src": "X/mausoleum.png",
+   "px": true,
+   "retro": {
+    "src": "X/mausoleum.png",
+    "px": true,
+    "K": 5
+   }
+  },
+  "slinger": {
+   "src": "S/Potato/potatoslinger.png",
+   "px": true,
+   "retro": {
+    "src": "S/Potato/potatoslinger.png",
+    "px": true,
+    "K": 5,
+    "fw": 40
+   }
+  },
+  "bunnker": {
+   "src": "S/Generic/bunnyfighter.png",
+   "px": true,
+   "retro": {
+    "src": "S/Generic/bunnyfighter.png",
+    "px": true,
+    "K": 9,
+    "fw": 32
+   }
+  },
+  "keeper": {
+   "src": "S/Generic/sandgolem.png",
+   "px": true,
+   "retro": {
+    "src": "S/Generic/sandgolem.png",
+    "px": true,
+    "K": 5,
+    "fw": 64
+   }
+  },
+  "conjurer": {
+   "src": "S/Demons/wizardold.png",
+   "px": true,
+   "retro": {
+    "src": "S/Demons/wizardold.png",
+    "px": true,
+    "K": 5,
+    "fw": 24
+   }
+  },
+  "spelltank": {
+   "src": "L/spelltank.png",
+   "px": true,
+   "retro": {
+    "src": "L/spelltank.png",
+    "px": true,
+    "K": 5,
+    "fw": 32
+   }
   }
  }
 }
