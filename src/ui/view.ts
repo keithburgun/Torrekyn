@@ -309,7 +309,7 @@ export function gemText(p: Player, cardId: string, golden: boolean, text: string
   let t = text;
   switch (cardId) {
     case 'purple_gem': t = t.replace(/\+\d+\/\+\d+/, `+${(1 + l) * m}/+${(1 + l) * m}`); break;
-    case 'pink_gem': t = t.replace(/\+\d+ Health/, `+${(8 + 2 * l) * m} Health`); break;
+    case 'pink_gem': t = t.replace(/\+\d+ Health/, `+${(3 + 2 * l) * m} Health`); break;
     case 'tourmaline': t = t.replace(/\+\d+\/\+\d+/g, `+${(1 + l) * m}/+${(1 + l) * m}`); break;
     case 'green_gem': t = t.replace(/\+\d+ Attack/, `+${(3 + l) * m} Attack`); break;
     case 'white_gem': t = t.replace(/\+\d+\/\+\d+/, `+${(4 + l) * m}/+${(4 + l) * m}`); break;
@@ -327,7 +327,7 @@ function gemNote(p: Player, u: Unit): string | undefined {
   const m = u.golden ? 2 : 1;
   switch (u.cardId) {
     case 'purple_gem': return `+${(1 + l) * m}/+${(1 + l) * m}`;
-    case 'pink_gem': return `+${(8 + 2 * l) * m} Health`;
+    case 'pink_gem': return `+${(3 + 2 * l) * m} Health`;
     case 'tourmaline': return `+${(1 + l) * m}/+${(1 + l) * m}`;
     case 'green_gem': return `+${(3 + l) * m} Attack`;
     case 'white_gem': return `+${(4 + l) * m}/+${(4 + l) * m}`;

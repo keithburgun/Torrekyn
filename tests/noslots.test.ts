@@ -82,7 +82,7 @@ describe('cards rewritten without slots', () => {
     const { g, p, o } = setup();
     const com = U(g, 'commitment', 8, 20);
     p.board = [com, U(g, 'skel', 1, 30)];
-    p.hand = [U(g, 'pickaxe'), U(g, 'hug')];
+    p.hand = [U(g, 'pickaxe'), U(g, 'dwelling')];
     play(g, p, 0, 2); // an Arrive unit
     play(g, p, 0, 3); // another
     expect(com.mem.imp).toBe(2);
@@ -287,13 +287,15 @@ describe('Larva', () => {
 });
 
 describe('v0.10.4 changes', () => {
-  it('Planter (organizer): Taunt; Deathrattle gains a Potato Gem (Golden: 2)', () => {
+  it('Planter (organizer, 2/2): Start of Combat plays a Potato Gem (Golden: 2): Tavern units +1 Health for good', () => {
+    expect([def('organizer').name, def('organizer').atk, def('organizer').hp, def('organizer').keywords]).toEqual(['Planter', 2, 2, []]);
     for (const golden of [false, true]) {
       const { g, p, o } = setup();
-      p.hand = [];
-      expect(def('organizer').name).toBe('Planter');
-      fight(g, p, o, [U(g, 'organizer', 1, 1, golden)], [U(g, 'skel', 5, 999)]).run();
-      expect(p.hand.map((u) => u.cardId)).toEqual(golden ? ['ancient_name_brambor', 'ancient_name_brambor'] : ['ancient_name_brambor']);
+      p.hand = []; p.shopBuff = [];
+      fight(g, p, o, [U(g, 'organizer', 2, 2, golden)], [U(g, 'skel', 5, 999)]).run();
+      const pot = p.shopBuff.find((e) => e.src === 'Potato Gem');
+      expect(pot?.h).toBe(golden ? 2 : 1);
+      expect(p.hand).toEqual([]);
     }
   });
 
@@ -1130,7 +1132,7 @@ describe('Gems (v0.13.2)', () => {
     }
   });
 
-  it('Pink Gem: +8 Health and Taunt, twice for a Kindred unit', () => {
+  it('Pink Gem: +3 Health and Taunt, twice for a Kindred unit', () => {
     for (const golden of [false]) {
       const { g, p } = setup();
       const az = U(g, 'therapist', 1, 1), nb = U(g, 'ash', 1, 1); az.kw = []; nb.kw = [];
@@ -1138,7 +1140,7 @@ describe('Gems (v0.13.2)', () => {
       p.hand = [U(g, 'pink_gem', undefined, undefined, golden), U(g, 'pink_gem', undefined, undefined, golden)];
       play(g, p, 0, 2, az.uid); play(g, p, 0, 3, nb.uid);
       const m = golden ? 2 : 1;
-      expect([az.hp, nb.hp]).toEqual([1 + 16 * m, 1 + 8 * m]);
+      expect([az.hp, nb.hp]).toEqual([1 + 6 * m, 1 + 3 * m]);
       expect(az.kw).toContain('taunt'); expect(nb.kw).toContain('taunt');
     }
   });

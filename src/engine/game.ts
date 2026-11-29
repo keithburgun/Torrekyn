@@ -504,7 +504,11 @@ export function castSpell(g: GameState, p: Player, handIdx: number, targetUid?: 
     if (target && !ok.includes(target)) return fail("That unit can't take it");
   }
   p.hand.splice(handIdx, 1);
-  if (GEMS.includes(u.cardId)) p.lastGem = u.cardId; // (Corrivath Harp)
+  if (GEMS.includes(u.cardId)) {
+    p.lastGem = u.cardId; // (Corrivath Harp)
+    // Gem Wizard (Kindred): +5/+5 whenever you play a Gem (Golden +10/+10)
+    for (const b of [...p.board]) if (b.cardId === 'gem_wizard_kindred') withFx(g, p, { unit: b }, 'Ability', () => { b.atk += 5 * mult(b); b.hp += 5 * mult(b); });
+  }
   let times = 1;
   if (u.cardId === 'red_gem') for (const b of p.board) if (b.cardId === 'gem_wizard') times = Math.max(times, b.golden ? 3 : 2);
   const fn = e?.spell ?? e?.battlecry;

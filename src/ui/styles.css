@@ -559,7 +559,7 @@ b { font-weight: 800; }
 #mute-btn:hover { filter: brightness(1.2); }
 #mute-btn.muted { color: var(--ink-soft); border-color: var(--pink); }
 @media (prefers-reduced-motion: reduce) {
-  .fx, .projectile { display: none; }
+  .fx:not(.dust), .projectile { display: none; } /* (the dust puff where a unit lands stays: it's part of playing a card) */
   .card.reborn-in, .card.summon-in, .card.activate, .card.buff-flash { animation-duration: 1ms !important; }
   .card, .card.golden::after, .card.kw-divineShield::after, .card.targetable .face { animation: none !important; transition: none !important; }
 }

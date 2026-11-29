@@ -107,6 +107,8 @@ function playGemOn(c: Ctx, gemId: string, target: Body | undefined) {
   // the Gem itself isn't on the board, so it can't be "this" (Red Gem skips "itself" when picking its 3 units)
   const gem: Body = { cardId: gemId, golden: false, atk: 0, hp: 0, kw: [], mem: {} } as unknown as Body;
   const source = c.combat ? (c.self as CUnit) : undefined;
+  // Gem Wizard (Kindred): +5/+5 each time you play a Gem (for this battle, when it happens in one)
+  for (const b of c.board) if (b.cardId === 'gem_wizard_kindred' && b.hp > 0) buff(b, 5 * mult(b), 5 * mult(b));
   for (let i = 0; i < times; i++) {
     const before = c.combat ? new Map(c.board.map((u) => [u, `${u.atk}/${u.hp}/${u.kw.join()}`])) : null;
     EFFECTS[gemId]?.battlecry?.({ ...c, self: gem, m: 1, target });
@@ -494,20 +496,16 @@ export const EFFECTS: Record<string, Effect> = {
     onGain: (c, u) => { if (isTribe(u, 'kindred')) buff(c.self, c.m, 4 * c.m); },
   },
   hug: {
-    // Stuffie Magic: Kindred units in the Tavern have +2/+2 from now on (the ones there now, and every one dealt later)
-    battlecry: (c) => {
-      const n = 2 * c.m;
-      c.p.stuffieBonus = (c.p.stuffieBonus ?? 0) + n;
-      for (const u of c.p.shop) if (isTribe(u, 'kindred')) buff(u, n, n);
-    },
+    // Stuffie Magic: Start of Combat: your Kindred units +3/+3 for this battle (Golden +6/+6)
+    soc: (c) => { for (const u of c.side.units) if (u.hp > 0 && isTribe(u, 'kindred')) buff(u, 3 * c.m, 3 * c.m); },
   },
   pink_gem: {
-    // +8 Health (+2 per improvement; Golden doubles) and Taunt; a Kindred unit gets it twice
+    // +3 Health (+2 per improvement; Golden doubles) and Taunt; a Kindred unit gets it twice
     target: 'friendly',
     battlecry: (c) => {
       const t = gemTarget(c);
       if (!t) return;
-      buff(t, 0, (8 + gemLevel(c.p, 'pink_gem') * 2) * c.m * (isTribe(t, 'kindred') ? 2 : 1));
+      buff(t, 0, (3 + gemLevel(c.p, 'pink_gem') * 2) * c.m * (isTribe(t, 'kindred') ? 2 : 1));
       addKw(t, 'taunt');
     },
   },
@@ -546,16 +544,23 @@ export const EFFECTS: Record<string, Effect> = {
     soc: (c) => buff(c.self, c.self.atk * c.m, c.self.hp * c.m),
   },
   life: {
-    // a Pink Gem into your hand at the start of each battle (Golden: two)
+    // Crystal Gem: a Pink Gem into your hand at the start of each battle (Golden: two)
     soc: (c) => {
       for (let i = 0; i < c.m; i++) gain(c, 'pink_gem');
-      c.c.snap('trigger', { note: `Life: Gain ${c.m === 2 ? '2 Pink Gems' : 'a Pink Gem'}` });
+      c.c.snap('trigger', { note: `Crystal Gem: Gain ${c.m === 2 ? '2 Pink Gems' : 'a Pink Gem'}` });
     },
   },
   restore: {
+    // Avenge (2): a Pink Gem, and your Pink Gems improve (Golden: 2 of each)
     avenge: [2, 2],
-    avengeFn: (c) => gain(c, 'pink_gem'),
+    avengeFn: (c) => { for (let i = 0; i < c.m; i++) gain(c, 'pink_gem'); if (c.side.persistent) improveGem(c.p, 'pink_gem', c.m); },
   },
+  charlie: {
+    // Arrive and Deathrattle: your Pink Gems improve (Golden: twice)
+    battlecry: (c) => { if (!c.combat || c.side?.persistent) improveGem(c.p, 'pink_gem', c.m); },
+    deathrattle: (c) => { if (c.side.persistent) improveGem(c.p, 'pink_gem', c.m); },
+  },
+  gem_wizard_kindred: {}, // Gem Wizard (Kindred): +5/+5 whenever you play a Gem (game.ts castSpell; playGemOn in battle)
   honeysuckle_kindred: {
     deathrattle: (c) => {
       const best = handUnits(c.p).filter((u) => isTribe(u, 'kindred') && c.c.handFree(u)).sort((a, b) => hpOf(c.p, b) - hpOf(c.p, a)).slice(0, c.m);
@@ -577,11 +582,8 @@ export const EFFECTS: Record<string, Effect> = {
     avengeFn: (c) => { for (let i = 0; i < c.m; i++) gain(c, 'ancient_name_brambor'); },
   },
   organizer: {
-    // Planter: a Potato Gem to your hand (Golden: 2)
-    deathrattle: (c) => {
-      for (let i = 0; i < c.m; i++) gain(c, 'ancient_name_brambor');
-      c.c.snap('trigger', { note: `Planter: Gain ${c.m === 2 ? '2 Potato Gems' : 'a Potato Gem'}` });
-    },
+    // Planter: Start of Combat: plays a Potato Gem (Golden: 2): Tavern units have +1 Health for good (a real battle only)
+    soc: (c) => { for (let i = 0; i < c.m; i++) playGemOn(cctx(c), 'ancient_name_brambor', c.self); },
   },
   honeysuckle_brambor: {
     avenge: [3, 3],

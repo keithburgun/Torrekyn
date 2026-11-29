@@ -246,7 +246,7 @@ export function spellScore(g: GameState | undefined, p: Player, id: string): num
     case 'sword': v = W(4, 0) + 1; break;
     case 'swordfactory': v = 3 * (W(4, 0) + 1) - 3; break;
     case 'favor': v = round >= 13 ? 4 : 6 + Math.max(0, 14 - round); break;
-    case 'pink_gem': v = W(0, (8 + 2 * l(id)) * (have('kindred') ? 2 : 1)) + 2; break;
+    case 'pink_gem': v = W(0, (3 + 2 * l(id)) * (have('kindred') ? 2 : 1)) + 2; break;
     case 'tourmaline': { const k = (1 + l(id)) * (have('azure') ? 2 : 1); v = W(k, k) + 3; break; }
     case 'omni_gem': v = 36 + 4 * GEMS.length; break; // (+ every Gem improved)
     case 'purple_gem': v = W(1 + l(id), 1 + l(id)) + 4; break;

@@ -451,8 +451,8 @@
    "tier": 2,
    "atk": 4,
    "hp": 4,
-   "text": "Arrive: Kindred units in the Tavern have +2/+2 for the rest of the game.",
-   "goldenText": "Arrive: Kindred units in the Tavern have +4/+4 for the rest of the game.",
+   "text": "Start of Combat: Give your Kindred units +3/+3.",
+   "goldenText": "Start of Combat: Give your Kindred units +6/+6.",
    "keywords": []
   },
   {
@@ -462,8 +462,8 @@
    "tier": 3,
    "atk": 0,
    "hp": 0,
-   "text": "Give a unit +8 Health and Taunt. If it's Kindred, do it again.",
-   "goldenText": "Give a unit +8 Health and Taunt. If it's Kindred, do it again.",
+   "text": "Give a unit +3 Health and Taunt. If it's Kindred, do it again.",
+   "goldenText": "Give a unit +3 Health and Taunt. If it's Kindred, do it again.",
    "keywords": [],
    "spell": true,
    "cost": 2
@@ -525,13 +525,13 @@
   },
   {
    "id": "life",
-   "name": "Life",
+   "name": "Crystal Gem",
    "tribe": "kindred",
    "tier": 3,
    "atk": 3,
    "hp": 5,
-   "text": "Start of Combat: Gain a Pink Gem to your hand.",
-   "goldenText": "Start of Combat: Gain 2 Pink Gems to your hand.",
+   "text": "Start of Combat: Gain a Pink Gem.",
+   "goldenText": "Start of Combat: Gain 2 Pink Gems.",
    "keywords": []
   },
   {
@@ -541,8 +541,8 @@
    "tier": 5,
    "atk": 10,
    "hp": 10,
-   "text": "Avenge (2): Gain a Pink Gem.",
-   "goldenText": "Avenge (2): Gain a Pink Gem.",
+   "text": "Avenge (2): Gain a Pink Gem and improve your Pink Gems.",
+   "goldenText": "Avenge (2): Gain 2 Pink Gems and improve your Pink Gems twice.",
    "keywords": []
   },
   {
@@ -594,13 +594,11 @@
    "name": "Planter",
    "tribe": "brambor",
    "tier": 1,
-   "atk": 1,
-   "hp": 6,
-   "text": "Taunt. Deathrattle: Gain a Potato Gem.",
-   "goldenText": "Taunt. Deathrattle: Gain 2 Potato Gems.",
-   "keywords": [
-    "taunt"
-   ]
+   "atk": 2,
+   "hp": 2,
+   "text": "Start of Combat: Play a Potato Gem.",
+   "goldenText": "Start of Combat: Play 2 Potato Gems.",
+   "keywords": []
   },
   {
    "id": "honeysuckle_brambor",
@@ -960,8 +958,8 @@
    "name": "Mod",
    "tribe": "alcove",
    "tier": 2,
-   "atk": 5,
-   "hp": 5,
+   "atk": 1,
+   "hp": 1,
    "text": "Start of Combat: Give this unit's stats to the unit to its right.",
    "goldenText": "Start of Combat: Give double this unit's stats to the unit to its right.",
    "keywords": []
@@ -1228,7 +1226,7 @@
   },
   {
    "id": "gem_wizard",
-   "name": "Gem Wizard",
+   "name": "Specialist",
    "tribe": "demons",
    "tier": 5,
    "atk": 20,
@@ -1882,6 +1880,17 @@
    "keywords": []
   },
   {
+   "id": "charlie",
+   "name": "Charlie",
+   "tribe": "kindred",
+   "tier": 2,
+   "atk": 5,
+   "hp": 3,
+   "text": "Arrive and Deathrattle: Improve your Pink Gems.",
+   "goldenText": "Arrive and Deathrattle: Improve your Pink Gems twice.",
+   "keywords": []
+  },
+  {
    "id": "igloo_tank",
    "name": "Igloo Tank",
    "tribe": "azure",
@@ -1914,6 +1923,17 @@
    "hp": 6,
    "text": "Whenever this takes damage, give a unit in your hand +2/+1.",
    "goldenText": "Whenever this takes damage, give a unit in your hand +4/+2.",
+   "keywords": []
+  },
+  {
+   "id": "gem_wizard_kindred",
+   "name": "Gem Wizard",
+   "tribe": "kindred",
+   "tier": 3,
+   "atk": 1,
+   "hp": 10,
+   "text": "Whenever you play a Gem, this gains +5/+5.",
+   "goldenText": "Whenever you play a Gem, this gains +10/+10.",
    "keywords": []
   },
   {

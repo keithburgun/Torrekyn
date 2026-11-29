@@ -1323,13 +1323,12 @@
    }
   },
   "bunnker": {
-   "src": "L/bunnker.png",
+   "src": "S/Order/cannonturret.png",
    "px": true,
-   "_note": "frame 1 of Keith's maincharacter.aseprite",
    "retro": {
-    "src": "L/bunnker.png",
+    "src": "S/Order/cannonturret.png",
     "px": true,
-    "K": 8
+    "K": 7
    }
   },
   "keeper": {
@@ -1461,6 +1460,25 @@
     "K": 7
    },
    "_note": "frame 1 of Keith's TiyaBannetBugGuard1.ase (units.zip)"
+  },
+  "charlie": {
+   "src": "L/bunnker.png",
+   "px": true,
+   "_note": "frame 1 of Keith's maincharacter.aseprite",
+   "retro": {
+    "src": "L/bunnker.png",
+    "px": true,
+    "K": 8
+   }
+  },
+  "gem_wizard_kindred": {
+   "src": "X/minimap-wizard.png",
+   "px": true,
+   "retro": {
+    "src": "X/minimap-wizard.png",
+    "px": true,
+    "K": 7
+   }
   }
  }
 }
