@@ -288,13 +288,13 @@ describe('Gems', () => {
     p.discovers = []; p.trinketOffer = null;
     const t = makeUnit(g, 'skel');
     p.board = [t];
-    p.hand = [makeUnit(g, 'tourmaline')]; // Blue Gem: +8 Health and Taunt
+    p.hand = [makeUnit(g, 'pink_gem')]; // Pink Gem: +8 Health and Taunt
     play(g, p, 0, 1, t.uid);
     expect(t.hp).toBe(def('skel').hp + 8);
     expect(t.kw).toContain('taunt');
-    improveGem(p, 'tourmaline', 2);
-    expect(gemLevel(p, 'tourmaline')).toBe(2);
-    p.hand = [makeUnit(g, 'tourmaline')];
+    improveGem(p, 'pink_gem', 2);
+    expect(gemLevel(p, 'pink_gem')).toBe(2);
+    p.hand = [makeUnit(g, 'pink_gem')];
     play(g, p, 0, 2, t.uid);
     expect(t.hp).toBe(def('skel').hp + 8 + 12);
     // Broken Land improves every Gem twice, Red included

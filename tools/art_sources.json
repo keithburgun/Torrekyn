@@ -819,7 +819,12 @@
   },
   "purveyor": {
    "src": "U/ui-rollerdemon.png",
-   "px": true
+   "px": true,
+   "retro": {
+    "src": "U/ui-rollerdemon.png",
+    "px": true,
+    "K": 8
+   }
   },
   "gargoil": {
    "src": "U/ui-gargoil.png",

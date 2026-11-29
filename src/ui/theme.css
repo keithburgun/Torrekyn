@@ -693,3 +693,10 @@ html, body { background: #202125; }
 /* an Arrive going off: the unit flashes white */
 @keyframes arriveFlash { 0% { filter: brightness(1); } 15% { filter: brightness(2.6) saturate(0.3); } 45% { filter: brightness(1.5); } 100% { filter: brightness(1); } }
 #stage .card.arrive-flash { animation: arriveFlash 0.55s steps(6) both; }
+/* "you already own one of these" (Tavern): no outline, the card glows with a soft white overlay (a little stronger
+   for a card that would make a triple; its TRIPLE! tag stays) */
+#stage .card.pair-hint .face, #stage .card.triple-hint .face { box-shadow: none !important; animation: none !important; }
+#stage .card.pair-hint .face::after, #stage .card.triple-hint .face::after { display: block !important; content: ''; position: absolute; inset: 0; pointer-events: none;
+  background: #fff !important; background-image: none !important; mix-blend-mode: normal; z-index: 3; animation: own-glow 1.8s ease-in-out infinite !important; --glo: 0.06; --ghi: 0.15; }
+#stage .card.triple-hint .face::after { --glo: 0.09; --ghi: 0.22; }
+@keyframes own-glow { 0%, 100% { opacity: var(--glo); } 50% { opacity: var(--ghi); } }

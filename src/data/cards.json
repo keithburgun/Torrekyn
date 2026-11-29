@@ -227,8 +227,8 @@
    "tier": 3,
    "atk": 0,
    "hp": 0,
-   "text": "Give a unit +8 Health and Taunt. If it's Azure, do it again.",
-   "goldenText": "Give a unit +8 Health and Taunt. If it's Azure, do it again.",
+   "text": "Give a unit +1/+1. Also give it Bubble until next turn. If it's Azure, do it all again.",
+   "goldenText": "Give a unit +1/+1. Also give it Bubble until next turn. If it's Azure, do it all again.",
    "keywords": [],
    "spell": true,
    "cost": 2
@@ -462,8 +462,8 @@
    "tier": 3,
    "atk": 0,
    "hp": 0,
-   "text": "Give a unit +1/+1. Also give it Bubble until next turn. If it's Kindred, do it all again.",
-   "goldenText": "Give a unit +1/+1. Also give it Bubble until next turn. If it's Kindred, do it all again.",
+   "text": "Give a unit +8 Health and Taunt. If it's Kindred, do it again.",
+   "goldenText": "Give a unit +8 Health and Taunt. If it's Kindred, do it again.",
    "keywords": [],
    "spell": true,
    "cost": 2
@@ -1417,8 +1417,8 @@
    "tier": 4,
    "atk": 0,
    "hp": 0,
-   "text": "Discover a Tier 5 unit.",
-   "goldenText": "Discover a Tier 5 unit.",
+   "text": "Discover a Tier 5 unit. Improve all Gems for the rest of the game.",
+   "goldenText": "Discover a Tier 5 unit. Improve all Gems for the rest of the game.",
    "keywords": [],
    "spell": true,
    "cost": 5

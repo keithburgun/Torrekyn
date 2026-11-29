@@ -393,13 +393,14 @@ export const EFFECTS: Record<string, Effect> = {
     },
   },
   tourmaline: {
-    // Blue Gem: +8 Health (+2 per improvement; Golden doubles) and Taunt; an Azure unit gets it twice
+    // Blue Gem: +1/+1 for good (+1/+1 more per improvement; Golden doubles; an Azure unit gets it twice), and Bubble until next turn
     target: 'friendly',
     battlecry: (c) => {
       const t = gemTarget(c);
       if (!t) return;
-      buff(t, 0, (8 + gemLevel(c.p, 'tourmaline') * 2) * c.m * (isTribe(t, 'azure') ? 2 : 1));
-      addKw(t, 'taunt');
+      const n = (1 + gemLevel(c.p, 'tourmaline')) * c.m * (isTribe(t, 'azure') ? 2 : 1);
+      buff(t, n, n);
+      if (!t.kw.includes('divineShield')) { addKw(t, 'divineShield'); t.mem.tmpShield = 1; }
     },
   },
   command: {
@@ -501,14 +502,13 @@ export const EFFECTS: Record<string, Effect> = {
     },
   },
   pink_gem: {
-    // +1/+1 for good (+1/+1 more per improvement; Golden doubles; a Kindred unit gets it twice), and Bubble until next turn
+    // +8 Health (+2 per improvement; Golden doubles) and Taunt; a Kindred unit gets it twice
     target: 'friendly',
     battlecry: (c) => {
       const t = gemTarget(c);
       if (!t) return;
-      const n = (1 + gemLevel(c.p, 'pink_gem')) * c.m * (isTribe(t, 'kindred') ? 2 : 1);
-      buff(t, n, n);
-      if (!t.kw.includes('divineShield')) { addKw(t, 'divineShield'); t.mem.tmpShield = 1; }
+      buff(t, 0, (8 + gemLevel(c.p, 'pink_gem') * 2) * c.m * (isTribe(t, 'kindred') ? 2 : 1));
+      addKw(t, 'taunt');
     },
   },
   // Turtlepult (whenever another friendly unit gains stats: +2 Health) is handled by peebSync (fx.ts) in the shop and Combat.peebSync in battle
@@ -1049,8 +1049,12 @@ export const EFFECTS: Record<string, Effect> = {
   medic: {}, // see ownerBonus (core.ts): Health for your hero's missing Health
 
   omni_gem: {
-    // a Tier 4 Spell (5 Gold): Discover a Tier 5 unit (units only: never a Spell, so never another Omni-Gem)
-    spell: (c) => discover(c, (id) => def(id).tier === 5 && !def(id).spell, 'Omni-Gem: Discover a Tier 5 unit', 1),
+    // a Tier 4 Spell (5 Gold): Discover a Tier 5 unit (units only: never a Spell, so never another Omni-Gem), and
+    // every Gem is improved once for the rest of the game
+    spell: (c) => {
+      for (const id of GEMS) improveGem(c.p, id, 1);
+      discover(c, (id) => def(id).tier === 5 && !def(id).spell, 'Omni-Gem: Discover a Tier 5 unit', 1);
+    },
   },
   white_gem: {
     // +4/+4 (+1/+1 per improvement; Golden doubles) to one unit of each faction: a different unit for each where it can

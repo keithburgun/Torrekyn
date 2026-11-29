@@ -316,6 +316,15 @@ describe('Spells', () => {
     }
   });
 
+  it('Omni-Gem: Discover a Tier 5 unit, and every Gem is improved for the rest of the game', async () => {
+    const { gemLevel, GEMS } = await import('../src/engine/effects');
+    const { g, p } = setup();
+    p.board = []; p.hand = [makeUnit(g, 'omni_gem')]; p.discovers = [];
+    play(g, p, 0, 0);
+    expect(p.discovers.length).toBe(1);
+    for (const id of GEMS) expect(gemLevel(p, id)).toBe(1);
+  });
+
   it('Chosen Name is 5/5', () => { expect([def('chosen_name').atk, def('chosen_name').hp]).toEqual([5, 5]); });
 
   it('Igloo Tank (Tier 3 Azure 1/8 Taunt): each Azure unit appearing in the Tavern: it and the Igloo get +2 Attack', async () => {
@@ -446,13 +455,13 @@ describe('Enchantments: where a unit\'s gains came from', () => {
     p.hand = [makeUnit(g, 'red_gem')];
     play(g, p, 0, 0);
     expect(a.ench).toEqual([{ s: 'Red Gem', a: 3, h: 0 }]);
-    p.hand = [makeUnit(g, 'pink_gem')];
+    p.hand = [makeUnit(g, 'tourmaline')];
     play(g, p, 0, 0, a.uid);
-    expect(a.ench?.find((e) => e.s === 'Pink Gem')).toMatchObject({ a: 1, h: 1, k: ['divineShield'] });
+    expect(a.ench?.find((e) => e.s === 'Blue Gem')).toMatchObject({ a: 1, h: 1, k: ['divineShield'] });
     p.board = [a, b]; p.hand = [c];
     checkTriples(g, p);
     const gold = [...p.board, ...p.hand].find((u) => u.golden)!;
-    expect(gold.ench?.map((e) => e.s).sort()).toEqual(['Pink Gem', 'Red Gem']);
+    expect(gold.ench?.map((e) => e.s).sort()).toEqual(['Blue Gem', 'Red Gem']);
     // "have" bonuses: shown with their source, everywhere
     p.tribeAtk.neverending = 3;
     (await import('../src/engine/core')).noteHave(p, 'tribe:neverending', 'Ashlie', 1, 0);

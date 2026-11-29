@@ -485,14 +485,14 @@ it('Life: Start of Combat gains a Pink Gem to your hand (Golden: 2); Grief: Upgr
 });
 
 describe('v0.12.3 Kindred', () => {
-  it('Pink Gem: +1/+1 for good and Bubble until next turn, twice over for a Kindred unit', async () => {
+  it('Blue Gem: +1/+1 for good and Bubble until next turn, twice over for an Azure unit', async () => {
     const { startTurn } = await import('../src/engine/game');
     for (const golden of [false]) {
       const { g, p } = setup();
-      const k = U(g, 'therapist', 2, 2); k.kw = [];
+      const k = U(g, 'knight', 2, 2); k.kw = [];
       const n = U(g, 'ash', 2, 2); n.kw = [];
       p.board = [k, n];
-      p.hand = [U(g, 'pink_gem', undefined, undefined, golden), U(g, 'pink_gem', undefined, undefined, golden)];
+      p.hand = [U(g, 'tourmaline', undefined, undefined, golden), U(g, 'tourmaline', undefined, undefined, golden)];
       play(g, p, 0, 2, k.uid);
       play(g, p, 0, 3, n.uid);
       const m = golden ? 2 : 1;
@@ -616,12 +616,12 @@ describe('v0.12.3 Kindred', () => {
     const A = U(g, 'peebnup_bubber', 8, 8), B = U(g, 'peebnup_bubber', 8, 8);
     const k = U(g, 'therapist', 2, 2); k.kw = [];
     p.board = [A, B, k]; peebSync(g, p);
-    // Pink Gem on another unit: both gain +2, nothing more
-    p.hand = [U(g, 'pink_gem')]; play(g, p, 0, 3, k.uid);
+    // Blue Gem on another unit: both gain +2, nothing more
+    p.hand = [U(g, 'tourmaline')]; play(g, p, 0, 3, k.uid);
     expect([A.hp, B.hp]).toEqual([10, 10]);
-    // Pink Gem on Turtlepult A (Kindred: +2/+2): A and B each get +2 once (A's own gain counts); what they get from that doesn't
-    p.hand = [U(g, 'pink_gem')]; play(g, p, 0, 3, A.uid);
-    expect([A.hp, B.hp]).toEqual([14, 12]);
+    // Blue Gem on Turtlepult A (+1/+1): A and B each get +2 once (A's own gain counts); what they get from that doesn't
+    p.hand = [U(g, 'tourmaline')]; play(g, p, 0, 3, A.uid);
+    expect([A.hp, B.hp]).toEqual([13, 12]);
     // in battle: Bannerlord's +3/+3 to all 3 units; each Turtlepult gets +2 for each of the 3 on top of its own 3
     p.trinkets = ['bannerlords_standard'];
     const c = fight(g, p, o, [U(g, 'doctor', 1, 50), U(g, 'peebnup_bubber', 1, 8), U(g, 'peebnup_bubber', 1, 8)], [U(g, 'skel', 0, 99)]);
@@ -939,19 +939,19 @@ describe('Double Thing copies stack', () => {
 });
 
 describe('temporary keywords', () => {
-  it('a Pink Gem Shield made permanent by a later Bubble stays next turn', async () => {
+  it('a Blue Gem Shield made permanent by a later Bubble stays next turn', async () => {
     const { startTurn } = await import('../src/engine/game');
     const { addKw } = await import('../src/engine/core');
     const { g, p } = setup();
     const u = U(g, 'ash', 2, 2); u.kw = [];
-    p.board = [u]; p.hand = [U(g, 'pink_gem')];
+    p.board = [u]; p.hand = [U(g, 'tourmaline')];
     play(g, p, 0, 1, u.uid);
     expect(u.mem.tmpShield).toBe(1);
     addKw(u, 'divineShield'); // a permanent Shield from something else
     startTurn(g, p);
     expect(u.kw).toContain('divineShield');
     const v = U(g, 'ash', 2, 2); v.kw = [];
-    p.board = [v]; p.hand = [U(g, 'pink_gem')];
+    p.board = [v]; p.hand = [U(g, 'tourmaline')];
     play(g, p, 0, 1, v.uid);
     startTurn(g, p);
     expect(v.kw).not.toContain('divineShield');
@@ -1130,12 +1130,12 @@ describe('Gems (v0.13.2)', () => {
     }
   });
 
-  it('Blue Gem: +8 Health and Taunt, twice for an Azure unit', () => {
+  it('Pink Gem: +8 Health and Taunt, twice for a Kindred unit', () => {
     for (const golden of [false]) {
       const { g, p } = setup();
-      const az = U(g, 'knight', 1, 1), nb = U(g, 'ash', 1, 1); az.kw = []; nb.kw = [];
+      const az = U(g, 'therapist', 1, 1), nb = U(g, 'ash', 1, 1); az.kw = []; nb.kw = [];
       p.board = [az, nb];
-      p.hand = [U(g, 'tourmaline', undefined, undefined, golden), U(g, 'tourmaline', undefined, undefined, golden)];
+      p.hand = [U(g, 'pink_gem', undefined, undefined, golden), U(g, 'pink_gem', undefined, undefined, golden)];
       play(g, p, 0, 2, az.uid); play(g, p, 0, 3, nb.uid);
       const m = golden ? 2 : 1;
       expect([az.hp, nb.hp]).toEqual([1 + 16 * m, 1 + 8 * m]);
@@ -1163,7 +1163,7 @@ describe('keyword panels', () => {
   it('list every keyword on a card (text first, then gained ones), each with an explanation', async () => {
     const { cardKeywords, keywordPanelsHtml } = await import('../src/ui/view');
     expect(cardKeywords({ cardId: 'warmech', golden: false })).toEqual(['Bubble', 'Reborn', 'Deathrattle']);
-    expect(cardKeywords({ cardId: 'tourmaline', golden: false })).toEqual(['Spell', 'Taunt']);
+    expect(cardKeywords({ cardId: 'pink_gem', golden: false })).toEqual(['Spell', 'Taunt']);
     expect(cardKeywords({ cardId: 'merge_o', golden: false, kw: ['divineShield'] })).toEqual(['Merge', 'Bubble']);
     expect(cardKeywords({ cardId: 'avenger', golden: false })).toEqual(['Avenge']);
     expect(keywordPanelsHtml({ cardId: 'corrivath_harp', golden: false })).toContain('End of Turn');

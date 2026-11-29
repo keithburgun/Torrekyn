@@ -8,7 +8,7 @@
  */
 import { ALL_TRIBES, CONFIG, def, effStats, handUnits, isSpell, isTribe, rand, shuffle, tribeOf } from './core';
 import { Combat } from './combat';
-import { EFFECTS, gemLevel, hasBattlecry, scoutTier } from './effects';
+import { EFFECTS, GEMS, gemLevel, hasBattlecry, scoutTier } from './effects';
 import { buy, play, reroll, sell, upgrade, chooseDiscover, validTargets, move, toggleFreeze, handLocked, maxGoldFor, startTurn, endTurnEffects, activate, activateBlocked, activateTargets, activation } from './game';
 import { getFxPhase, setFxPhase } from './fx';
 import { buyCost, canUseHeroPower, pickTrinket, powerCost, powersOf, trinketDef, useHeroPower } from './heroes';
@@ -239,7 +239,6 @@ export function spellScore(g: GameState | undefined, p: Player, id: string): num
     case 'growth_sprout': v = round <= 4 ? 10 : 4; break;
     case 'last_of_our_kind': v = 8 + 5 * p.tier; break;
     case 'potential': v = 6 + 5 * p.tier; break;
-    case 'omni_gem': v = 36; break;
     case 'heal_up': v = p.health >= 10 ? -Infinity : 4 * Math.min(5, 10 - p.health); break;
     case 'devour': v = n >= CONFIG.boardSize - 1 ? 10 : 0; break;
     case 'different_power_time': v = 8; break;
@@ -247,8 +246,9 @@ export function spellScore(g: GameState | undefined, p: Player, id: string): num
     case 'sword': v = W(4, 0) + 1; break;
     case 'swordfactory': v = 3 * (W(4, 0) + 1) - 3; break;
     case 'favor': v = round >= 13 ? 4 : 6 + Math.max(0, 14 - round); break;
-    case 'tourmaline': v = W(0, (8 + 2 * l(id)) * (have('azure') ? 2 : 1)) + 2; break;
-    case 'pink_gem': { const k = (1 + l(id)) * (have('kindred') ? 2 : 1); v = W(k, k) + 3; break; }
+    case 'pink_gem': v = W(0, (8 + 2 * l(id)) * (have('kindred') ? 2 : 1)) + 2; break;
+    case 'tourmaline': { const k = (1 + l(id)) * (have('azure') ? 2 : 1); v = W(k, k) + 3; break; }
+    case 'omni_gem': v = 36 + 4 * GEMS.length; break; // (+ every Gem improved)
     case 'purple_gem': v = W(1 + l(id), 1 + l(id)) + 4; break;
     case 'green_gem': v = W((3 + l(id)) * (have('cloister') ? 2 : 1), 0) + maxAtk * 0.4; break;
     case 'red_gem': v = W((3 + l(id)) * Math.min(3, n), 0) * (p.board.some((u) => u.cardId === 'gem_wizard') ? 2 : 1); break;
