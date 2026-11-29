@@ -102,10 +102,10 @@ describe('every ability changes something', () => {
 
   it('Arrive effects can affect the card itself (unless the text says "another")', () => {
     const { g, p } = setup(31);
-    // Sword played as the left-most unit buffs itself
-    p.board = []; p.hand = [makeUnit(g, 'sword')];
+    // Gunner gives itself a keyword
+    p.board = []; p.hand = [makeUnit(g, 'gunner')];
     play(g, p, 0, 0);
-    expect(p.board[0].atk).toBe(def('sword').atk + 4);
+    expect(p.board[0].kw.length).toBeGreaterThan(def('gunner').keywords.length);
     // Therapist can aim at itself (a Spell can't: it isn't a unit)
     for (const id of ['therapist']) {
       p.board = [makeUnit(g, 'ash')]; const self = makeUnit(g, id); p.hand = [self];

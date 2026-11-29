@@ -1253,11 +1253,13 @@
    "name": "Sword",
    "tribe": "neutral",
    "tier": 1,
-   "atk": 2,
-   "hp": 1,
-   "text": "Arrive: Give your left-most unit +4 Attack.",
-   "goldenText": "Arrive: Give your left-most unit +8 Attack.",
-   "keywords": []
+   "atk": 0,
+   "hp": 0,
+   "text": "Give a unit +4 Attack.",
+   "goldenText": "Give a unit +4 Attack.",
+   "keywords": [],
+   "spell": true,
+   "cost": 1
   },
   {
    "id": "shield_neutral",
@@ -2041,6 +2043,32 @@
    "hp": 0,
    "text": "Choose a unit. Give all your units that share a faction with it +2/+2.",
    "goldenText": "Choose a unit. Give all your units that share a faction with it +2/+2.",
+   "keywords": [],
+   "spell": true,
+   "cost": 2
+  },
+  {
+   "id": "favor",
+   "name": "Favor",
+   "tribe": "neutral",
+   "tier": 4,
+   "atk": 0,
+   "hp": 0,
+   "text": "Choose a unit. For the rest of the game, units of its faction in the Tavern have +3/+3.",
+   "goldenText": "Choose a unit. For the rest of the game, units of its faction in the Tavern have +3/+3.",
+   "keywords": [],
+   "spell": true,
+   "cost": 2
+  },
+  {
+   "id": "swordfactory",
+   "name": "Swordfactory",
+   "tribe": "neutral",
+   "tier": 4,
+   "atk": 0,
+   "hp": 0,
+   "text": "Gain 3 Swords.",
+   "goldenText": "Gain 3 Swords.",
    "keywords": [],
    "spell": true,
    "cost": 2

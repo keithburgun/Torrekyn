@@ -77,19 +77,20 @@ describe('hero powers', () => {
     const { g, p } = setup('derby_pocket');
     expect(heroDef('derby_pocket')!.health).toBe(25);
     const dummy = unit(g, firstOf((id) => !EFFECTS[id]), 1, 1);
-    // Sword (played on the right) gives the left-most unit +4 Attack each trigger; the dummy stays left-most
-    const playGem = () => { p.board = [dummy]; p.hand = [unit(g, 'sword')]; expect(play(g, p, 0, 1).ok).toBe(true); };
+    // Gambler's Arrive gives a free Refresh each time it happens
+    const playGem = () => { p.board = [dummy]; p.hand = [unit(g, 'pickaxe')]; expect(play(g, p, 0, 1).ok).toBe(true); };
     p.battlecryUnitsThisTurn = 0;
+    p.freeRerolls = 0;
     for (let i = 0; i < 5; i++) playGem();
-    expect(dummy.atk).toBe(1 + 20);
+    expect(p.freeRerolls).toBe(5);
     expect(p.heroMem.coffee).toBe(5);
     playGem(); // the 6th, but not the first this turn: once
-    expect(dummy.atk).toBe(1 + 24);
+    expect(p.freeRerolls).toBe(6);
     p.battlecryUnitsThisTurn = 0; // a new turn
     playGem(); // the first Arrive this turn: twice
-    expect(dummy.atk).toBe(1 + 24 + 8);
+    expect(p.freeRerolls).toBe(8);
     playGem(); // the second: once
-    expect(dummy.atk).toBe(1 + 24 + 8 + 4);
+    expect(p.freeRerolls).toBe(9);
   });
 
   it('Bunny Wizard: locked until Tier 4, then Discovers a Kindred unit', () => {
@@ -309,7 +310,7 @@ describe('hero powers', () => {
     p.battlecryUnitsThisTurn = 0; // (its first Arrive this turn)
     p.trinkets = ['crown_of_echoes'];
     p.board = [];
-    p.hand = [unit(g, 'sword')];
+    p.hand = [unit(g, 'pickaxe')];
     const before = p.battlecriesThisTurn;
     play(g, p, 0, 0);
     expect(p.battlecriesThisTurn - before).toBe(3);

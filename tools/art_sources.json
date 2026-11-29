@@ -870,7 +870,8 @@
    ],
    "retro": {
     "K": 4
-   }
+   },
+   "tribe": "spell"
   },
   "shield_neutral": {
    "src": "UI/stats.png",
@@ -1356,6 +1357,26 @@
     "px": true,
     "K": 5,
     "fw": 32
+   }
+  },
+  "favor": {
+   "src": "X/present.png",
+   "px": true,
+   "tribe": "spell",
+   "retro": {
+    "src": "X/present.png",
+    "px": true,
+    "K": 6
+   }
+  },
+  "swordfactory": {
+   "src": "X/robot-gemfactory.png",
+   "px": true,
+   "tribe": "spell",
+   "retro": {
+    "src": "X/robot-gemfactory.png",
+    "px": true,
+    "K": 6
    }
   }
  }

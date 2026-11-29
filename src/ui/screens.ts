@@ -141,7 +141,7 @@ export function cardViewerHtml(v: ViewerState, g: GameState | null) {
   const tab = v.tab ?? 'cards';
   const filters = tab === 'cards' ? `
     <div class="cv-filters">
-      ${chip('cv-tribe', '', 'All tribes', !v.tribe)}${tribes.map((t) => chip('cv-tribe', t, `<span class="tdot t-${t}"></span>${esc(TRIBE_NAMES[t])}`, v.tribe === t, g && t !== 'neutral' && !g.tribes.includes(t) ? 'banned' : '')).join('')}${chip('cv-tribe', 'spell', '<span class="tdot t-spell"></span>Spells', v.tribe === 'spell')}
+      ${chip('cv-tribe', '', 'All tribes', !v.tribe)}${tribes.map((t) => chip('cv-tribe', t, `<span class="tdot t-${t}"></span>${esc(TRIBE_NAMES[t])}`, v.tribe === t, g && t !== 'neutral' && !g.tribes.includes(t) ? 'banned' : '')).join('')}${chip('cv-tribe', 'neutral', '<span class="tdot t-neutral"></span>Neutral', v.tribe === 'neutral')}${chip('cv-tribe', 'spell', '<span class="tdot t-spell"></span>Spells', v.tribe === 'spell')}
     </div>
     <div class="cv-filters">
       ${chip('cv-tier', '0', 'All tiers', !v.tier)}${[1, 2, 3, 4, 5, 6].map((t) => chip('cv-tier', String(t), `Tier ${t}`, v.tier === t)).join('')}

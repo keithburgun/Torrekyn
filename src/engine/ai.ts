@@ -244,6 +244,9 @@ export function spellScore(g: GameState | undefined, p: Player, id: string): num
     case 'devour': v = n >= CONFIG.boardSize - 1 ? 10 : 0; break;
     case 'different_power_time': v = 8; break;
     case 'shield_neutral': v = W(0, 3) + 2; break;
+    case 'sword': v = W(4, 0) + 1; break;
+    case 'swordfactory': v = 3 * (W(4, 0) + 1) - 3; break;
+    case 'favor': v = round >= 13 ? 4 : 6 + Math.max(0, 14 - round); break;
     case 'tourmaline': v = W(0, (8 + 2 * l(id)) * (have('azure') ? 2 : 1)) + 2; break;
     case 'pink_gem': { const k = (1 + l(id)) * (have('kindred') ? 2 : 1); v = W(k, k) + 3; break; }
     case 'purple_gem': v = W(1 + l(id), 1 + l(id)) + 4; break;
@@ -279,7 +282,7 @@ function sellNow(p: Player, u: Unit): boolean {
 }
 
 /** units that are all Arrive: once it has happened, the body is worth a Gold more than a slot (late on) */
-const allArrive = (id: string) => id === 'sword' || id === 'pickaxe';
+const allArrive = (id: string) => id === 'pickaxe';
 
 /** play one card from hand and deal with what follows (Discovers, cards sold on arrival, spent Gem bodies) */
 function playOne(g: GameState, p: Player, idx: number) {

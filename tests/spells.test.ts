@@ -294,6 +294,28 @@ describe('Spells', () => {
     expect(p.fx.length).toBe(0);
   });
 
+  it('Sword (T1 Spell, 1): +4 Attack on a unit; Swordfactory (T4, 2): 3 Swords; Favor (T4, 2): that faction +3/+3 in the Tavern for good', async () => {
+    const { reroll } = await import('../src/engine/game');
+    expect([def('sword').spell, def('sword').tier, def('sword').cost]).toEqual([true, 1, 1]);
+    expect([def('swordfactory').tier, def('swordfactory').cost, def('favor').tier, def('favor').cost]).toEqual([4, 2, 4, 2]);
+    const { g, p } = setup();
+    const k = makeUnit(g, 'knight');
+    p.board = [k]; p.hand = [makeUnit(g, 'sword'), makeUnit(g, 'swordfactory'), makeUnit(g, 'favor')];
+    play(g, p, 0, 0, k.uid);
+    expect(k.atk).toBe(def('knight').atk + 4);
+    play(g, p, 0, 0);
+    expect(p.hand.filter((u) => u.cardId === 'sword').length).toBe(3);
+    play(g, p, 0, 0, k.uid); // Favor on the Azure Knight
+    p.tier = 5; p.gold = 99;
+    for (let i = 0; i < 6; i++) {
+      reroll(g, p);
+      for (const u of p.shop.filter((x) => !isSpell(x))) {
+        const extra = u.atk - def(u.cardId).atk;
+        if (isTribe(u, 'azure')) expect(extra).toBeGreaterThanOrEqual(3); else expect(extra).not.toBe(3);
+      }
+    }
+  });
+
   it('Chosen Name is 5/5', () => { expect([def('chosen_name').atk, def('chosen_name').hp]).toEqual([5, 5]); });
 
   it('Igloo Tank (Tier 3 Azure 1/8 Taunt): each Azure unit appearing in the Tavern: it and the Igloo get +2 Attack', async () => {
@@ -410,7 +432,7 @@ describe('Spells', () => {
     play(g, p, 0, 1);
     expect((p.fx ?? []).flatMap((e) => e.buffs).filter((b) => b.uid === ne.uid)).toEqual([]);
     p.fx = []; p.hand = [makeUnit(g, 'sword')];
-    play(g, p, 0, 2); // Sword: the left-most unit gets +4 Attack: that animates
+    play(g, p, 0, 0, ne.uid); // the Sword Spell: +4 Attack on the chosen unit: that animates
     expect((p.fx ?? []).flatMap((e) => e.buffs).some((b) => b.uid === ne.uid && b.atk === 4)).toBe(true);
   });
 });

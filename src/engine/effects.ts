@@ -864,10 +864,18 @@ export const EFFECTS: Record<string, Effect> = {
 
   // ===== Neutral =====
   sword: {
-    battlecry: (c) => {
-      const t = c.board[0]; // itself, if it's the left-most
-      if (t) t.atk += 4 * c.m;
-    },
+    // Spell: +4 Attack on a unit you choose
+    target: 'friendly',
+    spell: (c) => buff(gemTarget(c), 4, 0),
+  },
+  favor: {
+    // Spell: the chosen unit's tribe: its units in the Tavern have +3/+3 for the rest of the game (like Root, a
+    // lasting Tavern buff; Neutral units have no tribe to favour)
+    target: 'faction',
+    spell: (c) => { const t = c.target ?? pick(c.g, c.board.filter((u) => tribeOf(u) !== 'neutral')); if (t) addShopBuff(c.p, tribeOf(t), 3, 3, 'Favor'); },
+  },
+  swordfactory: {
+    spell: (c) => { for (let i = 0; i < 3; i++) gain(c, 'sword'); },
   },
   shield_neutral: {
     // Spell: +3 Health and Taunt on a unit you choose

@@ -179,6 +179,8 @@
  "card:keeper": "art/v2/cards/keeper.webp",
  "card:conjurer": "art/v2/cards/conjurer.webp",
  "card:spelltank": "art/v2/cards/spelltank.webp",
+ "card:favor": "art/v2/cards/favor.webp",
+ "card:swordfactory": "art/v2/cards/swordfactory.webp",
  "hero:andromeda_robin": "art/v2/heroes/andromeda_robin.webp",
  "hero:gelf_lanz": "art/v2/heroes/gelf_lanz.webp",
  "hero:derby_pocket": "art/v2/heroes/derby_pocket.webp",

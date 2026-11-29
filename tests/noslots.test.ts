@@ -82,13 +82,13 @@ describe('cards rewritten without slots', () => {
     const { g, p, o } = setup();
     const com = U(g, 'commitment', 8, 20);
     p.board = [com, U(g, 'skel', 1, 30)];
-    p.hand = [U(g, 'sword'), U(g, 'hug')];
+    p.hand = [U(g, 'pickaxe'), U(g, 'hug')];
     play(g, p, 0, 2); // an Arrive unit
     play(g, p, 0, 3); // another
     expect(com.mem.imp).toBe(2);
     const c = fight(g, p, o, p.board.slice(0, 2), [U(g, 'skel', 1, 99)]);
     c.run();
-    expect(at(c, afterSoc(c), 'skel')!.atk).toBe(1 + 3); // +3 from Commitment (Sword buffed the left-most: Commitment)
+    expect(at(c, afterSoc(c), 'skel')!.atk).toBe(1 + 3); // +3 from Commitment
   });
 
   it('Gelf Lanz (card): Rally gains the Attack of the unit it attacks, for the battle', () => {
