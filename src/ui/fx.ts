@@ -39,7 +39,7 @@ export function dust(layer: HTMLElement, cx: number, bottom: number, width: numb
   d.className = 'fx dust';
   const s = width * 1.25; // the frames have empty margins; the puff itself ends up about card-wide
   d.style.left = `${cx - s / 2}px`;
-  d.style.top = `${bottom - s * (29 / 32)}px`; // the frames' lowest pixels sit on the card's bottom edge
+  d.style.top = `${bottom - s * (29 / 32) + width * 0.1}px`; // the frames' lowest pixels sit a little below the bottom edge
   d.style.width = d.style.height = `${s}px`;
   layer.appendChild(d);
   // (a script animation, not CSS: it survives the screen being redrawn under it, see App.render)

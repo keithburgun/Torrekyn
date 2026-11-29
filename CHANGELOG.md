@@ -2,6 +2,9 @@
 
 Newest first. The version shows on the title screen.
 
+## 0.16.30 — 2026-11-29
+- Dust puff a little lower and slower.
+
 ## 0.16.29 — 2026-11-29
 - Dust puff shows even with reduced motion on. Mod 1/1. Restore, Stuffie Magic, Pink Gem, Planter reworked. Life is now Crystal Gem. Gem Wizard (Demons) is now Specialist. New Kindred: Charlie, Gem Wizard. Bunnker uses the cannon turret art.
 

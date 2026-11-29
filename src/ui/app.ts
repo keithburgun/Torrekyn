@@ -440,7 +440,7 @@ export class App {
       if (!before || (before.zone !== now.zone && now.zone === 'board')) {
         el.classList.add('summon-in');
         el.style.setProperty('--life', '650ms');
-        if (now.zone === 'board') dust(this.stage, parseFloat(el.style.left) + el.offsetWidth / 2, L.slotTop + L.slotH, L.cardW, 650);
+        if (now.zone === 'board') dust(this.stage, parseFloat(el.style.left) + el.offsetWidth / 2, L.slotTop + L.slotH, L.cardW, 850);
         continue;
       }
       const da = now.atk - before.atk;
@@ -1534,7 +1534,7 @@ export class App {
               el.style.visibility = '';
               el.classList.add('summon-in');
               // the puff at the bottom of its slot (army units), over the card
-              dust(this.stage, to.x, el.dataset.zone === 'board' ? L.slotTop + L.slotH : to.y + el.offsetHeight / 2, L.cardW, 650);
+              dust(this.stage, to.x, el.dataset.zone === 'board' ? L.slotTop + L.slotH : to.y + el.offsetHeight / 2, L.cardW, 850);
               sfx.puff();
               return;
             }

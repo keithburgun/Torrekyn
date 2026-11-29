@@ -721,7 +721,7 @@ export class CombatPlayer {
             el.classList.add('summon-in');
             el.style.setProperty('--life', `${this.t(750)}ms`);
             // at the bottom of the unit's slot (as in the Tavern: the slot reaches below the card), over the card
-            dust(this.fxLayer, x + this.L.cardW / 2, y + this.L.slotTop + this.L.slotH - this.L.boardY, this.L.cardW, this.t(650));
+            dust(this.fxLayer, x + this.L.cardW / 2, y + this.L.slotTop + this.L.slotH - this.L.boardY, this.L.cardW, this.t(850));
           }
         }
         this.layer.appendChild(el);
