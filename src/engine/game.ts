@@ -598,7 +598,7 @@ export function activateBlocked(g: GameState, p: Player, u: Unit): string | null
   if (u.mem.actRound === g.round) return 'Already activated this turn';
   if (p.gold < a.cost) return `Needs ${a.cost} Gold`;
   if (a.target && !activateTargets(p, u).length) return a.target === 'neverending' ? 'No other Neverending unit' : a.target === 'rally' ? 'No other unit with a Rally' : a.target === 'arrive' ? 'No other unit with an Arrive' : 'No other unit';
-  if (u.cardId === 'conjurer' && !p.shop.some((x) => !isSpell(x))) return 'No unit in the Tavern';
+  if ((u.cardId === 'conjurer' || u.cardId === 'quina') && !p.shop.some((x) => !isSpell(x))) return 'No unit in the Tavern';
   return null;
 }
 

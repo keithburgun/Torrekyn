@@ -10,7 +10,7 @@ import type { Body, Keyword, Player, Tribe, Unit, GameState } from './types';
 import { ALL_TRIBES, SPELLS, TRIBE_NAMES, addEnch, addKw, addShopBuff, noteHave, CARDS, cloneUnit, def, effStats, handUnits, has, isSpell, isTribe, log, makeUnit, mult, pick, rand, removeKw, sample, tribeOf, CONFIG } from './core';
 import type { CUnit, Combat, Side } from './combat';
 import {
-  destroyUnit, discoverOptions, gainNew, gainCard, inPlay, maxGoldFor, queueDiscover, randomCardOfTier, sellUnit, drawFromPool, runBattlecry,
+  destroyUnit, discoverOptions, gainNew, gainCard, inPlay, returnToPool, maxGoldFor, queueDiscover, randomCardOfTier, sellUnit, drawFromPool, runBattlecry,
 } from './game';
 
 export interface Ctx {
@@ -200,7 +200,36 @@ export const EFFECTS: Record<string, Effect> = {
     rallyShop: (c) => { for (let i = 0; i < 2 * c.m; i++) gain(c, pick(c.g, SPELLS.filter((d) => d.tier === 1).map((d) => d.id))); },
   },
 
+  dwelling: {
+    // Arrive: Brambor units in the Tavern have +1/+1 for the rest of the game (Golden +2/+2)
+    battlecry: (c) => { if (!c.combat) addShopBuff(c.p, 'brambor', c.m, c.m, 'Dwelling'); },
+  },
+  enforcer: {
+    // End of Turn: the Tavern unit with the most Health goes back to the pool, and this gains its stats (Golden: double)
+    endTurn: (c) => {
+      const us = c.p.shop.filter((u) => !isSpell(u));
+      if (!us.length) return;
+      const t = us.reduce((a, b) => (b.hp > a.hp ? b : a));
+      c.p.shop.splice(c.p.shop.indexOf(t), 1);
+      returnToPool(c.g, t);
+      buff(c.self, t.atk * c.m, t.hp * c.m);
+    },
+  },
+
   // ---------------- Activate units: once per turn, pay Gold and click them ----------------
+  quina: {
+    // each of your Brambor units (Quina too) gains the stats of a random Tavern unit (which stays there; Golden: double)
+    activate: {
+      cost: 2,
+      run: (c) => {
+        const shop = c.p.shop.filter((u) => !isSpell(u));
+        for (const u of c.board.filter((x) => isTribe(x, 'brambor'))) {
+          const s = pick(c.g, shop);
+          if (s) buff(u, s.atk * c.m, s.hp * c.m);
+        }
+      },
+    },
+  },
   wishing_well: {
     activate: { cost: 1, target: 'other', run: (c) => buff(c.target, 3 * c.m, 3 * c.m) },
   },

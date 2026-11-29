@@ -1772,6 +1772,17 @@
    "keywords": []
   },
   {
+   "id": "dwelling",
+   "name": "Dwelling",
+   "tribe": "brambor",
+   "tier": 1,
+   "atk": 3,
+   "hp": 3,
+   "text": "Arrive: For the rest of the game, Brambor units in the Tavern have +1/+1.",
+   "goldenText": "Arrive: For the rest of the game, Brambor units in the Tavern have +2/+2.",
+   "keywords": []
+  },
+  {
    "id": "avenger",
    "name": "Demon Bear",
    "tribe": "brambor",
@@ -1958,6 +1969,28 @@
    "hp": 6,
    "text": "While this is in your hand, after you play a Cloister unit, gain +6/+6.",
    "goldenText": "While this is in your hand, after you play a Cloister unit, gain +12/+12.",
+   "keywords": []
+  },
+  {
+   "id": "enforcer",
+   "name": "Enforcer",
+   "tribe": "brambor",
+   "tier": 4,
+   "atk": 4,
+   "hp": 5,
+   "text": "End of Turn: Consume the highest-Health unit in the Tavern to gain its stats.",
+   "goldenText": "End of Turn: Consume the highest-Health unit in the Tavern to gain double its stats.",
+   "keywords": []
+  },
+  {
+   "id": "quina",
+   "name": "Quina",
+   "tribe": "brambor",
+   "tier": 4,
+   "atk": 3,
+   "hp": 5,
+   "text": "Activate (2): Your Brambor units each gain the stats of a random unit in the Tavern.",
+   "goldenText": "Activate (2): Your Brambor units each gain double the stats of a random unit in the Tavern.",
    "keywords": []
   },
   {

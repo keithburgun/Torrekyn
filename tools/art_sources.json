@@ -1427,6 +1427,35 @@
     "K": 6,
     "tint": "hue:150"
    }
+  },
+  "dwelling": {
+   "src": "X/doodad-house.png",
+   "px": true,
+   "retro": {
+    "src": "X/doodad-house.png",
+    "px": true,
+    "K": 7
+   }
+  },
+  "enforcer": {
+   "src": "L/enforcer.png",
+   "px": true,
+   "retro": {
+    "src": "L/enforcer.png",
+    "px": true,
+    "K": 7
+   },
+   "_note": "frame 1 of Keith's Enforcer.aseprite (units.zip)"
+  },
+  "quina": {
+   "src": "L/quina.png",
+   "px": true,
+   "retro": {
+    "src": "L/quina.png",
+    "px": true,
+    "K": 7
+   },
+   "_note": "frame 1 of Keith's TiyaBannetBugGuard1.ase (units.zip)"
   }
  }
 }

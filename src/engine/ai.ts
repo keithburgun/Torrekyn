@@ -672,6 +672,7 @@ function useActivations(g: GameState, p: Player) {
     else if (u.cardId === 'keeper') target = best(ts);
     else if (u.cardId === 'slinger') target = best(ts.filter((t) => EFFECTS[t.cardId]?.rallyShop));
     else if (u.cardId === 'mausoleum') target = room ? best(ts.filter((t) => hasBattlecry(t.cardId))) : undefined;
+    else if (u.cardId === 'quina') { /* no target, nothing to the hand */ }
     else if (!room) continue; // Bunnker, Conjurer: the card goes to your hand
     else if (u.cardId === 'bunnker' && p.hand.filter((x) => isSpell(x)).length >= 2) continue; // Spells it isn't casting pile up
     if (a.target && !target) continue;

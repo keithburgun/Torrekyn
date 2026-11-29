@@ -2,6 +2,9 @@
 
 Newest first. The version shows on the title screen.
 
+## 0.16.26 — 2026-11-29
+- New Brambor units: Dwelling, Enforcer, Quina.
+
 ## 0.16.25 — 2026-11-29
 - Dust puff now survives the hover redraw after a drop, card-width. New Cloister units: Assassin Bug, Teacher, Trapdoor, The Rumbler, Peridot.
 
