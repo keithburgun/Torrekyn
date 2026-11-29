@@ -672,3 +672,9 @@ html, body { background: #202125; }
 #stage .lh-row b.w { color: var(--good-c) !important; }
 #stage .lh-row b.l { color: var(--hp-num) !important; }
 #stage .card.hand-used { filter: grayscale(1) brightness(0.55); }
+/* replay: turn, previous / next turn and Exit, top centre; the other players' panel stays on the left */
+#stage .replay-bar { transform: translate(-50%, -50%); display: flex; align-items: center; gap: calc(3 * var(--u)); z-index: 60; }
+#stage .replay-bar .rb-turn { font-family: var(--display); font-size: var(--fs-head); color: var(--gold-c); padding: 0 calc(3 * var(--u)); white-space: nowrap; }
+#stage .replay-bar .btn[disabled] { opacity: 0.35; pointer-events: none; }
+#stage .replay-lb { pointer-events: none; }
+#stage.portrait .replay-bar .rb-turn { font-size: var(--fs-big); }

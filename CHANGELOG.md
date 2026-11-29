@@ -2,6 +2,9 @@
 
 Newest first. The version shows on the title screen.
 
+## 0.16.18 — 2026-11-29
+- Replays: start paused; show the turn; previous/next turn buttons and Exit; the other players' panel stays on the left; your hand shows.
+
 ## 0.16.17 — 2026-11-29
 - Last 3 Battles: Won in green, Lost in red. A hand card can be summoned into a battle only once, then it's locked (fixes Honeysuckle summoning itself forever).
 

@@ -29,10 +29,23 @@ const REBORN_FADE = 1100;
 
 /** the battle's Pause button: every wait in the playback holds while paused */
 let paused = false;
+/** the battle being played; a pause only holds that one (an exited replay's leftover waits run straight through) */
+let current: CombatPlayer | null = null;
 const sleep = async (ms: number) => {
   await new Promise((r) => setTimeout(r, ms));
-  while (paused) await new Promise((r) => setTimeout(r, 120));
+  while (paused && current && !current.stopped) await new Promise((r) => setTimeout(r, 120));
 };
+
+/** a replay's own controls: which turn this is, the turns either side, and a way out */
+export interface ReplayControls {
+  /** e.g. "Turn 3 of 9" */
+  label: string;
+  prev?: () => void;
+  next?: () => void;
+  exit: () => void;
+  /** drawn under the battle (the other players' panel) */
+  extraHtml?: string;
+}
 
 /**
  * The battle can play on the shop screen itself (the default now): the opponent's army stands where the Tavern's
@@ -64,6 +77,8 @@ export class CombatPlayer {
   els = new Map<number, HTMLElement>();
   speed = 1;
   skip = false;
+  /** left (a replay was exited, or another turn chosen): stop drawing, never call done */
+  stopped = false;
   layer: HTMLElement;
   fxLayer: HTMLElement;
   L: Layout = currentLayout();
@@ -79,8 +94,9 @@ export class CombatPlayer {
   private ghost = false;
   private oppId = 0;
 
-  constructor(private stage: HTMLElement, private g: GameState, private r: CombatResult, private me: 0 | 1, private round: number, private done: () => void, private onShop?: BattleOnShop) {
+  constructor(private stage: HTMLElement, private g: GameState, private r: CombatResult, private me: 0 | 1, private round: number, private done: () => void, private onShop?: BattleOnShop, private replay?: ReplayControls) {
     this.speed = speedSetting();
+    current = this;
     const meP = g.players[0];
     const oppId = me === 0 ? (r.b === -1 ? r.ghostOf! : r.b) : r.a;
     const opp = g.players[oppId];
@@ -113,7 +129,13 @@ export class CombatPlayer {
       <div class="combat-name enemy" style="left:${this.L.combat.enemyHero.x - this.av.enemy / 2}px;top:${this.L.combat.enemyHero.y - this.av.enemy / 2}px"><div class="avatar" id="avatar-enemy" style="background-image:url('${heroArt(opp.hero)}')"><div class="hpb">${this.ghost ? '💀' : Math.max(0, this.hpBefore(oppId))}</div></div>
         <div>${r.b === -1 ? 'Ghost of ' : ''}${esc(opp.name)}<div class="hint" style="padding:0;text-align:left">${esc(heroDef(opp.hero)?.name ?? '')}</div></div></div>
       <div class="combat-name mine" style="left:${this.L.combat.myHero.x - this.av.mine / 2}px;top:${this.L.combat.myHero.y - this.av.mine / 2}px"><div class="avatar" id="avatar-me" style="background-image:url('${heroArt(meP.hero)}')"><div class="hpb">${Math.max(0, this.hpBefore(0))}</div></div><div>${esc(meP.name)}</div></div>
-      <div class="vs-banner" style="left:${this.L.cx}px;top:${this.L.combat.banner}px">ROUND ${round} · BATTLE</div>
+      ${replay ? '' : `<div class="vs-banner" style="left:${this.L.cx}px;top:${this.L.combat.banner}px">ROUND ${round} · BATTLE</div>`}
+      ${replay ? `${replay.extraHtml ?? ''}<div class="abs replay-bar" style="left:${this.L.cx}px;top:${this.L.combat.banner}px">
+        <button class="btn" data-cact="prev" ${replay.prev ? '' : 'disabled'} title="Previous turn">◀</button>
+        <div class="rb-turn">${esc(replay.label)}</div>
+        <button class="btn" data-cact="next" ${replay.next ? '' : 'disabled'} title="Next turn">▶</button>
+        <button class="btn" data-cact="exit">Exit</button>
+      </div>` : ''}
       <div class="abs combat-ctl" style="right:30px;bottom:30px;display:flex;gap:10px">
         <button class="btn" data-cact="speed">Speed ${speedLabel(this.speed)}</button>
         <button class="btn" data-cact="pause">Pause</button>
@@ -132,12 +154,22 @@ export class CombatPlayer {
       (e.target as HTMLElement).textContent = `Speed ${speedLabel(this.speed)}`;
     });
     stage.querySelector('[data-cact="skip"]')!.addEventListener('click', () => { this.skip = true; paused = false; });
-    paused = false;
-    stage.querySelector('[data-cact="pause"]')!.addEventListener('click', (e) => {
+    // a replay starts paused (press Play)
+    paused = !!replay;
+    this.stage.classList.toggle('combat-paused', paused);
+    const pauseBtn = stage.querySelector('[data-cact="pause"]') as HTMLElement;
+    if (replay) pauseBtn.textContent = 'Play';
+    pauseBtn.addEventListener('click', (e) => {
       paused = !paused;
-      (e.target as HTMLElement).textContent = paused ? 'Resume' : 'Pause';
+      (e.target as HTMLElement).textContent = paused ? (replay ? 'Play' : 'Resume') : 'Pause';
       this.stage.classList.toggle('combat-paused', paused);
     });
+    if (replay) {
+      const leave = (go: () => void) => () => { this.stop(); go(); };
+      stage.querySelector('[data-cact="exit"]')!.addEventListener('click', leave(replay.exit));
+      if (replay.prev) stage.querySelector('[data-cact="prev"]')!.addEventListener('click', leave(replay.prev));
+      if (replay.next) stage.querySelector('[data-cact="next"]')!.addEventListener('click', leave(replay.next));
+    }
     // hover (or tap) a unit to see its full card; the battle keeps going
     stage.addEventListener('pointermove', (e) => { if (e.pointerType === 'mouse') this.hoverAt(e); });
     stage.addEventListener('pointerdown', (e) => { if (!(e.target as HTMLElement).closest('button')) this.hoverAt(e); });
@@ -294,16 +326,28 @@ export class CombatPlayer {
     await sleep(start + Math.max(0, enemy.length - 1) * step + fall + this.t(180));
   }
 
+  /** leave this battle now: nothing more is drawn and `done` isn't called */
+  stop() {
+    this.stopped = true;
+    this.skip = true;
+    paused = false;
+    this.stage.classList.remove('combat-paused');
+  }
+
   async play() {
     const frames = this.r.frames;
     let prev: CombatFrame | null = null;
     for (const f of frames) {
       if (this.skip) break;
       await this.show(f, prev);
+      if (this.stopped) return;
       prev = f;
     }
+    if (this.stopped) return;
     if (frames.length) await this.show(frames[frames.length - 1], prev, true);
+    if (this.stopped) return;
     await this.heroHit();
+    if (this.stopped) return;
     this.finish();
   }
 

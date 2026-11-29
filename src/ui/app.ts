@@ -666,6 +666,7 @@ export class App {
   private watchReplay(rec: MatchRecord, i: number, all: boolean) {
     const b = rec.battles[i];
     if (!b || (this.combat && this.screen !== 'replay')) return;
+    this.combat?.stop();
     if (!this.watching) this.watching = { prev: this.screen, stash: { history: this.history, replayView: this.replayView } };
     this.history = null;
     this.replayView = null;
@@ -673,17 +674,56 @@ export class App {
     this.hover = null;
     this.screen = 'replay';
     this.stage.innerHTML = '';
-    this.combat = new CombatPlayer(this.stage, replayGame(rec, b), b.r, b.meSide, b.round, () => {
+    const back = () => {
       this.combat = null;
-      if (all && i + 1 < rec.battles.length) { this.watchReplay(rec, i + 1, true); return; }
       const w = this.watching!;
       this.watching = null;
       this.screen = w.prev;
       this.history = w.stash.history;
       this.replayView = w.stash.replayView ?? { rec, msg: '' };
       this.render();
+    };
+    const n = rec.battles.length;
+    this.combat = new CombatPlayer(this.stage, replayGame(rec, b), b.r, b.meSide, b.round, () => {
+      if (all && i + 1 < n) { this.watchReplay(rec, i + 1, true); return; }
+      back();
+    }, undefined, {
+      label: `Replay · Turn ${b.round}`,
+      prev: i > 0 ? () => this.watchReplay(rec, i - 1, all) : undefined,
+      next: i + 1 < n ? () => this.watchReplay(rec, i + 1, all) : undefined,
+      exit: back,
+      extraHtml: this.replayLeaderHtml(rec, i),
     });
     void this.combat.play();
+  }
+
+  /** the other players during a replay: each one's hero, name and Health going into that battle */
+  private replayLeaderHtml(rec: MatchRecord, i: number) {
+    const b = rec.battles[i];
+    const before = (id: number) => (i > 0 ? rec.battles[i - 1].health[id] : undefined) ?? heroHealth(rec.players[id]?.hero);
+    const opp = b.oppId;
+    const order = rec.players.map((p, id) => ({ ...p, id, health: before(id) })).sort((a, c) => (c.health > 0 ? 1 : 0) - (a.health > 0 ? 1 : 0) || c.health - a.health);
+    if (L.portrait) {
+      const chips = order.map((p) => {
+        const pct = Math.max(0, Math.min(100, (p.health / heroHealth(p.hero)) * 100));
+        return `<div class="pchip ${p.id === 0 ? 'me' : ''} ${p.id === opp ? 'next' : ''} ${p.health > 0 ? '' : 'dead'}">
+          <div class="avatar" style="background-image:url('${heroArt(p.hero)}')">${p.id === opp ? '<span class="tag">VS</span>' : ''}${p.id === 0 ? '<span class="tag you">YOU</span>' : ''}</div>
+          <div class="hpbar"><div style="width:${pct}%"></div></div><div class="hpn">${Math.max(0, p.health)}</div></div>`;
+      }).join('');
+      const lb = L.leader;
+      return `<div class="abs pstrip replay-lb" style="left:${lb.x}px;top:${lb.y}px;width:${lb.w}px;height:${lb.h}px">${chips}</div>`;
+    }
+    const rows = order.map((p) => {
+      const pct = Math.max(0, Math.min(100, (p.health / heroHealth(p.hero)) * 100));
+      return `<div class="row ${p.id === 0 ? 'me' : ''} ${p.id === opp ? 'next' : ''} ${p.health > 0 ? '' : 'dead'}">
+        <div class="avatar" style="background-image:url('${heroArt(p.hero)}')"></div>
+        <div class="meta"><div class="nm">${esc(p.name)}</div><div class="hero-nm">${esc(heroDef(p.hero)?.name ?? '')}</div>
+          <div class="hpbar"><div style="width:${pct}%"></div></div>
+          <div class="nums"><span class="lhp"><i class="hp-dot"></i>${Math.max(0, p.health)}</span></div></div>
+        ${p.id === opp ? '<div class="tag">VS</div>' : ''}</div>`;
+    }).join('');
+    const lb = L.leader;
+    return `<div class="abs panel leader replay-lb ${lb.horizontal ? 'horizontal' : ''}" style="left:${lb.x}px;top:${lb.y}px;width:${lb.w}px;height:${lb.h}px">${rows}</div>`;
   }
 
   /**
