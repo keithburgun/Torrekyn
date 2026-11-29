@@ -58,7 +58,7 @@ const ECON: Record<string, number> = {
 const GROWTH: Record<string, [number, number]> = {
   architect: [0, 2], chaos: [4, 4], aerial_drone: [3, 6], igloo_tank: [3, 0],
   patchwork: [1, 4], shadow_place: [4, 4], warlock: [0, 4], funeral: [0, 2], vampire: [0, 2], locas: [2, 1], commitment: [3, 3],
-  ocean_sky: [2, 2], medic: [0, 4], intern: [0, 0], builder: [0, 4], peebnup_bubber: [0, 3], elemental: [2, 2], isha: [2, 2],
+  ocean_sky: [2, 2], medic: [0, 4], intern: [0, 0], builder: [0, 4], peebnup_bubber: [0, 3], elemental: [2, 2],
 };
 
 /** stats a growing unit adds over the turns it will still play, in unit-score points */
@@ -673,6 +673,7 @@ function useActivations(g: GameState, p: Player) {
     else if (u.cardId === 'slinger') target = best(ts.filter((t) => EFFECTS[t.cardId]?.rallyShop));
     else if (u.cardId === 'mausoleum') target = room ? best(ts.filter((t) => hasBattlecry(t.cardId))) : undefined;
     else if (u.cardId === 'quina') { /* no target, nothing to the hand */ }
+    else if (u.cardId === 'stat_hacker') target = best(ts.filter((t) => t.atk + t.hp < 80 * (u.golden ? 2 : 1))); // (only where it's a gain)
     else if (!room) continue; // Bunnker, Conjurer: the card goes to your hand
     else if (u.cardId === 'bunnker' && p.hand.filter((x) => isSpell(x)).length >= 2) continue; // Spells it isn't casting pile up
     if (a.target && !target) continue;

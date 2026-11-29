@@ -78,7 +78,7 @@ export interface Effect {
   /** what this unit's Rally does when it's triggered in the Tavern (Slinger): no attack, so no target */
   rallyShop?(c: Ctx): void;
 }
-export type ActTarget = 'other' | 'neverending' | 'rally' | 'arrive';
+export type ActTarget = 'other' | 'any' | 'neverending' | 'rally' | 'arrive';
 
 // ---------------- helpers ----------------
 /** the Gems: improvable, and what "a random Gem" picks from (Omni-Gem isn't one of them) */
@@ -987,7 +987,32 @@ export const EFFECTS: Record<string, Effect> = {
     },
   },
   isha: {
-    onSellOther: (c, sold) => { if (isTribe(sold, 'demons')) buff(c.self, 3 * c.m, 3 * c.m); },
+    // Activate (0): a Red Gem to your hand (Golden: 2)
+    activate: { cost: 0, run: (c) => { for (let i = 0; i < c.m; i++) gain(c, 'red_gem'); } },
+  },
+  free_marketeer: {
+    // whenever you sell another unit: +2/+2 for good (Golden +4/+4)
+    onSellOther: (c) => buff(c.self, 2 * c.m, 2 * c.m),
+  },
+  ghostmage: {
+    // Deathrattle: your Spells give an extra +1 Attack from now on (Golden +2; a real battle only)
+    deathrattle: (c) => { if (c.side.persistent) c.p.spellAtk = (c.p.spellAtk ?? 0) + c.m; },
+  },
+  dj: {
+    // Deathrattle: 2 random Neverending units (any Tier, not another DJ; Golden: 4)
+    deathrattle: (c) => {
+      const ids = CARDS.filter((d) => !d.token && !d.spell && !d.hidden && d.tribe === 'neverending' && d.id !== 'dj').map((d) => d.id);
+      for (let i = 0; i < 2 * c.m; i++) {
+        const id = pick(c.g, ids);
+        if (!id || !c.c.spawn(c.side, id, false, c.pos + i)) return;
+        c.c.snap('trigger', i === 0 ? { note: `DJ: Summon ${def(id).name}` } : {});
+      }
+    },
+  },
+  consumer: {}, // whenever a card reaches your hand (bought or gained, Spells too): your units +1/+1 (game.ts gainCard)
+  stat_hacker: {
+    // Activate (1): a unit of yours (this one too) becomes 40/40 (Golden: 80/80)
+    activate: { cost: 1, target: 'any', run: (c) => { const t = c.target; if (t) { t.atk = 40 * c.m; t.hp = 40 * c.m; } } },
   },
   gunner: {
     // one of Taunt / Bubble / Doomstrike / Reborn it doesn't have yet (Golden: two)

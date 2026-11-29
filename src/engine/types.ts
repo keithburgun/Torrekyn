@@ -124,6 +124,8 @@ export interface Player {
   shopBuff?: { key: string; src: string; a: number; h: number }[];
   /** Root: each Refresh, this many random Tavern units get +6/+6 */
   rootRefresh?: number;
+  /** Ghostmage: extra Attack every Spell you cast on a unit gives */
+  spellAtk?: number;
   /** the sources of "your X units have +N" bonuses, by bonus ('tribe:neverending', 'alcove', 'twin'): name -> [atk, hp] */
   haveSrc?: Record<string, Record<string, [number, number]>>;
   /** Spells cast this game */

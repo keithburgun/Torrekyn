@@ -1028,14 +1028,41 @@ describe('new units (v0.12.39)', () => {
     }
   });
 
-  it('Isha: +3/+3 after you sell a Business Demon (not other units)', () => {
+  it('Isha: Activate (0): get a Red Gem; Free Marketeer: +2/+2 for every unit sold; Consumer: any card to your hand gives your units +1/+1; Stat Hacker 8 sets a unit to 40/40', async () => {
+    const { activate } = await import('../src/engine/game');
     const { g, p } = setup();
-    const isha = U(g, 'isha');
-    p.board = [isha, U(g, 'intern'), U(g, 'ash')];
-    sell(g, p, 2);
-    expect([isha.atk, isha.hp]).toEqual([2, 4]);
-    sell(g, p, 1);
-    expect([isha.atk, isha.hp]).toEqual([5, 7]);
+    p.hand = []; p.gold = 5;
+    const isha = U(g, 'isha'), fm = U(g, 'free_marketeer');
+    p.board = [isha, fm, U(g, 'intern'), U(g, 'ash')];
+    expect(activate(g, p, 0).ok).toBe(true);
+    expect(p.hand.map((u) => u.cardId)).toEqual(['red_gem']);
+    expect(p.gold).toBe(5);
+    sell(g, p, 3); sell(g, p, 2);
+    expect([fm.atk, fm.hp]).toEqual([6, 5]);
+    const con = U(g, 'consumer'), o = U(g, 'skel', 1, 1);
+    p.board = [con, o]; p.hand = [];
+    p.shop = [U(g, 'skel'), U(g, 'coin')];
+    buy(g, p, 0); buy(g, p, 0); // a unit, then a Spell: both count
+    expect([o.atk, o.hp, con.atk]).toEqual([3, 3, 8]);
+    const sh = U(g, 'stat_hacker');
+    p.board = [sh, o];
+    activate(g, p, 0, o.uid);
+    expect([o.atk, o.hp]).toEqual([40, 40]);
+    expect(def('buzz_boink').name).toBe('Bzbznq#');
+  });
+
+  it('Ghostmage: Deathrattle: your Spells give +1 more Attack for good; DJ: Deathrattle: summon 2 random Neverending units', () => {
+    const { g, p, o } = setup();
+    fight(g, p, o, [U(g, 'ghostmage', 1, 1)], [U(g, 'skel', 5, 99)]).run();
+    expect(p.spellAtk).toBe(1);
+    const t = U(g, 'skel', 1, 1);
+    p.board = [t]; p.hand = [U(g, 'shield_neutral')];
+    play(g, p, 0, 0, t.uid);
+    expect([t.atk, t.hp]).toEqual([2, 4]); // Shield's +3 Health, and +1 Attack from Ghostmage
+    const c = fight(g, p, o, [U(g, 'dj', 1, 1)], [U(g, 'skel', 5, 999)]);
+    c.run();
+    const most = Math.max(...c.frames.map((f) => f.sides[0].filter((u) => def(u.cardId).tribe === 'neverending' && u.cardId !== 'dj').length));
+    expect(most).toBeGreaterThanOrEqual(2);
   });
 
   it('Leafbug: gains one of Taunt, Bubble, Doomstrike or Reborn (Golden: two different ones)', () => {

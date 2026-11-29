@@ -230,6 +230,11 @@ export function gainCard(g: GameState, p: Player, u: Unit, how: 'buy' | 'gain' =
     return false;
   }
   p.hand.push(u);
+  // Consumer: any card reaching your hand (a Spell too) gives your units +1/+1 (Golden +2/+2)
+  for (const b of [...p.board]) {
+    if (b.cardId !== 'consumer') continue;
+    withFx(g, p, { unit: b }, 'Ability', () => { for (const x of p.board) { x.atk += mult(b); x.hp += mult(b); } });
+  }
   if (isSpell(u)) return true; // (a Spell isn't a unit: "whenever you gain a unit" effects and Quests ignore it)
   for (const b of [...p.board]) {
     const e = EFFECTS[b.cardId]?.onGain;
@@ -520,6 +525,9 @@ export function castSpell(g: GameState, p: Player, handIdx: number, targetUid?: 
       } else fn?.({ g, p, self: u, m: 1, board: p.board, target });
     });
   }
+  // Ghostmage: Spells give extra Attack to the unit they're cast on
+  const tgt = target && p.board.includes(target) ? target : undefined;
+  if (tgt && p.spellAtk) withFx(g, p, { name: 'Ghostmage' }, 'Spell', () => { tgt.atk += p.spellAtk!; });
   p.spellsCast = (p.spellsCast ?? 0) + 1;
   // Shotgun: whenever you play a Spell, your other units get +1 Attack (Golden +2)
   for (const b of [...p.board]) {
@@ -589,6 +597,7 @@ export function activation(cardId: string) {
 export function activateTargets(p: Player, u: Unit): Unit[] {
   const t = EFFECTS[u.cardId]?.activate?.target;
   if (!t) return [];
+  if (t === 'any') return [...p.board];
   return p.board.filter((b) => b !== u && (t === 'other'
     || (t === 'neverending' && isTribe(b, 'neverending'))
     || (t === 'rally' && !!EFFECTS[b.cardId]?.rally)

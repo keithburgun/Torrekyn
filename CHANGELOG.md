@@ -2,6 +2,9 @@
 
 Newest first. The version shows on the title screen.
 
+## 0.16.31 — 2026-11-29
+- New: Free Marketeer, Consumer (Business Demons), Stat Hacker 8 (Alcove), Ghostmage, DJ (Neverending). Isha: Activate (0): Get a Red Gem. Buzz-Boink is now Bzbznq#. Shotgun: new art (red potato).
+
 ## 0.16.30 — 2026-11-29
 - Dust puff a little lower and slower.
 

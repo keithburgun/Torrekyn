@@ -250,6 +250,17 @@ def draw_coin(n=28):
     return im
 
 def tinted(im, tint):
+    if tint and tint.startswith('orange:'):  # only the orange colours moved to that hue (Shotgun: a red potato), the rest left alone
+        to = float(tint[7:]) / 360
+        px = im.load()
+        for y in range(im.height):
+            for x in range(im.width):
+                c = px[x, y]
+                if c == BG: continue
+                hh, ll, ss = colorsys.rgb_to_hls(*(v / 255 for v in c))
+                if ss > 0.6 and ll > 0.3 and 0.04 < hh < 0.12:
+                    px[x, y] = tuple(int(v * 255) for v in colorsys.hls_to_rgb(to, ll, ss))
+        return im
     if tint and tint.startswith('hue:'):  # every colour turned round the colour wheel by that many degrees (Peridot: a green Big Gem)
         turn = float(tint[4:]) / 360
         px = im.load()

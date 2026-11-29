@@ -1423,7 +1423,7 @@
   },
   {
    "id": "buzz_boink",
-   "name": "Buzz-Boink",
+   "name": "Bzbznq#",
    "tribe": "alcove",
    "tier": 1,
    "atk": 1,
@@ -1648,6 +1648,17 @@
    ]
   },
   {
+   "id": "stat_hacker",
+   "name": "Stat Hacker 8",
+   "tribe": "alcove",
+   "tier": 5,
+   "atk": 8,
+   "hp": 8,
+   "text": "Activate (1): Set a unit's stats to 40/40.",
+   "goldenText": "Activate (1): Set a unit's stats to 80/80.",
+   "keywords": []
+  },
+  {
    "id": "blue_dragon",
    "name": "Blue Dragon",
    "tribe": "azure",
@@ -1743,8 +1754,8 @@
    "tier": 2,
    "atk": 2,
    "hp": 4,
-   "text": "After you sell a Business Demon, gain +3/+3.",
-   "goldenText": "After you sell a Business Demon, gain +6/+6.",
+   "text": "Activate (0): Get a Red Gem.",
+   "goldenText": "Activate (0): Get 2 Red Gems.",
    "keywords": []
   },
   {
@@ -1891,6 +1902,17 @@
    "keywords": []
   },
   {
+   "id": "free_marketeer",
+   "name": "Free Marketeer",
+   "tribe": "demons",
+   "tier": 2,
+   "atk": 2,
+   "hp": 1,
+   "text": "Whenever you sell a unit, gain +2/+2.",
+   "goldenText": "Whenever you sell a unit, gain +4/+4.",
+   "keywords": []
+  },
+  {
    "id": "igloo_tank",
    "name": "Igloo Tank",
    "tribe": "azure",
@@ -1934,6 +1956,28 @@
    "hp": 10,
    "text": "Whenever you play a Gem, this gains +5/+5.",
    "goldenText": "Whenever you play a Gem, this gains +10/+10.",
+   "keywords": []
+  },
+  {
+   "id": "consumer",
+   "name": "Consumer",
+   "tribe": "demons",
+   "tier": 3,
+   "atk": 6,
+   "hp": 3,
+   "text": "Whenever you gain a card to your hand, give your units +1/+1.",
+   "goldenText": "Whenever you gain a card to your hand, give your units +2/+2.",
+   "keywords": []
+  },
+  {
+   "id": "ghostmage",
+   "name": "Ghostmage",
+   "tribe": "neverending",
+   "tier": 3,
+   "atk": 3,
+   "hp": 3,
+   "text": "Deathrattle: Your Spells give an extra +1 Attack for the rest of the game.",
+   "goldenText": "Deathrattle: Your Spells give an extra +2 Attack for the rest of the game.",
    "keywords": []
   },
   {
@@ -2011,6 +2055,17 @@
    "hp": 5,
    "text": "Activate (2): Your Brambor units each gain the stats of a random unit in the Tavern.",
    "goldenText": "Activate (2): Your Brambor units each gain double the stats of a random unit in the Tavern.",
+   "keywords": []
+  },
+  {
+   "id": "dj",
+   "name": "DJ",
+   "tribe": "neverending",
+   "tier": 4,
+   "atk": 4,
+   "hp": 4,
+   "text": "Deathrattle: Summon 2 random Neverending units.",
+   "goldenText": "Deathrattle: Summon 4 random Neverending units.",
    "keywords": []
   },
   {

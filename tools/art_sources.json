@@ -1284,14 +1284,14 @@
    "px": true
   },
   "shotgun": {
-   "src": "L/shotgun.png",
+   "src": "U/ui-shotgun.png",
    "px": true,
-   "_note": "drawn for Torrekin; a copy is kept in tools/art_custom/",
+   "_note": "colour-shifted (orange to red) per Keith",
    "retro": {
-    "src": "S/Potato/shotgun.png",
-    "fw": 32,
+    "src": "U/ui-shotgun.png",
     "px": true,
-    "K": 5
+    "K": 8,
+    "tint": "orange:355"
    }
   },
   "wishing_well": {
@@ -1478,6 +1478,57 @@
     "src": "X/minimap-wizard.png",
     "px": true,
     "K": 7
+   }
+  },
+  "free_marketeer": {
+   "src": "L/free_marketeer.png",
+   "px": true,
+   "_note": "frame 1 of Keith's ZeppoleVendor.ase (units.zip)",
+   "retro": {
+    "src": "L/free_marketeer.png",
+    "px": true,
+    "K": 7
+   }
+  },
+  "consumer": {
+   "src": "L/consumer.png",
+   "px": true,
+   "_note": "frame 1 of Keith's Sugar.ase (units.zip)",
+   "retro": {
+    "src": "L/consumer.png",
+    "px": true,
+    "K": 7
+   }
+  },
+  "stat_hacker": {
+   "src": "L/stat_hacker.png",
+   "px": true,
+   "_note": "frame 1 of Keith's Placeholder.aseprite (units.zip)",
+   "retro": {
+    "src": "L/stat_hacker.png",
+    "px": true,
+    "K": 7
+   }
+  },
+  "dj": {
+   "src": "L/dj.png",
+   "px": true,
+   "_note": "frame 1 of Keith's Guitarplayer.ase (units.zip)",
+   "retro": {
+    "src": "L/dj.png",
+    "px": true,
+    "K": 7
+   }
+  },
+  "ghostmage": {
+   "src": "L/ghostmage.png",
+   "px": true,
+   "_note": "frame 1 of Keith's Kalen.aseprite (units.zip), turned ghostly",
+   "retro": {
+    "src": "L/ghostmage.png",
+    "px": true,
+    "K": 7,
+    "tint": "hue:200"
    }
   }
  }
