@@ -2,6 +2,9 @@
 
 Newest first. The version shows on the title screen.
 
+## 0.16.21 — 2026-11-29
+- Players' list slides into its new order after battles; keyword panels appear a second after the card, red body-font headlines; Arrive flashes the unit; cards gained at End of Turn land in your hand and stay (no '+1 card').
+
 ## 0.16.20 — 2026-11-29
 - New art for Bunnker and Conjurer (their first sprites matched Fighter and Warlock).
 

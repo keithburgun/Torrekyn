@@ -686,3 +686,10 @@ html, body { background: #202125; }
 #stage .act-pill.off { color: #77737c; box-shadow: 0 0 0 var(--u) #55525a; cursor: default; }
 #stage .act-pill.off .coin { filter: grayscale(1) brightness(0.6); }
 #stage .card.activating { outline: calc(var(--u)) solid var(--gold-c); }
+/* keyword panels beside a card: appear a second after the card; their headline in the body font and size, red */
+@keyframes kwLate { from { opacity: 0; } to { opacity: 1; } }
+#stage .kw-panel { animation: kwLate 0.15s ease-out 1s both; }
+#stage .kw-panel b { font-family: var(--text) !important; font-size: var(--fs-text) !important; line-height: var(--lh-text) !important; color: var(--hp-num) !important; }
+/* an Arrive going off: the unit flashes white */
+@keyframes arriveFlash { 0% { filter: brightness(1); } 15% { filter: brightness(2.6) saturate(0.3); } 45% { filter: brightness(1.5); } 100% { filter: brightness(1); } }
+#stage .card.arrive-flash { animation: arriveFlash 0.55s steps(6) both; }

@@ -206,6 +206,9 @@ export class App {
     if (this.history) html += statsPanelHtml(this.history.tab, this.history.list, this.history.msg);
     if (this.replayView) html += replayHtml(this.replayView.rec, !this.combat, this.replayView.msg);
     const before = this.cardCentres();
+    // the players' list: where each player's box was, so a new order slides into place instead of jumping
+    const lbRows = '.leader .row[data-id], .pstrip .pchip[data-id]';
+    const lbBefore = new Map([...this.stage.querySelectorAll<HTMLElement>(lbRows)].map((el) => [el.dataset.id!, { x: el.offsetLeft, y: el.offsetTop }]));
     // messages on screen survive the redraw (a failed buy is followed straight away by one, which used to wipe
     // its "Not enough gold" / "Your hand is full" message, so the card just seemed to snap back)
     const toasts = [...this.stage.querySelectorAll('.toast')];
@@ -213,6 +216,12 @@ export class App {
     for (const t of toasts) this.stage.appendChild(t);
     placeHud(this.stage, L);
     this.slideCards(before);
+    for (const el of this.stage.querySelectorAll<HTMLElement>(lbRows)) {
+      const was = lbBefore.get(el.dataset.id!);
+      if (!was) continue;
+      const dx = was.x - el.offsetLeft, dy = was.y - el.offsetTop;
+      if (dx || dy) el.animate([{ translate: `${dx}px ${dy}px` }, { translate: '0px 0px' }], { duration: 650, easing: 'cubic-bezier(.3, .8, .3, 1)' });
+    }
     if (this.screen === 'shop') this.shopFeedback();
     if (this.screen === 'shop' && this.targeting) this.drawArrow();
     this.related();
@@ -1477,9 +1486,11 @@ export class App {
         const src = srcEl ? this.centre(srcEl) : { x: L.cx, y: L.slotTop - 30, h: 0 };
         const counter = e.counters.find((c) => (e.hero ? c.key === 'hero' : c.key === `u${e.src}`)) ?? e.counters.find((c) => c.key === 'quest');
         // 1. the source lights up and says what it's doing
-        srcEl?.classList.remove('fx-src');
+        srcEl?.classList.remove('fx-src', 'arrive-flash');
         void srcEl?.offsetWidth;
         srcEl?.classList.add('fx-src');
+        // an Arrive going off: the unit flashes white
+        if (/^Arrive/.test(e.label)) srcEl?.classList.add('arrive-flash');
         const lab = document.createElement('div');
         lab.className = 'fx-label';
         const short = (t: string) => { const one = t.split(' · ').find((x) => x.startsWith(e.name)) ?? t.split(' · ').pop() ?? t; return one.startsWith(e.name) ? one.slice(e.name.length).trim() : one; };
@@ -1588,21 +1599,40 @@ export class App {
     this.stage.appendChild(fly);
     const w = fly.offsetWidth;
     const h = fly.offsetHeight;
-    const to = el ? this.centre(el) : { x: L.cx, y: L.handY + h / 2, h };
+    // not on screen (End of Turn: the screen shows the hand from before it): its own slot in the hand
+    const hi = this.me.hand.indexOf(u);
+    const to = el ? this.centre(el) : { x: handX(hi, this.me.hand.length) + w / 2, y: L.handY + h / 2, h };
+    if (!el && stale) this.spreadHand(dur + delay);
     fly.style.left = `${to.x - w / 2}px`;
     fly.style.top = `${to.y - h / 2}px`;
     fly.animate([
       { transform: `translate(${from.x - to.x}px, ${from.y - to.y}px) scale(0.25) rotate(-12deg)`, opacity: 0 },
       { transform: `translate(${(from.x - to.x) * 0.4}px, ${(from.y - to.y) * 0.4 - 80}px) scale(1.15) rotate(4deg)`, opacity: 1, offset: 0.55 },
-      { transform: 'none', opacity: stale ? 0 : 1 },
+      { transform: 'none', opacity: 1 },
     ], { duration: dur, delay, easing: 'cubic-bezier(.3, .7, .3, 1)', fill: 'both' }).finished.then(() => {
+      // a card gained at End of Turn stays in the hand (the battle that follows shows the hand as it is now)
+      if (!el && stale) { fly.classList.remove('fx-gain-fly'); fly.classList.add('in-hand'); fly.dataset.id = String(uid); return; }
       fly.remove();
       if (el) {
         el.style.visibility = '';
         el.classList.remove('buff-flash'); void el.offsetWidth; el.classList.add('buff-flash');
       }
     }).catch(() => fly.remove());
-    setTimeout(() => { this.floatText(to.x, to.y - h / 2, '+1 card', 'card'); sfx.deploy(); }, dur + delay - 60);
+    setTimeout(() => sfx.deploy(), dur + delay - 60);
+  }
+
+  /** End of Turn: the hand cards already shown slide to where they sit in the hand as it is now (making room) */
+  private spreadHand(ms: number) {
+    const n = this.me.hand.length;
+    this.me.hand.forEach((u, i) => {
+      const el = this.stage.querySelector(`.card[data-zone="hand"][data-id="${u.uid}"]`) as HTMLElement | null;
+      if (!el) return;
+      const x = handX(i, n);
+      const ox = parseFloat(el.style.left);
+      if (ox === x) return;
+      el.style.left = `${x}px`;
+      el.animate([{ translate: `${ox - x}px 0px` }, { translate: '0px 0px' }], { duration: Math.max(200, ms), easing: 'ease-out' });
+    });
   }
 
   private floatText(x: number, y: number, text: string, kind: 'buff' | 'down' | 'gold' | 'card') {
