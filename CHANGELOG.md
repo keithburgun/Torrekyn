@@ -2,6 +2,9 @@
 
 Newest first. The version shows on the title screen.
 
+## 0.16.32 — 2026-11-29
+- New: Robolo (Alcove), Trooper, Trained Drake, Academic (Azure). Front and Center is now Winchip. Red Banner improves future Banners. Card Viewer: hover a card to see it enlarged.
+
 ## 0.16.31 — 2026-11-29
 - New: Free Marketeer, Consumer (Business Demons), Stat Hacker 8 (Alcove), Ghostmage, DJ (Neverending). Isha: Activate (0): Get a Red Gem. Buzz-Boink is now Bzbznq#. Shotgun: new art (red potato).
 

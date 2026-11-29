@@ -126,6 +126,8 @@ export interface Player {
   rootRefresh?: number;
   /** Ghostmage: extra Attack every Spell you cast on a unit gives */
   spellAtk?: number;
+  /** Academic: extra Health every Spell you cast on a unit gives */
+  spellHp?: number;
   /** the sources of "your X units have +N" bonuses, by bonus ('tribe:neverending', 'alcove', 'twin'): name -> [atk, hp] */
   haveSrc?: Record<string, Record<string, [number, number]>>;
   /** Spells cast this game */

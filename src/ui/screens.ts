@@ -131,7 +131,7 @@ export function cardGridHtml(v: ViewerState, g: GameState | null) {
   if (!list.length) return '<div class="hint" style="padding:40px">No cards match these filters.</div>';
   return list.map((c) => {
     const m = v.golden && !c.spell ? 2 : 1;
-    return `<div class="cv-cell">${bigCardHtml({ cardId: c.id, golden: v.golden && !c.spell, atk: c.atk * m, hp: c.hp * m, kw: [...c.keywords] })}</div>`;
+    return `<div class="cv-cell" data-card="${c.id}" data-golden="${v.golden && !c.spell ? 1 : 0}">${bigCardHtml({ cardId: c.id, golden: v.golden && !c.spell, atk: c.atk * m, hp: c.hp * m, kw: [...c.keywords] })}</div>`;
   }).join('');
 }
 

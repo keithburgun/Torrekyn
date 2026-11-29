@@ -165,7 +165,7 @@ export class Combat {
   }
 
   /** Remember: the unit behind this combat unit keeps the stats and keywords it gained in this battle (Golden: doubled) */
-  keepGains(cu: CUnit, m: number) {
+  keepGains(cu: CUnit, m: number, src = 'Remember') {
     const s = this.sides[cu.side];
     const u = s.owner.board.find((x) => x.uid === cu.src);
     if (!u) return;
@@ -178,8 +178,8 @@ export class Combat {
     for (const f of this.frames) for (const x of f.sides[cu.side]) if (x.id === cu.id) x.kw.forEach((k) => seen.add(k));
     const nk = [...seen].filter((k) => !cu.startKw.includes(k) && !u.kw.includes(k));
     u.kw.push(...nk);
-    addEnch(u, 'Remember', a * m, h * m, nk);
-    if (a || h) s.owner.log.push(`Remember: ${def(u.cardId).name} kept +${a * m}/+${h * m}.`);
+    addEnch(u, src, a * m, h * m, nk);
+    if (a || h) s.owner.log.push(`${src}: ${def(u.cardId).name} kept +${a * m}/+${h * m}.`);
   }
 
   /** Apply a permanent change to the persistent unit behind a combat unit, and an optional stat change in combat. */
@@ -551,9 +551,11 @@ export class Combat {
   run(): 0 | 1 | -1 {
     const [A, B] = this.sides;
     // Remember: the Azure units next to it when the battle starts keep what they gain in it
-    const remembered: { cu: CUnit; m: number }[] = [];
+    const remembered: { cu: CUnit; m: number; src?: string }[] = [];
     for (const s of this.sides) {
       if (!s.persistent) continue;
+      // Trained Drake keeps what it gains too (Golden: double)
+      for (const u of s.units) if (u.cardId === 'trained_drake') remembered.push({ cu: u, m: u.golden ? 2 : 1, src: 'Trained Drake' });
       s.units.forEach((u, i) => {
         if (u.cardId !== 'remember') return;
         for (const n of [s.units[i - 1], s.units[i + 1]]) if (n && isTribe(n, 'azure') && !remembered.some((r) => r.cu === n)) remembered.push({ cu: n, m: u.golden ? 2 : 1 });
@@ -626,7 +628,7 @@ export class Combat {
     const aLive = A.units.filter((u) => u.hp > 0).length;
     const bLive = B.units.filter((u) => u.hp > 0).length;
     const winner = aLive && !bLive ? 0 : bLive && !aLive ? 1 : -1;
-    for (const { cu, m } of remembered) this.keepGains(cu, m);
+    for (const { cu, m, src } of remembered) this.keepGains(cu, m, src);
     this.snap('end');
     return winner;
   }

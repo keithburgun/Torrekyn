@@ -933,7 +933,7 @@ export const EFFECTS: Record<string, Effect> = {
     spell: (c) => { for (const u of withNeighbours(c)) u.hp += 3 + c.p.bannerBonus; c.p.bannerBonus++; },
   },
   red_banner: {
-    spell: (c) => { for (const u of sample(c.g, c.board, 4)) buff(u, 1 + c.p.bannerBonus, 2 + c.p.bannerBonus); },
+    spell: (c) => { for (const u of sample(c.g, c.board, 4)) buff(u, 1 + c.p.bannerBonus, 2 + c.p.bannerBonus); c.p.bannerBonus++; },
   },
   poison: {
     deathrattle: (c) => {
@@ -1008,6 +1008,25 @@ export const EFFECTS: Record<string, Effect> = {
         c.c.snap('trigger', i === 0 ? { note: `DJ: Summon ${def(id).name}` } : {});
       }
     },
+  },
+  robolo: {
+    // Deathrattle: six Robos (Golden: Golden ones); each that doesn't fit gives your Alcove units +1/+1 (Golden +2/+2) for this battle
+    deathrattle: (c) => {
+      let missed = 0;
+      for (let i = 0; i < 6; i++) if (!c.c.spawn(c.side, 'robo', c.m > 1, c.pos + i)) missed++;
+      if (missed) for (const u of c.side.units) if (u.hp > 0 && isTribe(u, 'alcove')) buff(u, missed * c.m, missed * c.m);
+      c.c.snap('trigger', { note: `Robolo: Summon Robos${missed ? `, ${missed} didn't fit: Alcove units +${missed * c.m}/+${missed * c.m}` : ''}` });
+    },
+  },
+  trooper: {
+    // Arrive (for good) and Start of Combat (this battle): your other Azure units +1/+1 (Golden +2/+2)
+    battlecry: (c) => { for (const u of c.board) if (u !== c.self && isTribe(u, 'azure')) buff(u, c.m, c.m); },
+    soc: (c) => { for (const u of c.side.units) if (u !== c.self && u.hp > 0 && isTribe(u, 'azure')) buff(u, c.m, c.m); },
+  },
+  trained_drake: {}, // keeps what it gains in battle (combat.ts run, like Remember)
+  academic: {
+    // Rally: your Spells give +1 Health more from now on (Golden +2; a real battle only)
+    rally: (c) => { if (c.side.persistent) c.p.spellHp = (c.p.spellHp ?? 0) + c.m; },
   },
   consumer: {}, // whenever a card reaches your hand (bought or gained, Spells too): your units +1/+1 (game.ts gainCard)
   stat_hacker: {

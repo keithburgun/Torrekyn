@@ -125,6 +125,12 @@ export class App {
     stage.addEventListener('mousemove', (e) => { this.mouse = { x: e.clientX, y: e.clientY }; });
     stage.addEventListener('contextmenu', (e) => e.preventDefault());
     // Match History: a replay file picked to import
+    // Card Viewer: hovering a card (with a mouse) shows it enlarged beside it, with its keyword panels, as in a game
+    stage.addEventListener('pointerover', (e) => {
+      if (!this.viewer || e.pointerType !== 'mouse') return;
+      this.cvZoom((e.target as HTMLElement).closest('.cv-cell') as HTMLElement | null);
+    });
+    stage.addEventListener('pointerleave', () => this.cvZoom(null));
     stage.addEventListener('change', (e) => {
       const t = e.target as HTMLInputElement;
       if (t.id !== 'rp-file' || !t.files?.[0]) return;
@@ -2125,6 +2131,34 @@ export class App {
       this.hover = next;
       this.updateDetail();
     }, 250);
+  }
+
+  /** the enlarged card beside a hovered Card Viewer card (null: hide it) */
+  private cvZoomCell: HTMLElement | null = null;
+  private cvZoom(cell: HTMLElement | null) {
+    if (cell === this.cvZoomCell) return;
+    this.cvZoomCell = cell;
+    this.stage.querySelector('.cv-zoom')?.remove();
+    if (!cell || L.portrait) return;
+    const id = cell.dataset.card!;
+    const golden = cell.dataset.golden === '1';
+    const d = def(id);
+    const m = golden ? 2 : 1;
+    const u = { cardId: id, golden, atk: d.atk * m, hp: d.hp * m, kw: [...d.keywords] };
+    const r = cell.getBoundingClientRect();
+    const sr = this.stage.getBoundingClientRect();
+    const k = sr.width / L.W;
+    const cx = (r.left - sr.left) / k, cy = (r.top - sr.top) / k, cw = r.width / k;
+    const W = 236 * 1.78, H = 340 * 1.78;
+    const right = cx + cw + 12 + W < L.W - 10;
+    const x = right ? cx + cw + 12 : cx - W - 12;
+    const y = Math.max(8, Math.min(L.H - H - 10, cy - 40));
+    const kws = keywordPanelsHtml(u);
+    const el = document.createElement('div');
+    el.className = 'popover cv-zoom';
+    el.style.cssText = `left:${x}px;top:${y}px;width:${W}px;z-index:200;pointer-events:none`;
+    el.innerHTML = `<div class="pop-cardwrap"><div class="pop-card">${bigCardHtml(u, '', this.g ? this.me : undefined)}</div></div>${kws ? `<div class="pop-kw ${right ? 'right' : 'left'}">${kws}</div>` : ''}`;
+    this.stage.appendChild(el);
   }
 
   toStage(e: PointerEvent) {

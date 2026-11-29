@@ -1530,6 +1530,45 @@
     "K": 7,
     "tint": "hue:200"
    }
+  },
+  "robolo": {
+   "src": "L/robolo.png",
+   "px": true,
+   "_note": "frame 1 of Keith's protopup.ase",
+   "retro": {
+    "src": "L/robolo.png",
+    "px": true,
+    "K": 7
+   }
+  },
+  "trooper": {
+   "src": "L/trooper.png",
+   "px": true,
+   "_note": "first frame of Keith's azure-soldier-character-anim.png (units.zip)",
+   "retro": {
+    "src": "L/trooper.png",
+    "px": true,
+    "K": 7
+   }
+  },
+  "trained_drake": {
+   "src": "X/minimap-dragon.png",
+   "px": true,
+   "retro": {
+    "src": "X/minimap-dragon.png",
+    "px": true,
+    "K": 7
+   }
+  },
+  "academic": {
+   "src": "L/academic.png",
+   "px": true,
+   "_note": "frame 1 of Keith's Finnian.ase (units.zip)",
+   "retro": {
+    "src": "L/academic.png",
+    "px": true,
+    "K": 7
+   }
   }
  }
 }

@@ -268,7 +268,7 @@
   },
   {
    "id": "front_and_center",
-   "name": "Front and Center",
+   "name": "Winchip",
    "tribe": "azure",
    "tier": 3,
    "atk": 7,
@@ -1913,6 +1913,28 @@
    "keywords": []
   },
   {
+   "id": "trooper",
+   "name": "Trooper",
+   "tribe": "azure",
+   "tier": 2,
+   "atk": 2,
+   "hp": 2,
+   "text": "Arrive and Start of Combat: Give your other Azure units +1/+1.",
+   "goldenText": "Arrive and Start of Combat: Give your other Azure units +2/+2.",
+   "keywords": []
+  },
+  {
+   "id": "trained_drake",
+   "name": "Trained Drake",
+   "tribe": "azure",
+   "tier": 2,
+   "atk": 4,
+   "hp": 4,
+   "text": "This keeps keywords and stats gained during combat.",
+   "goldenText": "This keeps double the keywords and stats gained during combat.",
+   "keywords": []
+  },
+  {
    "id": "igloo_tank",
    "name": "Igloo Tank",
    "tribe": "azure",
@@ -1978,6 +2000,17 @@
    "hp": 3,
    "text": "Deathrattle: Your Spells give an extra +1 Attack for the rest of the game.",
    "goldenText": "Deathrattle: Your Spells give an extra +2 Attack for the rest of the game.",
+   "keywords": []
+  },
+  {
+   "id": "academic",
+   "name": "Academic",
+   "tribe": "azure",
+   "tier": 3,
+   "atk": 1,
+   "hp": 5,
+   "text": "Rally: Your Spells give an extra +1 Health for the rest of the game.",
+   "goldenText": "Rally: Your Spells give an extra +2 Health for the rest of the game.",
    "keywords": []
   },
   {
@@ -2069,6 +2102,17 @@
    "keywords": []
   },
   {
+   "id": "robolo",
+   "name": "Robolo",
+   "tribe": "alcove",
+   "tier": 4,
+   "atk": 2,
+   "hp": 9,
+   "text": "Deathrattle: Summon six 1/1 Robos. For each that doesn't fit, give your Alcove units +1/+1.",
+   "goldenText": "Deathrattle: Summon six 2/2 Robos. For each that doesn't fit, give your Alcove units +2/+2.",
+   "keywords": []
+  },
+  {
    "id": "white_gem",
    "name": "White Gem",
    "tribe": "neutral",
@@ -2088,8 +2132,8 @@
    "tier": 2,
    "atk": 0,
    "hp": 0,
-   "text": "Give four random friendly units +1/+2.",
-   "goldenText": "Give four random friendly units +1/+2.",
+   "text": "Give four random friendly units +1/+2. Improve your future Banners.",
+   "goldenText": "Give four random friendly units +1/+2. Improve your future Banners.",
    "keywords": [],
    "spell": true,
    "cost": 2

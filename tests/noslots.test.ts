@@ -1051,6 +1051,32 @@ describe('new units (v0.12.39)', () => {
     expect(def('buzz_boink').name).toBe('Bzbznq#');
   });
 
+  it('Robolo, Trooper, Trained Drake, Academic; Front and Center is Winchip', () => {
+    expect(def('front_and_center').name).toBe('Winchip');
+    const { g, p, o } = setup();
+    // Robolo: six Robos; with 5 others still there, only 2 fit (7 max): 4 missed, Alcove units +4/+4
+    const alc = U(g, 'buzz_boink', 1, 50); alc.kw = [];
+    const c = fight(g, p, o, [U(g, 'robolo', 0, 1), alc, U(g, 'skel', 0, 50), U(g, 'skel', 0, 50), U(g, 'skel', 0, 50), U(g, 'skel', 0, 50)], [U(g, 'skel', 5, 999)]);
+    c.run();
+    const f = c.frames.find((x) => x.note?.startsWith('Robolo'))!;
+    expect(f.note).toContain('4 didn\'t fit');
+    expect(f.sides[0].find((u) => u.cardId === 'buzz_boink')!.atk).toBe(1 + 4);
+    // Trooper: Arrive gives your other Azure units +1/+1 for good
+    const k = U(g, 'knight', 1, 1);
+    p.board = [k]; p.hand = [U(g, 'trooper')];
+    play(g, p, 0, 1);
+    expect([k.atk, k.hp]).toEqual([2, 2]);
+    // Trained Drake keeps what it gained in battle (Trooper's Start of Combat +1/+1 here)
+    const dr = U(g, 'trained_drake', 4, 50);
+    p.board = [dr, U(g, 'trooper', 1, 50)];
+    fight(g, p, o, p.board, [U(g, 'skel', 0, 1)]).run();
+    expect(dr.atk).toBe(5);
+    // Academic: Rally: your Spells give +1 Health more
+    p.spellHp = 0;
+    fight(g, p, o, [U(g, 'academic', 1, 50)], [U(g, 'skel', 0, 99)]).run();
+    expect(p.spellHp).toBeGreaterThanOrEqual(1);
+  });
+
   it('Ghostmage: Deathrattle: your Spells give +1 more Attack for good; DJ: Deathrattle: summon 2 random Neverending units', () => {
     const { g, p, o } = setup();
     fight(g, p, o, [U(g, 'ghostmage', 1, 1)], [U(g, 'skel', 5, 99)]).run();
