@@ -39,8 +39,8 @@ const FACE: Record<number, number[]> = { 1: [0, 1, 0], 2: [-1, 0, 0], 3: [0, 0, 
 
 // ---- the table, in die units (the die is 1 across); world y points up the screen, z up out of it ----
 const PX = 118; // screen pixels per die unit, on the table
-const CAM = 15; // the camera's height above the table (die units): a little perspective, so a die up high looks bigger
-const G = 30; // gravity (lowish, so the whole toss plays a little slow and floaty)
+const CAM = 16; // the camera's height above the table (die units): a little perspective, so a die up high looks bigger
+const G = 20; // gravity (low, so the whole toss plays slow and floaty)
 const STEP = 1 / 240;
 
 type Frame = { t: number; x: number; y: number; z: number; q: Q };
@@ -51,11 +51,11 @@ function simulate(x0: number, y0: number, dx: number, dy: number, speed: number,
   const world = new World({ gravity: new Vec3(0, 0, -G) });
   world.allowSleep = true;
   const table = new Material('table'), dieM = new Material('die');
-  world.addContactMaterial(new ContactMaterial(table, dieM, { friction: 0.32, restitution: 0.42 }));
+  world.addContactMaterial(new ContactMaterial(table, dieM, { friction: 0.12, restitution: 0.45 })); // low friction: an impact turns spin into roll instead of stopping it dead
   world.addBody(new Body({ mass: 0, material: table, shape: new Plane() }));
   const die = new Body({ mass: 1, material: dieM, shape: new Box(new Vec3(0.5, 0.5, 0.5)), linearDamping: 0.05, angularDamping: 0.12 });
-  die.allowSleep = true; die.sleepSpeedLimit = 0.12; die.sleepTimeLimit = 0.12;
-  die.position.set(x0, y0, 4.6); // thrown from well above the table
+  die.allowSleep = true; die.sleepSpeedLimit = 0.05; die.sleepTimeLimit = 0.3; // only once it has really stopped
+  die.position.set(x0, y0, 7); // thrown from high above the table (close to the camera)
   die.quaternion.setFromEuler(tilt[0], tilt[1], tilt[2]);
   const l = Math.hypot(dx, dy);
   die.velocity.set(dx / l * speed, dy / l * speed, 1.5);
@@ -70,7 +70,7 @@ function simulate(x0: number, y0: number, dx: number, dy: number, speed: number,
   const frames: Frame[] = [];
   const rec = () => frames.push({ t, x: die.position.x, y: die.position.y, z: die.position.z, q: [die.quaternion.x, die.quaternion.y, die.quaternion.z, die.quaternion.w] });
   rec();
-  for (let i = 0; i < 5 / STEP; i++) {
+  for (let i = 0; i < 6 / STEP; i++) {
     world.step(STEP);
     t += STEP;
     if (i % 2) rec();
@@ -145,20 +145,20 @@ function toss(W: number, H: number): Toss | null {
   const x0 = Wd + 0.9, y0 = -0.9; // just beyond the bottom-right corner
   const rnd = Math.random;
   let best: Toss | null = null, bestErr = Infinity;
-  for (let attempt = 0; attempt < 6 && bestErr > 0.6; attempt++) {
+  for (let attempt = 0; attempt < 6 && bestErr > 1.2; attempt++) {
     const dx = cx - x0 + (rnd() - 0.5) * 1.5, dy = cy - y0 + (rnd() - 0.5) * 1.0;
     const l = Math.hypot(dx, dy);
     // spin mostly forward, the way a thrown die rolls along its path, plus some random tumble
     const s = 6 + rnd() * 4;
     const spin = [-dy / l * s + (rnd() - 0.5) * 6, dx / l * s + (rnd() - 0.5) * 6, (rnd() - 0.5) * 8];
     const tilt = [rnd() * 6.28, rnd() * 6.28, rnd() * 6.28];
-    let speed = 6;
+    let speed = 4;
     for (let k = 0; k < 4; k++) {
       const r = simulate(x0, y0, dx, dy, speed, spin, tilt);
       if (!r) break;
       const err = Math.hypot(r.end.x - cx, r.end.y - cy);
-      if (err < bestErr && r.end.t < 4) { best = r; bestErr = err; }
-      if (err < 0.6) break;
+      if (err < bestErr && r.end.t < 5) { best = r; bestErr = err; }
+      if (err < 1.2) break;
       const went = Math.hypot(r.end.x - x0, r.end.y - y0);
       speed *= Math.min(1.6, Math.max(0.6, Math.hypot(cx - x0, cy - y0) / Math.max(0.5, went)));
     }

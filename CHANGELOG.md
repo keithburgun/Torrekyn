@@ -2,6 +2,9 @@
 
 Newest first. The version shows on the title screen.
 
+## 0.16.46 — 2026-11-30
+- Die: low friction (no dead stops), higher and slower toss; owned-copy band thicker, slower, every 2s
+
 ## 0.16.45 — 2026-11-30
 - Item Shop T3 (+1 Spell); Specialist wording; Library (Kindred T4); Golden Devotion gives a Greater Trinket; Turtlepult +4 Health
 
