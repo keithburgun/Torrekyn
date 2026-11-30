@@ -2,6 +2,9 @@
 
 Newest first. The version shows on the title screen.
 
+## 0.16.37 — 2026-11-30
+- Choose your Hero: no (Passive) label
+
 ## 0.16.36 — 2026-11-30
 - Shotgun art: brown instead of red, pupils kept
 
