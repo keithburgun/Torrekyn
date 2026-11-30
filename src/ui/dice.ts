@@ -142,25 +142,20 @@ export function rollDie(stage: HTMLElement, n: number, W: number, H: number, lan
     const up = (k - 1) * 10; // 0 on the table .. 1 at the start
     return { offset: t, easing: e, transform: `translate(${up * 26}px, ${up * 30}px)`, opacity: String(0.32 - up * 0.14) };
   }), { duration: dur, fill: 'forwards' });
-  // the tumble slows at each bounce; it ends with the rolled number toward the viewer
+  // it ends with the rolled number toward the viewer
   if (gld) {
-    const left = (t: number) => { // share of the spin still to go
-      const k: [number, number][] = [[0, 1], [0.34, 0.3], [0.68, 0.06], [0.86, 0.015], [1, 0]];
-      for (let i = 1; i < k.length; i++) {
-        if (t <= k[i][0]) {
-          const f = (t - k[i - 1][0]) / (k[i][0] - k[i - 1][0]);
-          return k[i - 1][1] + (k[i][1] - k[i - 1][1]) * (1 - (1 - f) * (1 - f));
-        }
-      }
-      return 0;
-    };
-    const r = () => Math.random() * 2 - 1; // a different tumble every roll
-    const A1 = [0.8, 0.35 + r() * 0.4, -0.5 + r() * 0.4], A2 = [-0.2 + r() * 0.4, 1, 0.3 + r() * 0.4];
+    // one smooth roll: it turns forward along its path (from the bottom-right toward the middle), fast at first and
+    // gently slowing to a stop just before it settles; the bounces only show in its height, not in jerks of the spin
+    const left = (t: number) => Math.pow(Math.max(0, 1 - t / 0.92), 2.4); // share of the turn still to go
+    const dx = (W * 0.5) - (W - m), dy = -((H * 0.47) - (H - m)); // the path on screen, y up
+    const axis = [-dy, dx, 0.25 * (Math.random() - 0.5) * Math.hypot(dx, dy)]; // rolls forward, a slight sideways twist
+    const turn = (2 + Math.random() * 0.5) * 2 * Math.PI;
+    const yaw = (Math.random() < 0.5 ? -1 : 1) * 30 * deg;
     const t0 = performance.now();
     const frame = () => {
       const t = Math.min(1, (performance.now() - t0) / dur);
       const q = left(t);
-      gld.draw(mul(VIEW, mul(rot(A1, q * 5.5 * Math.PI), mul(rot(A2, q * 2 * Math.PI), FACE_UP[n]))));
+      gld.draw(mul(rot(axis, -q * turn), mul(rot([0, 0, 1], q * yaw), mul(VIEW, FACE_UP[n]))));
       if (t < 1 && wrap.isConnected) requestAnimationFrame(frame);
     };
     frame();
