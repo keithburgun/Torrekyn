@@ -782,7 +782,13 @@
   },
   "pyro": {
    "src": "U/ui-skirmisher.png",
-   "px": true
+   "px": true,
+   "retro": {
+    "src": "U/ui-skirmisher.png",
+    "px": true,
+    "K": 7,
+    "lift": 0.08
+   }
   },
   "jeweler": {
    "src": "X/ruby.png",

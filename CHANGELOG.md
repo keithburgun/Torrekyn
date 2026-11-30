@@ -2,6 +2,9 @@
 
 Newest first. The version shows on the title screen.
 
+## 0.16.40 — 2026-11-30
+- Pyro art redone from the original; Golden cards keep their name, 'Golden version' listed under Enchantments
+
 ## 0.16.39 — 2026-11-30
 - Item Shop (Business Demons T2), Mining Robot (Neutral T1); 5 factions per game, 2 banned
 

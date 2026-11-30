@@ -90,7 +90,7 @@ export function cardKeywords(u: { cardId: string; golden: boolean; kw?: Keyword[
 export function enchRows(p: Player | undefined, u: Unit, zone?: string): string[] {
   if (isSpell(u)) return [];
   const amt = (a: number, h: number) => (a && h ? `+${a}/+${h}` : a ? `+${a} Attack` : h ? `+${h} Health` : '');
-  const rows: string[] = [];
+  const rows: string[] = u.golden ? ['<b>Golden version</b>'] : [];
   for (const e of u.ench ?? []) {
     const kws = (e.k ?? []).filter((k) => u.kw.includes(k as Keyword)).map((k) => KW_ICON[k as Keyword]?.[1] ?? k);
     const what = [amt(e.a, e.h), ...kws].filter(Boolean).join(', ');
@@ -278,7 +278,7 @@ export function bigCardHtml(u: { cardId: string; golden: boolean; atk: number; h
   const bA = d.atk * (u.golden ? 2 : 1), bH = d.hp * (u.golden ? 2 : 1);
   return `<div class="bigcard ${d.spell ? 't-spell spell' : `t-${d.tribe}`} ${d.allTribes ? 't-all' : ''} ${u.golden ? 'golden' : ''} ${extra}">
   <div class="tier" title="Tier ${d.tier}">${'<i></i>'.repeat(d.tier)}</div>
-  <div class="name ${d.name.length + (u.golden ? 7 : 0) > 15 ? 'long' : ''}">${u.golden ? 'Golden ' : ''}${esc(d.name)}</div>
+  <div class="name ${d.name.length > 15 ? 'long' : ''}">${esc(d.name)}</div>
   <div class="art-wrap"><div class="art" style="background-image:url('${cardArt(u.cardId)}')"></div></div>
   <div class="text ${(text?.length ?? 0) + kwExtra.join(', ').length > 112 ? 'dense' : ''}"><div>${text ? formatText(text) : kwExtra.length ? '' : '<i>No ability.</i>'}${kwExtra.length ? `${text ? '<br>' : ''}<i class="kw-extra">${kwExtra.join(', ')}</i>` : ''}</div></div>
   <div class="foot">
