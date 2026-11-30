@@ -2,6 +2,9 @@
 
 Newest first. The version shows on the title screen.
 
+## 0.16.41 — 2026-11-30
+- Oren Bark's die is now a 3D model (low poly dice, OpenGameArt)
+
 ## 0.16.40 — 2026-11-30
 - Pyro art redone from the original; Golden cards keep their name, 'Golden version' listed under Enchantments
 

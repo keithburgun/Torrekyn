@@ -708,4 +708,6 @@ html, body { background: #202125; }
   display: grid; grid-template: repeat(3, 1fr) / repeat(3, 1fr); padding: 17%; backface-visibility: hidden; }
 #stage .d6-face i { display: block; }
 #stage .d6-face i.pip { background: #2a2430; width: 64%; height: 64%; margin: 18%; border-radius: 50%; }
+#stage .d6-gl { position: absolute; inset: 0; width: 100%; height: 100%; }
+#stage .d6-wrap:has(.d6-gl) .d6-shadow { inset: 20%; border-radius: 40%; filter: blur(12px); }
 #stage .d6-gold { font-size: var(--fs-big) !important; }
