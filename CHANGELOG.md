@@ -2,6 +2,9 @@
 
 Newest first. The version shows on the title screen.
 
+## 0.16.50 — 2026-11-30
+- Wanderer (Business Demons T2), Oracle (Brambor T3)
+
 ## 0.16.49 — 2026-11-30
 - Alabaster: Start of Combat, first 3 friendly summons this battle gain Reborn
 

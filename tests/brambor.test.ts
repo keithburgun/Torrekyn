@@ -137,3 +137,27 @@ describe('Item Shop, Mining Robot, five factions', () => {
     expect(g.tribes.length).toBe(5);
   });
 });
+
+describe('Wanderer and Oracle', () => {
+  it('Oracle: Arrive: 2 free Refreshes (Golden: 4)', () => {
+    for (const golden of [false, true]) {
+      const { g, p } = setup();
+      p.board = []; p.freeRerolls = 0; p.hand = [makeUnit(g, 'oracle', golden)];
+      play(g, p, 0, 0);
+      expect(p.freeRerolls).toBe(golden ? 4 : 2);
+      const gold = p.gold; reroll(g, p);
+      expect(p.gold).toBe(gold);
+    }
+  });
+  it('Wanderer: a free Refresh for each unit it kills (Golden: 2)', async () => {
+    const { Combat } = await import('../src/engine/combat');
+    for (const golden of [false, true]) {
+      const { g, p } = setup();
+      const o = g.players[1];
+      p.freeRerolls = 0;
+      const w = makeUnit(g, 'wanderer', golden); w.atk = 5; w.hp = 99;
+      new Combat(g, { p, board: [w], tier: 2, persistent: true }, { p: o, board: [U(g, 'skel', 1, 2), U(g, 'skel', 1, 2)], tier: 1, persistent: false }).run();
+      expect(p.freeRerolls).toBe(2 * (golden ? 2 : 1));
+    }
+  });
+});

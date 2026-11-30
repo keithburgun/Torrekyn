@@ -836,6 +836,14 @@ export const EFFECTS: Record<string, Effect> = {
       for (let i = 0; i < c.m; i++) playGemOn(cctx(c), pick(c.g, GEMS)!, ph);
     },
   },
+  wanderer: {
+    // when this kills a unit: a free Refresh (Golden: 2), to use in the Tavern
+    onKill: (c) => { if (c.side.persistent) c.p.freeRerolls = (c.p.freeRerolls ?? 0) + c.m; },
+  },
+  oracle: {
+    // Arrive: 2 free Refreshes (Golden: 4)
+    battlecry: (c) => { if (!c.combat) c.p.freeRerolls = (c.p.freeRerolls ?? 0) + 2 * c.m; },
+  },
   golden_light: {
     // any kill: attacking, defending or with an ability
     onKill: (c) => { for (let i = 0; i < c.m; i++) gain(c, randomTier(c, 5)); },

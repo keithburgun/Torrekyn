@@ -1317,6 +1317,17 @@
    "keywords": []
   },
   {
+   "id": "wanderer",
+   "name": "Wanderer",
+   "tribe": "demons",
+   "tier": 2,
+   "atk": 3,
+   "hp": 1,
+   "text": "When this kills a unit, gain a free Refresh.",
+   "goldenText": "When this kills a unit, gain 2 free Refreshes.",
+   "keywords": []
+  },
+  {
    "id": "mining_robot",
    "name": "Mining Robot",
    "tribe": "neutral",
@@ -1822,6 +1833,17 @@
    "hp": 3,
    "text": "Brambor in the Tavern have +2/+2.",
    "goldenText": "Brambor in the Tavern have +4/+4.",
+   "keywords": []
+  },
+  {
+   "id": "oracle",
+   "name": "Oracle",
+   "tribe": "brambor",
+   "tier": 3,
+   "atk": 4,
+   "hp": 4,
+   "text": "Arrive: Gain 2 free Refreshes.",
+   "goldenText": "Arrive: Gain 4 free Refreshes.",
    "keywords": []
   },
   {
