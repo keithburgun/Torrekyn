@@ -1288,8 +1288,13 @@
    }
   },
   "castleabra": {
-   "src": "S/Generic/vampire.png",
-   "px": true
+   "src": "X/trophy_plat.png",
+   "px": true,
+   "retro": {
+    "src": "X/trophy_plat.png",
+    "px": true,
+    "K": 7
+   }
   },
   "shotgun": {
    "src": "U/ui-shotgun.png",

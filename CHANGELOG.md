@@ -2,6 +2,9 @@
 
 Newest first. The version shows on the title screen.
 
+## 0.16.48 — 2026-11-30
+- Castleabra: platinum trophy art
+
 ## 0.16.47 — 2026-11-30
 - Die: yellow with blue pips
 
