@@ -2,6 +2,9 @@
 
 Newest first. The version shows on the title screen.
 
+## 0.16.45 — 2026-11-30
+- Item Shop T3 (+1 Spell); Specialist wording; Library (Kindred T4); Golden Devotion gives a Greater Trinket; Turtlepult +4 Health
+
 ## 0.16.44 — 2026-11-30
 - Treasure 2/4; War Drum +3; Grab Bag; Double Bubble; Item Shop T4 and instant; pair shine band; ghost X; higher, slower die toss
 

@@ -524,7 +524,7 @@ describe('v0.12.3 Kindred', () => {
     }
   });
 
-  it('Turtlepult: +2 Health whenever a friendly unit gains stats, in the shop and in battle (Golden: +4)', () => {
+  it('Turtlepult: +4 Health whenever a friendly unit gains stats, in the shop and in battle (Golden: +8)', () => {
     for (const golden of [false, true]) {
       const { g, p, o } = setup();
       const pb = U(g, 'peebnup_bubber', 8, 8, golden);
@@ -533,7 +533,7 @@ describe('v0.12.3 Kindred', () => {
       p.board = [pb, k]; p.hand = [U(g, 'pink_gem')];
       peebSync(g, p); // (in a real game, units on the board have always been seen)
       play(g, p, 0, 2, k.uid); // Therapist (Kindred) gets +12 Health
-      expect(pb.hp).toBe(8 + 2 * (golden ? 2 : 1)); // one unit gained Health
+      expect(pb.hp).toBe(8 + 4 * (golden ? 2 : 1)); // one unit gained Health
       // played with Health it had in hand: no gain
       const hp0 = pb.hp;
       p.hand = [U(g, 'doctor', 1, 30)];
@@ -545,14 +545,14 @@ describe('v0.12.3 Kindred', () => {
       const c = fight(g, p, o, [a, b, bub], [U(g, 'skel', 0, 99)]);
       c.run();
       const f = afterSoc(c);
-      // all 3 (itself too) gained stats (Bannerlord's), so +2 each (Golden +4) on top of its own 3
-      expect(at(c, f, 'peebnup_bubber')!.hp).toBe(8 + 3 + 6 * (golden ? 2 : 1));
+      // all 3 (itself too) gained stats (Bannerlord's), so +4 each (Golden +8) on top of its own 3
+      expect(at(c, f, 'peebnup_bubber')!.hp).toBe(8 + 3 + 12 * (golden ? 2 : 1));
       // Attack counts too: Sword gives the left-most unit +4 Attack
       const { g: g2, p: p2 } = setup();
       const t = U(g2, 'ash', 1, 1), pb2 = U(g2, 'peebnup_bubber', 8, 8, golden);
       p2.board = [t, pb2]; peebSync(g2, p2);
       p2.hand = [U(g2, 'sword')]; play(g2, p2, 0, 2);
-      expect(pb2.hp).toBe(8 + 2 * (golden ? 2 : 1));
+      expect(pb2.hp).toBe(8 + 4 * (golden ? 2 : 1));
     }
   });
 
@@ -620,18 +620,18 @@ describe('v0.12.3 Kindred', () => {
     const A = U(g, 'peebnup_bubber', 8, 8), B = U(g, 'peebnup_bubber', 8, 8);
     const k = U(g, 'therapist', 2, 2); k.kw = [];
     p.board = [A, B, k]; peebSync(g, p);
-    // Blue Gem on another unit: both gain +2, nothing more
+    // Blue Gem on another unit: both gain +4, nothing more
     p.hand = [U(g, 'tourmaline')]; play(g, p, 0, 3, k.uid);
-    expect([A.hp, B.hp]).toEqual([10, 10]);
-    // Blue Gem on Turtlepult A (+1/+1): A and B each get +2 once (A's own gain counts); what they get from that doesn't
+    expect([A.hp, B.hp]).toEqual([12, 12]);
+    // Blue Gem on Turtlepult A (+1/+1): A and B each get +4 once (A's own gain counts); what they get from that doesn't
     p.hand = [U(g, 'tourmaline')]; play(g, p, 0, 3, A.uid);
-    expect([A.hp, B.hp]).toEqual([13, 12]);
-    // in battle: Bannerlord's +3/+3 to all 3 units; each Turtlepult gets +2 for each of the 3 on top of its own 3
+    expect([A.hp, B.hp]).toEqual([17, 16]);
+    // in battle: Bannerlord's +3/+3 to all 3 units; each Turtlepult gets +4 for each of the 3 on top of its own 3
     p.trinkets = ['test_soc33'];
     const c = fight(g, p, o, [U(g, 'doctor', 1, 50), U(g, 'peebnup_bubber', 1, 8), U(g, 'peebnup_bubber', 1, 8)], [U(g, 'skel', 0, 99)]);
     c.run();
     const f = afterSoc(c);
-    expect(c.frames[f].sides[0].filter((u) => u.cardId === 'peebnup_bubber').map((u) => u.hp)).toEqual([17, 17]);
+    expect(c.frames[f].sides[0].filter((u) => u.cardId === 'peebnup_bubber').map((u) => u.hp)).toEqual([23, 23]);
   });
 });
 

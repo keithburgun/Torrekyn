@@ -101,9 +101,8 @@ function gemTarget(c: Ctx): Body | undefined {
 /** "Play a Gem on a unit": its Arrive, aimed at that unit, without the Gem itself */
 function playGemOn(c: Ctx, gemId: string, target: Body | undefined) {
   if (!target) return;
-  // Gem Wizard: Red Gems trigger twice (three times if Golden), however they're played
-  let times = 1;
-  if (gemId === 'red_gem') for (const b of c.board) if (b.cardId === 'gem_wizard') times = Math.max(times, b.golden ? 3 : 2);
+  // Specialist: Red Gems an extra time (Golden: two), however they're played; Library: the first Gem in a turn
+  const times = gemTimes(c.g, c.p, gemId, c.board, !c.combat);
   // the Gem itself isn't on the board, so it can't be "this" (Red Gem skips "itself" when picking its 3 units)
   const gem: Body = { cardId: gemId, golden: false, atk: 0, hp: 0, kw: [], mem: {} } as unknown as Body;
   const source = c.combat ? (c.self as CUnit) : undefined;
@@ -568,7 +567,7 @@ export const EFFECTS: Record<string, Effect> = {
     },
   },
   devotion: {
-    onPlay: (c) => { c.p.quests.push({ kind: 'devotion', have: 0, need: c.m === 2 ? 4 : 8, reward: 0 }); },
+    onPlay: (c) => { c.p.quests.push({ kind: 'devotion', have: 0, need: c.m === 2 ? 4 : 8, reward: c.m === 2 ? 1 : 0 }); }, // reward 1: Greater
   },
 
   // ===== Brambor =====
@@ -619,7 +618,7 @@ export const EFFECTS: Record<string, Effect> = {
     deathrattle: (c) => { for (let i = 0; i < c.m; i++) gain(c, pick(c.g, GEMS)); },
   },
   item_shop: {
-    // Your Tavern has 5 units and 2 Spells for sale (Golden: 6 and 3): at once when it comes into play, and gone
+    // Your Tavern has an extra Spell for sale (Golden: 2): at once when it comes into play, and gone
     // again when it's sold (game.ts fitItemShop / rollShop)
     battlecry: (c) => { if (!c.combat) fitItemShop(c.g, c.p); },
     onSell: (c) => fitItemShop(c.g, c.p),
@@ -897,7 +896,8 @@ export const EFFECTS: Record<string, Effect> = {
     // +1/+1 per maximum Gold (Golden: +2/+2)
     endTurn: (c) => { const n = maxGoldFor(c.g, c.p) * c.m; buff(c.self, n, n); },
   },
-  gem_wizard: {}, // see battlecryTimes
+  gem_wizard: {}, // see gemTimes
+  library: {}, // see gemTimes
   exploit: {
     onSell: (c) => { c.p.quests.push({ kind: 'bill', have: 0, need: 8, reward: 12 }); },
   },
@@ -1270,6 +1270,21 @@ export function hasBattlecry(id: string) {
 
 export function hasDeathrattle(id: string) {
   return !!EFFECTS[id]?.deathrattle;
+}
+
+/**
+ * How many times a Gem goes off: Specialist (gem_wizard) gives Red Gems an extra time (Golden: two), and in the
+ * Tavern, Library gives the first Gem you play each turn an extra time (Golden: two). Playing a Tavern Gem uses up
+ * "the first Gem this turn" (even with no Library out).
+ */
+export function gemTimes(g: GameState, p: Player, gemId: string, board: Body[], inTavern: boolean): number {
+  let t = 1;
+  if (gemId === 'red_gem') for (const b of board) if (b.cardId === 'gem_wizard') t = Math.max(t, 1 + mult(b));
+  if (inTavern && GEMS.includes(gemId) && p.heroMem.gemRound !== g.round) {
+    p.heroMem.gemRound = g.round;
+    t += Math.max(0, ...p.board.filter((b) => b.cardId === 'library').map(mult));
+  }
+  return t;
 }
 
 /** How many times this unit's battlecry fires (Gem Wizard doubles/triples Red Gems). */

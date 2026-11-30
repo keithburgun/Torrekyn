@@ -171,7 +171,7 @@ export function peebSync(g: GameState, p: Player) {
   try {
     for (const pb of p.board.filter((u) => u.cardId === 'peebnup_bubber')) {
       const others = delta.size; // (itself included: "a friendly unit"; what it gets from this doesn't count again)
-      if (others > 0) withFx(g, p, { unit: pb }, 'Ability', () => { pb.hp += 2 * others * (pb.golden ? 2 : 1); });
+      if (others > 0) withFx(g, p, { unit: pb }, 'Ability', () => { pb.hp += 4 * others * (pb.golden ? 2 : 1); });
       pb.mem.pv = pb.hp;
       pb.mem.pa = pb.atk;
     }

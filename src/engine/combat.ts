@@ -112,10 +112,10 @@ export class Combat {
         this.seenAtk.set(u.id, u.atk);
       }
       if (total <= 0) continue;
-      // +2 (Golden +4) for each friendly unit (itself too) that gained stats in this event; what it gets from this doesn't count again
+      // +4 (Golden +8) for each friendly unit (itself too) that gained stats in this event; what it gets from this doesn't count again
       for (const pb of peebs) {
         const others = delta.size; // (itself included, but not what it gets from this)
-        if (others > 0) pb.hp += 2 * others * mult(pb);
+        if (others > 0) pb.hp += 4 * others * mult(pb);
         this.seenHp.set(pb.id, pb.hp + (pb.taken ?? 0));
       }
     }

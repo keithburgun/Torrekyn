@@ -1600,6 +1600,15 @@
     "px": true,
     "K": 6
    }
+  },
+  "library": {
+   "src": "X/gemfactory.png",
+   "px": true,
+   "retro": {
+    "src": "X/gemfactory.png",
+    "px": true,
+    "K": 7
+   }
   }
  }
 }

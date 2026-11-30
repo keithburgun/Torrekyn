@@ -557,6 +557,17 @@
    "keywords": []
   },
   {
+   "id": "library",
+   "name": "Library",
+   "tribe": "kindred",
+   "tier": 4,
+   "atk": 2,
+   "hp": 12,
+   "text": "Your first Gem played each turn triggers an extra time.",
+   "goldenText": "Your first Gem played each turn triggers two extra times.",
+   "keywords": []
+  },
+  {
    "id": "devotion",
    "name": "Devotion",
    "tribe": "kindred",
@@ -564,7 +575,7 @@
    "atk": 12,
    "hp": 18,
    "text": "Quest: After you buy 8 Kindred units, gain a Lesser Trinket.",
-   "goldenText": "Quest: After you buy 4 Kindred units, gain a Lesser Trinket.",
+   "goldenText": "Quest: After you buy 4 Kindred units, gain a Greater Trinket.",
    "keywords": []
   },
   {
@@ -1231,8 +1242,8 @@
    "tier": 5,
    "atk": 20,
    "hp": 20,
-   "text": "Your Red Gems trigger twice.",
-   "goldenText": "Your Red Gems trigger three times.",
+   "text": "Your Red Gems trigger an extra time.",
+   "goldenText": "Your Red Gems trigger two extra times.",
    "keywords": []
   },
   {
@@ -1298,11 +1309,11 @@
    "id": "item_shop",
    "name": "Item Shop",
    "tribe": "demons",
-   "tier": 4,
+   "tier": 3,
    "atk": 1,
    "hp": 2,
-   "text": "Your Tavern has 5 units and 2 Spells for sale.",
-   "goldenText": "Your Tavern has 6 units and 3 Spells for sale.",
+   "text": "Your Tavern has an extra Spell for sale.",
+   "goldenText": "Your Tavern has 2 extra Spells for sale.",
    "keywords": []
   },
   {
@@ -1558,8 +1569,8 @@
    "tier": 5,
    "atk": 8,
    "hp": 8,
-   "text": "Whenever a friendly unit gains stats, this gains +2 Health.",
-   "goldenText": "Whenever a friendly unit gains stats, this gains +4 Health.",
+   "text": "Whenever a friendly unit gains stats, this gains +4 Health.",
+   "goldenText": "Whenever a friendly unit gains stats, this gains +8 Health.",
    "keywords": []
   },
   {

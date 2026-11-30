@@ -1,7 +1,7 @@
 import {
   ALL_TRIBES, CARDS, CONFIG, SPELLS, addEnch, addKw, applyShopBuffs, tavernAura, cloneUnit, def, displayName, effStats, handUnits, isSpell, isTribe, log, makeUnit, mult, pick, rand, randInt, sample, shuffle,
 } from './core';
-import { EFFECTS, GEMS, battlecryTimes, hasBattlecry } from './effects';
+import { EFFECTS, GEMS, battlecryTimes, gemTimes, hasBattlecry } from './effects';
 import { runCombat } from './combat';
 import { aiTakeTurn, aiChooseDiscover, finalSort } from './ai';
 import { setFxPhase, withFx, heroPing, peebSync } from './fx';
@@ -206,8 +206,8 @@ function itemShopExtra(p: Player): { units: number; spells: number } {
   const shops = p.board.filter((b) => b.cardId === 'item_shop').map(mult);
   const best = shops.length ? Math.max(...shops) : 0;
   if (!best) return { units: 0, spells: 0 };
-  // "Your Tavern has 5 units and 2 Spells" (Golden: 6 and 3)
-  return { units: Math.max(0, 4 + best - (CONFIG.shopSize[p.tier] + shopBonus(p))), spells: best };
+  // "Your Tavern has an extra Spell for sale" (Golden: 2)
+  return { units: 0, spells: best };
 }
 
 /** one new unit for the Tavern, with everything that touches a unit as it appears there */
@@ -317,9 +317,9 @@ function completeQuest(g: GameState, p: Player, kind: 'devotion' | 'bill', rewar
     p.gold += reward;
     log(p, `Quest complete: gained ${reward} gold.`);
   } else {
-    // a free Lesser Trinket of your choice (after any Trinket choice that's already open)
-    offerTrinkets(g, p, false, true);
-    log(p, 'Devotion complete: gain a Lesser Trinket.');
+    // a free Trinket of your choice (after any Trinket choice that's already open): Lesser, or Greater from a Golden one
+    offerTrinkets(g, p, reward === 1, true);
+    log(p, `Devotion complete: gain a ${reward === 1 ? 'Greater' : 'Lesser'} Trinket.`);
   }
 }
 
@@ -589,8 +589,7 @@ export function castSpell(g: GameState, p: Player, handIdx: number, targetUid?: 
     // Gem Wizard (Kindred): +5/+5 whenever you play a Gem (Golden +10/+10)
     for (const b of [...p.board]) if (b.cardId === 'gem_wizard_kindred') withFx(g, p, { unit: b }, 'Ability', () => { b.atk += 5 * mult(b); b.hp += 5 * mult(b); });
   }
-  let times = 1;
-  if (u.cardId === 'red_gem') for (const b of p.board) if (b.cardId === 'gem_wizard') times = Math.max(times, b.golden ? 3 : 2);
+  const times = GEMS.includes(u.cardId) ? gemTimes(g, p, u.cardId, p.board, true) : 1; // Specialist, Library
   const fn = e?.spell ?? e?.battlecry;
   for (let i = 0; i < times; i++) {
     withFx(g, p, { name: def(u.cardId).name }, i === 0 ? 'Spell' : 'Again!', () => {

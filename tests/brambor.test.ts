@@ -72,40 +72,46 @@ describe('Brambor: Dwelling, Enforcer, Quina', () => {
 });
 
 describe('Item Shop, Mining Robot, five factions', () => {
-  it('Item Shop: 5 units and 2 Spells in the Tavern (Golden: 6 and 3)', () => {
+  it('Item Shop (Tier 3): an extra Spell in the Tavern (Golden: 2), at once, and gone again when sold', () => {
     for (const golden of [false, true]) {
       const { g, p } = setup();
-      p.tier = 1; p.board = [makeUnit(g, 'item_shop', golden)];
-      reroll(g, p);
-      expect(p.shop.filter((x) => !isSpell(x)).length).toBe(golden ? 6 : 5);
+      p.tier = 3; p.board = []; reroll(g, p);
+      const units = () => p.shop.filter((x) => !isSpell(x)).length, spells = () => p.shop.filter((x) => isSpell(x)).length;
+      expect(def('item_shop').tier).toBe(3);
+      expect([units(), spells()]).toEqual([4, 1]);
+      const before = p.shop.map((x) => x.uid);
+      p.hand = [makeUnit(g, 'item_shop', golden)];
+      play(g, p, 0, 0);
+      expect([units(), spells()]).toEqual([4, golden ? 3 : 2]);
+      expect(before.every((uid) => p.shop.some((x) => x.uid === uid))).toBe(true);
       const sp = p.shop.filter((x) => isSpell(x));
-      expect(sp.length).toBe(golden ? 3 : 2);
       expect(new Set(sp.map((x) => x.cardId)).size).toBe(sp.length);
-      expect(p.shop.slice(-sp.length).every((x) => isSpell(x))).toBe(true);
+      reroll(g, p);
+      expect([units(), spells()]).toEqual([4, golden ? 3 : 2]);
+      sell(g, p, 0);
+      expect([units(), spells()]).toEqual([4, 1]);
     }
   });
-  it('Item Shop works at once when played, and its extras go when it is sold', () => {
+  it('Library: the first Gem you play each turn goes off an extra time (Golden: two); Specialist: Red Gems an extra time', () => {
+    for (const golden of [false, true]) {
+      const { g, p } = setup();
+      const t = U(g, 'skel', 1, 1);
+      p.board = [makeUnit(g, 'library', golden), t];
+      p.hand = [U(g, 'pink_gem'), U(g, 'pink_gem')];
+      const hp0 = t.hp;
+      play(g, p, 0, 2, t.uid);
+      expect(t.hp - hp0).toBe(3 * (golden ? 3 : 2));
+      const hp1 = t.hp;
+      play(g, p, 0, 2, t.uid);
+      expect(t.hp - hp1).toBe(3); // the second Gem this turn: once
+    }
+    expect(def('gem_wizard').text).toBe('Your Red Gems trigger an extra time.');
+  });
+  it('Golden Devotion offers a Greater Trinket', () => {
     const { g, p } = setup();
-    p.tier = 4; p.board = []; reroll(g, p);
-    const units = () => p.shop.filter((x) => !isSpell(x)).length, spells = () => p.shop.filter((x) => isSpell(x)).length;
-    expect([units(), spells()]).toEqual([4, 1]);
-    const before = p.shop.map((x) => x.uid);
-    p.hand = [makeUnit(g, 'item_shop')];
+    p.board = []; p.hand = [makeUnit(g, 'devotion', true)];
     play(g, p, 0, 0);
-    expect([units(), spells()]).toEqual([5, 2]);
-    expect(before.every((uid) => p.shop.some((x) => x.uid === uid))).toBe(true); // nothing else changed
-    expect(isSpell(p.shop[p.shop.length - 1]) && isSpell(p.shop[p.shop.length - 2])).toBe(true);
-    sell(g, p, 0);
-    expect([units(), spells()]).toEqual([4, 1]);
-    expect(p.shop.map((x) => x.uid)).toEqual(before);
-    // after a refresh with it in play, selling it still takes the extras away
-    p.hand = [makeUnit(g, 'item_shop', true)];
-    play(g, p, 0, 0);
-    expect([units(), spells()]).toEqual([6, 3]);
-    reroll(g, p);
-    expect([units(), spells()]).toEqual([6, 3]);
-    sell(g, p, 0);
-    expect([units(), spells()]).toEqual([4, 1]);
+    expect(p.quests[0].reward).toBe(1);
   });
   it('Grab Bag: get 3 random Tier 2 units', () => {
     const { g, p } = setup();
