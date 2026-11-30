@@ -401,9 +401,11 @@ export const EFFECTS: Record<string, Effect> = {
       if (!t) return;
       const n = (1 + gemLevel(c.p, 'purple_gem')) * c.m;
       buff(t, n, n);
-      const hadReborn = has(t, 'reborn');
-      addKw(t, 'reborn');
-      if (!c.combat && !hadReborn) (t as Unit).mem.tmpReborn = 1;
+      // (a second Purple Gem, or one going off twice with Library / Specialist, must not turn the first one's
+      // temporary Reborn into a permanent one: addKw would, so only add it when it isn't there)
+      if (has(t, 'reborn')) return;
+      t.kw.push('reborn');
+      if (!c.combat) (t as Unit).mem.tmpReborn = 1;
     },
   },
   tourmaline: {

@@ -94,7 +94,7 @@
   },
   {
    "id": "horseman",
-   "name": "Horseman",
+   "name": "Minion",
    "tribe": "neverending",
    "tier": 3,
    "atk": 5,
@@ -358,7 +358,7 @@
   },
   {
    "id": "commitment",
-   "name": "Commitment",
+   "name": "Vivi",
    "tribe": "azure",
    "tier": 5,
    "atk": 8,
@@ -682,7 +682,7 @@
   },
   {
    "id": "witch",
-   "name": "Witch",
+   "name": "Reaper",
    "tribe": "brambor",
    "tier": 4,
    "atk": 9,
@@ -900,7 +900,7 @@
   },
   {
    "id": "omar_evans",
-   "name": "Omar Evans",
+   "name": "Shinobi",
    "tribe": "cloister",
    "tier": 5,
    "atk": 20,

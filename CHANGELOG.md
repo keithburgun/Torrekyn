@@ -2,6 +2,9 @@
 
 Newest first. The version shows on the title screen.
 
+## 0.16.54 — 2026-11-30
+- Purple Gem Reborn stays temporary; Shinobi, Reaper, Minion, Vivi renames; new art for Beast Vine, Rootling, Elder, Minion; green Owl Summoner; Potato Lord eyes
+
 ## 0.16.53 — 2026-11-30
 - Low-rated bots; Grief 1/2; Gem Time greater (2); Fenix Down 2; hover 5s shows Gold version; Medic Arrive; combat-gained hand cards not dealt again; Caravan; Songwriter
 

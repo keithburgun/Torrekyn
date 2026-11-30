@@ -208,8 +208,13 @@
    "px": true
   },
   "horseman": {
-   "src": "U/ui-reaper.png",
-   "px": true
+   "src": "X/minion-red.png",
+   "px": true,
+   "retro": {
+    "src": "X/minion-red.png",
+    "px": true,
+    "K": 6
+   }
   },
   "funeral": {
    "src": "U/ui-coffin.png",
@@ -341,8 +346,15 @@
    ]
   },
   "commitment": {
-   "src": "S/Order/icemage-crystal.png",
-   "px": true
+   "src": "S/Order/icemage.png",
+   "px": true,
+   "retro": {
+    "src": "S/Order/icemage.png",
+    "px": true,
+    "K": 5,
+    "outline": true,
+    "lift": 0.12
+   }
   },
   "doctor": {
    "src": "U/ui-bunnymerc.png",
@@ -455,8 +467,13 @@
    "px": true
   },
   "rootling": {
-   "src": "U/ui-turtlepult.png",
-   "px": true
+   "src": "M/Effects/potato_sprout.png",
+   "px": true,
+   "retro": {
+    "src": "M/Effects/potato_sprout.png",
+    "px": true,
+    "K": 6
+   }
   },
   "farmer": {
    "src": "P/farmer.png",
@@ -499,12 +516,13 @@
    ]
   },
   "elder": {
-   "src": "P/advisor-gorn.png",
-   "crop": [
-    0.5,
-    0.45,
-    1.0
-   ]
+   "src": "U/ui-tower.png",
+   "px": true,
+   "retro": {
+    "src": "U/ui-tower.png",
+    "px": true,
+    "K": 7
+   }
   },
   "cursed_vines": {
    "src": "R/croh 2 rgb version.png",
@@ -1039,7 +1057,10 @@
    "src": "X/potato.png",
    "px": true,
    "retro": {
-    "K": 5
+    "K": 5,
+    "keep": [
+     "#1c525c"
+    ]
    }
   },
   "blue_dragon": {
@@ -1081,12 +1102,18 @@
     "px": true,
     "K": 5,
     "outline": true,
-    "lift": 0.12
+    "lift": 0.12,
+    "tint": "hue:-90"
    }
   },
   "beast_vine": {
-   "src": "S/Potato/spore1.png",
-   "px": true
+   "src": "T/sproutPlant.png",
+   "px": true,
+   "retro": {
+    "src": "T/sproutPlant.png",
+    "px": true,
+    "K": 7
+   }
   },
   "robot_boy_buddy": {
    "src": "P/robotboy.png",

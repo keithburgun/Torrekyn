@@ -293,3 +293,16 @@ describe('Caravan', () => {
     expect(p.hand.length).toBe(1); // still in hand afterwards
   });
 });
+
+describe('Purple Gem', () => {
+  it('Reborn only until your next turn, even from two Purple Gems or Library', async () => {
+    const { startTurn, play } = await import('../src/engine/game');
+    const { g, p } = setup();
+    const t = u(g, 'skel', 1, 1); t.kw = [];
+    p.board = [u(g, 'library'), t]; p.hand = [u(g, 'purple_gem'), u(g, 'purple_gem')];
+    play(g, p, 0, 2, t.uid); play(g, p, 0, 2, t.uid);
+    expect(t.kw).toContain('reborn');
+    startTurn(g, p);
+    expect(t.kw).not.toContain('reborn');
+  });
+});
