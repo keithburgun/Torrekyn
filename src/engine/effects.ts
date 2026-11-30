@@ -240,7 +240,7 @@ export const EFFECTS: Record<string, Effect> = {
       run: (c) => {
         const t = c.target as Unit | undefined;
         if (!t) return;
-        destroyUnit(c.g, c.p, t);
+        destroyUnit(c.g, c.p, t, true); // its Deathrattle goes off (for good: we're in the Tavern)
         for (let i = 0; i < c.m; i++) {
           const copy = cloneUnit(t);
           copy.uid = c.g.nextUid++;

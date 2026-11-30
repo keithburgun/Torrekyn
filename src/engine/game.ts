@@ -1,8 +1,8 @@
 import {
-  ALL_TRIBES, CARDS, CONFIG, SPELLS, addEnch, addKw, applyShopBuffs, tavernAura, cloneUnit, def, displayName, effStats, handUnits, isSpell, isTribe, log, makeUnit, mult, pick, rand, randInt, sample, shuffle,
+  ALL_TRIBES, CARDS, CONFIG, SPELLS, addEnch, addKw, applyShopBuffs, tavernAura, cloneUnit, ownerBonus, def, displayName, effStats, handUnits, isSpell, isTribe, log, makeUnit, mult, pick, rand, randInt, sample, shuffle,
 } from './core';
 import { EFFECTS, GEMS, battlecryTimes, gemTimes, hasBattlecry } from './effects';
-import { runCombat } from './combat';
+import { Combat, runCombat } from './combat';
 import { aiTakeTurn, aiChooseDiscover, finalSort } from './ai';
 import { setFxPhase, withFx, heroPing, peebSync } from './fx';
 import { PERSONAS, matchPersonas, personaProfile } from './personas';
@@ -511,12 +511,61 @@ export function sellUnit(g: GameState, p: Player, u: Unit) {
   }
 }
 
-/** Remove a unit from the board without selling it (destroyed / consumed). */
-export function destroyUnit(g: GameState, p: Player, u: Unit) {
+/**
+ * Remove a unit from the board without selling it. `dies`: it's destroyed (Mausoleum), so its Deathrattle goes off,
+ * here in the Tavern, where whatever it does is permanent; a consumed unit (Abandon) just goes.
+ */
+export function destroyUnit(g: GameState, p: Player, u: Unit, dies = false) {
   const i = p.board.indexOf(u);
   if (i < 0) return; // already gone (a repeated Arrive destroying itself again): don't return it to the pool twice
   p.board.splice(i, 1);
   returnToPool(g, u);
+  if (dies) tavernDeathrattle(g, p, u, i);
+}
+
+/**
+ * A Deathrattle going off in the Tavern. Deathrattles are written for battle, so this sets up a quiet battle (your
+ * army against nobody), runs it there (Tom Judith and Gravebell repeat it, as in battle), and writes everything it
+ * did back onto your real army for good: stats and keywords gained, units summoned (if there's room). Cards it puts
+ * in your hand are already real.
+ */
+export function tavernDeathrattle(g: GameState, p: Player, dead: Unit, at: number) {
+  const dr = EFFECTS[dead.cardId]?.deathrattle;
+  if (!dr) return;
+  const nobody = g.players.find((x) => x !== p) ?? p;
+  const board = [...p.board.slice(0, at), dead, ...p.board.slice(at)];
+  const c = new Combat(g, { p, board, tier: p.tier, persistent: true }, { p: nobody, board: [], tier: 1, persistent: false });
+  const s = c.sides[0];
+  const cu = s.units[at];
+  cu.hp = 0;
+  s.units.splice(at, 1);
+  let times = 1;
+  for (const f of s.units) if (f.cardId === 'tom_judith') times = Math.max(times, f.golden ? 3 : 2);
+  times += trinketCount(p, 'gravebell');
+  withFx(g, p, { name: def(dead.cardId).name }, 'Deathrattle', () => {
+    for (let k = 0; k < times; k++) dr(c.ctx(cu, Math.min(at, s.units.length)));
+    for (const fn of s.afterFns) fn();
+  });
+  p.deathrattlesGame = (p.deathrattlesGame ?? 0) + times; // (War Mech)
+  // write it back
+  const byUid = new Map(p.board.map((u) => [u.uid, u]));
+  const next: Unit[] = [];
+  for (const x of s.units) {
+    const orig = x.src !== null ? byUid.get(x.src) : undefined;
+    if (orig) {
+      orig.atk += x.atk - x.startAtk;
+      orig.hp += x.hp - x.startHp;
+      for (const k of x.kw) if (!x.startKw.includes(k)) addKw(orig, k);
+      next.push(orig);
+      byUid.delete(x.src!);
+    } else if (x.src === null && x.hp > 0 && next.length + byUid.size < CONFIG.boardSize) {
+      const nu = makeUnit(g, x.cardId, x.golden);
+      const bonus = ownerBonus(p, nu);
+      nu.atk = x.atk - bonus.atk; nu.hp = x.hp - bonus.hp; nu.kw = [...x.kw];
+      next.push(nu);
+    }
+  }
+  p.board.splice(0, p.board.length, ...[...next, ...byUid.values()].slice(0, CONFIG.boardSize)); // (same array: callers hold it)
 }
 
 export function needsTarget(cardId: string): boolean {

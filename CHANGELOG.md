@@ -2,6 +2,9 @@
 
 Newest first. The version shows on the title screen.
 
+## 0.16.51 — 2026-11-30
+- Deathrattles go off in the Tavern when a unit is destroyed there (Mausoleum), for good
+
 ## 0.16.50 — 2026-11-30
 - Wanderer (Business Demons T2), Oracle (Brambor T3)
 

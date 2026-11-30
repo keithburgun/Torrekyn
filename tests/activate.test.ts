@@ -95,3 +95,38 @@ describe('Activate', () => {
     expect([witch.atk, witch.hp]).toEqual([3, 3]);
   });
 });
+
+describe('Deathrattles in the Tavern (Mausoleum)', () => {
+  const mk = async () => setup();
+  it('Mausoleum on Earthen Husk: its Deathrattle gives another unit Reborn, for good', async () => {
+    const { g, p } = await mk();
+    const other = makeUnit(g, 'knight'); other.kw = [];
+    p.board = [makeUnit(g, 'mausoleum'), makeUnit(g, 'thicket'), other];
+    expect(activate(g, p, 0, p.board[1].uid).ok).toBe(true);
+    expect(p.board.map((u) => u.cardId)).toEqual(['mausoleum', 'knight']);
+    expect(p.board.some((u) => u.kw.includes('reborn'))).toBe(true);
+    expect(p.hand.some((u) => u.cardId === 'thicket')).toBe(true);
+  });
+  it('a summoning Deathrattle in the Tavern adds real units to your army (if there is room)', async () => {
+    const { g, p } = await mk();
+    p.board = [makeUnit(g, 'mausoleum'), makeUnit(g, 'skeleton')];
+    activate(g, p, 0, p.board[1].uid);
+    expect(p.board.map((u) => u.cardId)).toEqual(['mausoleum', 'skel', 'skel']);
+    expect(new Set(p.board.map((u) => u.uid)).size).toBe(3);
+  });
+  it('every Deathrattle can go off in the Tavern without breaking anything', async () => {
+    const { CARDS } = await import('../src/engine/core');
+    const { EFFECTS } = await import('../src/engine/effects');
+    const { tavernDeathrattle } = await import('../src/engine/game');
+    for (const d of CARDS.filter((x) => EFFECTS[x.id]?.deathrattle)) {
+      for (const golden of [false, true]) {
+        const { g, p } = await mk();
+        p.board = ['knight', 'sapling', 'skel'].map((x) => makeUnit(g, x));
+        const dead = makeUnit(g, d.id, golden);
+        expect(() => tavernDeathrattle(g, p, dead, 1), d.id).not.toThrow();
+        expect(p.board.length).toBeLessThanOrEqual(7);
+        expect(p.board.every((u) => u.hp > 0 && Number.isFinite(u.atk)), d.id).toBe(true);
+      }
+    }
+  });
+});
