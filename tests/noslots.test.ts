@@ -84,7 +84,7 @@ describe('cards rewritten without slots', () => {
     const { g, p, o } = setup();
     const com = U(g, 'commitment', 8, 20);
     p.board = [com, U(g, 'skel', 1, 30)];
-    p.hand = [U(g, 'pickaxe'), U(g, 'dwelling')];
+    p.hand = [U(g, 'pickaxe'), U(g, 'sapling')];
     play(g, p, 0, 2); // an Arrive unit
     play(g, p, 0, 3); // another
     expect(com.mem.imp).toBe(2);

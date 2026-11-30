@@ -249,21 +249,12 @@ describe('Spells', () => {
     for (const t of [1, 2, 5]) { p.tier = t; reroll(g, p); expect(p.shop.filter((u) => !isSpell(u)).length).toBe(t === 1 ? 3 : 4); }
   });
 
-  it('Sapling: Deathrattle: Brambor units in the Tavern have +1/+1 this game (Golden +2/+2); a practice battle changes nothing', async () => {
-    const { reroll } = await import('../src/engine/game');
+  it('Sapling: Arrive: Gain 1 Gold next turn (Golden: 2)', () => {
     for (const golden of [false, true]) {
       const { g, p } = setup();
-      const o = g.players[1];
-      new Combat(g, { p, board: [makeUnit(g, 'sapling', golden)], tier: 1, persistent: false }, { p: o, board: [U(g, 'skel', 99, 99)], tier: 1, persistent: false }).run();
-      expect(p.shopBuff).toBeUndefined();
-      new Combat(g, { p, board: [makeUnit(g, 'sapling', golden)], tier: 1, persistent: true }, { p: o, board: [U(g, 'skel', 99, 99)], tier: 1, persistent: false }).run();
-      const m = golden ? 2 : 1;
-      expect(p.shopBuff).toEqual([{ key: 'brambor', src: 'Sapling', a: m, h: m }]);
-      p.tier = 5; p.gold = 99;
-      for (let i = 0; i < 10; i++) {
-        reroll(g, p);
-        for (const u of p.shop.filter((x) => !isSpell(x))) expect(u.atk - def(u.cardId).atk).toBe(isTribe(u, 'brambor') ? m : 0);
-      }
+      p.board = []; p.goldNextTurn = 0; p.hand = [makeUnit(g, 'sapling', golden)];
+      play(g, p, 0, 0);
+      expect(p.goldNextTurn).toBe(golden ? 2 : 1);
     }
   });
 
@@ -278,6 +269,22 @@ describe('Spells', () => {
       const extra = p.shop.filter((u) => !isSpell(u)).reduce((s, u) => s + u.atk - def(u.cardId).atk, 0);
       expect(extra).toBe(6 * (golden ? 2 : 1));
     }
+  });
+
+  it('Root: the start-of-turn refresh counts too (Tinker only on your own Refresh); a frozen Tavern is not refreshed', () => {
+    const { g, p } = setup();
+    p.tier = 1; p.board = [makeUnit(g, 'tinker')]; p.hand = [];
+    p.rootRefresh = 1; p.frozen = false;
+    startTurn(g, p);
+    const extra = (q: Unit) => q.atk - def(q.cardId).atk;
+    const buffed = p.shop.filter((u) => !isSpell(u) && extra(u) > 0);
+    expect(buffed.length).toBe(1);
+    expect(extra(buffed[0])).toBe(6);
+    expect(buffed[0].kw.filter((k) => !def(buffed[0].cardId).keywords.includes(k))).toEqual([]);
+    p.frozen = true;
+    const before = p.shop.map((u) => [u.uid, u.atk]);
+    startTurn(g, p);
+    expect(p.shop.map((u) => [u.uid, u.atk])).toEqual(before);
   });
 
   it('Root: every Root (and Tinker) lands on the same Tavern unit, all at once, with no effects played one by one', async () => {

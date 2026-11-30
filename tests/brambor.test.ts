@@ -1,7 +1,7 @@
 /** Dwelling, Enforcer, Quina */
 import { describe, it, expect } from 'vitest';
-import { newGame, selectHero, human, play, reroll, activate, endTurnEffects } from '../src/engine/game';
-import { ALL_TRIBES, def, isSpell, isTribe, makeUnit } from '../src/engine/core';
+import { newGame, selectHero, human, play, reroll, activate, endTurnEffects, buy } from '../src/engine/game';
+import { ALL_TRIBES, def, effStats, isSpell, isTribe, makeUnit } from '../src/engine/core';
 import type { GameState } from '../src/engine/types';
 
 function setup(seed = 9) {
@@ -24,18 +24,26 @@ describe('Brambor: Dwelling, Enforcer, Quina', () => {
       .toEqual([['brambor', 1, 3, 3], ['brambor', 4, 4, 5], ['brambor', 4, 3, 5]]);
   });
 
-  it('Dwelling: Brambor units in the Tavern have +1/+1 for the rest of the game', () => {
+  it('Dwelling: while in play, Brambor in the Tavern have +2/+2 (Golden +4/+4); a bought one keeps it', () => {
     const { g, p } = setup();
     p.board = []; p.hand = [U(g, 'dwelling')]; p.tier = 4;
     play(g, p, 0, 0);
-    let seen = 0;
-    for (let i = 0; i < 8; i++) {
-      reroll(g, p);
-      for (const u of p.shop.filter((x) => !isSpell(x))) {
-        if (isTribe(u, 'brambor')) { seen++; expect(u.atk).toBeGreaterThanOrEqual(def(u.cardId).atk + 1); }
-      }
-    }
-    expect(seen).toBeGreaterThan(0);
+    let br = -1;
+    for (let i = 0; i < 20 && br < 0; i++) { reroll(g, p); br = p.shop.findIndex((x) => !isSpell(x) && isTribe(x, 'brambor')); }
+    expect(br).toBeGreaterThanOrEqual(0);
+    const u = p.shop[br];
+    expect(u.atk).toBe(def(u.cardId).atk); // not baked in while it sits there
+    expect(effStats(p, u, 'shop').atk).toBe(u.atk + 2);
+    p.board[0].golden = true;
+    expect(effStats(p, u, 'shop').hp).toBe(u.hp + 4);
+    p.board[0].golden = false;
+    const other = p.shop.find((x) => !isSpell(x) && !isTribe(x, 'brambor'));
+    if (other) expect(effStats(p, other, 'shop').atk).toBe(other.atk);
+    const base = u.hp;
+    p.gold = 99; buy(g, p, br);
+    expect(u.hp).toBe(base + 2);
+    p.board = [];
+    expect(effStats(p, u, 'hand').hp).toBe(base + 2); // keeps it once bought
   });
 
   it('Enforcer: End of Turn, the highest-Health Tavern unit is consumed and its stats gained', () => {

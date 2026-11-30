@@ -574,8 +574,8 @@
    "tier": 1,
    "atk": 3,
    "hp": 1,
-   "text": "Deathrattle: Brambor units in the Tavern have +1/+1 for the rest of the game.",
-   "goldenText": "Deathrattle: Brambor units in the Tavern have +2/+2 for the rest of the game.",
+   "text": "Arrive: Gain 1 Gold next turn.",
+   "goldenText": "Arrive: Gain 2 Gold next turn.",
    "keywords": []
   },
   {
@@ -632,8 +632,8 @@
    "tier": 2,
    "atk": 2,
    "hp": 8,
-   "text": "Arrive: For the rest of the game, whenever you Refresh the Tavern, give a random unit in it +6/+6.",
-   "goldenText": "Arrive: For the rest of the game, whenever you Refresh the Tavern, give a random unit in it +12/+12.",
+   "text": "Arrive: For the rest of the game, whenever the Tavern is refreshed, give a random unit in it +6/+6.",
+   "goldenText": "Arrive: For the rest of the game, whenever the Tavern is refreshed, give a random unit in it +12/+12.",
    "keywords": []
   },
   {
@@ -1286,7 +1286,7 @@
   {
    "id": "scout",
    "name": "Scout",
-   "tribe": "neutral",
+   "tribe": "demons",
    "tier": 2,
    "atk": 1,
    "hp": 1,
@@ -1787,8 +1787,8 @@
    "tier": 1,
    "atk": 3,
    "hp": 3,
-   "text": "Arrive: For the rest of the game, Brambor units in the Tavern have +1/+1.",
-   "goldenText": "Arrive: For the rest of the game, Brambor units in the Tavern have +2/+2.",
+   "text": "Brambor in the Tavern have +2/+2.",
+   "goldenText": "Brambor in the Tavern have +4/+4.",
    "keywords": []
   },
   {

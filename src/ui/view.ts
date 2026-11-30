@@ -2,7 +2,7 @@ import artManifest from '../data/art.json';
 import { store } from '../save/store';
 import artV2 from '../data/artV2.json';
 import artRetro from '../data/artRetro.json';
-import { CARDS, def, effStats, isSpell, ownerBonusParts, TRIBE_NAMES } from '../engine/core';
+import { CARDS, def, effStats, isSpell, ownerBonusParts, tavernAura, TRIBE_NAMES } from '../engine/core';
 import { EFFECTS, GEMS, gemLevel, scoutTier } from '../engine/effects';
 import type { Keyword, Player, Unit, CombatFrameUnit } from '../engine/types';
 import { unitCounter } from '../engine/fx';
@@ -87,7 +87,7 @@ export function cardKeywords(u: { cardId: string; golden: boolean; kw?: Keyword[
  * Where a unit's gains came from (like Hearthstone Battlegrounds' enchantments under a card): what was given to it, by
  * whom, and the "your X units have +N" bonuses it gets (wherever it is). Empty if nothing.
  */
-export function enchRows(p: Player | undefined, u: Unit): string[] {
+export function enchRows(p: Player | undefined, u: Unit, zone?: string): string[] {
   if (isSpell(u)) return [];
   const amt = (a: number, h: number) => (a && h ? `+${a}/+${h}` : a ? `+${a} Attack` : h ? `+${h} Health` : '');
   const rows: string[] = [];
@@ -100,10 +100,12 @@ export function enchRows(p: Player | undefined, u: Unit): string[] {
     const what = amt(x.a, x.h);
     if (what) rows.push(`<b>${esc(x.s)}:</b> ${esc(what)}${x.everywhere ? ' <i>(wherever they are)</i>' : ''}`);
   }
+  const aura = p && zone === 'shop' ? tavernAura(p, u) : 0;
+  if (aura) rows.push(`<b>Dwelling:</b> ${esc(amt(aura, aura))}`);
   return rows;
 }
-export function enchPanelHtml(p: Player | undefined, u: Unit): string {
-  const rows = enchRows(p, u);
+export function enchPanelHtml(p: Player | undefined, u: Unit, zone?: string): string {
+  const rows = enchRows(p, u, zone);
   return rows.length ? `<div class="ench-panel"><div class="ench-title">Enchantments</div>${rows.map((r) => `<div class="ench-row">${r}</div>`).join('')}</div>` : '';
 }
 

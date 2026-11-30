@@ -1086,8 +1086,8 @@ export class App {
     // (◀ ▶ sit on the card's edges, with a count on top: no extra height)
     const tabs = rel.length ? `<button class="btn rel-arrow prev" data-act="rel-prev" aria-label="Previous">◀</button><button class="btn rel-arrow next" data-act="rel-next" aria-label="Next">▶</button><div class="rel-count">${tab ? 'Related · ' : ''}${tab + 1}/${rel.length + 1}</div>` : '';
     // where its gains came from: under the card (on a phone, at the top of the side column)
-    const enchN = tab ? 0 : enchRows(p, u).length;
-    const ench = enchN ? enchPanelHtml(p, u) : '';
+    const enchN = tab ? 0 : enchRows(p, u, s.zone).length;
+    const ench = enchN ? enchPanelHtml(p, u, s.zone) : '';
     const kws = (L.portrait ? ench : '') + keywordPanelsHtml(tab ? { cardId: shownId, golden: false } : v);
     const kwBeside = L.portrait && !!kws;
     const W = L.portrait ? (kwBeside ? 472 : 614) : 420;

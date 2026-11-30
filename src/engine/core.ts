@@ -226,11 +226,17 @@ export function ownerBonus(p: Player, b: Body): { atk: number; hp: number } {
   return { atk, hp };
 }
 
+/** Dwelling: while it's in play, Brambor units in the Tavern have +2/+2 (Golden +4/+4); baked in when bought */
+export function tavernAura(p: Player, u: Body): number {
+  if (isSpell(u.cardId) || !isTribe(u, 'brambor')) return 0;
+  return p.board.reduce((s, b) => s + (b.cardId === 'dwelling' ? 2 * mult(b) : 0), 0);
+}
 /** Stats a unit shows / brings into combat, including auras that are not baked in. */
 export function effStats(p: Player, u: Unit, zone: 'board' | 'hand' | 'shop', index = -1) {
   const bonus = ownerBonus(p, u);
-  let atk = u.atk + bonus.atk;
-  let hp = u.hp + bonus.hp;
+  const aura = zone === 'shop' ? tavernAura(p, u) : 0;
+  let atk = u.atk + bonus.atk + aura;
+  let hp = u.hp + bonus.hp + aura;
   const kw = [...u.kw];
   void zone; void index; // (slots used to add their bonuses here; slots no longer have bonuses)
   return { atk: Math.max(0, atk), hp: Math.max(1, hp), kw };

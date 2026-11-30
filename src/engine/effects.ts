@@ -203,8 +203,7 @@ export const EFFECTS: Record<string, Effect> = {
   },
 
   dwelling: {
-    // Arrive: Brambor units in the Tavern have +1/+1 for the rest of the game (Golden +2/+2)
-    battlecry: (c) => { if (!c.combat) addShopBuff(c.p, 'brambor', c.m, c.m, 'Dwelling'); },
+    // Brambor in the Tavern have +2/+2 (Golden +4/+4) while this is in play: core.tavernAura
   },
   enforcer: {
     // End of Turn: the Tavern unit with the most Health goes back to the pool, and this gains its stats (Golden: double)
@@ -574,8 +573,8 @@ export const EFFECTS: Record<string, Effect> = {
 
   // ===== Brambor =====
   sapling: {
-    // Deathrattle: Brambor units in the Tavern have +1/+1 for the rest of the game (Golden +2/+2)
-    deathrattle: (c) => { if (c.side?.persistent) addShopBuff(c.p, 'brambor', c.m, c.m, 'Sapling'); },
+    // Arrive: Gain 1 Gold next turn (Golden: 2)
+    battlecry: (c) => { if (!c.combat) c.p.goldNextTurn += c.m; },
   },
   farmer: {
     avenge: [3, 3],

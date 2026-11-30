@@ -305,8 +305,37 @@ def tinted(im, tint):
                 px[x, y] = tuple(int(v * 255) for v in colorsys.hls_to_rgb(0.62, min(0.92, ll * 1.05 + 0.08), 0.08))
     return im
 
+def strip_outline(im):
+    """the dark outline that touches the outside made see-through (inner dark details, like windows, stay)"""
+    from collections import deque
+    a = np.asarray(im.convert('RGBA')).copy(); h, w = a.shape[:2]
+    dark = (a[..., :3].max(2) < 40) & (a[..., 3] > 0); clear = a[..., 3] == 0
+    seen = np.zeros((h, w), bool); q = deque()
+    for y in range(h):
+        for x in range(w):
+            if clear[y, x] and (x in (0, w - 1) or y in (0, h - 1)): seen[y, x] = True; q.append((y, x))
+    while q:
+        y, x = q.popleft()
+        for dy, dx in ((1, 0), (-1, 0), (0, 1), (0, -1)):
+            ny, nx = y + dy, x + dx
+            if 0 <= ny < h and 0 <= nx < w and not seen[ny, nx] and (clear[ny, nx] or dark[ny, nx]): seen[ny, nx] = True; q.append((ny, nx))
+    a[seen & dark] = 0
+    return Image.fromarray(a)
+
+def smooth_px(src, height, K):
+    """a big 1x sprite shrunk evenly (box filter, outline taken off first) so long diagonals stay clean (Dwelling)"""
+    clean = strip_outline(src)
+    w = round(clean.width * height / clean.height)
+    a = np.asarray(clean.convert('RGBa').resize((w, height), Image.BOX).convert('RGBA')).copy()
+    a[a[..., 3] < 128] = 0; a[a[..., 3] >= 128, 3] = 255
+    return faithful(Image.fromarray(a), K, sat=1.15, keep_outline=True)
+
 def retro2(spec, r):
     if r.get('draw') == 'coin': return draw_coin()
+    if r.get('smooth'):
+        key, _, f = r.get('src', spec['src']).partition('/')
+        out = smooth_px(Image.open(os.path.join(_roots()[key], f)).convert('RGBA'), r['smooth'], r.get('K', 7))
+        return tinted(place(out, spec.get('center', False)), r.get('tint'))
     s = {'src': r.get('src', spec['src'])}
     px = r.get('px', spec.get('px', False))
     if px:
@@ -384,6 +413,7 @@ def main():
                 r = place(r, spec.get('center', False))
             else:
                 r, _ = retro(illustration(path))
+            if not spec.get('retro') and spec.get('tint'): r = tinted(r, spec['tint'])  # (Elemental: a pink wave)
             r.save(os.path.join(OUT, kind, id_ + '.png'))
             print(kind, id_, r.size, flush=True)
 

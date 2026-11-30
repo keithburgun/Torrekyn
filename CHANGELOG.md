@@ -2,6 +2,9 @@
 
 Newest first. The version shows on the title screen.
 
+## 0.16.38 — 2026-11-30
+- Sapling: Arrive +1 Gold next turn; Dwelling: Tavern Brambor +2/+2 while in play, cleaner sprite; Scout is a Business Demon; pink Elemental; Root works on every Tavern refresh
+
 ## 0.16.37 — 2026-11-30
 - Choose your Hero: no (Passive) label
 

@@ -1,5 +1,5 @@
 import {
-  ALL_TRIBES, CARDS, CONFIG, SPELLS, addEnch, addKw, applyShopBuffs, cloneUnit, def, displayName, effStats, handUnits, isSpell, isTribe, log, makeUnit, mult, pick, rand, randInt, sample, shuffle,
+  ALL_TRIBES, CARDS, CONFIG, SPELLS, addEnch, addKw, applyShopBuffs, tavernAura, cloneUnit, def, displayName, effStats, handUnits, isSpell, isTribe, log, makeUnit, mult, pick, rand, randInt, sample, shuffle,
 } from './core';
 import { EFFECTS, GEMS, battlecryTimes, hasBattlecry } from './effects';
 import { runCombat } from './combat';
@@ -180,7 +180,7 @@ export function startTurn(g: GameState, p: Player) {
   }
   setFxPhase('shop');
   if (p.frozen) p.frozen = false;
-  else rollShop(g, p);
+  else { rollShop(g, p); afterRefresh(g, p, false); }
   drainOverflow(g, p);
   // "until your next turn" buffs wear off (Purple Gem, Pink Gem)
   for (const u of [...p.board, ...p.hand]) {
@@ -399,6 +399,8 @@ export function buy(g: GameState, p: Player, shopIdx: number): ActionResult {
   if (p.hand.length >= CONFIG.handSize) return fail('Your hand is full');
   p.gold -= cost;
   p.shop.splice(shopIdx, 1);
+  const aura = tavernAura(p, u); // Dwelling: the Tavern bonus comes with it
+  if (aura) { u.atk += aura; u.hp += aura; addEnch(u, 'Dwelling', aura, aura); }
   heroHooks.onBuy(g, p, u);
   if (isTribe(u, 'alcove') && p.tinkerThisTier) {
     u.atk += p.tinkerThisTier;
@@ -677,18 +679,26 @@ export function reroll(g: GameState, p: Player): ActionResult {
   }
   p.frozen = false;
   rollShop(g, p);
-  // Root (played this game) and Tinker: every "when you Refresh" effect lands on the same random Tavern unit, all at
-  // once, and is already there when the new Tavern is dealt (no effects played one by one)
-  const target = pick(g, p.shop.filter((x) => !isSpell(x)));
-  if (target) {
-    const roots = p.rootRefresh ?? 0;
-    if (roots) { target.atk += 6 * roots; target.hp += 6 * roots; addEnch(target, 'Root', 6 * roots, 6 * roots); }
-    for (const b of [...p.board]) {
-      const e = EFFECTS[b.cardId]?.onRefresh;
-      if (e) e({ g, p, self: b, m: mult(b), board: p.board, target });
-    }
-  }
+  afterRefresh(g, p, true);
   return OK;
+}
+
+/**
+ * The Tavern was just refreshed. Root (played this game) works on every refresh, the start-of-turn one included;
+ * Tinker only when you Refresh it yourself. Everything lands on the same random Tavern unit, all at once, and is
+ * already there when the new Tavern is dealt (no effects played one by one).
+ */
+function afterRefresh(g: GameState, p: Player, byYou: boolean) {
+  const roots = p.rootRefresh ?? 0;
+  const tinkers = byYou && p.board.some((b) => EFFECTS[b.cardId]?.onRefresh);
+  if (!roots && !tinkers) return;
+  const target = pick(g, p.shop.filter((x) => !isSpell(x)));
+  if (!target) return;
+  if (roots) { target.atk += 6 * roots; target.hp += 6 * roots; addEnch(target, 'Root', 6 * roots, 6 * roots); }
+  if (byYou) for (const b of [...p.board]) {
+    const e = EFFECTS[b.cardId]?.onRefresh;
+    if (e) e({ g, p, self: b, m: mult(b), board: p.board, target });
+  }
 }
 
 export function toggleFreeze(p: Player): ActionResult {

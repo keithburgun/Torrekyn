@@ -1058,7 +1058,9 @@
     0.5,
     0.5,
     0.86
-   ]
+   ],
+   "tint": "hue:125",
+   "_note": "hue-shifted blue to pink per Keith"
   },
   "amalgam": {
    "src": "X/googa.png",
@@ -1441,7 +1443,8 @@
    "retro": {
     "src": "X/doodad-house.png",
     "px": true,
-    "K": 7
+    "K": 7,
+    "smooth": 48
    }
   },
   "enforcer": {
