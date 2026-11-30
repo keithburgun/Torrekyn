@@ -35,7 +35,7 @@ const POWER_RANK = ['may_danaris', 'trevor_l', 'clover', 'andromeda_robin', 'rob
 const prof = (p: Player): BotProfile => p.bot ?? EXPERT;
 const on = (p: Player, k: Feature) => prof(p).f?.[k] ?? EXPERT.f![k] ?? false;
 /** tuning numbers, with the Expert's values as defaults */
-export const KNOBS: Record<string, number> = { valueK: 2.4, tierW: 3.5, atkW: 0.9, hpW: 0.7, lvl3: 4, lvl4: 6, lvl5: 8, cheap: 1, lowHp: 0, spare: 0, econK: 1.6, simOpps: 3, simN: 3, simShuffles: 2, rerollGold: 1, rerollBar: 1.15, simBuyK: 40, simBuyTop: 3, trip2: 60, trip1: 10, tribeW: 3, tribeTierW: 1, lazy: 0, keep: 0, growthK: 0.6, growthTurns: 5, engK: 0.5, engTurns: 5, engSeeds: 2, engTop: 4, planPiece: 30, planTier: 2, planFuel: 8, planCommit: 2, planHunt: 3 };
+export const KNOBS: Record<string, number> = { valueK: 2.4, tierW: 3.5, atkW: 0.9, hpW: 0.7, lvl3: 4, lvl4: 6, lvl5: 8, cheap: 1, lowHp: 0, spare: 0, econK: 1.6, simOpps: 3, simN: 3, simShuffles: 2, rerollGold: 1, rerollBar: 1.15, simBuyK: 40, simBuyTop: 3, trip2: 60, trip1: 10, tribeW: 3, tribeTierW: 1, lazy: 0, idle: 0, keep: 0, growthK: 0.6, growthTurns: 5, engK: 0.5, engTurns: 5, engSeeds: 2, engTop: 4, planPiece: 30, planTier: 2, planFuel: 8, planCommit: 2, planHunt: 3 };
 const knob = (p: Player, k: string) => prof(p).x?.[k] ?? EXPERT.x?.[k] ?? KNOBS[k];
 /** evaluation noise for this bot (uniform, symmetric) */
 const jitter = (g: GameState, p: Player, scale = 10) => ((prof(p).noise ?? 0) ? (rand(g) * 2 - 1) * (prof(p).noise ?? 0) * scale : 0);
@@ -574,8 +574,9 @@ export function aiTakeTurn(g: GameState, p: Player) {
     chooseFavorite(g, p);
     if (on(p, 'plans')) updatePlan(p);
     playHand(g, p);
-    // beginners sometimes just stop shopping
+    // beginners sometimes just stop shopping; the very weakest sometimes don't shop at all that turn
     if (guard > 0 && rand(g) < knob(p, 'lazy')) break;
+    if (guard === 0 && rand(g) < knob(p, 'idle')) break;
     if (p.shop.some((u) => p.gold >= buyCost(p, u.cardId))) {
       let bi = -1;
       let bs = -Infinity;

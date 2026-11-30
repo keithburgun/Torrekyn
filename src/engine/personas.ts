@@ -19,7 +19,8 @@ const UNLOCK: Record<Feature, number> = {
 };
 
 export function profileForSkill(skill: number): BotProfile {
-  const s = Math.max(0, Math.min(1, skill));
+  // below 0 (the lowest-rated personas only): the same dial carried on down, everything a beginner does wrong, more so
+  const s = Math.max(-1.5, Math.min(1, skill));
   const f = Object.fromEntries(FEATURES.map((k) => [k, s >= UNLOCK[k]])) as Record<string, boolean>;
   const x: Record<string, number> = {};
   if (s < 0.45) {
@@ -29,8 +30,10 @@ export function profileForSkill(skill: number): BotProfile {
     x.lvl3 = 4 + late; x.lvl4 = 6 + late; x.lvl5 = 8 + late; x.cheap = 0;
   }
   // beginners also wander off with gold unspent and hang on to weak units
-  if (s < 0.5) { x.lazy = +((0.5 - s) * 1.2).toFixed(2); x.keep = +((0.5 - s) * 40).toFixed(1); }
-  return { noise: +(3 * (1 - s) ** 2).toFixed(3), blunder: +(0.3 * (1 - s) ** 2).toFixed(3), f, x };
+  if (s < 0.5) { x.lazy = +Math.min(0.9, (0.5 - s) * 1.2).toFixed(2); x.keep = +((0.5 - s) * 40).toFixed(1); }
+  // below 0: some turns they don't shop at all
+  if (s < 0) x.idle = +Math.min(1, -s * 0.66).toFixed(2);
+  return { noise: +(3 * (1 - s) ** 2).toFixed(3), blunder: +Math.min(0.9, 0.3 * (1 - s) ** 2).toFixed(3), f, x };
 }
 
 export interface Persona {
@@ -42,6 +45,8 @@ export interface Persona {
   style: string;
   /** play-style quirks layered on the skill profile */
   quirk?: { tribe?: Tribe; x?: Record<string, number> };
+  /** the low-rated personas: their skill is used as it is (no SKILL_FLOOR), and goes below 0 */
+  raw?: boolean;
 }
 
 export const PERSONAS: Persona[] = [
@@ -62,6 +67,19 @@ export const PERSONAS: Persona[] = [
   { id: 'vivi001', name: 'vivi_001', skill: 0.1, style: 'Sure this strategy will work eventually.' },
   { id: 'mintyclyve', name: 'mintyclyve', skill: 0.05, style: 'Here for the art.' },
   { id: 'bunnihooligan', name: 'bunnihooligan', skill: 0, style: 'Just happy to be here.' },
+  // the low-rated ladder (raw skill, down to about 500 Elo)
+  { id: 'cornsnale', name: 'Cornsnale614669', skill: 0.32, raw: true, style: 'Slow and steady. Mostly slow.' },
+  { id: 'markus', name: 'MARKUS', skill: 0.26, raw: true, style: 'TYPES LIKE THIS. PLAYS LIKE IT TOO.' },
+  { id: 'james', name: 'James_', skill: 0.2, raw: true, style: 'Was going to read the cards. Maybe next game.' },
+  { id: 'cloud99', name: 'Cloud99', skill: 0.08, raw: true, style: 'Not interested in your strategy.' },
+  { id: 'tifa', name: 'tifa', skill: -0.1, raw: true, style: 'Punches above her weight. Sometimes.' },
+  { id: 'aerith', name: 'Aerith', skill: -0.3, raw: true, style: 'Picks whatever has the prettiest art.' },
+  { id: 'sephiroth', name: 'sephiroth', skill: -0.5, raw: true, style: 'Dramatic entrances. Early exits.' },
+  { id: 'douglas', name: 'douglas', skill: -0.7, raw: true, style: 'Thought this was a different game.' },
+  { id: 'armandaxe', name: 'Armand_AXE', skill: -0.95, raw: true, style: 'Swings first. Shops never.' },
+  { id: 'michiruyamane', name: 'michiruYamane', skill: -1.2, raw: true, style: 'Mostly here for the music.' },
+  { id: 'yokokanno', name: 'yokokanno', skill: -1.35, raw: true, style: 'Improvising. Loudly.' },
+  { id: 'soyooka', name: 'SOYO_OKA!', skill: -1.5, raw: true, style: 'Every game is a first game!' },
 ];
 
 export function personaById(id: string | undefined): Persona | undefined {
@@ -76,7 +94,7 @@ export const SKILL_FLOOR = 0.35;
 
 /** The bot profile a persona plays with (skill profile plus quirks). */
 export function personaProfile(per: Persona): BotProfile {
-  const b = profileForSkill(SKILL_FLOOR + (1 - SKILL_FLOOR) * per.skill);
+  const b = profileForSkill(per.raw ? per.skill : SKILL_FLOOR + (1 - SKILL_FLOOR) * per.skill);
   if (per.quirk?.x) b.x = { ...b.x, ...per.quirk.x };
   if (per.quirk?.tribe) b.tribe = per.quirk.tribe;
   return b;
@@ -93,13 +111,13 @@ export const EXPERT_ELO = 1500;
 
 /**
  * Matchmaking: pick rivals near a rating, like Battlegrounds. Each persona's chance falls off with its
- * distance from the rating (about halving every 90 points), with a small floor so lobbies still vary.
+ * distance from the rating (about halving every 135 points), with a small floor so lobbies still vary.
  */
 export function matchPersonas(rating: number, n: number, rnd: () => number): Persona[] {
   const left = [...PERSONAS];
   const out: Persona[] = [];
   while (out.length < n && left.length) {
-    const w = left.map((p) => Math.max(0.015, Math.exp(-(((personaElo(p) - rating) / 110) ** 2))));
+    const w = left.map((p) => Math.max(0.015, Math.exp(-(((personaElo(p) - rating) / 165) ** 2))));
     let r = rnd() * w.reduce((a, b) => a + b, 0);
     let i = 0;
     while (i < w.length - 1 && (r -= w[i]) > 0) i++;

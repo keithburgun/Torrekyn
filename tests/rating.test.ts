@@ -5,9 +5,9 @@ import { PERSONAS, personaElo, personaProfile, profileForSkill } from '../src/en
 vi.stubGlobal('localStorage', { getItem: () => null, setItem: () => undefined });
 
 describe('personas and rating', () => {
-  it('16 personas with unique names; rivals get personas', () => {
-    expect(PERSONAS.length).toBe(16);
-    expect(new Set(PERSONAS.map((p) => p.name)).size).toBe(16);
+  it('28 personas with unique names; rivals get personas', () => {
+    expect(PERSONAS.length).toBe(28);
+    expect(new Set(PERSONAS.map((p) => p.name)).size).toBe(28);
     const g = newGame(3);
     selectHero(g, human(g).heroOffer![0]);
     const rivals = g.players.slice(1);
@@ -15,11 +15,12 @@ describe('personas and rating', () => {
     expect(new Set(rivals.map((p) => p.persona)).size).toBe(5);
   });
 
-  it('the Expert persona is 1500, at the top, and the weakest personas are at the bottom', () => {
+  it('the Expert persona is 1500, at the top; the low ladder reaches down below 700', () => {
     const elos = PERSONAS.map(personaElo);
     expect(elos[0]).toBe(1500);
     expect(Math.max(...elos) - 1500).toBeLessThan(40); // (measured: neighbours can swap within the noise)
     expect(personaElo(PERSONAS[PERSONAS.length - 1]) - Math.min(...elos)).toBeLessThan(40);
+    expect(Math.min(...elos)).toBeLessThan(700);
   });
 
   it('skill 1 is the Expert profile, skill 0 has every habit off and makes mistakes', () => {
