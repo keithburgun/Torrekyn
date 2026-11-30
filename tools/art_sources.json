@@ -1286,12 +1286,15 @@
   "shotgun": {
    "src": "U/ui-shotgun.png",
    "px": true,
-   "_note": "colour-shifted (orange to red) per Keith",
+   "_note": "colour-shifted (orange to brown, pupils kept) per Keith",
    "retro": {
     "src": "U/ui-shotgun.png",
     "px": true,
     "K": 8,
-    "tint": "orange:355"
+    "tint": "brown:0.075:0.45:0.85:0.75",
+    "keep": [
+     "#000000"
+    ]
    }
   },
   "wishing_well": {

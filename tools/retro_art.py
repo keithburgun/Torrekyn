@@ -250,6 +250,19 @@ def draw_coin(n=28):
     return im
 
 def tinted(im, tint):
+    if tint and tint.startswith('brown:'):  # the saturated mid oranges to brown (H:S:light scale), the existing browns a shade darker (Shotgun)
+        H, Sb, Lm, shade = (float(v) for v in tint[6:].split(':'))
+        px = im.load()
+        for y in range(im.height):
+            for x in range(im.width):
+                c = px[x, y]
+                if c == BG: continue
+                hh, ll, ss = colorsys.rgb_to_hls(*(v / 255 for v in c))
+                if ss > 0.6 and 0.04 < hh < 0.09 and ll < 0.55:
+                    px[x, y] = tuple(int(v * 255) for v in colorsys.hls_to_rgb(H, ll * Lm, Sb))
+                elif 0.2 < ss < 0.6 and 0.02 < hh < 0.09 and 0.25 < ll < 0.45:
+                    px[x, y] = tuple(int(v * 255) for v in colorsys.hls_to_rgb(hh, ll * shade, ss))
+        return im
     if tint and tint.startswith('orange:'):  # only the orange colours moved to that hue (Shotgun: a red potato), the rest left alone
         to = float(tint[7:]) / 360
         px = im.load()
@@ -301,6 +314,13 @@ def retro2(spec, r):
         im = native(Image.open(os.path.join(_roots()[key], f)).convert('RGBA'), r.get('box', spec.get('box')), r.get('fw'))
         if max(im.size) > 56: im = im.resize((round(im.width * 48 / max(im.size)), round(im.height * 48 / max(im.size))), Image.NEAREST)
         out = faithful(im, r.get('K', 4), sat=r.get('sat', 1.15), lift=r.get('lift', 0.0), keep_outline=r.get('outline', False))
+        if r.get('keep'):  # source colours put back pixel for pixel after clustering (Shotgun: the black pupils)
+            keep = {tuple(int(h[i:i + 2], 16) for i in (1, 3, 5)) for h in r['keep']}
+            a = np.asarray(im.convert('RGBA')); o = out.load()
+            for y in range(a.shape[0]):
+                for x in range(a.shape[1]):
+                    c = tuple(int(v) for v in a[y, x, :3])
+                    if a[y, x, 3] and c in keep: o[x, y] = c if c != (0, 0, 0) else (8, 6, 6)
         out = place(out, spec.get('center', False))
     else:
         im = illus_a({'src': s['src'], 'crop': r.get('crop', spec.get('crop'))}, r.get('n', 48))
