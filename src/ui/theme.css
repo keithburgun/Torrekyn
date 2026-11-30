@@ -215,6 +215,7 @@ html, body { background: #202125; }
 #stage .leader .nm { font-family: var(--text); font-size: var(--fs-text) !important; line-height: var(--lh-text); color: var(--body); }
 #stage .leader .row.me .nm { color: var(--frame); }
 #stage .leader .hero-nm { display: none; }
+#stage .leader .nm-elo { font-family: var(--text); font-size: var(--fs-text); line-height: 1; color: var(--ink-soft); }
 #stage .leader .hpbar { width: 100%; height: calc(3 * var(--u)); border-radius: 0; background: var(--ink-dark); box-shadow: 0 0 0 var(--u) #3a3430; margin: 0; }
 #stage .leader .hpbar div { border-radius: 0; background: var(--hp-num); }
 #stage .leader .nums { margin: 0; gap: calc(4 * var(--u)); color: var(--frame); align-items: center; }

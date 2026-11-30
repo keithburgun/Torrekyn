@@ -2,6 +2,9 @@
 
 Newest first. The version shows on the title screen.
 
+## 0.16.52 — 2026-11-30
+- Bot bonus: +1/+3/+6 at 1000/1250/1500, from turn 4 to full on turn 14; bot ratings under their names
+
 ## 0.16.51 — 2026-11-30
 - Deathrattles go off in the Tavern when a unit is destroyed there (Mausoleum), for good
 

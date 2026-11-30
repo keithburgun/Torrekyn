@@ -845,19 +845,20 @@ export function endTurnEffects(g: GameState, p: Player) {
 
 /**
  * Bots cheat, scaled to your rating: every End of Turn their units in hand and army get +X/+X.
- * In full (from turn 10): rating 1000: +2/+2, 1250: +5/+5, 1500 and up: +8/+8 (in between, in proportion;
- * nothing at 750 or below). It ramps up linearly from +0/+0 on turn 1 to that full amount on turn 10, and each
+ * In full (from turn 14): rating 1000: +1/+1, 1250: +3/+3, 1500 and up: +6/+6 (in between, in proportion;
+ * nothing at 750 or below). Nothing before turn 4; it ramps up linearly from +0/+0 on turn 4 to that full amount
+ * on turn 14, and each
  * time a bot gets it, each of its units gets its own random 30% to 180% of it (rounded; the same number for Attack and Health).
  * It's a special gain that triggers nothing (no Turtlepult, no "whenever this gains" effects).
  * Only in rated games (a rating was given), so test and balance simulations play fair.
  */
 export function botBonusFor(rating: number): number {
-  const x = rating <= 1000 ? 2 * (rating - 750) / 250 : 2 + 3 * (rating - 1000) / 250;
-  return Math.max(0, Math.min(8, x));
+  const x = rating <= 1000 ? (rating - 750) / 250 : rating <= 1250 ? 1 + 2 * (rating - 1000) / 250 : 3 + 3 * (rating - 1250) / 250;
+  return Math.max(0, Math.min(6, x));
 }
 function botBonus(g: GameState, p: Player) {
   if (p.human || g.rating === undefined) return;
-  const full = botBonusFor(g.rating) * Math.min(1, Math.max(0, g.round - 1) / 9);
+  const full = botBonusFor(g.rating) * Math.min(1, Math.max(0, g.round - 4) / 10);
   if (!full) return;
   peebSync(g, p); // settle real Health gains first, so marking these as seen can't swallow one
   for (const u of [...p.board, ...handUnits(p)]) {

@@ -747,37 +747,37 @@ describe('Golden Light', () => {
 });
 
 describe('bot bonus', () => {
-  it('bots get +X/+X at End of Turn by your rating (in full +2 at 1000, +5 at 1250, +8 at 1500+), 30-180% of it each time; none unrated or for you; triggers nothing', async () => {
+  it('bots get +X/+X at End of Turn by your rating (in full +1 at 1000, +3 at 1250, +6 at 1500+; from turn 4, full on turn 14), 30-180% of it each time; none unrated or for you; triggers nothing', async () => {
     const { botBonusFor, newGame, endTurnEffects } = await import('../src/engine/game');
-    expect([700, 875, 1000, 1125, 1250, 1500, 1800].map(botBonusFor)).toEqual([0, 1, 2, 3.5, 5, 8, 8]);
+    expect([700, 875, 1000, 1125, 1250, 1375, 1500, 1800].map(botBonusFor)).toEqual([0, 0.5, 1, 2, 3, 4.5, 6, 6]);
     for (const rating of [undefined, 1250]) {
       const g = newGame(5, 'You', undefined, rating === undefined ? {} : { rating });
       const bot = g.players[1], me = g.players[0];
       const mk = (id: string) => ({ uid: g.nextUid++, cardId: id, golden: false, atk: 2, hp: 2, kw: [], mem: {} });
       bot.board = [mk('ash')]; bot.hand = [mk('ash')]; me.board = [mk('ash')];
-      g.round = 10;
+      g.round = 14;
       endTurnEffects(g, bot); endTurnEffects(g, me);
       for (const u of [bot.board[0], bot.hand[0]]) {
         const n = u.atk - 2;
-        if (rating) { expect(n).toBeGreaterThanOrEqual(2); expect(n).toBeLessThanOrEqual(9); } else expect(n).toBe(0);
+        if (rating) { expect(n).toBeGreaterThanOrEqual(1); expect(n).toBeLessThanOrEqual(5); } else expect(n).toBe(0);
         expect(u.hp).toBe(2 + n); // +X/+X: the same number for both stats
       }
       expect(me.board[0].atk).toBe(2);
     }
-    // at rating 1500 (+8 in full): many End of Turns land between 30% and 180% of the ramped amount, and use the range
+    // at rating 1500 (+6 in full): many End of Turns land between 30% and 180% of the ramped amount, and use the range
     const g = newGame(6, 'You', undefined, { rating: 1500 });
     const bot = g.players[1];
-    for (const r of [1, 4, 10, 14]) {
+    for (const r of [1, 4, 9, 14, 18]) {
       const seen = new Set<number>();
       for (let k = 0; k < 60; k++) {
         g.round = r; bot.board = [{ uid: g.nextUid++, cardId: 'ash', golden: false, atk: 0, hp: 0, kw: [], mem: {} }]; bot.hand = [];
         endTurnEffects(g, bot);
         seen.add(bot.board[0].atk);
       }
-      const full = 8 * Math.min(1, (r - 1) / 9);
+      const full = 6 * Math.min(1, Math.max(0, r - 4) / 10);
       for (const v of seen) { expect(v).toBeGreaterThanOrEqual(Math.round(full * 0.3)); expect(v).toBeLessThanOrEqual(Math.round(full * 1.8)); }
-      if (r >= 10) { expect(Math.min(...seen)).toBeLessThanOrEqual(4); expect(Math.max(...seen)).toBeGreaterThanOrEqual(12); }
-      if (r === 1) expect([...seen]).toEqual([0]);
+      if (r >= 14) { expect(Math.min(...seen)).toBeLessThanOrEqual(3); expect(Math.max(...seen)).toBeGreaterThanOrEqual(9); }
+      if (r <= 4) expect([...seen]).toEqual([0]);
     }
     // every unit rolls its own amount
     bot.board = Array.from({ length: 7 }, () => ({ uid: g.nextUid++, cardId: 'ash', golden: false, atk: 0, hp: 0, kw: [], mem: {} }));
