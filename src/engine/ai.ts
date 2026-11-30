@@ -994,7 +994,7 @@ function missingPieces(p: Player): string[] {
  */
 const TRINKET_GAIN: Record<string, number> = {
   gem_time: 1.5, healing_draught: 1.07, lucky_coin: 0.76, old_map: 0.66, rattler: 0.54, iron_bracer: 0.26, bronze_compass: 0.15,
-  summit_key: 0.13, double_thing: 0.13, war_drum: 0, whetstone: -0.06, incense: -0.14, spare_parts: -0.26,
+  summit_key: 0.13, double_thing: 0.13, war_drum: 0.1, grab_bag: 0.3, whetstone: -0.06, incense: -0.14, spare_parts: -0.26,
   another_chance: 0.66, summit_vault: 0.32, hourglass_of_plenty: 0.28, aegis_charm: 0.22, bannerlords_standard: 0.2, gravebell: 0.14,
   golden_lantern: 0.13, dont_even_know: 0.11, phoenix_feather: 0.11, crown_of_echoes: 0.06, warlords_horn: 0.03, new_power: -0.03,
 };

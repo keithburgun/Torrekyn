@@ -95,7 +95,7 @@ describe('every ability changes something', () => {
   }
 
   it('every card with ability text has an ability', () => {
-    const PASSIVE = new Set(['remember', 'vulnerability', 'root', 'larva', 'orange_ninja', 'pyro', 'treasure', 'warmech', 'gem_wizard', 'sarinee', 'tom_judith', 'horseman', 'shield_azure', 'roll_guard', 'ash', 'white_ninja', 'peebnup_bubber', 'owl', 'memory', 'tree_man', 'different_power_time', 'corn_snail', 'medic', 'deathberry_bush', 'igloo_tank', 'shotgun', 'trapdoor', 'gem_wizard_kindred', 'consumer', 'trained_drake', 'dwelling', 'item_shop']);
+    const PASSIVE = new Set(['remember', 'vulnerability', 'root', 'larva', 'orange_ninja', 'pyro', 'treasure', 'warmech', 'gem_wizard', 'sarinee', 'tom_judith', 'horseman', 'shield_azure', 'roll_guard', 'ash', 'white_ninja', 'peebnup_bubber', 'owl', 'memory', 'tree_man', 'different_power_time', 'corn_snail', 'medic', 'deathberry_bush', 'igloo_tank', 'shotgun', 'trapdoor', 'gem_wizard_kindred', 'consumer', 'trained_drake', 'dwelling']);
     const missing = CARDS.filter((c) => !c.token && c.text && !PASSIVE.has(c.id) && !Object.keys(EFFECTS[c.id] ?? {}).length).map((c) => c.id);
     expect(missing).toEqual([]);
     expect(def('skel').text).toBe('');

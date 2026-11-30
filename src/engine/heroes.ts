@@ -336,11 +336,18 @@ export const TRINKETS: TrinketDef[] = [
     },
     progress: (p) => `${p.heroMem.t_old_map ?? 0}/2` },
   { id: 'bronze_compass', name: 'Purple Bracer', cost: 2, needsTribe: 'neverending', text: 'Your Neverending units (wherever they are) have +12 Attack.' }, // see effStats
-  { id: 'iron_bracer', name: 'Big Big Shield', cost: 2, text: 'Start of Combat: Give 2 random friendly units Bubble.', soc: (c, s) => { for (const u of sample(c.g, s.units.filter((x) => x.hp > 0 && !x.kw.includes('divineShield')), 2)) addKw(u, 'divineShield'); } },
+  { id: 'iron_bracer', name: 'Double Bubble', cost: 2, text: 'Start of Combat: Give 2 random friendly units Bubble.', soc: (c, s) => { for (const u of sample(c.g, s.units.filter((x) => x.hp > 0 && !x.kw.includes('divineShield')), 2)) addKw(u, 'divineShield'); } },
   { id: 'rattler', name: 'Rattler', cost: 2, text: 'Start of Combat: Give 4 random friendly units "Deathrattle: Summon a random Tier 1 unit."',
     soc: (c, s) => { for (const u of sample(c.g, s.units.filter((x) => x.hp > 0), 4)) u.mem.rattle = (u.mem.rattle ?? 0) + 1; } },
   { id: 'spare_parts', name: 'Spare Parts', cost: 3, text: 'Every time you play a unit, give a random unit in your hand +2/+2.', onPlay: (g, p) => { const u = pick(g, handUnits(p)); if (u) { u.atk += 2; u.hp += 2; } } },
-  { id: 'war_drum', name: 'War Drum', cost: 3, text: 'Start of Combat: Give your units +2 Attack.', soc: (c, s) => { for (const u of s.units) u.atk += 2; } },
+  { id: 'war_drum', name: 'War Drum', cost: 3, text: 'Start of Combat: Give your units +3 Attack.', soc: (c, s) => { for (const u of s.units) u.atk += 3; } },
+  { id: 'grab_bag', name: 'Grab Bag', cost: 3, text: 'Get 3 random Tier 2 units.',
+    onGain: (g, p) => {
+      for (let i = 0; i < 3; i++) {
+        const id = drawFromPool(g, (cid) => def(cid).tier === 2);
+        if (id) gainNew(g, p, id);
+      }
+    } },
   { id: 'lucky_coin', name: 'Lucky Coin', cost: 0, text: 'Gain 8 Gold.', onGain: (g, p) => { p.gold += 8; } },
   { id: 'summit_key', name: 'Summit Key', cost: 2, text: 'In two turns, Discover a Tier 6 unit.',
     onGain: (g, p) => { p.heroMem.summitAt = g.round + 2; },

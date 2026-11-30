@@ -39,8 +39,8 @@ const FACE: Record<number, number[]> = { 1: [0, 1, 0], 2: [-1, 0, 0], 3: [0, 0, 
 
 // ---- the table, in die units (the die is 1 across); world y points up the screen, z up out of it ----
 const PX = 118; // screen pixels per die unit, on the table
-const CAM = 12; // the camera's height above the table (die units): a little perspective, so a die up high looks bigger
-const G = 55; // gravity
+const CAM = 15; // the camera's height above the table (die units): a little perspective, so a die up high looks bigger
+const G = 30; // gravity (lowish, so the whole toss plays a little slow and floaty)
 const STEP = 1 / 240;
 
 type Frame = { t: number; x: number; y: number; z: number; q: Q };
@@ -55,10 +55,10 @@ function simulate(x0: number, y0: number, dx: number, dy: number, speed: number,
   world.addBody(new Body({ mass: 0, material: table, shape: new Plane() }));
   const die = new Body({ mass: 1, material: dieM, shape: new Box(new Vec3(0.5, 0.5, 0.5)), linearDamping: 0.05, angularDamping: 0.12 });
   die.allowSleep = true; die.sleepSpeedLimit = 0.12; die.sleepTimeLimit = 0.12;
-  die.position.set(x0, y0, 2.6);
+  die.position.set(x0, y0, 4.6); // thrown from well above the table
   die.quaternion.setFromEuler(tilt[0], tilt[1], tilt[2]);
   const l = Math.hypot(dx, dy);
-  die.velocity.set(dx / l * speed, dy / l * speed, 1.2);
+  die.velocity.set(dx / l * speed, dy / l * speed, 1.5);
   die.angularVelocity.set(spin[0], spin[1], spin[2]);
   world.addBody(die);
   const hits: number[] = [];
@@ -70,7 +70,7 @@ function simulate(x0: number, y0: number, dx: number, dy: number, speed: number,
   const frames: Frame[] = [];
   const rec = () => frames.push({ t, x: die.position.x, y: die.position.y, z: die.position.z, q: [die.quaternion.x, die.quaternion.y, die.quaternion.z, die.quaternion.w] });
   rec();
-  for (let i = 0; i < 4 / STEP; i++) {
+  for (let i = 0; i < 5 / STEP; i++) {
     world.step(STEP);
     t += STEP;
     if (i % 2) rec();
@@ -149,15 +149,15 @@ function toss(W: number, H: number): Toss | null {
     const dx = cx - x0 + (rnd() - 0.5) * 1.5, dy = cy - y0 + (rnd() - 0.5) * 1.0;
     const l = Math.hypot(dx, dy);
     // spin mostly forward, the way a thrown die rolls along its path, plus some random tumble
-    const s = 9 + rnd() * 5;
+    const s = 6 + rnd() * 4;
     const spin = [-dy / l * s + (rnd() - 0.5) * 6, dx / l * s + (rnd() - 0.5) * 6, (rnd() - 0.5) * 8];
     const tilt = [rnd() * 6.28, rnd() * 6.28, rnd() * 6.28];
-    let speed = 9;
+    let speed = 6;
     for (let k = 0; k < 4; k++) {
       const r = simulate(x0, y0, dx, dy, speed, spin, tilt);
       if (!r) break;
       const err = Math.hypot(r.end.x - cx, r.end.y - cy);
-      if (err < bestErr && r.end.t < 3) { best = r; bestErr = err; }
+      if (err < bestErr && r.end.t < 4) { best = r; bestErr = err; }
       if (err < 0.6) break;
       const went = Math.hypot(r.end.x - x0, r.end.y - y0);
       speed *= Math.min(1.6, Math.max(0.6, Math.hypot(cx - x0, cy - y0) / Math.max(0.5, went)));
@@ -209,7 +209,7 @@ export function rollDie(stage: HTMLElement, n: number, W: number, H: number, lan
     const x = fr.x + ox, y = fr.y + oy;
     scene.draw(mul(quatM(...fr.q), R0), x, y, fr.z);
     // its shadow on the table: under it, pushed away from the light, bigger and fainter the higher it is
-    const h = Math.max(0, fr.z - 0.5);
+    const h = Math.max(0, fr.z - 0.5) * 0.7;
     shadow.style.transform = `translate(${x * PX - PX / 2 + h * 22}px, ${H - y * PX - PX / 2 + h * 26}px) scale(${1 + h * 0.12})`;
     shadow.style.opacity = String(Math.max(0.08, 0.34 - h * 0.08));
   };

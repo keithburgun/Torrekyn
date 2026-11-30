@@ -10,7 +10,7 @@ import type { Body, Keyword, Player, Tribe, Unit, GameState } from './types';
 import { ALL_TRIBES, SPELLS, TRIBE_NAMES, addEnch, addKw, addShopBuff, noteHave, CARDS, cloneUnit, def, effStats, handUnits, has, isSpell, isTribe, log, makeUnit, mult, pick, rand, removeKw, sample, tribeOf, CONFIG } from './core';
 import type { CUnit, Combat, Side } from './combat';
 import {
-  destroyUnit, discoverOptions, gainNew, gainCard, inPlay, returnToPool, maxGoldFor, queueDiscover, randomCardOfTier, sellUnit, drawFromPool, runBattlecry,
+  destroyUnit, discoverOptions, gainNew, gainCard, inPlay, returnToPool, maxGoldFor, queueDiscover, randomCardOfTier, sellUnit, drawFromPool, runBattlecry, fitItemShop,
 } from './game';
 
 export interface Ctx {
@@ -619,7 +619,10 @@ export const EFFECTS: Record<string, Effect> = {
     deathrattle: (c) => { for (let i = 0; i < c.m; i++) gain(c, pick(c.g, GEMS)); },
   },
   item_shop: {
-    // Your Tavern has 5 units and 2 Spells for sale (Golden: 6 and 3), from the next refresh: game.ts rollShop
+    // Your Tavern has 5 units and 2 Spells for sale (Golden: 6 and 3): at once when it comes into play, and gone
+    // again when it's sold (game.ts fitItemShop / rollShop)
+    battlecry: (c) => { if (!c.combat) fitItemShop(c.g, c.p); },
+    onSell: (c) => fitItemShop(c.g, c.p),
   },
   distant_land: {
     deathrattle: (c) => { for (let i = 0; i < 2 * c.m; i++) gain(c, pick(c.g, GEMS)); },

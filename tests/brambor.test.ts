@@ -1,6 +1,7 @@
 /** Dwelling, Enforcer, Quina */
 import { describe, it, expect } from 'vitest';
-import { newGame, selectHero, human, play, reroll, activate, endTurnEffects, buy } from '../src/engine/game';
+import { newGame, selectHero, human, play, reroll, activate, endTurnEffects, buy, sell } from '../src/engine/game';
+import { TRINKETS } from '../src/engine/heroes';
 import { ALL_TRIBES, def, effStats, isSpell, isTribe, makeUnit } from '../src/engine/core';
 import type { GameState } from '../src/engine/types';
 
@@ -82,6 +83,37 @@ describe('Item Shop, Mining Robot, five factions', () => {
       expect(new Set(sp.map((x) => x.cardId)).size).toBe(sp.length);
       expect(p.shop.slice(-sp.length).every((x) => isSpell(x))).toBe(true);
     }
+  });
+  it('Item Shop works at once when played, and its extras go when it is sold', () => {
+    const { g, p } = setup();
+    p.tier = 4; p.board = []; reroll(g, p);
+    const units = () => p.shop.filter((x) => !isSpell(x)).length, spells = () => p.shop.filter((x) => isSpell(x)).length;
+    expect([units(), spells()]).toEqual([4, 1]);
+    const before = p.shop.map((x) => x.uid);
+    p.hand = [makeUnit(g, 'item_shop')];
+    play(g, p, 0, 0);
+    expect([units(), spells()]).toEqual([5, 2]);
+    expect(before.every((uid) => p.shop.some((x) => x.uid === uid))).toBe(true); // nothing else changed
+    expect(isSpell(p.shop[p.shop.length - 1]) && isSpell(p.shop[p.shop.length - 2])).toBe(true);
+    sell(g, p, 0);
+    expect([units(), spells()]).toEqual([4, 1]);
+    expect(p.shop.map((x) => x.uid)).toEqual(before);
+    // after a refresh with it in play, selling it still takes the extras away
+    p.hand = [makeUnit(g, 'item_shop', true)];
+    play(g, p, 0, 0);
+    expect([units(), spells()]).toEqual([6, 3]);
+    reroll(g, p);
+    expect([units(), spells()]).toEqual([6, 3]);
+    sell(g, p, 0);
+    expect([units(), spells()]).toEqual([4, 1]);
+  });
+  it('Grab Bag: get 3 random Tier 2 units', () => {
+    const { g, p } = setup();
+    p.hand = [];
+    const t = TRINKETS.find((x) => x.id === 'grab_bag')!;
+    t.onGain!(g, p);
+    expect(p.hand.length).toBe(3);
+    expect(p.hand.every((u) => def(u.cardId).tier === 2 && !isSpell(u))).toBe(true);
   });
   it('Mining Robot: Deathrattle: gain a random Gem (Golden: 2)', async () => {
     const { Combat } = await import('../src/engine/combat');

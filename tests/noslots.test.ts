@@ -57,15 +57,15 @@ describe('cards rewritten without slots', () => {
       const left = U(g, 'longbow', 3, 40); left.kw = [];
       const right = U(g, 'longbow', 3, 40); right.kw = [];
       const far = U(g, 'longbow', 3, 40); far.kw = [];
-      // War Drum (+2 Attack) and Aegis Charm (Bubble on the 2 left-most) give them something to keep
+      // War Drum (+3 Attack) and Aegis Charm (Bubble on the 2 left-most) give them something to keep
       p.trinkets = ['war_drum', 'aegis_charm'];
       const rem = U(g, 'remember', 1, 40, golden);
       p.board = [left, rem, right, far];
       fight(g, p, o, p.board, [U(g, 'skel', 1, 3)]).run();
       const m = golden ? 2 : 1;
       expect(rem.atk).toBe(1); // not itself
-      expect(left.atk).toBe(3 + 2 * m);
-      expect(right.atk).toBe(3 + 2 * m);
+      expect(left.atk).toBe(3 + 3 * m);
+      expect(right.atk).toBe(3 + 3 * m);
       expect(left.kw).toContain("divineShield"); // gained at Start of Combat (kept even if it broke later)
       expect(far.atk).toBe(3); // not adjacent
     }
@@ -878,7 +878,7 @@ describe('new trinkets (v0.12.12)', () => {
   it('renamed trinkets keep working under their new names', async () => {
     const { trinketDef } = await import('../src/engine/heroes');
     expect(['healing_draught', 'bronze_compass', 'iron_bracer', 'aegis_charm', 'hourglass_of_plenty', 'summit_vault', 'phoenix_feather', 'warlords_horn', 'golden_lantern', 'gravebell', 'crown_of_echoes'].map((id) => trinketDef(id).name))
-      .toEqual(["Techin'", 'Purple Bracer', 'Big Big Shield', 'Charm of Charms', 'Guys Comin Up Outta the Woodwork', 'Secret Guy', 'Fenix Down', 'Horn of Horn', 'Golden Brass', "Bell o' the Grave", 'Double Crown: Fusion']);
+      .toEqual(["Techin'", 'Purple Bracer', 'Double Bubble', 'Charm of Charms', 'Guys Comin Up Outta the Woodwork', 'Secret Guy', 'Fenix Down', 'Horn of Horn', 'Golden Brass', "Bell o' the Grave", 'Double Crown: Fusion']);
   });
 
   it('Double Thing becomes another copy of your Greater Trinket (and it works twice)', async () => {

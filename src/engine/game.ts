@@ -201,31 +201,79 @@ export function startTurn(g: GameState, p: Player) {
   }
 }
 
+/** Item Shop: how many extra units and Spells your Tavern gets (the best one in play counts; Golden is better) */
+function itemShopExtra(p: Player): { units: number; spells: number } {
+  const shops = p.board.filter((b) => b.cardId === 'item_shop').map(mult);
+  const best = shops.length ? Math.max(...shops) : 0;
+  if (!best) return { units: 0, spells: 0 };
+  // "Your Tavern has 5 units and 2 Spells" (Golden: 6 and 3)
+  return { units: Math.max(0, 4 + best - (CONFIG.shopSize[p.tier] + shopBonus(p))), spells: best };
+}
+
+/** one new unit for the Tavern, with everything that touches a unit as it appears there */
+function newShopUnit(g: GameState, p: Player): Unit | null {
+  // Techin' (healing_draught): no Tier 1 or 2 (a Tier 1-2 tavern still sees Tier 3)
+  const teched = hasTrinket(p, 'healing_draught');
+  const id = drawFromPool(g, (cid) => (teched ? def(cid).tier >= 3 && def(cid).tier <= Math.max(3, p.tier) : def(cid).tier <= p.tier));
+  if (!id) return null;
+  const u = makeUnit(g, id);
+  if (p.stuffieBonus && isTribe(u, 'kindred')) { u.atk += p.stuffieBonus; u.hp += p.stuffieBonus; } // Stuffie Magic
+  applyShopBuffs(p, u); // Potato Gem, Sapling
+  return u;
+}
+function placedInShop(g: GameState, p: Player, u: Unit) {
+  // Igloo Tank: an Azure unit appearing in the Tavern: it and the Igloo get +2 Attack (Golden +4)
+  if (isTribe(u, 'azure')) for (const b of p.board) if (b.cardId === 'igloo_tank') withFx(g, p, { unit: b }, 'Ability', () => { u.atk += 2 * mult(b); b.atk += 2 * mult(b); });
+}
+
 export function rollShop(g: GameState, p: Player) {
   for (const u of p.shop) returnToPool(g, u);
   p.shop = [];
-  // Item Shop: the Tavern has (at least) 5 units and 2 Spells (Golden: 6 and 3); the best one in play counts
-  const shops = p.board.filter((b) => b.cardId === 'item_shop').map(mult);
-  const best = shops.length ? Math.max(...shops) : 0;
-  const n = Math.max(CONFIG.shopSize[p.tier] + shopBonus(p), best ? 4 + best : 0);
-  const spells = best ? 1 + best : 1;
-  for (let i = 0; i < n; i++) {
-    // Techin' (healing_draught): no Tier 1 or 2 (a Tier 1-2 tavern still sees Tier 3)
-    const teched = hasTrinket(p, 'healing_draught');
-    const id = drawFromPool(g, (cid) => (teched ? def(cid).tier >= 3 && def(cid).tier <= Math.max(3, p.tier) : def(cid).tier <= p.tier));
-    if (!id) continue;
-    const u = makeUnit(g, id);
-    if (p.stuffieBonus && isTribe(u, 'kindred')) { u.atk += p.stuffieBonus; u.hp += p.stuffieBonus; } // Stuffie Magic
-    applyShopBuffs(p, u); // Potato Gem, Sapling
+  const extra = itemShopExtra(p);
+  const base = CONFIG.shopSize[p.tier] + shopBonus(p);
+  for (let i = 0; i < base + extra.units; i++) {
+    const u = newShopUnit(g, p);
+    if (!u) continue;
+    if (i >= base) u.mem.tavernExtra = 1; // there because of Item Shop
     p.shop.push(u);
-    // Igloo Tank: an Azure unit appearing in the Tavern: it and the Igloo get +2 Attack (Golden +4)
-    if (isTribe(u, 'azure')) for (const b of p.board) if (b.cardId === 'igloo_tank') withFx(g, p, { unit: b }, 'Ability', () => { u.atk += 2 * mult(b); b.atk += 2 * mult(b); });
+    placedInShop(g, p, u);
   }
   // and the Spells, on the right (any Spell up to your Tavern Tier; they never run out): one, or more with Item Shop,
   // all different
   const pool = SPELLS.filter((c) => c.tier <= p.tier);
-  const sps = spells === 1 ? [pick(g, pool)].filter((x) => !!x) as typeof pool : sample(g, pool, spells);
-  for (const sp of sps) p.shop.push(makeUnit(g, sp.id));
+  const sps = !extra.spells ? [pick(g, pool)].filter((x) => !!x) as typeof pool : sample(g, pool, 1 + extra.spells);
+  sps.forEach((sp, i) => { const s = makeUnit(g, sp.id); if (i) s.mem.tavernExtra = 1; p.shop.push(s); });
+}
+
+/**
+ * Item Shop works at once: when one comes into play the Tavern gets its extra unit(s) and Spell(s) right away, and
+ * when it leaves (sold) the ones it added go again (unless another Item Shop still covers them).
+ */
+export function fitItemShop(g: GameState, p: Player) {
+  const want = itemShopExtra(p);
+  const extras = p.shop.filter((u) => u.mem.tavernExtra);
+  const eu = extras.filter((u) => !isSpell(u)), es = extras.filter((u) => isSpell(u));
+  for (const u of [...eu.slice(want.units), ...es.slice(want.spells)]) {
+    p.shop.splice(p.shop.indexOf(u), 1);
+    returnToPool(g, u);
+  }
+  for (let i = eu.length; i < want.units; i++) {
+    const u = newShopUnit(g, p);
+    if (!u) break;
+    u.mem.tavernExtra = 1;
+    const at = p.shop.findIndex((x) => isSpell(x));
+    p.shop.splice(at < 0 ? p.shop.length : at, 0, u); // units before the Spells
+    placedInShop(g, p, u);
+  }
+  const have = new Set(p.shop.filter((x) => isSpell(x)).map((x) => x.cardId));
+  for (let i = es.length; i < want.spells; i++) {
+    const sp = pick(g, SPELLS.filter((c) => c.tier <= p.tier && !have.has(c.id)));
+    if (!sp) break;
+    have.add(sp.id);
+    const s = makeUnit(g, sp.id);
+    s.mem.tavernExtra = 1;
+    p.shop.push(s);
+  }
 }
 
 // ---------------- gaining cards ----------------
@@ -405,6 +453,7 @@ export function buy(g: GameState, p: Player, shopIdx: number): ActionResult {
   if (p.hand.length >= CONFIG.handSize) return fail('Your hand is full');
   p.gold -= cost;
   p.shop.splice(shopIdx, 1);
+  delete u.mem.tavernExtra;
   const aura = tavernAura(p, u); // Dwelling: the Tavern bonus comes with it
   if (aura) { u.atk += aura; u.hp += aura; addEnch(u, 'Dwelling', aura, aura); }
   heroHooks.onBuy(g, p, u);

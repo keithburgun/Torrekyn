@@ -789,7 +789,7 @@ export class App {
       const kp = t ? t.kp : 116;
       let h = this.leaderboardHtml();
       h += `<div class="tavern-keeper enemy-keeper" style="left:${L.cx - (t ? t.kp : 132) / 2}px;top:${L.tavernY}px;${t ? `width:${t.kp}px` : ''}">
-        <div class="tk-portrait battle-av" id="avatar-enemy" style="background-image:url('${heroArt(opp.hero)}');${t ? `width:${kp}px;height:${kp}px` : ''}"><div class="hp hpb">${b.ghost ? '💀' : Math.max(0, opp.health)}</div></div>
+        <div class="tk-portrait battle-av" id="avatar-enemy" style="background-image:url('${heroArt(opp.hero)}');${t ? `width:${kp}px;height:${kp}px` : ''}"><div class="hp hpb">${b.ghost ? 'X' : Math.max(0, opp.health)}</div></div>
         <div class="tk-name">${b.ghost ? 'Ghost of ' : ''}${esc(opp.name)}</div>
       </div>`;
       h += this.zonePlatesHtml(false);

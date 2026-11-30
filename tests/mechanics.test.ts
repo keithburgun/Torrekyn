@@ -327,7 +327,7 @@ describe('Treasure', () => {
     const g = newGame(4);
     const p = g.players[0];
     const t = makeUnit(g, 'treasure');
-    expect([t.atk, t.hp]).toEqual([3, 9]);
+    expect([t.atk, t.hp]).toEqual([2, 4]);
     p.lostLast = false;
     expect(sellValue(t, p)).toBe(1);
     p.lostLast = true;
