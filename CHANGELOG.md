@@ -2,6 +2,9 @@
 
 Newest first. The version shows on the title screen.
 
+## 0.16.53 — 2026-11-30
+- Low-rated bots; Grief 1/2; Gem Time greater (2); Fenix Down 2; hover 5s shows Gold version; Medic Arrive; combat-gained hand cards not dealt again; Caravan; Songwriter
+
 ## 0.16.52 — 2026-11-30
 - Bot bonus: +1/+3/+6 at 1000/1250/1500, from turn 4 to full on turn 14; bot ratings under their names
 

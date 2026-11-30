@@ -186,13 +186,13 @@
   },
   {
    "id": "abandon",
-   "name": "Abandon",
+   "name": "Caravan",
    "tribe": "neverending",
    "tier": 5,
    "atk": 20,
    "hp": 20,
-   "text": "End of Turn: Consume the unit to this unit's left and gain its stats.",
-   "goldenText": "End of Turn: Consume the unit to this unit's left and gain double its stats.",
+   "text": "Avenge (4): Get a random Neverending unit. Deathrattle: Summon them from your hand for this combat only.",
+   "goldenText": "Avenge (4): Get 2 random Neverending units. Deathrattle: Summon them from your hand for this combat only.",
    "keywords": []
   },
   {
@@ -418,8 +418,8 @@
    "tier": 4,
    "atk": 9,
    "hp": 9,
-   "text": "Has +2 Health for each Health your hero is missing.",
-   "goldenText": "Has +4 Health for each Health your hero is missing.",
+   "text": "Arrive: Gain 2 Health for each Health your hero is missing.",
+   "goldenText": "Arrive: Gain 4 Health for each Health your hero is missing.",
    "keywords": []
   },
   {
@@ -1413,8 +1413,8 @@
    "name": "Grief",
    "tribe": "neutral",
    "tier": 2,
-   "atk": 6,
-   "hp": 5,
+   "atk": 1,
+   "hp": 2,
    "text": "Deathrattle: Upgrading your Tavern costs 2 less Gold.",
    "goldenText": "Deathrattle: Upgrading your Tavern costs 4 less Gold.",
    "keywords": []
@@ -2147,7 +2147,7 @@
   },
   {
    "id": "dj",
-   "name": "DJ",
+   "name": "Songwriter",
    "tribe": "neverending",
    "tier": 4,
    "atk": 4,

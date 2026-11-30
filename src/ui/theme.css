@@ -717,3 +717,7 @@ html, body { background: #202125; }
 #stage .d6-scene .d6-gl { position: absolute; inset: 0; width: 100%; height: 100%; }
 #stage .d6-scene .d6-shadow { position: absolute; inset: auto; left: 0; top: 0; border-radius: 30%; background: #000; filter: blur(10px); }
 #stage .d6-gold { font-size: var(--fs-big) !important; }
+
+/* a hovered card shown as its Golden version (after 5 seconds) */
+#stage .pop-card .gold-label { position: absolute; left: 50%; transform: translateX(-50%); top: -22px; padding: 2px 6px; background: rgba(20, 18, 24, 0.85); text-align: center; font-family: var(--display) !important; color: #f2c94c !important; font-size: 14px !important; line-height: 1 !important; white-space: nowrap; text-shadow: 0 1px 0 #000; pointer-events: none; z-index: 5; }
+#stage .pop-card { position: relative; }

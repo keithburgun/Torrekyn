@@ -257,7 +257,7 @@ export class Combat {
     if (s.units.filter((x) => x.hp > 0).length >= CONFIG.boardSize) return this.noRoom(s);
     this.usedFromHand.add(u.uid);
     const st = effStats(s.owner, u, 'hand');
-    const cu = this.makeCU(s.idx, u.cardId, u.golden, st.atk * scale, st.hp * scale, st.kw, null, { ...u.mem });
+    const cu = this.makeCU(s.idx, u.cardId, u.golden, st.atk * scale, st.hp * scale, st.kw, null, { ...u.mem, fromHand: 1 });
     s.units.splice(Math.max(0, Math.min(pos, s.units.length)), 0, cu);
     this.addFx({ k: 'summon', to: cu.id });
     this.onSummoned(s, cu);

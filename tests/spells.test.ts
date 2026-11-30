@@ -196,17 +196,17 @@ describe('Spells', () => {
     }
   });
 
-  it('Medic (Tier 4 Kindred 9/9): +2 Health per Health your hero is missing (Golden +4), wherever it is', async () => {
-    const { effStats } = await import('../src/engine/core');
-    const { g, p } = setup();
-    p.maxHealth = 25; p.health = 25;
-    const m = makeUnit(g, 'medic'), gm = makeUnit(g, 'medic', true);
-    expect(effStats(p, m, 'board').hp).toBe(9);
-    p.health = 15;
-    expect(effStats(p, m, 'hand').hp).toBe(9 + 20);
-    expect(effStats(p, gm, 'board').hp).toBe(18 + 40);
-    p.health = 30; // above the start (Heal Up can't, but just in case): no bonus, never less
-    expect(effStats(p, m, 'board').hp).toBe(9);
+  it('Medic (Tier 4 Kindred 9/9): Arrive: +2 Health per Health your hero is missing (Golden +4), for good', () => {
+    for (const golden of [false, true]) {
+      const { g, p } = setup();
+      p.maxHealth = 25; p.health = 15; p.board = [];
+      const m = makeUnit(g, 'medic', golden);
+      p.hand = [m];
+      play(g, p, 0, 0);
+      expect(m.hp).toBe((golden ? 18 : 9) + 10 * 2 * (golden ? 2 : 1));
+      p.health = 25; // healing later doesn't take it away
+      expect(m.hp).toBe((golden ? 18 : 9) + 10 * 2 * (golden ? 2 : 1));
+    }
   });
 
   it('Ballooneer (Tier 2 Azure 2/2): Rally gives another Azure unit +1/+1 and the Rally, which then spreads', () => {

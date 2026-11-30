@@ -160,10 +160,6 @@ export function ownerBonusParts(p: Player, b: Body): { s: string; a: number; h: 
   if ((b.cardId === 'left_twinbot' || b.cardId === 'right_twinbot') && p.twinBonus) fromSources('twin', p.twinBonus, 0, 'Twinbot');
   if (b.cardId === 'owl' && p.owlsSummoned) out.push({ s: `${p.owlsSummoned} Owl${p.owlsSummoned === 1 ? '' : 's'} summoned`, a: mult(b) * p.owlsSummoned, h: 2 * mult(b) * p.owlsSummoned, everywhere: false });
   if (b.cardId === 'warmech' && p.deathrattlesGame) out.push({ s: `${p.deathrattlesGame} Deathrattle${p.deathrattlesGame === 1 ? '' : 's'} triggered`, a: 3 * mult(b) * p.deathrattlesGame, h: mult(b) * p.deathrattlesGame, everywhere: false });
-  if (b.cardId === 'medic') {
-    const miss = Math.max(0, (p.maxHealth ?? CONFIG.startHealth) - p.health);
-    if (miss) out.push({ s: `${miss} Health missing`, a: 0, h: 2 * mult(b) * miss, everywhere: false });
-  }
   return out;
 }
 
@@ -218,10 +214,6 @@ export function ownerBonus(p: Player, b: Body): { atk: number; hp: number } {
     // +3/+1 per Deathrattle triggered this game (Golden: double)
     atk += 3 * mult(b) * (p.deathrattlesGame ?? 0);
     hp += 1 * mult(b) * (p.deathrattlesGame ?? 0);
-  }
-  if (b.cardId === 'medic') {
-    // +2 Health (Golden +4) per Health your hero is missing
-    hp += 2 * mult(b) * Math.max(0, (p.maxHealth ?? CONFIG.startHealth) - p.health);
   }
   return { atk, hp };
 }

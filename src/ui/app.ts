@@ -1082,7 +1082,12 @@ export class App {
     const key = `${s.zone}:${s.idx}:${v.cardId}`;
     if (key !== this.relTabKey) { this.relTabKey = key; this.relTab = 0; }
     const tab = rel.length ? ((this.relTab % (rel.length + 1)) + rel.length + 1) % (rel.length + 1) : 0;
-    const shownHtml = tab ? relatedCardHtml(rel[tab - 1], this.me, { cardId: v.cardId, golden: v.golden }) : bigCardHtml(v, '', this.me);
+    // hovered for 5 seconds: it turns into its Golden version, labelled
+    const goldNow = !this.sel && !tab && !v.golden && !isSpell(u) && this.goldKey === key;
+    const gd = def(v.cardId);
+    const shownHtml = tab ? relatedCardHtml(rel[tab - 1], this.me, { cardId: v.cardId, golden: v.golden })
+      : goldNow ? `<div class="gold-label">GOLD VERSION</div>${bigCardHtml({ ...v, golden: true, atk: gd.atk * 2, hp: gd.hp * 2, kw: [...gd.keywords] }, '', this.me)}`
+        : bigCardHtml(v, '', this.me);
     const shownId = tab ? rel[tab - 1] : v.cardId;
     // (◀ ▶ sit on the card's edges, with a count on top: no extra height)
     const tabs = rel.length ? `<button class="btn rel-arrow prev" data-act="rel-prev" aria-label="Previous">◀</button><button class="btn rel-arrow next" data-act="rel-next" aria-label="Next">▶</button><div class="rel-count">${tab ? 'Related · ' : ''}${tab + 1}/${rel.length + 1}</div>` : '';
@@ -1954,6 +1959,16 @@ export class App {
         void fadeOut(this.stage).then(() => { this.screen = 'over'; this.gameEnded(g); this.commit(); });
         return;
       }
+      // cards that reached your hand during the battle were already shown there: they're not new in the shop (no
+      // deal-in animation for them)
+      if (this.seen) {
+        const shown = new Map((last?.hand ?? []).map((h) => [h.uid, h]));
+        this.me.hand.forEach((u, i) => {
+          if (!shown.has(u.uid) || this.seen!.units.has(u.uid)) return;
+          const v = unitView(this.me, u, 'hand', i);
+          this.seen!.units.set(u.uid, { atk: v.atk, hp: v.hp, zone: 'hand' });
+        });
+      }
       // straight back to the shop: same screen, the Tavern's new units are dealt in
       this.screen = 'shop';
       this.noFade = true;
@@ -2134,6 +2149,16 @@ export class App {
     return { zone: el.dataset.zone as Zone, idx: Number(el.dataset.idx) };
   }
 
+  /** the hovered card that has turned into its Golden version (after 5 seconds), and the timer for it */
+  private goldKey = '';
+  private goldTimer = 0;
+  private hoverKey(h: { zone: Zone; idx: number } | null) {
+    if (!h) return '';
+    const list = h.zone === 'shop' ? this.me.shop : h.zone === 'hand' ? this.me.hand : this.me.board;
+    const u = list[h.idx];
+    return u ? `${h.zone}:${h.idx}:${u.cardId}` : '';
+  }
+
   onHover(e: MouseEvent) {
     // phones have no hover (a tap would fire it too), so previews there only come from selecting a card
     if (this.screen !== 'shop' || this.dragging || this.sel || L.portrait) { if (L.portrait && this.hover) { this.hover = null; this.updateDetail(); } return; }
@@ -2141,6 +2166,8 @@ export class App {
     const next = this.hoverTarget(e.clientX, e.clientY);
     if (JSON.stringify(next) === JSON.stringify(this.hover)) { clearTimeout(this.hoverWait); return; }
     clearTimeout(this.hoverWait);
+    clearTimeout(this.goldTimer);
+    this.goldKey = '';
     if (!next) { this.hover = null; this.updateDetail(); return; }
     // zoom in after a quarter of a second, if the mouse is still on that card (cards dealt out of the Refresh
     // button pass under it for a moment)
@@ -2149,7 +2176,15 @@ export class App {
       const still = this.hoverTarget(this.mouse.x, this.mouse.y);
       if (JSON.stringify(still) !== JSON.stringify(next)) return;
       this.hover = next;
+      this.goldKey = '';
       this.updateDetail();
+      clearTimeout(this.goldTimer);
+      const k = this.hoverKey(next);
+      this.goldTimer = window.setTimeout(() => {
+        if (this.sel || this.hoverKey(this.hover) !== k) return;
+        this.goldKey = k;
+        this.updateDetail();
+      }, 5000);
     }, 250);
   }
 

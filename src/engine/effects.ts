@@ -356,13 +356,27 @@ export const EFFECTS: Record<string, Effect> = {
     },
   },
   abandon: {
-    endTurn: (c) => {
-      const i = c.board.indexOf(c.self);
-      const left = c.board[i - 1] as Unit | undefined;
-      if (!left || left.mem.locked) return;
-      buff(c.self, left.atk * c.m, left.hp * c.m);
-      destroyUnit(c.g, c.p, left);
-      log(c.p, `Abandon consumed ${def(left.cardId).name}.`);
+    // Caravan (id kept as 'abandon' so saves still load). Avenge (4): get a random Neverending unit (Golden: 2);
+    // Deathrattle: summon every one it got this battle from your hand, for this battle only (the cards stay in hand)
+    avenge: [4, 4],
+    avengeFn: (c) => {
+      if (!c.side.persistent) return;
+      for (let i = 0; i < c.m; i++) {
+        const id = drawFromPool(c.g, (cid) => isTribe(cid, 'neverending') && def(cid).tier <= c.side.tier);
+        if (!id) break;
+        const u = makeUnit(c.g, id);
+        gainCard(c.g, c.p, u);
+        c.self.mem[`got${u.uid}`] = 1;
+      }
+    },
+    deathrattle: (c) => {
+      let pos = c.pos >= 0 ? c.pos : c.side.units.length;
+      for (const k of Object.keys(c.self.mem)) {
+        if (!k.startsWith('got')) continue;
+        const uid = Number(k.slice(3));
+        const u = [...c.p.hand, ...(c.p.overflow ?? [])].find((x) => x.uid === uid);
+        if (u && c.c.spawnUnit(c.side, u, pos)) pos++;
+      }
     },
   },
 
@@ -1109,7 +1123,13 @@ export const EFFECTS: Record<string, Effect> = {
   },
   shotgun: {}, // see castSpell (game.ts): other units +1 Attack per Spell
   corn_snail: {}, // see castSpell (game.ts): grows after 3 Spells, once
-  medic: {}, // see ownerBonus (core.ts): Health for your hero's missing Health
+  medic: {
+    // Arrive: +2 Health (Golden +4) for each Health your hero is missing, for good
+    battlecry: (c) => {
+      const miss = Math.max(0, (c.p.maxHealth ?? CONFIG.startHealth) - c.p.health);
+      if (miss) buff(c.self, 0, 2 * c.m * miss);
+    },
+  },
 
   omni_gem: {
     // a Tier 4 Spell (5 Gold): Discover a Tier 5 unit (units only: never a Spell, so never another Omni-Gem), and

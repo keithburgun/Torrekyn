@@ -558,7 +558,7 @@ export function tavernDeathrattle(g: GameState, p: Player, dead: Unit, at: numbe
       for (const k of x.kw) if (!x.startKw.includes(k)) addKw(orig, k);
       next.push(orig);
       byUid.delete(x.src!);
-    } else if (x.src === null && x.hp > 0 && next.length + byUid.size < CONFIG.boardSize) {
+    } else if (x.src === null && x.hp > 0 && !x.mem.fromHand && next.length + byUid.size < CONFIG.boardSize) { // (a card summoned from hand "for this combat only" stays in hand)
       const nu = makeUnit(g, x.cardId, x.golden);
       const bonus = ownerBonus(p, nu);
       nu.atk = x.atk - bonus.atk; nu.hp = x.hp - bonus.hp; nu.kw = [...x.kw];

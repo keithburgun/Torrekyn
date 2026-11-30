@@ -274,3 +274,22 @@ describe('rework 2', () => {
     expect(targets).toEqual(live.slice(0, 3));
   });
 });
+
+describe('Caravan', () => {
+  it('Avenge (4): get a random Neverending (kept in hand); Deathrattle: they fight for this battle only', () => {
+    const { g, p, o } = setup();
+    p.tier = 6; p.hand = [];
+    // 8 friendly 1/1s die first (two Avenges), then Caravan
+    const mine = [...Array.from({ length: 6 }, () => u(g, 'skel', 0, 1)), u(g, 'abandon', 0, 3)];
+    const c = fight(g, p, o, mine, [u(g, 'skel', 1, 1000)]);
+    const summoned: string[] = [];
+    const orig = c.spawnUnit.bind(c);
+    c.spawnUnit = (...a: Parameters<typeof c.spawnUnit>) => { const r = orig(...a); if (r) summoned.push(r.cardId); return r; };
+    c.run();
+    expect(def('abandon').name).toBe('Caravan');
+    const got = p.hand.filter((x) => def(x.cardId).tribe === 'neverending');
+    expect(got.length).toBe(1); // 6 deaths: one Avenge (4)
+    expect(summoned).toEqual([got[0].cardId]); // summoned from hand when Caravan died
+    expect(p.hand.length).toBe(1); // still in hand afterwards
+  });
+});

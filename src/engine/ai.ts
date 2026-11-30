@@ -92,8 +92,6 @@ export function unitScore(p: Player, u: Unit, zone: 'board' | 'hand' | 'shop' = 
   const gg = g ?? G;
   if (gg && on(p, 'growth')) s += growthScore(gg, p, u);
   if (on(p, 'plans')) s += planBonus(p, u);
-  // Abandon eats the unit on its left every turn: worth less than its stats suggest
-  if (on(p, 'growth') && u.cardId === 'abandon') s -= 10;
   const fav = p.favoriteTribe;
   if (fav && (d.tribe === fav || (on(p, 'tribe') && isTribe(u, fav)))) s += on(p, 'tribe') ? knob(p, 'tribeW') + knob(p, 'tribeTierW') * d.tier : 6 + 2 * d.tier;
   for (const k of st.kw) s += k === 'divineShield' ? st.atk * 0.4 + 4 : k === 'reborn' ? 4 : k === 'venomous' ? 8 : 2;
@@ -473,19 +471,6 @@ function arrangeBySim(g: GameState, p: Player): boolean {
   return true;
 }
 
-/** Abandon eats the unit on its left at End of Turn: feed it the weakest unit when the army is full, otherwise nothing */
-function placeAbandon(p: Player) {
-  const ai = p.board.findIndex((u) => u.cardId === 'abandon' && !u.mem.locked);
-  if (ai < 0 || p.board.some((u) => u.mem.locked)) return;
-  const ab = p.board[ai];
-  let to = 0;
-  if (p.board.length >= CONFIG.boardSize) {
-    const rest = p.board.filter((u) => u !== ab);
-    const worst = rest.reduce((a, b) => (unitScore(p, b, 'board') < unitScore(p, a, 'board') ? b : a));
-    to = rest.indexOf(worst) + 1;
-  }
-  move(p, ai, to);
-}
 
 /**
  * The very last thing a bot does each turn, after its End of Turn effects and its bot bonus stats: line up the army
@@ -494,7 +479,6 @@ function placeAbandon(p: Player) {
 export function finalSort(p: Player) {
   arrange(p);
   if (on(p, 'plans')) carryLeft(p);
-  if (on(p, 'place')) placeAbandon(p);
 }
 
 export function arrange(p: Player) {
@@ -513,7 +497,7 @@ export function arrange(p: Player) {
     if (kw.includes('taunt')) r -= 1;
     if (e?.avenge) r += 4;
     if (e?.deathrattle) r += 2;
-    if (u.cardId === 'mod' || u.cardId === 'abandon') r += 5;
+    if (u.cardId === 'mod') r += 5;
     return r;
   };
   order.sort((a, b) => rank(a) - rank(b));
@@ -652,7 +636,6 @@ export function aiTakeTurn(g: GameState, p: Player) {
   playHand(g, p);
   if (!blunder && !(on(p, 'arrange') && arrangeBySim(g, p))) arrange(p);
   if (on(p, 'plans')) carryLeft(p);
-  if (on(p, 'place')) placeAbandon(p);
   // keep a shop worth coming back to
   if (on(p, 'freeze') && !p.frozen && p.shop.some((u) => {
     const copies = [...p.board, ...p.hand].filter((x) => x.cardId === u.cardId && !x.golden).length;
@@ -934,7 +917,6 @@ export const PLANS: Plan[] = [
   // found by pop-off mining (tests/mine.test.ts): cards and pairs over-represented in armies that reached triple digits
   { id: 'deathrattles', pieces: ['warmech', 'tom_judith', 'necromancer', 'scientist', 'lich', 'returner', 'invisible_hand', 'owl_summoner', 'may_danaris'], fuel: (id) => has(id, 'deathrattle') },
   { id: 'bill_milton', pieces: ['bill_milton', 'sarinee', 'investor'] },
-  { id: 'abandon', pieces: ['abandon', 'sarinee', 'ancient_name_neverending', 'broken_land'] },
   { id: 'battlecries', pieces: ['chaos', 'life', 'aerial_drone', 'commitment'], fuel: (id) => has(id, 'battlecry') || id === 'sarinee' || id === 'organizer' },
   { id: 'potato_gems', pieces: ['broken_land', 'organizer', 'peebnup_bubber'], fuel: (id) => id === 'ancient_name_brambor' || id === 'sarinee' },
 ];
