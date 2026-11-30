@@ -204,7 +204,11 @@ export function startTurn(g: GameState, p: Player) {
 export function rollShop(g: GameState, p: Player) {
   for (const u of p.shop) returnToPool(g, u);
   p.shop = [];
-  const n = CONFIG.shopSize[p.tier] + shopBonus(p);
+  // Item Shop: the Tavern has (at least) 5 units and 2 Spells (Golden: 6 and 3); the best one in play counts
+  const shops = p.board.filter((b) => b.cardId === 'item_shop').map(mult);
+  const best = shops.length ? Math.max(...shops) : 0;
+  const n = Math.max(CONFIG.shopSize[p.tier] + shopBonus(p), best ? 4 + best : 0);
+  const spells = best ? 1 + best : 1;
   for (let i = 0; i < n; i++) {
     // Techin' (healing_draught): no Tier 1 or 2 (a Tier 1-2 tavern still sees Tier 3)
     const teched = hasTrinket(p, 'healing_draught');
@@ -217,9 +221,11 @@ export function rollShop(g: GameState, p: Player) {
     // Igloo Tank: an Azure unit appearing in the Tavern: it and the Igloo get +2 Attack (Golden +4)
     if (isTribe(u, 'azure')) for (const b of p.board) if (b.cardId === 'igloo_tank') withFx(g, p, { unit: b }, 'Ability', () => { u.atk += 2 * mult(b); b.atk += 2 * mult(b); });
   }
-  // and one Spell, on the right (any Spell up to your Tavern Tier; they never run out)
-  const sp = pick(g, SPELLS.filter((c) => c.tier <= p.tier));
-  if (sp) p.shop.push(makeUnit(g, sp.id));
+  // and the Spells, on the right (any Spell up to your Tavern Tier; they never run out): one, or more with Item Shop,
+  // all different
+  const pool = SPELLS.filter((c) => c.tier <= p.tier);
+  const sps = spells === 1 ? [pick(g, pool)].filter((x) => !!x) as typeof pool : sample(g, pool, spells);
+  for (const sp of sps) p.shop.push(makeUnit(g, sp.id));
 }
 
 // ---------------- gaining cards ----------------

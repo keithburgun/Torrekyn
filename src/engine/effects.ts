@@ -614,6 +614,13 @@ export const EFFECTS: Record<string, Effect> = {
   warlock: {
     onRallyFriendly: (c) => c.c.perm(c.self, (u) => { u.hp += 3 * c.m; }, 0, 3 * c.m),
   },
+  mining_robot: {
+    // Deathrattle: Gain a random Gem (Golden: 2)
+    deathrattle: (c) => { for (let i = 0; i < c.m; i++) gain(c, pick(c.g, GEMS)); },
+  },
+  item_shop: {
+    // Your Tavern has 5 units and 2 Spells for sale (Golden: 6 and 3), from the next refresh: game.ts rollShop
+  },
   distant_land: {
     deathrattle: (c) => { for (let i = 0; i < 2 * c.m; i++) gain(c, pick(c.g, GEMS)); },
   },

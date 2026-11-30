@@ -2,6 +2,9 @@
 
 Newest first. The version shows on the title screen.
 
+## 0.16.39 — 2026-11-30
+- Item Shop (Business Demons T2), Mining Robot (Neutral T1); 5 factions per game, 2 banned
+
 ## 0.16.38 — 2026-11-30
 - Sapling: Arrive +1 Gold next turn; Dwelling: Tavern Brambor +2/+2 while in play, cleaner sprite; Scout is a Business Demon; pink Elemental; Root works on every Tavern refresh
 

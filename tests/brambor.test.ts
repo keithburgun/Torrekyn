@@ -69,3 +69,33 @@ describe('Brambor: Dwelling, Enforcer, Quina', () => {
     expect(p.gold).toBe(18);
   });
 });
+
+describe('Item Shop, Mining Robot, five factions', () => {
+  it('Item Shop: 5 units and 2 Spells in the Tavern (Golden: 6 and 3)', () => {
+    for (const golden of [false, true]) {
+      const { g, p } = setup();
+      p.tier = 1; p.board = [makeUnit(g, 'item_shop', golden)];
+      reroll(g, p);
+      expect(p.shop.filter((x) => !isSpell(x)).length).toBe(golden ? 6 : 5);
+      const sp = p.shop.filter((x) => isSpell(x));
+      expect(sp.length).toBe(golden ? 3 : 2);
+      expect(new Set(sp.map((x) => x.cardId)).size).toBe(sp.length);
+      expect(p.shop.slice(-sp.length).every((x) => isSpell(x))).toBe(true);
+    }
+  });
+  it('Mining Robot: Deathrattle: gain a random Gem (Golden: 2)', async () => {
+    const { Combat } = await import('../src/engine/combat');
+    const { GEMS } = await import('../src/engine/effects');
+    for (const golden of [false, true]) {
+      const { g, p } = setup();
+      const o = g.players[1];
+      new Combat(g, { p, board: [makeUnit(g, 'mining_robot', golden)], tier: 1, persistent: true }, { p: o, board: [U(g, 'skel', 99, 99)], tier: 1, persistent: false }).run();
+      const gems = [...p.hand, ...(p.overflow ?? [])].filter((x) => GEMS.includes(x.cardId));
+      expect(gems.length).toBe(golden ? 2 : 1);
+    }
+  });
+  it('five factions are in play, two banned', () => {
+    const g = newGame(3, 'You');
+    expect(g.tribes.length).toBe(5);
+  });
+});

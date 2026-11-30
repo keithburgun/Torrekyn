@@ -1295,6 +1295,28 @@
    "keywords": []
   },
   {
+   "id": "item_shop",
+   "name": "Item Shop",
+   "tribe": "demons",
+   "tier": 2,
+   "atk": 1,
+   "hp": 2,
+   "text": "Your Tavern has 5 units and 2 Spells for sale.",
+   "goldenText": "Your Tavern has 6 units and 3 Spells for sale.",
+   "keywords": []
+  },
+  {
+   "id": "mining_robot",
+   "name": "Mining Robot",
+   "tribe": "neutral",
+   "tier": 1,
+   "atk": 2,
+   "hp": 1,
+   "text": "Deathrattle: Gain a random Gem.",
+   "goldenText": "Deathrattle: Gain 2 random Gems.",
+   "keywords": []
+  },
+  {
    "id": "silver_banner",
    "name": "Silver Banner",
    "tribe": "neutral",

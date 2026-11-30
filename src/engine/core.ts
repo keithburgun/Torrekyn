@@ -16,7 +16,7 @@ export const CONFIG = {
   shopSize: [0, 3, 4, 4, 4, 4],
   copiesPerTier: [0, 15, 13, 11, 9, 7, 5], // Tier 6: never in the Tavern
   /** 7 tribes exist; 3 are banned each match, so 4 are in play (plus Neutral) */
-  tribesPerGame: 4,
+  tribesPerGame: 5,
   maxGold: 10,
   /** ceiling for maximum Gold including Investor / Horn of Horn bonuses (they used to grow without limit) */
   maxGoldCap: 20,
