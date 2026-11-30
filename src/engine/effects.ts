@@ -1177,13 +1177,9 @@ export const EFFECTS: Record<string, Effect> = {
     rally: (c, t) => { for (const u of c.c.adjacent(t)) c.c.damage(u, c.self.atk * c.m, c.self); },
   },
   alabaster: {
-    // the first 3 (Golden: 6) friendly units summoned in each battle get Reborn
-    onSummonFriendly: (c, u) => {
-      // (not a unit coming back from Reborn: that would loop, and Battlegrounds doesn't either)
-      if ((c.self.mem.alabaster ?? 0) >= 3 * c.m || has(u, 'reborn') || u.mem.wasReborn) return;
-      c.self.mem.alabaster = (c.self.mem.alabaster ?? 0) + 1;
-      addKw(u, 'reborn');
-    },
+    // Start of Combat: the first 3 (Golden: 6) friendly units summoned this battle gain Reborn; it holds for the
+    // whole battle, even after Alabaster dies (combat.ts onSummoned spends side.alabaster)
+    soc: (c) => { c.side.alabaster = (c.side.alabaster ?? 0) + 3 * c.m; },
   },
   the_mayor: {
     // two random Tier 5 units (Golden: four), if there's room

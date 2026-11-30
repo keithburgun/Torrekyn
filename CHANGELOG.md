@@ -2,6 +2,9 @@
 
 Newest first. The version shows on the title screen.
 
+## 0.16.49 — 2026-11-30
+- Alabaster: Start of Combat, first 3 friendly summons this battle gain Reborn
+
 ## 0.16.48 — 2026-11-30
 - Castleabra: platinum trophy art
 

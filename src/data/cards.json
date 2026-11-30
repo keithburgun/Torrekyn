@@ -1547,8 +1547,8 @@
    "tier": 6,
    "atk": 15,
    "hp": 30,
-   "text": "The first 3 friendly units summoned in each battle gain Reborn.",
-   "goldenText": "The first 6 friendly units summoned in each battle gain Reborn.",
+   "text": "Start of Combat: The first 3 friendly units summoned this battle gain Reborn.",
+   "goldenText": "Start of Combat: The first 6 friendly units summoned this battle gain Reborn.",
    "keywords": []
   },
   {

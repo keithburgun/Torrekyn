@@ -38,6 +38,8 @@ export interface Side {
   afterFns: (() => void)[];
   /** Avenge counters for hero powers (Clover, Trevor L) */
   heroAvenge: Record<string, number>;
+  /** Alabaster: how many more friendly summons this battle gain Reborn */
+  alabaster?: number;
 }
 
 const MAX_STEPS = 400;
@@ -263,9 +265,12 @@ export class Combat {
     return cu;
   }
 
-  /** a unit was summoned during battle: hero powers, then friendly units that care (Alabaster, Faris) */
+  /** a unit was summoned during battle: hero powers, Alabaster, then friendly units that care (Faris) */
   private onSummoned(s: Side, cu: CUnit) {
     heroHooks.onSummon(this, s, cu);
+    // Alabaster (from Start of Combat): Reborn for the next friendly summons; not a unit coming back from Reborn
+    // (that would loop, and Battlegrounds doesn't either)
+    if ((s.alabaster ?? 0) > 0 && !has(cu, 'reborn') && !cu.mem.wasReborn) { s.alabaster!--; addKw(cu, 'reborn'); }
     for (const w of [...s.units]) if (w !== cu && w.hp > 0) EFFECTS[w.cardId]?.onSummonFriendly?.(this.ctx(w), cu);
     this.berries(s, cu);
   }

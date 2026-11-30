@@ -189,6 +189,18 @@ describe('rework 2', () => {
     expect(p.upgradeCost).toBe(8);
   });
 
+  it('Alabaster: Start of Combat, so it holds for the whole battle even after Alabaster dies', () => {
+    const { g, p, o } = setup();
+    // Alabaster dies to the first hit; the Party Guy dies later and its summons still get Reborn
+    const c = fight(g, p, o, [u(g, 'alabaster', 0, 1), u(g, 'skeleton', 0, 1, true)], [u(g, 'skel', 1, 1000)]);
+    const got: boolean[] = [];
+    const orig = c.spawn.bind(c);
+    c.spawn = (...a: Parameters<typeof c.spawn>) => { const r = orig(...a); if (r) got.push(r.kw.includes('reborn')); return r; };
+    c.run();
+    expect(got.length).toBeGreaterThan(0);
+    expect(got.slice(0, 3).every(Boolean)).toBe(true);
+  });
+
   it('Alabaster: the first 3 friendly summons get Reborn', () => {
     const { g, p, o } = setup();
     const c = fight(g, p, o, [u(g, 'alabaster', 0, 1000), u(g, 'skeleton', 0, 1, true)], [u(g, 'skel', 1, 1000)]);
