@@ -2,6 +2,9 @@
 
 Newest first. The version shows on the title screen.
 
+## 0.16.43 — 2026-11-30
+- Oren Bark's die: a real physics toss (cannon-es)
+
 ## 0.16.42 — 2026-11-30
 - Oren Bark's die rolls in one smooth motion
 
