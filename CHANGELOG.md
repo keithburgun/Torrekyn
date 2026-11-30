@@ -2,6 +2,9 @@
 
 Newest first. The version shows on the title screen.
 
+## 0.16.47 — 2026-11-30
+- Die: yellow with blue pips
+
 ## 0.16.46 — 2026-11-30
 - Die: low friction (no dead stops), higher and slower toss; owned-copy band thicker, slower, every 2s
 

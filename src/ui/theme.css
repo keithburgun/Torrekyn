@@ -708,10 +708,10 @@ html, body { background: #202125; }
 #stage .d6-wrap { position: absolute; left: 0; top: 0; width: var(--s); height: var(--s); z-index: 300; pointer-events: none; perspective: 1400px; }
 #stage .d6 { position: relative; width: 100%; height: 100%; transform-style: preserve-3d; }
 #stage .d6-shadow { position: absolute; inset: 8%; border-radius: 22%; background: #000; opacity: 0.3; }
-#stage .d6-face { position: absolute; inset: 0; border-radius: 20%; background: #f3ead6; box-shadow: inset 0 0 0 calc(3 * var(--u)) #e2d5ba;
+#stage .d6-face { position: absolute; inset: 0; border-radius: 20%; background: #f6cc33; box-shadow: inset 0 0 0 calc(3 * var(--u)) #d9a91c;
   display: grid; grid-template: repeat(3, 1fr) / repeat(3, 1fr); padding: 17%; backface-visibility: hidden; }
 #stage .d6-face i { display: block; }
-#stage .d6-face i.pip { background: #2a2430; width: 64%; height: 64%; margin: 18%; border-radius: 50%; }
+#stage .d6-face i.pip { background: #1c3cb8; width: 64%; height: 64%; margin: 18%; border-radius: 50%; }
 #stage .d6-scene { position: absolute; inset: 0; z-index: 300; pointer-events: none; }
 #stage .d6-scene .d6-gl { position: absolute; inset: 0; width: 100%; height: 100%; }
 #stage .d6-scene .d6-shadow { position: absolute; inset: auto; left: 0; top: 0; border-radius: 30%; background: #000; filter: blur(10px); }

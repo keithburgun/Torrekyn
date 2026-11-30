@@ -101,7 +101,7 @@ function glScene(W: number, H: number) {
       precision mediump float; varying vec3 vn; varying float vd;
       void main() {
         vec3 N = normalize(vn); vec3 L = normalize(vec3(-0.35, 0.45, 0.9)); vec3 H = normalize(L + vec3(0.0, 0.0, 1.0));
-        vec3 base = mix(vec3(0.95, 0.93, 0.87), vec3(0.04, 0.04, 0.05), vd);
+        vec3 base = mix(vec3(0.98, 0.80, 0.18), vec3(0.10, 0.22, 0.72), vd); // yellow body, blue pips
         float dif = max(dot(N, L), 0.0);
         float spec = pow(max(dot(N, H), 0.0), mix(60.0, 30.0, vd)) * mix(0.35, 0.25, vd);
         gl_FragColor = vec4(base * (0.42 + 0.62 * dif) + spec, 1.0);
