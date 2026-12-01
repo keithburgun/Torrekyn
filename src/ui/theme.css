@@ -625,13 +625,6 @@ html, body { background: #202125; }
 @keyframes aim-blink { 50% { opacity: 0.55; } }
 #stage .card.targetable.aimed { transform: none; }
 
-/* ---- CRT filter (Options, on by default): faint red/green/blue columns within each UI pixel, light scanlines
-   (one per UI pixel row, so it scales with the game) and a light vignette ---- */
-#stage.crt::after { content: ''; position: absolute; inset: 0; z-index: 100000; pointer-events: none; background:
-  radial-gradient(ellipse at center, transparent 62%, rgba(0, 0, 0, 0.12) 100%),
-  repeating-linear-gradient(to bottom, transparent 0 calc(0.6 * var(--u)), rgba(0, 0, 0, 0.05) calc(0.6 * var(--u)) var(--u)),
-  repeating-linear-gradient(to right, rgba(255, 40, 40, 0.025) 0 calc(var(--u) / 3), rgba(40, 255, 40, 0.025) calc(var(--u) / 3) calc(2 * var(--u) / 3), rgba(40, 80, 255, 0.025) calc(2 * var(--u) / 3) var(--u)); }
-
 /* bottom row: a smaller hero (half the old size on PC); Health orb to its right, the power's status label underneath
    (not over the portrait), so nothing overlaps */
 #stage .my-hero, #stage .my-hero .hero-portrait { width: calc(28 * var(--u)); height: calc(28 * var(--u)); }

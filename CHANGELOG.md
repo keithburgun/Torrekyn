@@ -2,6 +2,9 @@
 
 Newest first. The version shows on the title screen.
 
+## 0.16.56 — 2026-12-01
+- CRT filter removed
+
 ## 0.16.55 — 2026-12-01
 - Title screen: Options via the gear
 
