@@ -2,6 +2,9 @@
 
 Newest first. The version shows on the title screen.
 
+## 0.16.59 — 2026-12-01
+- +N Gold trail: dark red, black, purple, red, spaced further apart
+
 ## 0.16.58 — 2026-12-01
 - Mod gives to the left; floats: drop shadows instead of outlines, a colour trail on Gold
 

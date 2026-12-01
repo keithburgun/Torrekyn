@@ -346,8 +346,9 @@ html, body { background: #202125; }
 #stage .float-num.fx-float.card { --sh1: #4a4550; }
 /* the big ones (+N Gold!): a trail of shadows in several colours behind it */
 #stage .float-num.fx-float.gold, #stage .float-num.d6-gold {
-  text-shadow: calc(-1 * var(--u)) var(--u) 0 #e08a1e, calc(-2 * var(--u)) calc(2 * var(--u)) 0 #d2492a, calc(-3 * var(--u)) calc(3 * var(--u)) 0 #a32a5a,
-    calc(-4 * var(--u)) calc(4 * var(--u)) 0 #5e2a78, calc(-5 * var(--u)) calc(5 * var(--u)) 0 var(--ink-dark) !important; }
+  /* top to bottom: dark red, black, purple, red, each 2 pixels further down */
+  text-shadow: calc(-1 * var(--u)) calc(2 * var(--u)) 0 #7a1420, calc(-2 * var(--u)) calc(4 * var(--u)) 0 #0d0b10, calc(-3 * var(--u)) calc(6 * var(--u)) 0 #6a2a8a,
+    calc(-4 * var(--u)) calc(8 * var(--u)) 0 #d3303a !important; }
 #stage .float-num.buff, #stage .float-num.fx-float.buff { color: var(--good-c); }
 #stage .float-num.fx-float.gold { color: var(--gold-c); }
 #stage .float-num.fx-float.card { color: var(--body); }
