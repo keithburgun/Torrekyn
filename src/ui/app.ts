@@ -1280,12 +1280,13 @@ export class App {
     const rating = c ? `<div class="rating-change ${c.delta >= 0 ? 'up' : 'down'}">
         <span class="rc-label">Rating</span><span class="rc-from">${c.before}</span><span class="rc-arrow">→</span><span class="rc-to">${c.after}</span>
         <span class="rc-delta">${c.delta >= 0 ? '+' : ''}${c.delta}</span></div>` : '';
-    // top 4 is a win
+    // the top half (top 3 of 6) is a win
+    const won = place <= Math.floor(this.g!.players.length / 2);
     const r = p.record ?? { w: 0, l: 0, d: 0 };
     const stat = (n: number, label: string, cls = '') => `<div class="over-stat ${cls}"><b>${n}</b><span>${label}</span></div>`;
     // your final army, whole cards (what they had at the end, with every bonus)
     const army = p.board.map((u, i) => `<div class="over-card">${bigCardHtml(unitView(p, u, 'board', i), '', p)}</div>`).join('');
-    return `<div class="modal over-modal"><h2 class="${place <= 4 ? 'over-win' : 'over-lose'}">${place <= 4 ? 'Victory!' : 'Defeat'}</h2>
+    return `<div class="modal over-modal"><h2 class="${won ? 'over-win' : 'over-lose'}">${won ? 'Victory!' : 'Defeat'}</h2>
       <div class="hint lead" style="font-size:26px">You finished ${ordinal(place)}</div>
       ${rating}
       <div class="over-stats">${stat(this.g!.round, this.g!.round === 1 ? 'Turn played' : 'Turns played')}${stat(r.w, r.w === 1 ? 'Battle won' : 'Battles won', 'w')}${stat(r.l, r.l === 1 ? 'Battle lost' : 'Battles lost', 'l')}${r.d ? stat(r.d, r.d === 1 ? 'Tie' : 'Ties') : ''}</div>

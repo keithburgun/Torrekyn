@@ -271,7 +271,7 @@ export function historyBody(list: MatchMeta[] | null, msg = '') {
     ? '<div class="hint" style="padding:30px">No matches yet. Finish a game (or import a replay) and it shows up here.</div>'
     : list.map((m) => `<div class="mh-row">
         <span class="rp-hero" style="background-image:url('${heroArt(m.hero)}')"></span>
-        <div class="mh-main"><div class="mh-title">${m.place ? `<span class="mh-place p${m.place <= 4 ? 'win' : 'lose'}">${ordinal(m.place)}</span>` : '<span class="mh-place">Unfinished</span>'} ${esc(heroName(m.hero))}${m.imported ? ' <span class="mh-tag">Imported</span>' : ''}</div>
+        <div class="mh-main"><div class="mh-title">${m.place ? `<span class="mh-place p${m.place <= 3 ? 'win' : 'lose'}">${ordinal(m.place)}</span>` : '<span class="mh-place">Unfinished</span>'} ${esc(heroName(m.hero))}${m.imported ? ' <span class="mh-tag">Imported</span>' : ''}</div>
           <div class="hint" style="padding:0;text-align:left">${when(m.at)} · ${m.rounds} round${m.rounds === 1 ? '' : 's'}${m.rating ? ` · Rating ${m.rating.delta >= 0 ? '+' : ''}${m.rating.delta}` : ''}${m.v !== APP_VERSION ? ` · v${esc(m.v)}` : ''}</div></div>
         <div class="mh-btns"><button class="btn primary" data-act="rp-open" data-id="${esc(m.id)}">Watch</button>
           <button class="btn" data-act="rp-export" data-id="${esc(m.id)}">Export</button>
