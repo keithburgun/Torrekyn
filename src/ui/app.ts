@@ -23,7 +23,7 @@ import { dust } from './fx';
 import type { FxEvent } from '../engine/fx';
 import { battleIntro, recruitWipe, fadeOut, fadeClear, fadeIn } from './transitions';
 import { getRating, isProvisional, rateGame, seatRating, setRatingDebug } from './rating';
-import { EXPERT_ELO, personaById } from '../engine/personas';
+import { EXPERT_ELO, PERSONAS, personaById, personaElo } from '../engine/personas';
 import { bump, evaluate, newGameStarted, noteGame, onUnlock, recordCombat, recordGameEnd, type AchievementDef } from './achievements';
 import { currentLayout, getMode, LANDSCAPE, setMode, type Layout, type LayoutMode } from './layout';
 import { ALL_TRIBES } from '../engine/core';
@@ -475,9 +475,9 @@ export class App {
         <div class="new-row"><button class="btn big ${canContinue ? '' : 'primary'}" data-act="new">New Game</button>${this.ratingBadge()}</div>
         <button class="btn big" data-act="rules">How to Play</button>
         <button class="btn big" data-act="stats">Stats</button>
-        <button class="btn big" data-act="options">Options</button>
       </div>
     </div>
+    <button class="gear" data-act="options" style="left:${L.gear.x}px;top:${L.gear.y}px;width:${L.gear.size}px;height:${L.gear.size}px" title="Options" aria-label="Options"></button>
     <div class="version">${versionLabel()}${__NO_UPDATES__ ? '' : ' · <a href="#" data-act="check-update" style="color:inherit">Check for updates</a>'}</div>`;
   }
 
@@ -966,7 +966,7 @@ export class App {
         <b class="rating-val">${getRating().rating}</b>
         ${[25, 100].map((d) => `<button class="btn" data-act="rating-adj" data-d="${d}">+${d}</button>`).join('')}
       </div></div>
-      <div class="hint" style="margin-top:-8px">Picks the bots in your next game: the weakest are about 1230, the Expert 1500, the strongest about 1520.</div>
+      <div class="hint" style="margin-top:-8px">Picks the bots in your next game: the weakest are about ${Math.round(Math.min(...PERSONAS.map(personaElo)))}, the Expert ${EXPERT_ELO}, the strongest about ${Math.round(Math.max(...PERSONAS.map(personaElo)))}.</div>
       <div style="display:flex;gap:12px;justify-content:center">
         <button class="btn" data-act="cards">Card Viewer</button>
         <button class="btn" data-act="stats">Stats</button>

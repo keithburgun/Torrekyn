@@ -2,6 +2,9 @@
 
 Newest first. The version shows on the title screen.
 
+## 0.16.55 — 2026-12-01
+- Title screen: Options via the gear
+
 ## 0.16.54 — 2026-11-30
 - Purple Gem Reborn stays temporary; Shinobi, Reaper, Minion, Vivi renames; new art for Beast Vine, Rootling, Elder, Minion; green Owl Summoner; Potato Lord eyes
 
