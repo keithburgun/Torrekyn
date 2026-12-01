@@ -2,6 +2,9 @@
 
 Newest first. The version shows on the title screen.
 
+## 0.16.58 — 2026-12-01
+- Mod gives to the left; floats: drop shadows instead of outlines, a colour trail on Gold
+
 ## 0.16.57 — 2026-12-01
 - Taunt cards no longer show frame seams; Continue shows the match on hover; New Game asks before abandoning a match
 

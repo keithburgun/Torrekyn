@@ -161,12 +161,12 @@ describe('rework 2', () => {
     expect(p.hand.length).toBe(1);
   });
 
-  it('Mod: Start of Combat gives its stats to the unit on its right', () => {
+  it('Mod: Start of Combat gives its stats to the unit on its left', () => {
     const { g, p, o } = setup();
-    const c = fight(g, p, o, [u(g, 'mod', 8, 9), u(g, 'skel', 1, 1)], [u(g, 'skel', 0, 1)]);
+    const c = fight(g, p, o, [u(g, 'skel', 1, 1), u(g, 'mod', 8, 9)], [u(g, 'skel', 0, 1)]);
     c.run();
     const f = c.frames.find((x) => x.note === 'Mod: Start of Combat')!;
-    expect(f.sides[0][1]).toMatchObject({ atk: 9, hp: 10 });
+    expect(f.sides[0][0]).toMatchObject({ atk: 9, hp: 10 });
   });
 
   it('Chaos: End of Turn buffs the left-most unit once plus once per Arrive unit played this turn', () => {

@@ -971,8 +971,8 @@
    "tier": 2,
    "atk": 1,
    "hp": 1,
-   "text": "Start of Combat: Give this unit's stats to the unit to its right.",
-   "goldenText": "Start of Combat: Give double this unit's stats to the unit to its right.",
+   "text": "Start of Combat: Give this unit's stats to the unit to its left.",
+   "goldenText": "Start of Combat: Give double this unit's stats to the unit to its left.",
    "keywords": []
   },
   {

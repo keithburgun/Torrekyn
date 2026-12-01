@@ -285,7 +285,7 @@ const allArrive = (id: string) => id === 'pickaxe';
 /** play one card from hand and deal with what follows (Discovers, cards sold on arrival, spent Gem bodies) */
 function playOne(g: GameState, p: Player, idx: number) {
   const u = p.hand[idx];
-  const pos = u.cardId === 'mod' ? 0 : p.board.length;
+  const pos = p.board.length; // (Mod goes on the right of what it feeds: the end)
   const r = play(g, p, idx, pos, EFFECTS[u.cardId]?.target ? bestTarget(g, p, u) : undefined);
   if (!r.ok) return false;
   while (p.discovers.length) chooseDiscover(g, p, aiChooseDiscover(g, p, p.discovers[0]));
@@ -501,12 +501,12 @@ export function arrange(p: Player) {
     return r;
   };
   order.sort((a, b) => rank(a) - rank(b));
-  // Mod gives its stats to the unit on its right: put it just left of the hardest hitter (not at the far right)
+  // Mod gives its stats to the unit on its left: put it just right of the hardest hitter (not at the far left)
   const mod = order.findIndex((u) => u.cardId === 'mod');
   if (on(p, 'place') && mod >= 0 && order.length > 1) {
     const [m] = order.splice(mod, 1);
     const big = order.reduce((bi, u, i) => (effStats(p, u, 'hand').atk > effStats(p, order[bi], 'hand').atk ? i : bi), 0);
-    order.splice(big, 0, m);
+    order.splice(big + 1, 0, m);
   }
   for (let i = 0; i < order.length; i++) {
     const from = p.board.indexOf(order[i]);

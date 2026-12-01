@@ -339,7 +339,15 @@ html, body { background: #202125; }
 .scene-tx.recruit .tx-band { background: #26252a; box-shadow: inset 0 calc(2 * var(--u)) 0 var(--frame), inset 0 calc(-2 * var(--u)) 0 var(--frame-dk); }
 
 #stage .vs-banner { background: var(--ink-dark); color: var(--frame); border-radius: 0; box-shadow: 0 0 0 var(--u) var(--frame-dk); padding: var(--u) calc(5 * var(--u)); letter-spacing: 0; }
-#stage .float-num { -webkit-text-stroke: 0; paint-order: normal; color: var(--hp-num); text-shadow: var(--u) 0 0 var(--ink-dark), calc(-1 * var(--u)) 0 0 var(--ink-dark), 0 var(--u) 0 var(--ink-dark), 0 calc(-1 * var(--u)) 0 var(--ink-dark) !important; }
+/* no outlines on text, ever: a drop shadow instead, the text repeated twice below it in a darker colour */
+#stage .float-num { -webkit-text-stroke: 0; paint-order: normal; color: var(--hp-num); --sh1: #6a1d24; --sh2: var(--ink-dark);
+  text-shadow: 0 var(--u) 0 var(--sh1), 0 calc(2 * var(--u)) 0 var(--sh2) !important; }
+#stage .float-num.buff, #stage .float-num.fx-float.buff { --sh1: #2f5a22; }
+#stage .float-num.fx-float.card { --sh1: #4a4550; }
+/* the big ones (+N Gold!): a trail of shadows in several colours behind it */
+#stage .float-num.fx-float.gold, #stage .float-num.d6-gold {
+  text-shadow: calc(-1 * var(--u)) var(--u) 0 #e08a1e, calc(-2 * var(--u)) calc(2 * var(--u)) 0 #d2492a, calc(-3 * var(--u)) calc(3 * var(--u)) 0 #a32a5a,
+    calc(-4 * var(--u)) calc(4 * var(--u)) 0 #5e2a78, calc(-5 * var(--u)) calc(5 * var(--u)) 0 var(--ink-dark) !important; }
 #stage .float-num.buff, #stage .float-num.fx-float.buff { color: var(--good-c); }
 #stage .float-num.fx-float.gold { color: var(--gold-c); }
 #stage .float-num.fx-float.card { color: var(--body); }
