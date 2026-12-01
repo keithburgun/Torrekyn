@@ -2,6 +2,9 @@
 
 Newest first. The version shows on the title screen.
 
+## 0.16.61 — 2026-12-01
+- Victory for top 3, Defeat for bottom 3
+
 ## 0.16.60 — 2026-12-01
 - Mod faces the other way; Pumpkin: friendly Deathrattles only, stacked, listed on hover in battle
 
