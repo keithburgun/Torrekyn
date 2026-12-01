@@ -269,7 +269,7 @@ export function bigCardHtml(u: { cardId: string; golden: boolean; atk: number; h
   let text = u.golden ? d.goldenText : d.text;
   if (p) text = gemText(p, u.cardId, u.golden, text);
   // the Pumpkin lists the Deathrattles it has collected
-  const gained = Object.keys(u.mem ?? {}).filter((k) => k.startsWith('dr_')).map((k) => def(k.slice(3)).name);
+  const gained = Object.entries(u.mem ?? {}).filter(([k]) => k.startsWith('dr_')).map(([k, n]) => `${def(k.slice(3)).name}${n > 1 ? ` x${n}` : ''}`);
   if (gained.length) text += ` Deathrattles: ${gained.join(', ')}.`;
   if (u.cardId === 'scout' && (u.mem?.age ?? 0) > 0) text = text.replace(/Tier 1 unit/, `Tier ${scoutTier(u)} unit`);
   if (u.cardId === 'larva' && u.mem?.done) text += ' (Done!)';
@@ -341,7 +341,7 @@ function gemNote(p: Player, u: Unit): string | undefined {
 
 export function frameUnitView(u: CombatFrameUnit) {
   const av = EFFECTS[u.cardId]?.avenge;
-  return { cardId: u.cardId, golden: u.golden, atk: u.atk, hp: u.hp, kw: u.kw, ...(av && u.avenge !== undefined ? { avenge: `${u.avenge}/${av[u.golden ? 1 : 0]}` } : {}), ...(u.rattle ? { note: 'Rattler' } : {}), ...(u.sellBonus ? { mem: { sellBonus: u.sellBonus } } : {}) };
+  return { cardId: u.cardId, golden: u.golden, atk: u.atk, hp: u.hp, kw: u.kw, ...(av && u.avenge !== undefined ? { avenge: `${u.avenge}/${av[u.golden ? 1 : 0]}` } : {}), ...(u.rattle ? { note: 'Rattler' } : {}), ...(u.sellBonus || u.drs ? { mem: { ...(u.sellBonus ? { sellBonus: u.sellBonus } : {}), ...(u.drs ?? {}) } } : {}) };
 }
 
 /**

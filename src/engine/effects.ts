@@ -1275,11 +1275,12 @@ export const EFFECTS: Record<string, Effect> = {
     },
   },
   // ===== hero tokens =====
-  // Andromeda Robin's Pumpkin: runs every Deathrattle it has collected (stored as mem.dr_<cardId> = multiplier)
+  // Andromeda Robin's Pumpkin: runs every Deathrattle it has collected, once per stack (mem.dr_<cardId> = stacks)
   pumpkin: {
     deathrattle: (c) => {
-      for (const [k, m] of Object.entries(c.self.mem)) {
-        if (k.startsWith('dr_')) EFFECTS[k.slice(3)]?.deathrattle?.({ ...c, m });
+      for (const [k, n] of Object.entries(c.self.mem)) {
+        if (!k.startsWith('dr_')) continue;
+        for (let i = 0; i < n; i++) EFFECTS[k.slice(3)]?.deathrattle?.({ ...c, m: 1 });
       }
     },
   },

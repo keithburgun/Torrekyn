@@ -712,7 +712,11 @@
   },
   "mod": {
    "src": "S/Alcove/hacker.png",
-   "px": true
+   "px": true,
+   "flip": true,
+   "retro": {
+    "copy": "L/mod_retro.png"
+   }
   },
   "chaos": {
    "src": "R/box art.jpg",

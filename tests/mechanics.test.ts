@@ -221,15 +221,21 @@ describe('heroes', () => {
     const p = human(g);
     gainPower(g, p, 'andromeda_robin');
     expect(p.hand.some((u) => u.cardId === 'pumpkin')).toBe(true);
-    // a Skeleton dies: the Pumpkin has its Deathrattle for the rest of that battle only
+    // friendly Skeletons die: the Pumpkin has their Deathrattle (stacked) for the rest of that battle only; an
+    // enemy one doesn't count
     const pumpkin = makeUnit(g, 'pumpkin');
-    pumpkin.hp = 50;
+    pumpkin.hp = 50; pumpkin.atk = 0;
     const pa = g.players[0], pb = g.players[1];
     pa.powers = []; pb.powers = [];
-    pa.board = [pumpkin]; pb.board = [makeUnit(g, 'skeleton')];
+    const sk = () => { const s = makeUnit(g, 'skeleton'); s.atk = 1; s.hp = 1; return s; };
+    pa.board = [pumpkin, sk(), sk()]; pb.board = [(() => { const k = makeUnit(g, 'skeleton'); k.hp = 1; k.atk = 1; return k; })(), (() => { const k = makeUnit(g, 'skel'); k.atk = 1; k.hp = 999; return k; })()];
     const c = new Combat(g, { p: pa, board: pa.board, tier: 1, persistent: true }, { p: pb, board: pb.board, tier: 1, persistent: true });
     c.run();
-    expect(c.sides[0].units[0].mem.dr_skeleton).toBe(1);
+    const pk = c.sides[0].units.find((u) => u.cardId === 'pumpkin') ?? c.frames.flatMap((f) => f.sides[0]).filter((u) => u.cardId === 'pumpkin').pop();
+    const most = Math.max(...c.frames.flatMap((f) => f.sides[0]).filter((u) => u.cardId === 'pumpkin').map((u) => u.drs?.dr_skeleton ?? 0));
+    expect(c.frames.some((f) => f.sides[1].some((u) => u.cardId === 'skeleton' && u.dead))).toBe(true); // the enemy one died too
+    expect(most).toBe(2); // the two friendly Skeletons, not the enemy one
+    expect(pk).toBeTruthy();
     expect(pumpkin.mem.dr_skeleton).toBeUndefined();
   });
 

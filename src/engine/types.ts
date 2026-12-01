@@ -209,6 +209,8 @@ export interface CombatFrameUnit {
   sellBonus?: number;
   /** has Rattler's "Deathrattle: Summon a random Tier 1 unit" */
   rattle?: number;
+  /** Pumpkin: the Deathrattles it has collected (dr_<cardId>: stacks) */
+  drs?: Record<string, number>;
 }
 
 /** Visual effects attached to a combat frame (for animation only). */

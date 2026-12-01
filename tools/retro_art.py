@@ -332,6 +332,9 @@ def smooth_px(src, height, K):
 
 def retro2(spec, r):
     if r.get('draw') == 'coin': return draw_coin()
+    if r.get('copy'):  # a finished retro picture kept as it is (Mod: its old look, mirrored below)
+        key, _, f = r['copy'].partition('/')
+        return Image.open(os.path.join(_roots()[key], f)).convert('RGB')
     if r.get('smooth'):
         key, _, f = r.get('src', spec['src']).partition('/')
         out = smooth_px(Image.open(os.path.join(_roots()[key], f)).convert('RGBA'), r['smooth'], r.get('K', 7))
@@ -414,6 +417,8 @@ def main():
             else:
                 r, _ = retro(illustration(path))
             if not spec.get('retro') and spec.get('tint'): r = tinted(r, spec['tint'])  # (Elemental: a pink wave)
+            # (Mod faces the other way; without a retro block it's drawn from the illustrated art, already mirrored)
+            if spec.get('flip') and spec.get('retro'): r = r.transpose(Image.FLIP_LEFT_RIGHT)
             r.save(os.path.join(OUT, kind, id_ + '.png'))
             print(kind, id_, r.size, flush=True)
 

@@ -46,7 +46,7 @@ export function unitCounter(u: Unit): string | null {
   if (u.cardId === 'commitment') { const n = (1 + (u.mem.imp ?? 0)) * (u.golden ? 2 : 1); return `+${n}/+${n}`; }
   if (u.cardId === 'green_gem') { const n = (1 + (u.mem.imp ?? 0)) * (u.golden ? 2 : 1); return `+${n}/+${n}`; }
   if (u.cardId === 'pumpkin') {
-    const n = Object.keys(u.mem).filter((k) => k.startsWith('dr_')).length;
+    const n = Object.entries(u.mem).filter(([k]) => k.startsWith('dr_')).reduce((s, [, v]) => s + v, 0);
     return n ? `${n} DR` : null;
   }
   return null;

@@ -127,7 +127,7 @@ export class Combat {
     this.peebSync();
     const f = (s: Side): CombatFrameUnit[] =>
       s.units.filter((u) => !u.processed).map((u) => ({
-        id: u.id, cardId: u.cardId, golden: u.golden, atk: u.atk, hp: Math.max(0, u.hp), kw: [...u.kw], ...(EFFECTS[u.cardId]?.avenge ? { avenge: u.avenge } : {}), ...(u.mem.rattle ? { rattle: 1 } : {}), ...(u.mem.sellBonus ? { sellBonus: u.mem.sellBonus } : {}), ...(u.hp <= 0 ? { dead: true, ...(u.hp < 0 ? { over: -u.hp } : {}) } : {}),
+        id: u.id, cardId: u.cardId, golden: u.golden, atk: u.atk, hp: Math.max(0, u.hp), kw: [...u.kw], ...(EFFECTS[u.cardId]?.avenge ? { avenge: u.avenge } : {}), ...(u.mem.rattle ? { rattle: 1 } : {}), ...(u.cardId === 'pumpkin' ? { drs: Object.fromEntries(Object.entries(u.mem).filter(([k]) => k.startsWith('dr_'))) } : {}), ...(u.mem.sellBonus ? { sellBonus: u.mem.sellBonus } : {}), ...(u.hp <= 0 ? { dead: true, ...(u.hp < 0 ? { over: -u.hp } : {}) } : {}),
       }));
     const frame: CombatFrame = { kind, sides: [f(this.sides[0]), f(this.sides[1])], ...extra };
     // a note made while a hero power / trinket of one side runs belongs at that side's hero
@@ -388,14 +388,14 @@ export class Combat {
         for (const side of this.sides) for (const w of [...side.units]) {
           if (w.hp > 0) EFFECTS[w.cardId]?.onDeathAny?.(this.ctx(w), u);
         }
-        // Pumpkins (Andromeda Robin) take the Deathrattle of any other unit that dies, for this battle only
+        // Pumpkins (Andromeda Robin) take the Deathrattle of any other friendly unit that dies (not the enemy's), for
+        // this battle only; the same one again stacks (a Golden one counts as two)
         if (u.cardId !== 'pumpkin' && EFFECTS[u.cardId]?.deathrattle) {
           const key = `dr_${u.cardId}`;
-          const m = mult(u);
-          for (const side of this.sides) for (const pk of side.units) {
-            if (pk.cardId !== 'pumpkin' || pk.hp <= 0 || (pk.mem[key] ?? 0) >= m) continue;
-            pk.mem[key] = m;
-            this.snap('trigger', { source: pk.id, note: `Pumpkin gained ${def(u.cardId).name}'s Deathrattle` });
+          for (const pk of s.units) {
+            if (pk.cardId !== 'pumpkin' || pk.hp <= 0) continue;
+            pk.mem[key] = (pk.mem[key] ?? 0) + mult(u);
+            this.snap('trigger', { source: pk.id, note: `Pumpkin gained ${def(u.cardId).name}'s Deathrattle${pk.mem[key] > 1 ? ` (x${pk.mem[key]})` : ''}` });
           }
         }
         // deathrattles (Tom Judith)
