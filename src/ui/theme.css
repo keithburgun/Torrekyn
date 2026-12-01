@@ -151,7 +151,7 @@ html, body { background: #202125; }
 #stage .spell-cost.in-hp { background-image: url('../assets/ui/orb.png'); color: #ffd7cf; }
 /* keywords on the card itself */
 #stage .card.kw-taunt { filter: none; }
-#stage .card.kw-taunt .face { inset: 0; top: 0; left: 0; right: 0; bottom: 0; -webkit-mask: none; mask: none; background: none;
+#stage .card.kw-taunt .face { inset: 0; top: 0; left: 0; right: 0; bottom: 0; -webkit-mask: none; mask: none; /* (keeps the frame background: it fills the seams between the frame image pieces) */
   box-shadow: 0 0 0 var(--u) var(--ink-dark), 0 0 0 calc(3 * var(--u)) #ffffff, 0 0 0 calc(4 * var(--u)) var(--ink-dark); }
 #stage .card.kw-taunt .face::before { display: none; }
 #stage .card.kw-taunt .stat { bottom: calc(1 * var(--u)); }

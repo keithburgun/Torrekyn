@@ -10,7 +10,7 @@ import {
 import { HEROES, buyCost, canUseHeroPower, heroDef, heroHealth, mainActive, pickTrinket, powerCost, powersOf, trinketDef, useHeroPower, type HeroDef } from '../engine/heroes';
 import type { CombatResult, GameState, Player } from '../engine/types';
 import { CombatPlayer, SPEEDS, speedSetting } from './combatView';
-import { art, bigCardHtml, cardHtml, offeredUnit, setStat, statOf, esc, getArtStyle, heroArt, relatedCards, relatedCardHtml, setArtStyle, unitView, KEYWORD_HELP, KW_ICON, keywordPanelsHtml, enchRows, enchPanelHtml, type ArtStyle } from './view';
+import { art, bigCardHtml, cardArt, cardHtml, offeredUnit, setStat, statOf, esc, getArtStyle, heroArt, relatedCards, relatedCardHtml, setArtStyle, unitView, KEYWORD_HELP, KW_ICON, keywordPanelsHtml, enchRows, enchPanelHtml, type ArtStyle } from './view';
 import { clearSave, loadSave, save } from './save';
 import { debugOn, setDebug } from './debug';
 import { checkForUpdates, versionLabel } from './update';
@@ -469,14 +469,39 @@ export class App {
     return `<div class="title-wrap">
       <h1 class="logo"><img src="${art('art/logo.png')}" alt="Torrekin" draggable="false"></h1>
       <div class="menu">
-        ${canContinue ? `<button class="btn big primary" data-act="continue">Continue (Round ${saved!.round})</button>` : ''}
+        ${canContinue ? `<div class="continue-row"><button class="btn big primary" data-act="continue">Continue</button>${this.savePeekHtml(saved!)}<span class="rb-portrait">${this.ratingBadge()}</span></div>` : ''}
         <div class="new-row"><button class="btn big ${canContinue ? '' : 'primary'}" data-act="new">New Game</button>${this.ratingBadge()}</div>
         <button class="btn big" data-act="rules">How to Play</button>
         <button class="btn big" data-act="stats">Stats</button>
       </div>
     </div>
     <button class="gear" data-act="options" style="left:${L.gear.x}px;top:${L.gear.y}px;width:${L.gear.size}px;height:${L.gear.size}px" title="Options" aria-label="Options"></button>
-    <div class="version">${versionLabel()}${__NO_UPDATES__ ? '' : ' · <a href="#" data-act="check-update" style="color:inherit">Check for updates</a>'}</div>`;
+    <div class="version">${versionLabel()}${__NO_UPDATES__ ? '' : ' · <a href="#" data-act="check-update" style="color:inherit">Check for updates</a>'}</div>
+    ${this.confirmNew ? `<div class="confirm-veil"><div class="panel confirm-box">
+      <p>Are you sure you want to abandon your match in progress?</p>
+      <div class="row"><button class="btn big primary" data-act="new-yes">Abandon it</button><button class="btn big" data-act="new-no">Keep playing</button></div>
+    </div></div>` : ''}`;
+  }
+
+  /** "New Game" with a match in progress asks first */
+  private confirmNew = false;
+
+  /** the match you'd continue (shown while hovering Continue): your hero, Health, turn and army */
+  savePeekHtml(g: GameState) {
+    const me = g.players.find((p) => p.human) ?? g.players[0];
+    const h = heroDef(me.hero);
+    const army = me.board.map((u) => {
+      const d = def(u.cardId);
+      return `<div class="pk-unit ${u.golden ? 'golden' : ''}" title="${esc(d.name)}"><i style="background-image:url('${cardArt(u.cardId)}')"></i><b>${u.atk}/${u.hp}</b></div>`;
+    }).join('');
+    const alive = g.players.filter((p) => p.alive).length;
+    return `<div class="save-peek panel">
+      <div class="pk-top"><div class="pk-hero" style="background-image:url('${heroArt(me.hero)}')"></div>
+        <div class="pk-info"><div class="pk-name">${esc(h?.name ?? '')}</div>
+          <div>Turn ${g.round} · Tavern Tier ${me.tier}</div>
+          <div><span class="pk-hp">${me.health}</span> Health · ${alive} players left</div></div></div>
+      <div class="pk-army">${army || '<span class="hint">No units yet.</span>'}</div>
+    </div>`;
   }
 
   ratingBadge() {
@@ -1998,7 +2023,13 @@ export class App {
     switch (act) {
       case 'modal-hide': this.modalHidden = true; this.render(); break;
       case 'modal-show': this.modalHidden = false; this.render(); break;
-      case 'new': clearSave(); this.newGame(); break;
+      case 'new': {
+        const s = loadSave();
+        if (s && s.phase !== 'over') { this.confirmNew = true; this.render(); break; }
+        clearSave(); this.newGame(); break;
+      }
+      case 'new-yes': this.confirmNew = false; clearSave(); this.newGame(); break;
+      case 'new-no': this.confirmNew = false; this.render(); break;
       case 'continue': this.continueGame(); break;
       case 'rules': this.screen = 'rules'; this.render(); break;
       case 'title': this.screen = 'title'; this.render(); break;
