@@ -296,7 +296,7 @@ export const HEROES: HeroDef[] = [
     progress: (g, p) => ((p.heroMem.potionWait ?? 0) > 0 ? `${p.heroMem.potionWait} turn${p.heroMem.potionWait === 1 ? '' : 's'}` : 'Ready'),
   },
   {
-    id: 'tom_judith_hero', name: 'Tom Judith', title: 'Lead guitarist', power: 'Power Chord', avatar: 20, health: 25, passive: true,
+    id: 'tom_judith_hero', name: 'Tom Judith', title: 'Swordsman of Legend', power: 'Power Chord', avatar: 20, health: 25, passive: true,
     text: 'Start of Combat: Your left-most and right-most units gain Bubble and Windfury and attack immediately.',
     // before any other Start of Combat (heroSoc runs before the units'); the left-most swings first
     soc: (c, s) => {

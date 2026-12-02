@@ -2,6 +2,9 @@
 
 Newest first. The version shows on the title screen.
 
+## 0.16.75 — 2026-12-02
+- Tom Judith: Swordsman of Legend, with his own portrait
+
 ## 0.16.74 — 2026-12-02
 - Brighter gold frames, gold names on Golden cards; opponents now rotate as a round robin
 
