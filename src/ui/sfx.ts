@@ -8,29 +8,57 @@ let muted = false;
 try { muted = localStorage.getItem('torrekin-muted') === '1'; } catch { /* storage unavailable */ }
 
 const listeners = new Set<(m: boolean) => void>();
+type AnyState = AudioContextState | 'interrupted';
+let clock = { at: 0, t: 0 };
+let stalled = false;
+
+/** iOS: play through the silent switch, like a game would (Safari 16.4+) */
+try { const s = (navigator as unknown as { audioSession?: { type: string } }).audioSession; if (s) s.type = 'playback'; } catch { /* not supported */ }
+
+function create() {
+  const AC = window.AudioContext ?? (window as unknown as { webkitAudioContext?: typeof AudioContext }).webkitAudioContext;
+  if (!AC) return;
+  try { void ctx?.close(); } catch { /* already closed */ }
+  ctx = new AC();
+  master = ctx.createGain();
+  master.gain.value = muted ? 0 : 0.32;
+  master.connect(ctx.destination);
+  clock = { at: performance.now(), t: ctx.currentTime };
+}
 
 function ensure(): AudioContext | null {
   if (muted) return null;
-  if (!ctx) {
-    const AC = window.AudioContext ?? (window as unknown as { webkitAudioContext?: typeof AudioContext }).webkitAudioContext;
-    if (!AC) return null;
-    ctx = new AC();
-    master = ctx.createGain();
-    master.gain.value = 0.32;
-    master.connect(ctx.destination);
-  }
-  if (ctx.state === 'suspended') void ctx.resume();
+  if (!ctx || (ctx.state as AnyState) === 'closed') create();
+  if (!ctx) return null;
+  if (ctx.state !== 'running') void ctx.resume().catch(() => undefined);
   return ctx;
 }
 
-// unlock audio on the first interaction
-window.addEventListener('pointerdown', () => { if (!muted) ensure(); }, { once: true });
+/** A context that says it is running but whose clock has stopped (it happens after an interruption on
+ *  Safari / iOS, or when the output device changes) plays nothing: watch for it, and build a new one. */
+setInterval(() => {
+  if (!ctx || muted || document.hidden) { clock = { at: performance.now(), t: ctx?.currentTime ?? 0 }; return; }
+  const wall = (performance.now() - clock.at) / 1000;
+  if (ctx.state === 'running' && wall > 1.5 && ctx.currentTime - clock.t < wall * 0.2) stalled = true;
+  clock = { at: performance.now(), t: ctx.currentTime };
+}, 2000);
+
+/** Browsers only let audio start (or start again, after it was suspended) inside a tap, click or key press,
+ *  so every one of them checks that the sound is still running, not just the first. */
+function wake() {
+  if (muted) return;
+  if (!ctx || stalled || (ctx.state as AnyState) === 'closed') { stalled = false; create(); }
+  if (ctx && ctx.state !== 'running') void ctx.resume().catch(() => undefined);
+}
+for (const ev of ['pointerdown', 'pointerup', 'keydown', 'touchend']) window.addEventListener(ev, wake, { capture: true, passive: true });
+document.addEventListener('visibilitychange', () => { if (!document.hidden && ctx && ctx.state !== 'running') void ctx.resume().catch(() => undefined); });
 
 export function isMuted() { return muted; }
 export function setMuted(m: boolean) {
   muted = m;
   try { localStorage.setItem('torrekin-muted', m ? '1' : '0'); } catch { /* ignore */ }
   if (master) master.gain.value = m ? 0 : 0.32;
+  if (!m) wake(); // unmuting is a click: start the sound here, where the browser allows it
   listeners.forEach((f) => f(m));
 }
 export function onMuteChange(f: (m: boolean) => void) { listeners.add(f); }
@@ -40,7 +68,7 @@ interface Tone { f: number; f2?: number; t?: number; d: number; type?: Oscillato
 function tone({ f, f2, t = 0, d, type = 'triangle', v = 0.5, a = 0.008 }: Tone) {
   const c = ensure();
   if (!c || !master) return;
-  const now = c.currentTime + t;
+  const now = c.currentTime + 0.01 + t;
   const o = c.createOscillator();
   const g = c.createGain();
   o.type = type;
@@ -57,7 +85,7 @@ function tone({ f, f2, t = 0, d, type = 'triangle', v = 0.5, a = 0.008 }: Tone) 
 function noise({ t = 0, d, v = 0.4, lp = 2000, hp = 0 }: { t?: number; d: number; v?: number; lp?: number; hp?: number }) {
   const c = ensure();
   if (!c || !master) return;
-  const now = c.currentTime + t;
+  const now = c.currentTime + 0.01 + t;
   const len = Math.floor(c.sampleRate * d);
   const buf = c.createBuffer(1, len, c.sampleRate);
   const data = buf.getChannelData(0);
@@ -163,11 +191,12 @@ export const sfx = {
   hit() {
     if (!throttle('hit', 50)) return;
     tone({ f: 160, f2: 60, d: 0.14, type: 'sine', v: 0.6 });
-    noise({ d: 0.07, v: 0.2, lp: 1200 });
+    tone({ f: 420, f2: 140, d: 0.09, type: 'square', v: 0.12 });
+    noise({ d: 0.08, v: 0.32, lp: 3200, hp: 300 });
   },
   zap() {
     if (!throttle('zap', 50)) return;
-    tone({ f: 1400, f2: 300, d: 0.2, type: 'square', v: 0.08 });
+    tone({ f: 1400, f2: 300, d: 0.2, type: 'square', v: 0.14 });
   },
   shieldBreak() {
     if (!throttle('shield', 60)) return;

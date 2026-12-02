@@ -2,6 +2,9 @@
 
 Newest first. The version shows on the title screen.
 
+## 0.16.72 — 2026-12-02
+- Sound no longer dies for good: it restarts on any click or key after the browser pauses it; louder combat hits
+
 ## 0.16.71 — 2026-12-02
 - Mod moves to Tier 4, buffs the unit to its right again, sprite faces its original way
 
