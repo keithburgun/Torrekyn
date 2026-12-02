@@ -158,12 +158,10 @@
    ]
   },
   "tom_judith_hero": {
-   "src": "L/tom_judith.png",
-   "crop": [
-    0.5,
-    0.42,
-    1.0
-   ]
+   "src": "L/tom_judith_px.png",
+   "px": true,
+   "scale": 1.4,
+   "dy": 0.1
   }
  },
  "cards": {

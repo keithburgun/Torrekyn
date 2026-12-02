@@ -117,7 +117,7 @@ export const HEROES: HeroDef[] = [
     onSummon: (c, s, u) => { u.atk += 1; u.hp += 2; if (!u.kw.includes('taunt')) u.kw.push('taunt'); },
   },
   {
-    id: 'may_danaris', name: 'May Danaris', title: 'Hacker from the neon district', power: 'Root Access', avatar: 5, health: 20, cost: 2,
+    id: 'may_danaris', name: 'May Danaris', title: 'Fugitive Hacker', power: 'Root Access', avatar: 5, health: 20, cost: 2,
     text: "Discover a unit from your last opponent's army.",
     locked: (g, p) => (p.lastOpponentBoard.length ? null : 'No opponent fought yet'),
     use: (g, p) => {
@@ -296,7 +296,7 @@ export const HEROES: HeroDef[] = [
     progress: (g, p) => ((p.heroMem.potionWait ?? 0) > 0 ? `${p.heroMem.potionWait} turn${p.heroMem.potionWait === 1 ? '' : 's'}` : 'Ready'),
   },
   {
-    id: 'tom_judith_hero', name: 'Tom Judith', title: 'Swordsman of Legend', power: 'Power Chord', avatar: 20, health: 25, passive: true,
+    id: 'tom_judith_hero', name: 'Tom Judith', title: 'Swordsman of Legend', power: 'Omni-Slash', avatar: 20, health: 25, passive: true,
     text: 'Start of Combat: Your left-most and right-most units gain Bubble and Windfury and attack immediately.',
     // before any other Start of Combat (heroSoc runs before the units'); the left-most swings first
     soc: (c, s) => {
@@ -304,7 +304,7 @@ export const HEROES: HeroDef[] = [
       const ends = [...new Set([live[0], live[live.length - 1]])].filter((u): u is NonNullable<typeof u> => !!u);
       if (!ends.length) return;
       for (const u of ends) { addKw(u, 'divineShield'); addKw(u, 'windfury'); }
-      c.snap('trigger', { note: 'Power Chord: Bubble and Windfury', noteSide: s.idx });
+      c.snap('trigger', { note: 'Omni-Slash: Bubble and Windfury', noteSide: s.idx });
       for (const u of ends) {
         if (u.hp <= 0 || u.atk <= 0) continue;
         c.attackNow(u);
