@@ -414,13 +414,13 @@ export class Combat {
             this.snap('trigger', { note: `Rattler: Summon ${def(id).name}` });
           }
           if (s.persistent) s.owner.deathrattlesGame = (s.owner.deathrattlesGame ?? 0) + times;
-          for (const w of s.units) if (w.cardId === 'warmech' && w.hp > 0) { w.atk += 4 * mult(w) * times; w.hp += 2 * mult(w) * times; }
+          for (const w of s.units) if (w.cardId === 'warmech' && w.hp > 0) { w.atk += 2 * mult(w) * times; w.hp += 1 * mult(w) * times; }
         }
         if (dr && !pumpkinEmpty) {
           for (let i = 0; i < times; i++) dr(this.ctx(u, Math.min(pos, s.units.length)));
-          // WARMECH: +4/+2 (Golden +8/+4) per Deathrattle triggered this game, growing as they happen
+          // WARMECH: +2/+1 (Golden +4/+2) per Deathrattle triggered this game, growing as they happen
           if (s.persistent) s.owner.deathrattlesGame = (s.owner.deathrattlesGame ?? 0) + times;
-          for (const w of s.units) if (w.cardId === 'warmech' && w.hp > 0) { w.atk += 4 * mult(w) * times; w.hp += 2 * mult(w) * times; }
+          for (const w of s.units) if (w.cardId === 'warmech' && w.hp > 0) { w.atk += 2 * mult(w) * times; w.hp += 1 * mult(w) * times; }
           this.snap('trigger', { source: u.id, note: `${def(u.cardId).name}: Deathrattle` });
         }
         // reborn

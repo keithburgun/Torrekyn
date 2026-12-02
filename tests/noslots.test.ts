@@ -571,8 +571,8 @@ describe('v0.12.3 Kindred', () => {
     const { offeredUnit } = await import('../src/ui/view');
     const { p } = setup();
     p.deathrattlesGame = 3;
-    expect(offeredUnit('warmech', false, p)).toMatchObject({ atk: 4 + 9, hp: 2 + 3 }); // +3/+1 per Deathrattle
-    expect(offeredUnit('warmech', true, p)).toMatchObject({ atk: 8 + 18, hp: 4 + 6 });
+    expect(offeredUnit('warmech', false, p)).toMatchObject({ atk: 4 + 6, hp: 2 + 3 }); // +2/+1 per Deathrattle
+    expect(offeredUnit('warmech', true, p)).toMatchObject({ atk: 8 + 12, hp: 4 + 6 });
   });
 
   it("Spoonful's Deathrattle triggers the Arrive of a unit that was next to it, never one further away", () => {

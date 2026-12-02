@@ -1061,8 +1061,8 @@
    "tier": 5,
    "atk": 4,
    "hp": 2,
-   "text": "Bubble. Reborn. This unit has +3/+1 for each Deathrattle you've triggered this game.",
-   "goldenText": "Bubble. Reborn. This unit has +6/+2 for each Deathrattle you've triggered this game.",
+   "text": "Bubble. Reborn. This unit has +2/+1 for each Deathrattle you've triggered this game.",
+   "goldenText": "Bubble. Reborn. This unit has +4/+2 for each Deathrattle you've triggered this game.",
    "keywords": [
     "divineShield",
     "reborn"

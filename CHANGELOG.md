@@ -2,6 +2,9 @@
 
 Newest first. The version shows on the title screen.
 
+## 0.16.64 — 2026-12-02
+- WARMECH: +2/+1 per Deathrattle
+
 ## 0.16.63 — 2026-12-02
 - Late damage from Turn 12 (was 15)
 
