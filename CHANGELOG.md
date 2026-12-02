@@ -2,6 +2,9 @@
 
 Newest first. The version shows on the title screen.
 
+## 0.16.78 — 2026-12-02
+- Tom Judith's sprite: Keith's hand-edited version
+
 ## 0.16.77 — 2026-12-02
 - Tom Judith's sprite in 4 colours
 
