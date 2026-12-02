@@ -2,6 +2,9 @@
 
 Newest first. The version shows on the title screen.
 
+## 0.16.66 — 2026-12-02
+- Tripplyxth (Tier 5 Spell)
+
 ## 0.16.65 — 2026-12-02
 - Tier 5 Tavern 5 units; Paradox T6; even pairings; seen armies kept in the save; no persona quote
 

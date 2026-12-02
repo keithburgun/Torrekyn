@@ -36,7 +36,7 @@ export interface CCtx {
 
 export interface Effect {
   /** a targeted play: any friendly unit, an unlocked one, or (Merge-o) an Alcove unit to Merge with */
-  target?: 'friendly' | 'unlocked' | 'alcove' | 'other' | 'faction';
+  target?: 'friendly' | 'unlocked' | 'alcove' | 'other' | 'faction' | 'pair';
   battlecry?(c: Ctx): void;
   /** a Spell cast from hand (`self` is the Spell card, which is on no board). Gems use their `battlecry` instead,
    * since cards also "play a Gem on" units in battle */
@@ -850,6 +850,15 @@ export const EFFECTS: Record<string, Effect> = {
       if (!ph) return;
       c.c.snap('trigger', { note: 'Summon Phoenix' });
       for (let i = 0; i < c.m; i++) playGemOn(cctx(c), pick(c.g, GEMS)!, ph);
+    },
+  },
+  tripplyxth: {
+    // Spell: if you have 2 copies of a unit, get the third (which makes it Golden as usual)
+    target: 'pair',
+    spell: (c) => {
+      const t = c.target;
+      if (!t || isSpell(t.cardId)) return;
+      gainNew(c.g, c.p, t.cardId);
     },
   },
   wanderer: {

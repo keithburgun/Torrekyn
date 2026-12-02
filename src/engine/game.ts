@@ -588,7 +588,9 @@ export function validTargets(p: Player, cardId: string, self?: Unit): Unit[] {
   // (a Spell isn't a unit: only your army)
   return [...p.board, ...(self && t !== 'other' && !isSpell(cardId) ? [self] : [])].filter((u) => !(t === 'unlocked' && u.mem.locked) && !(t === 'alcove' && !isTribe(u, 'alcove'))
     // ('faction': "units that share its faction" needs one: Neutral units have none)
-    && !(t === 'faction' && !ALL_TRIBES.some((x) => isTribe(u, x))));
+    && !(t === 'faction' && !ALL_TRIBES.some((x) => isTribe(u, x)))
+    // ('pair': a unit you have exactly 2 copies of, counting your hand (Tripplyxth))
+    && !(t === 'pair' && (u.golden || [...p.board, ...p.hand].filter((x) => x.cardId === u.cardId && !x.golden).length !== 2)));
 }
 
 export function play(g: GameState, p: Player, handIdx: number, pos: number, targetUid?: number): ActionResult {

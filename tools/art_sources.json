@@ -1658,6 +1658,16 @@
     "px": true,
     "K": 7
    }
+  },
+  "tripplyxth": {
+   "src": "X/trophy_gold.png",
+   "px": true,
+   "tribe": "spell",
+   "retro": {
+    "src": "X/trophy_gold.png",
+    "px": true,
+    "K": 7
+   }
   }
  }
 }

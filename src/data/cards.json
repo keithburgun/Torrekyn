@@ -2375,6 +2375,19 @@
    "keywords": [],
    "spell": true,
    "cost": 3
+  },
+  {
+   "id": "tripplyxth",
+   "name": "Tripplyxth",
+   "tribe": "neutral",
+   "tier": 5,
+   "atk": 0,
+   "hp": 0,
+   "text": "If you have 2 copies of a unit, get the third.",
+   "goldenText": "If you have 2 copies of a unit, get the third.",
+   "keywords": [],
+   "spell": true,
+   "cost": 6
   }
  ]
 }

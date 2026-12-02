@@ -525,3 +525,17 @@ describe('End of Turn runs once', () => {
     expect(def(rg.cardId).tier).toBeGreaterThan(def('roll_guard').tier);
   });
 });
+
+describe('Tripplyxth', () => {
+  it('Tier 5 Spell (6): with 2 copies of a unit, get the third (and it goes Golden)', async () => {
+    const { validTargets } = await import('../src/engine/game');
+    const { g, p } = setup();
+    p.gold = 50;
+    const a = makeUnit(g, 'knight'), b = makeUnit(g, 'knight'), lone = makeUnit(g, 'pyro');
+    p.board = [a, lone]; p.hand = [b, makeUnit(g, 'tripplyxth')];
+    expect(def('tripplyxth')).toMatchObject({ tier: 5, cost: 6, spell: true });
+    expect(validTargets(p, 'tripplyxth')).toEqual([a]); // only a unit you have exactly 2 of
+    play(g, p, 1, 0, a.uid);
+    expect([...p.board, ...p.hand].some((u) => u.cardId === 'knight' && u.golden)).toBe(true);
+  });
+});
