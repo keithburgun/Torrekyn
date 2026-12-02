@@ -2,6 +2,9 @@
 
 Newest first. The version shows on the title screen.
 
+## 0.16.65 — 2026-12-02
+- Tier 5 Tavern 5 units; Paradox T6; even pairings; seen armies kept in the save; no persona quote
+
 ## 0.16.64 — 2026-12-02
 - WARMECH: +2/+1 per Deathrattle
 

@@ -1246,7 +1246,7 @@ export class App {
     const p = this.g!.players[this.inspect!];
     const h = heroDef(p.hero);
     const per = personaById(p.persona);
-    const seen = this.seenBoards.get(p.id);
+    const seen = this.me.seenBoards?.[p.id] ?? this.seenBoards.get(p.id);
     const cards = seen?.length
       ? seen.map((u, i) => cardHtml({ cardId: u.cardId, golden: u.golden, atk: u.atk, hp: u.hp, kw: u.kw }, { zone: 'none', idx: i, x: 0, y: 0, small: true }).replace('position:absolute', '').replace(/style="left:0px;top:0px"/, 'style="position:relative"')).join('')
       : '<div class="hint">You have not fought this player yet.</div>';
@@ -1255,7 +1255,6 @@ export class App {
         <div style="display:flex;gap:18px;align-items:center">
           <div class="hero-portrait" style="width:96px;height:96px;background-image:url('${heroArt(p.hero)}')"><div class="hp">${p.health}</div></div>
           <div><div class="ip-name" style="font-family:var(--display);font-size:26px">${esc(p.name)}${per ? ` <span class="ip-rating">${seatRating(this.g!, p.id)}</span>` : ''}</div>
-          ${per ? `<div class="ip-style">“${esc(per.style)}”</div>` : ''}
           <div class="hint" style="padding:0;text-align:left">Playing <b>${esc(h?.name ?? '')}</b>, ${esc(h?.title ?? '')}<br>${powersOf(p).map((x) => `${esc(x.power)}: ${esc(x.text)}`).join('<br>')}<br>Tavern Tier ${p.tier}${p.trinkets.length ? ' · Trinkets: ' + p.trinkets.map((t) => trinketDef(t).name).join(', ') : ''}</div></div>
         </div>
         <div class="ip-hist">${this.historyHtml(p)}</div>

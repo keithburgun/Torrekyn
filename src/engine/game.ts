@@ -114,17 +114,25 @@ export function startRound(g: GameState) {
   for (const p of alivePlayers(g)) startTurn(g, p);
 }
 
+/**
+ * This round's pairings, spread evenly: of many random orders, the one where the pairs have met each other the fewest
+ * times so far (never the same opponent twice in a row while there's a choice), and the odd one out (who fights a
+ * ghost) is whoever has had the fewest ghosts. Over a game everyone meets everyone about equally.
+ */
 function pairOpponents(g: GameState) {
   const alive = alivePlayers(g);
-  let best: Player[] = alive;
-  for (let attempt = 0; attempt < 30; attempt++) {
+  const met = (a: Player, b: Player) => a.met?.[String(b.id)] ?? 0;
+  const ghosts = (a: Player) => a.met?.ghost ?? 0;
+  let best: Player[] = alive, bestScore = Infinity;
+  for (let attempt = 0; attempt < 60; attempt++) {
     const order = shuffle(g, alive);
-    let ok = true;
+    let score = 0;
     for (let i = 0; i + 1 < order.length; i += 2) {
-      if (order[i].lastOpponent === order[i + 1].id && alive.length > 2) ok = false;
+      score += met(order[i], order[i + 1]) * 10;
+      if (order[i].lastOpponent === order[i + 1].id && alive.length > 2) score += 1000;
     }
-    best = order;
-    if (ok) break;
+    if (order.length % 2) score += ghosts(order[order.length - 1]) * 10;
+    if (score < bestScore) { best = order; bestScore = score; }
   }
   for (let i = 0; i < best.length; i += 2) {
     const a = best[i];
@@ -925,6 +933,11 @@ export function endTurn(g: GameState): CombatResult[] {
       const h = (g.players[me].history ??= []);
       h.push({ round: g.round, vs: vs >= 0 ? vs : r.ghostOf ?? -1, ghost: vs < 0, result, dmg: result === 'draw' ? (r.stalemate?.[side] ?? 0) : r.damage });
       if (h.length > 6) h.shift();
+      // the whole game's tally of who fought whom (pairings are spread by it), and for you, the army you last saw
+      const mp = g.players[me];
+      const key = vs >= 0 ? String(vs) : 'ghost';
+      (mp.met ??= {})[key] = (mp.met[key] ?? 0) + 1;
+      if (mp.human && r.frames[0]) (mp.seenBoards ??= {})[vs >= 0 ? vs : r.ghostOf ?? -1] = r.frames[0].sides[1 - side];
     }
   }
   // Another Chance (Greater Trinket): the first time you run out of Health, back to 10 and 10 Gold next turn

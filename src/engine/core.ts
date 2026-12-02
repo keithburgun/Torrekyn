@@ -13,7 +13,7 @@ export const CONFIG = {
   rerollCost: 1,
   /** cost to upgrade TO tier n (index n) */
   upgradeCost: [0, 0, 5, 8, 10, 13], // to reach Tier 2, 3, 4, 5 (each drops 1 gold per turn until bought)
-  shopSize: [0, 3, 4, 4, 4, 4],
+  shopSize: [0, 3, 4, 4, 4, 5],
   copiesPerTier: [0, 15, 13, 11, 9, 7, 5], // Tier 6: never in the Tavern
   /** 7 tribes exist; 3 are banned each match, so 4 are in play (plus Neutral) */
   tribesPerGame: 5,

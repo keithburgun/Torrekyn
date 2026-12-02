@@ -173,6 +173,10 @@ export interface Player {
   /** battles this game: won, lost, tied (the game-over screen) */
   record?: { w: number; l: number; d: number };
   history?: { round: number; vs: number; ghost?: boolean; result: 'win' | 'loss' | 'draw'; dmg: number }[];
+  /** battles this game against each player (by id; 'ghost' for ghosts): pairings even it out */
+  met?: Record<string, number>;
+  /** (you) each opponent's army as it was at the start of your last battle with them, kept in the save */
+  seenBoards?: Record<number, CombatFrameUnit[]>;
   /** cards gained while the hand was full: they move into the hand as soon as there's room */
   overflow?: Unit[];
   /** times each Gem was improved (Red Gem uses redGemBonus) */

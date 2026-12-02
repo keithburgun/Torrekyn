@@ -1047,7 +1047,7 @@
    "id": "paradox",
    "name": "Paradox",
    "tribe": "alcove",
-   "tier": 5,
+   "tier": 6,
    "atk": 1,
    "hp": 1,
    "text": "Arrive: Choose a friendly unit. Become a copy of it.",

@@ -372,3 +372,22 @@ describe('full hand and triples', () => {
     expect(gold.mem.locked).toBeUndefined();
   });
 });
+
+describe('pairings', () => {
+  it('spread evenly: over 15 rounds of 6 players everyone meets everyone 3 times', async () => {
+    const { startRound } = await import('../src/engine/game');
+    const g = newGame(7);
+    for (let r = 0; r < 15; r++) {
+      startRound(g);
+      for (const p of g.players) {
+        const o = p.nextOpponent!;
+        (p.met ??= {})[String(o)] = (p.met[String(o)] ?? 0) + 1;
+        p.lastOpponent = o;
+      }
+    }
+    for (const p of g.players) {
+      const counts = g.players.filter((o) => o !== p).map((o) => p.met![String(o.id)] ?? 0);
+      expect(Math.max(...counts) - Math.min(...counts)).toBeLessThanOrEqual(1);
+    }
+  });
+});

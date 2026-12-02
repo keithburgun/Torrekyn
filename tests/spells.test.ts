@@ -241,12 +241,12 @@ describe('Spells', () => {
     expect(unitCounter(lake)).toBe('Done!');
   });
 
-  it('the Tavern shows 3 units at Tier 1 and 4 from Tier 2 on (plus the Spell)', async () => {
+  it('the Tavern shows 3 units at Tier 1, 4 at Tiers 2-4 and 5 at Tier 5 (plus the Spell)', async () => {
     const { reroll } = await import('../src/engine/game');
     const { CONFIG } = await import('../src/engine/core');
-    expect(CONFIG.shopSize).toEqual([0, 3, 4, 4, 4, 4]);
+    expect(CONFIG.shopSize).toEqual([0, 3, 4, 4, 4, 5]);
     const { g, p } = setup();
-    for (const t of [1, 2, 5]) { p.tier = t; reroll(g, p); expect(p.shop.filter((u) => !isSpell(u)).length).toBe(t === 1 ? 3 : 4); }
+    for (const t of [1, 2, 5]) { p.tier = t; reroll(g, p); expect(p.shop.filter((u) => !isSpell(u)).length).toBe(t === 1 ? 3 : t === 5 ? 5 : 4); }
   });
 
   it('Sapling: Arrive: Gain 1 Gold next turn (Golden: 2)', () => {
