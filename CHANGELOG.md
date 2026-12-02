@@ -2,6 +2,9 @@
 
 Newest first. The version shows on the title screen.
 
+## 0.16.69 — 2026-12-02
+- Factory Bot text simplified; no 'last fought' army on your own player panel
+
 ## 0.16.68 — 2026-12-02
 - Andromeda Robin's Pumpkin is now a Brambor unit instead of every faction
 

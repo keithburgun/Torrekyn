@@ -1258,8 +1258,8 @@ export class App {
           <div class="hint" style="padding:0;text-align:left">Playing <b>${esc(h?.name ?? '')}</b>, ${esc(h?.title ?? '')}<br>${powersOf(p).map((x) => `${esc(x.power)}: ${esc(x.text)}`).join('<br>')}<br>Tavern Tier ${p.tier}${p.trinkets.length ? ' · Trinkets: ' + p.trinkets.map((t) => trinketDef(t).name).join(', ') : ''}</div></div>
         </div>
         <div class="ip-hist">${this.historyHtml(p)}</div>
-        <div class="hint">Army when you last fought:</div>
-        <div style="display:flex;gap:10px;flex-wrap:wrap;justify-content:center">${cards}</div>
+        ${p.human ? '' : `<div class="hint">Army when you last fought:</div>
+        <div style="display:flex;gap:10px;flex-wrap:wrap;justify-content:center">${cards}</div>`}
         <button class="btn" data-act="close-inspect">Close</button>
       </div></div>`;
   }
