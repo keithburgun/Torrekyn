@@ -28,9 +28,9 @@ export const ALL_TRIBES: Tribe[] = ['neverending', 'azure', 'kindred', 'brambor'
 
 /** tokens that come from hero powers rather than the card list */
 const HERO_TOKENS: CardDef[] = [
-  { id: 'pumpkin', name: 'Pumpkin', tribe: 'neutral', tier: 1, atk: 1, hp: 1, keywords: [], token: true, allTribes: true,
-    text: 'Has every tribe. Whenever another friendly unit dies in combat, this gains its Deathrattle.',
-    goldenText: 'Has every tribe. Whenever another friendly unit dies in combat, this gains its Deathrattle.' },
+  { id: 'pumpkin', name: 'Pumpkin', tribe: 'brambor', tier: 1, atk: 1, hp: 1, keywords: [], token: true,
+    text: 'Whenever another friendly unit dies in combat, this gains its Deathrattle.',
+    goldenText: 'Whenever another friendly unit dies in combat, this gains its Deathrattle.' },
   { id: 'dragon', name: 'Dragon', tribe: 'neutral', tier: 1, atk: 1, hp: 1, keywords: [], token: true, text: '', goldenText: '' },
 ];
 
@@ -171,13 +171,13 @@ export function tribeOf(b: Body): Tribe {
   return def(b.cardId).tribe;
 }
 
-/** Is this unit of the tribe? (The Pumpkin counts as every tribe.) */
+/** Is this unit of the tribe? (allTribes cards count as every tribe.) */
 export function isTribe(b: Body | string, t: Tribe): boolean {
   const d = def(typeof b === 'string' ? b : b.cardId);
   return d.tribe === t || (!!d.allTribes && t !== 'neutral');
 }
 
-/** Permanent "+Attack for this tribe" bonuses that apply to a card (all of them for the Pumpkin). */
+/** Permanent "+Attack for this tribe" bonuses that apply to a card (all of them for allTribes cards). */
 export function tribeHpFor(p: Player, cardId: string): number {
   const d = def(cardId);
   if (d.spell) return 0;

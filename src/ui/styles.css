@@ -1468,7 +1468,7 @@ svg.aim-arrow.locked .aim-ring { opacity: 0.9; animation: aim-ring 0.9s ease-in-
 .rating-adjust { align-items: center; }
 .rating-adjust .rating-val { min-width: 74px; text-align: center; font-family: var(--display); font-size: 22px; }
 
-/* units of every faction (Amalgam, Beast Vine, Pumpkin): a rainbow plate */
+/* units of every faction (Amalgam, Beast Vine): a rainbow plate */
 .card.t-all .tribe-plate, .bigcard.t-all .tribe span {
   background: linear-gradient(90deg, var(--t-kindred), var(--t-demons), var(--t-alcove), var(--t-cloister), var(--t-azure), var(--t-neverending));
   color: #fff; text-shadow: 0 1px 0 rgba(0, 0, 0, 0.55), 0 0 3px rgba(0, 0, 0, 0.5); letter-spacing: 0.12em;

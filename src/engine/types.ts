@@ -19,7 +19,7 @@ export interface CardDef {
   token?: boolean;
   /** never shown (the bots' plain stand-in): no art */
   hidden?: boolean;
-  /** counts as every tribe (Andromeda Robin's Pumpkin) */
+  /** counts as every tribe (Amalgam, Beast Vine) */
   allTribes?: boolean;
   /** a Spell (like Battlegrounds' Tavern spells): one in the Tavern each Refresh, played from hand, then gone */
   spell?: boolean;

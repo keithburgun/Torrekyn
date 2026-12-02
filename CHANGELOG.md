@@ -2,6 +2,9 @@
 
 Newest first. The version shows on the title screen.
 
+## 0.16.68 — 2026-12-02
+- Andromeda Robin's Pumpkin is now a Brambor unit instead of every faction
+
 ## 0.16.67 — 2026-12-02
 - Game over: hover a unit for its lifetime stats this game
 

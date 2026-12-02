@@ -81,7 +81,7 @@ export function freshPowers(g: GameState): HeroDef[] {
 export const HEROES: HeroDef[] = [
   {
     id: 'andromeda_robin', name: 'Andromeda Robin', title: 'Potato witch', power: 'Pumpkin Buddy', avatar: 0, health: 24, passive: true, startOnly: true,
-    text: 'Start the game with a 1/1 Pumpkin. It has every tribe and gains the Deathrattle of any other unit that dies in combat.',
+    text: 'Start the game with a 1/1 Brambor Pumpkin. It gains the Deathrattle of any other friendly unit that dies in combat.',
     onGain: (g, p) => { gainNew(g, p, 'pumpkin'); },
   },
   {
