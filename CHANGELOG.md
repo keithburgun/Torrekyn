@@ -2,6 +2,9 @@
 
 Newest first. The version shows on the title screen.
 
+## 0.16.77 — 2026-12-02
+- Tom Judith's sprite in 4 colours
+
 ## 0.16.76 — 2026-12-02
 - May is the Fugitive Hacker; Tom Judith's power is Omni-Slash and his portrait is a pixel sprite
 
