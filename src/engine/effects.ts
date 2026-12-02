@@ -776,9 +776,9 @@ export const EFFECTS: Record<string, Effect> = {
     },
   },
   mod: {
-    // Start of Combat: its stats (Golden: double) go to the unit on its left
+    // Start of Combat: its stats (Golden: double) go to the unit on its right
     soc: (c) => {
-      const r = c.side.units[c.side.units.indexOf(c.self) - 1];
+      const r = c.side.units[c.side.units.indexOf(c.self) + 1];
       if (r && r.hp > 0) buff(r, c.self.atk * c.m, c.self.hp * c.m);
     },
   },

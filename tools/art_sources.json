@@ -720,7 +720,6 @@
   "mod": {
    "src": "S/Alcove/hacker.png",
    "px": true,
-   "flip": true,
    "retro": {
     "copy": "L/mod_retro.png"
    }

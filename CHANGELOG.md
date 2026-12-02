@@ -2,6 +2,9 @@
 
 Newest first. The version shows on the title screen.
 
+## 0.16.71 — 2026-12-02
+- Mod moves to Tier 4, buffs the unit to its right again, sprite faces its original way
+
 ## 0.16.70 — 2026-12-02
 - Ambush art recoloured in grey and brown
 
