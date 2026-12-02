@@ -2,6 +2,9 @@
 
 Newest first. The version shows on the title screen.
 
+## 0.16.62 — 2026-12-02
+- Removed the 'Own 2 Trinkets' achievement
+
 ## 0.16.61 — 2026-12-01
 - Victory for top 3, Defeat for bottom 3
 

@@ -1,5 +1,5 @@
 /**
- * 100 achievements. Progress and unlocks are kept on this device (localStorage).
+ * 99 achievements, plus two per hero added later. Progress and unlocks are kept on this device (localStorage).
  * The UI reports what happens (buys, combats, game ends…) and the state is checked after every change.
  */
 import { store } from '../save/store';
@@ -114,7 +114,6 @@ feat('disc5', 'Curious Mind', 'Discover 5 units in one game.', 'Feats', (c) => c
 feat('hpgame10', 'Power Trip', 'Use your Hero Power 10 times in one game.', 'Feats', (c) => c.game.heroPowers >= 10);
 feat('earlytri', 'Early Gold', 'Make a Golden unit before turn 5.', 'Feats', (c) => c.game.firstTripleRound !== null && c.game.firstTripleRound < 5);
 feat('goldt5', 'Crown Jewel', 'Have a Golden Tier 5 or 6 unit.', 'Feats', (c) => !!c.p && [...c.p.board, ...c.p.hand].some((u) => u.golden && def(u.cardId).tier >= 5));
-feat('trinkets2', 'Fully Accessorized', 'Own 2 Trinkets in one game.', 'Feats', (c) => !!c.p && c.p.trinkets.length >= 2);
 // combat feats
 feat('max15', 'Maximum Damage', 'Deal 12 damage in a single combat.', 'Combat', (c) => !!c.combat?.won && c.combat.damage >= 12);
 feat('lone', 'Last One Standing', 'Win a combat with only 1 unit left.', 'Combat', (c) => !!c.combat?.won && c.combat.survivors === 1);
