@@ -515,7 +515,7 @@ export class App {
     return `<div class="title-wrap"><div class="panel rules">
       <h3>The Goal</h3>
       Six players draft armies of units and battle automatically each round. Everyone starts at about ${CONFIG.startHealth} Health (stronger heroes start with less).
-      Lose a battle and you take 1 damage, plus 1 for each of the winner's surviving units. On or after Turn 15, the base damage is 3 instead of 1. If time runs out with both armies still standing, both players take damage that way.
+      Lose a battle and you take 1 damage, plus 1 for each of the winner's surviving units. On or after Turn ${LATE_DAMAGE_TURN}, the base damage is ${1 + LATE_DAMAGE_BONUS} instead of 1. If time runs out with both armies still standing, both players take damage that way.
       Be the last one standing.
       <h3>Your Turn</h3>
       Buy units from the Tavern for ${CONFIG.buyCost} gold, then play them from your hand into your army (up to ${CONFIG.boardSize}).

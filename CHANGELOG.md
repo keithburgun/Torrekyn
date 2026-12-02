@@ -2,6 +2,9 @@
 
 Newest first. The version shows on the title screen.
 
+## 0.16.63 — 2026-12-02
+- Late damage from Turn 12 (was 15)
+
 ## 0.16.62 — 2026-12-02
 - Removed the 'Own 2 Trinkets' achievement
 
