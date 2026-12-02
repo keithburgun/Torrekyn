@@ -1651,7 +1651,7 @@ svg.aim-arrow.locked .aim-ring { opacity: 0.9; animation: aim-ring 0.9s ease-in-
 .save-peek .pk-army { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 10px; }
 .save-peek .pk-unit { width: 60px; text-align: center; font-size: 13px; color: var(--body); }
 .save-peek .pk-unit i { display: block; width: 60px; height: 60px; background: #201f23 center / 80% no-repeat; image-rendering: pixelated; box-shadow: inset 0 0 0 2px #d7bb90; }
-.save-peek .pk-unit.golden i { box-shadow: inset 0 0 0 2px #f0c24e; }
+.save-peek .pk-unit.golden i { box-shadow: inset 0 0 0 2px #ffd63a; }
 .save-peek .pk-unit b { font-weight: 700; }
 #stage.portrait .save-peek { left: 50%; top: auto; bottom: calc(100% + 12px); transform: translateX(-50%); width: 560px; }
 /* "abandon your match?" */

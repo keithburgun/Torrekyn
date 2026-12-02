@@ -121,28 +121,55 @@ export function startRound(g: GameState) {
  */
 function pairOpponents(g: GameState) {
   const alive = alivePlayers(g);
-  const met = (a: Player, b: Player) => a.met?.[String(b.id)] ?? 0;
-  const ghosts = (a: Player) => a.met?.ghost ?? 0;
-  let best: Player[] = alive, bestScore = Infinity;
-  for (let attempt = 0; attempt < 60; attempt++) {
-    const order = shuffle(g, alive);
-    let score = 0;
-    for (let i = 0; i + 1 < order.length; i += 2) {
-      score += met(order[i], order[i + 1]) * 10;
-      if (order[i].lastOpponent === order[i + 1].id && alive.length > 2) score += 1000;
-    }
-    if (order.length % 2) score += ghosts(order[order.length - 1]) * 10;
-    if (score < bestScore) { best = order; bestScore = score; }
+  // with an odd number left, the ghost is one more "player" to be paired with
+  type Seat = Player | 'ghost';
+  const seats: Seat[] = alive.length % 2 ? [...alive, 'ghost'] : [...alive];
+  const key = (x: Seat) => (x === 'ghost' ? 'ghost' : String(x.id));
+  const met = (a: Seat, b: Seat): number => (a === 'ghost' ? met(b, a) : a.met?.[key(b)] ?? 0);
+  const pairsOf = <T,>(left: T[], ok: (a: T, b: T) => boolean, acc: [T, T][], out: [T, T][][]) => {
+    if (!left.length) { out.push(acc); return; }
+    const [a, ...rest] = left;
+    for (const b of rest) if (ok(a, b)) pairsOf(rest.filter((y) => y !== b), ok, [...acc, [a, b]], out);
+  };
+  // Everyone meets everyone once, then everyone again, and so on (a round robin): the pairs met fewest times
+  // ("needed") are used up first, and only in ways that leave the rest of them still able to pair everybody up
+  // in the rounds after. So over a game everyone meets everyone about equally, never the same one twice in a row.
+  const level = Math.min(...seats.flatMap((a, i) => seats.slice(i + 1).map((b) => met(a, b))));
+  const pk = (a: Seat, b: Seat) => [key(a), key(b)].sort().join('-');
+  const needed = new Set<string>();
+  seats.forEach((a, i) => seats.slice(i + 1).forEach((b) => { if (met(a, b) === level) needed.add(pk(a, b)); }));
+  const memo = new Map<string, boolean>();
+  const canFinish = (left: Set<string>): boolean => { // the needed pairs left split into whole rounds?
+    if (!left.size) return true;
+    const k = [...left].sort().join(',');
+    if (memo.has(k)) return memo.get(k)!;
+    const ways: [Seat, Seat][][] = [];
+    pairsOf(seats, (a, b) => left.has(pk(a, b)), [], ways);
+    const r = ways.some((w) => { const n = new Set(left); for (const [a, b] of w) n.delete(pk(a, b)); return canFinish(n); });
+    memo.set(k, r);
+    return r;
+  };
+  const last = (a: Seat, b: Seat) => a !== 'ghost' && b !== 'ghost' && a.lastOpponent === b.id && alive.length > 2;
+  const all: [Seat, Seat][][] = [];
+  pairsOf(seats, () => true, [], all);
+  const cost = (w: [Seat, Seat][]) => w.reduce((s, [a, b]) => s + (met(a, b) + 1) ** 2 * 10 + (last(a, b) ? 1000 : 0), 0);
+  const fits = (w: [Seat, Seat][]) => {
+    if (!w.every(([a, b]) => needed.has(pk(a, b)))) return false;
+    const n = new Set(needed); for (const [a, b] of w) n.delete(pk(a, b));
+    return canFinish(n);
+  };
+  // the best by cost among the ways that keep the round robin going (any way at all, if none can), ties at random
+  const good = all.filter(fits);
+  let best = all[0], bestScore = Infinity, ties = 0;
+  for (const w of good.length ? good : all) {
+    const sc = cost(w);
+    if (sc < bestScore) { best = w; bestScore = sc; ties = 1; }
+    else if (sc === bestScore && rand(g) * ++ties < 1) best = w;
   }
-  for (let i = 0; i < best.length; i += 2) {
-    const a = best[i];
-    const b = best[i + 1];
-    if (b) {
-      a.nextOpponent = b.id;
-      b.nextOpponent = a.id;
-    } else {
-      a.nextOpponent = -1; // ghost
-    }
+  for (const [a, b] of best ?? []) {
+    if (a !== 'ghost' && b !== 'ghost') { a.nextOpponent = b.id; b.nextOpponent = a.id; }
+    else if (a !== 'ghost') a.nextOpponent = -1;
+    else if (b !== 'ghost') b.nextOpponent = -1;
   }
 }
 

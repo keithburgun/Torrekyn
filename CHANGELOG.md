@@ -2,6 +2,9 @@
 
 Newest first. The version shows on the title screen.
 
+## 0.16.74 — 2026-12-02
+- Brighter gold frames, gold names on Golden cards; opponents now rotate as a round robin
+
 ## 0.16.73 — 2026-12-02
 - New hero Tom Judith (Power Chord); the Tom Judith unit is now Amp Cabinet; f.howitt is now s.suugyomatsu; Discover headings half size and centred
 
