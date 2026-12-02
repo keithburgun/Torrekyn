@@ -250,6 +250,14 @@ def draw_coin(n=28):
     return im
 
 def tinted(im, tint):
+    if isinstance(tint, dict):  # exact colour swaps, "#from": "#to" (Ambush: its greys to greys and browns)
+        h = lambda v: tuple(int(v[i:i + 2], 16) for i in (1, 3, 5))
+        m = {h(a): h(b) for a, b in tint.items()}
+        px = im.load()
+        for y in range(im.height):
+            for x in range(im.width):
+                if px[x, y] in m: px[x, y] = m[px[x, y]]
+        return im
     if tint and tint.startswith('brown:'):  # the saturated mid oranges to brown (H:S:light scale), the existing browns a shade darker (Shotgun)
         H, Sb, Lm, shade = (float(v) for v in tint[6:].split(':'))
         px = im.load()
