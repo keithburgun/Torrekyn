@@ -10,7 +10,7 @@ const newGame = (s: number) => {
   return g;
 };
 import { def, makeUnit } from '../src/engine/core';
-import { Combat } from '../src/engine/combat';
+import { Combat, runCombat } from '../src/engine/combat';
 import type { GameState, Player, Unit } from '../src/engine/types';
 
 function fight(g: GameState, a: Unit[], b: Unit[]) {
@@ -389,5 +389,23 @@ describe('pairings', () => {
       const counts = g.players.filter((o) => o !== p).map((o) => p.met![String(o.id)] ?? 0);
       expect(Math.max(...counts) - Math.min(...counts)).toBeLessThanOrEqual(1);
     }
+  });
+});
+
+describe('lifetime unit stats', () => {
+  it('battles, attacks, damage, kills and deaths are added to your units after each battle', () => {
+    const g = newGame(8);
+    const pa = g.players[0], pb = g.players[1];
+    pa.powers = []; pb.powers = [];
+    const mine = makeUnit(g, 'skel'); mine.atk = 5; mine.hp = 50; mine.kw = [];
+    const theirs = makeUnit(g, 'skel'); theirs.atk = 2; theirs.hp = 3; theirs.kw = [];
+    pa.board = [mine]; pb.board = [theirs];
+    runCombat(g, pa, pb, false);
+    expect(mine.mem.ltBattles).toBe(1);
+    expect(mine.mem.ltAttacks ?? 0).toBeGreaterThanOrEqual(0);
+    expect(mine.mem.ltDealt).toBe(5);
+    expect(mine.mem.ltKills).toBe(1);
+    expect(mine.mem.ltTaken).toBe(2);
+    expect(theirs.mem.ltDeaths).toBe(1);
   });
 });

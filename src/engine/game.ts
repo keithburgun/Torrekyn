@@ -358,6 +358,8 @@ export function checkTriples(g: GameState, p: Player) {
       gold.atk += u.atk - d.atk;
       gold.hp += u.hp - d.hp;
       for (const e of u.ench ?? []) addEnch(gold, e.s, e.a, e.h, e.k ?? []);
+      // lifetime stats (game over screen): the Golden one carries all three's
+      for (const [k, n] of Object.entries(u.mem)) if (k.startsWith('lt')) gold.mem[k] = (gold.mem[k] ?? 0) + n;
       for (const k of u.kw) {
         if (!temp(u, k)) permanent.add(k);
         if (!gold.kw.includes(k)) gold.kw.push(k);

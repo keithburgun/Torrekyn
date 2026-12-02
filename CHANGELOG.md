@@ -2,6 +2,9 @@
 
 Newest first. The version shows on the title screen.
 
+## 0.16.67 — 2026-12-02
+- Game over: hover a unit for its lifetime stats this game
+
 ## 0.16.66 — 2026-12-02
 - Tripplyxth (Tier 5 Spell)
 

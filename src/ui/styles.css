@@ -1665,3 +1665,12 @@ svg.aim-arrow.locked .aim-ring { opacity: 0.9; animation: aim-ring 0.9s ease-in-
 .confirm-box .row .btn { flex: 1; white-space: nowrap; }
 #stage.portrait .confirm-box { max-width: 640px; font-size: 26px; }
 #stage.portrait .confirm-box .row { flex-direction: column; }
+
+/* game over: a unit's lifetime stats on hover */
+.over-card { position: relative; }
+.over-card .lt-panel { display: none; position: absolute; left: 50%; bottom: calc(100% + 8px); transform: translateX(-50%); z-index: 30; min-width: 300px; white-space: nowrap;
+  background: #1e1d22; border: 3px solid #d7bb90; padding: 10px 14px; text-align: left; font-size: 16px; color: var(--body); pointer-events: none; }
+.over-card:hover .lt-panel { display: block; }
+.over-card .lt-panel .lt-title { font-family: var(--display); color: #fff; font-size: 20px; margin-bottom: 4px; }
+.over-card .lt-panel div:not(.lt-title) { display: flex; justify-content: space-between; gap: 16px; line-height: 1.5; }
+.over-card .lt-panel b { color: #fff; order: 2; }

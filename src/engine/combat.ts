@@ -53,6 +53,15 @@ export class Combat {
   steps = 0;
   depth = 0;
 
+  /** lifetime stats for army units (by their uid), added to the real units after the battle (the game over screen shows them) */
+  life = new Map<number, Record<string, number>>();
+  private tally(u: CUnit | undefined, key: string, n = 1) {
+    if (!u || u.src === null || !this.sides[u.side].persistent || n <= 0) return;
+    const r = this.life.get(u.src) ?? {};
+    r[key] = (r[key] ?? 0) + n;
+    this.life.set(u.src, r);
+  }
+
   constructor(g: GameState, a: { p: Player; board: Unit[]; tier: number; persistent: boolean },
     b: { p: Player; board: Unit[]; tier: number; persistent: boolean }) {
     this.g = g;
@@ -318,6 +327,8 @@ export class Combat {
     const before = t.hp;
     t.hp -= amount;
     t.taken = (t.taken ?? 0) + amount;
+    this.tally(source, 'ltDealt', amount);
+    this.tally(t, 'ltTaken', amount);
     if (source && (has(source, 'venomous') || has(source, 'poisonous')) && t.hp > 0) {
       t.taken = (t.taken ?? 0) + t.hp;
       t.hp = 0;
@@ -326,6 +337,7 @@ export class Combat {
     }
     if (t.hp <= 0 && source && !t.killedBy) {
       t.killedBy = source;
+      this.tally(source, 'ltKills');
       const k = EFFECTS[source.cardId]?.onKill;
       if (k) { k(this.ctx(source), t); if (!this.inExchange) this.snap('trigger', { source: source.id, note: `${def(source.cardId).name}` }); }
     }
@@ -416,7 +428,9 @@ export class Combat {
           if (s.persistent) s.owner.deathrattlesGame = (s.owner.deathrattlesGame ?? 0) + times;
           for (const w of s.units) if (w.cardId === 'warmech' && w.hp > 0) { w.atk += 2 * mult(w) * times; w.hp += 1 * mult(w) * times; }
         }
+        this.tally(u, 'ltDeaths');
         if (dr && !pumpkinEmpty) {
+          this.tally(u, 'ltDr', times);
           for (let i = 0; i < times; i++) dr(this.ctx(u, Math.min(pos, s.units.length)));
           // WARMECH: +2/+1 (Golden +4/+2) per Deathrattle triggered this game, growing as they happen
           if (s.persistent) s.owner.deathrattlesGame = (s.owner.deathrattlesGame ?? 0) + times;
@@ -493,6 +507,7 @@ export class Combat {
     if (++this.steps > MAX_STEPS) return;
     let t = forced && forced.hp > 0 ? forced : this.chooseTarget(a);
     if (!t) return;
+    this.tally(a, 'ltAttacks');
     const side = this.sides[a.side];
     const e = EFFECTS[a.cardId];
     // Tank and Sickle: the Rally only hits the units next to the target, so it lands with the attack itself
@@ -672,6 +687,14 @@ export function runCombat(g: GameState, a: Player, b: Player, bIsGhost: boolean)
   for (const s of c.sides) {
     if (!s.persistent) continue;
     for (const fn of s.afterFns) withFx(g, s.owner, { name: 'Battle' }, 'After the battle', fn);
+  }
+  // lifetime stats: every unit that fought gets this battle's numbers added (shown on the game over screen)
+  for (const [i, s] of c.sides.entries()) {
+    if (!s.persistent) continue;
+    for (const u of i === 0 ? a.board : b.board) {
+      u.mem.ltBattles = (u.mem.ltBattles ?? 0) + 1;
+      for (const [k, n] of Object.entries(c.life.get(u.uid) ?? {})) u.mem[k] = (u.mem[k] ?? 0) + n;
+    }
   }
   // remember boards for Remember / scouting
   a.lastFightBoard = a.board.map(cloneUnit);

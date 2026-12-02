@@ -8,7 +8,7 @@ import {
   LATE_DAMAGE_BONUS, LATE_DAMAGE_TURN, activate, activateBlocked, activateTargets, activation, buy, chooseDiscover, endTurn, maxGoldFor, move, needsTarget, newGame, play, reroll, selectHero, sell, sellValue, toggleFreeze, upgrade, validTargets, handLocked,
 } from '../engine/game';
 import { HEROES, buyCost, canUseHeroPower, heroDef, heroHealth, mainActive, pickTrinket, powerCost, powersOf, trinketDef, useHeroPower, type HeroDef } from '../engine/heroes';
-import type { CombatResult, GameState, Player } from '../engine/types';
+import type { CombatResult, GameState, Player, Unit } from '../engine/types';
 import { CombatPlayer, SPEEDS, speedSetting } from './combatView';
 import { art, bigCardHtml, cardArt, cardHtml, offeredUnit, setStat, statOf, esc, getArtStyle, heroArt, relatedCards, relatedCardHtml, setArtStyle, unitView, KEYWORD_HELP, KW_ICON, keywordPanelsHtml, enchRows, enchPanelHtml, type ArtStyle } from './view';
 import { clearSave, loadSave, save } from './save';
@@ -1284,7 +1284,14 @@ export class App {
     const r = p.record ?? { w: 0, l: 0, d: 0 };
     const stat = (n: number, label: string, cls = '') => `<div class="over-stat ${cls}"><b>${n}</b><span>${label}</span></div>`;
     // your final army, whole cards (what they had at the end, with every bonus)
-    const army = p.board.map((u, i) => `<div class="over-card">${bigCardHtml(unitView(p, u, 'board', i), '', p)}</div>`).join('');
+    // hovering a unit shows its lifetime stats for this game
+    const lt = (u: Unit) => {
+      const m = u.mem, row = (n: number | undefined, label: string) => `<div><b>${n ?? 0}</b><span>${label}</span></div>`;
+      return `<div class="lt-panel"><div class="lt-title">This game</div>
+        ${row(m.ltBattles, 'Battles fought')}${row(m.ltAttacks, 'Attacks')}${row(m.ltDealt, 'Damage dealt')}${row(m.ltTaken, 'Damage taken')}
+        ${row(m.ltKills, 'Units killed')}${row(m.ltDeaths, 'Times died')}${m.ltDr ? row(m.ltDr, 'Deathrattles triggered') : ''}</div>`;
+    };
+    const army = p.board.map((u, i) => `<div class="over-card">${bigCardHtml(unitView(p, u, 'board', i), '', p)}${lt(u)}</div>`).join('');
     return `<div class="modal over-modal"><h2 class="${won ? 'over-win' : 'over-lose'}">${won ? 'Victory!' : 'Defeat'}</h2>
       <div class="hint lead" style="font-size:26px">You finished ${ordinal(place)}</div>
       ${rating}
