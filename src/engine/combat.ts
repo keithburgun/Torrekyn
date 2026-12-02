@@ -410,7 +410,7 @@ export class Combat {
             this.snap('trigger', { source: pk.id, note: `Pumpkin gained ${def(u.cardId).name}'s Deathrattle${pk.mem[key] > 1 ? ` (x${pk.mem[key]})` : ''}` });
           }
         }
-        // deathrattles (Tom Judith)
+        // deathrattles (Amp Cabinet)
         const dr = EFFECTS[u.cardId]?.deathrattle;
         const pumpkinEmpty = u.cardId === 'pumpkin' && !Object.keys(u.mem).some((k) => k.startsWith('dr_'));
         let times = 1;

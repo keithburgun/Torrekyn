@@ -1019,7 +1019,7 @@ export const EFFECTS: Record<string, Effect> = {
     // twice (Golden: four times)
     battlecry: (c) => { for (const id of GEMS) improveGem(c.p, id, 2 * c.m); },
   },
-  tom_judith: {}, // see combat deathrattle multiplier
+  tom_judith: {}, // Amp Cabinet: see combat deathrattle multiplier
   // ===== new units (v0.12.39) =====
   golbana: {
     // +2/+2 to your other units (Golden +4/+4), once, then once more for each other Golden unit in your army

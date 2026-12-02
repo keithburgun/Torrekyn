@@ -1194,7 +1194,7 @@ export class App {
   discoverHtml() {
     const d = this.me.discovers[0];
     if (d.powers) {
-      return `<div class="modal"><button class="btn modal-hide" data-act="modal-hide" title="Look at your army, then come back">Look at army ▼</button><h2>${esc(d.reason)}</h2><div class="choices pairs">${d.options.map((id, i) => {
+      return `<div class="modal"><button class="btn modal-hide" data-act="modal-hide" title="Look at your army, then come back">Look at army ▼</button><h2 class="disc-title">${esc(d.reason)}</h2><div class="choices pairs">${d.options.map((id, i) => {
         const h = heroDef(id)!;
         return `<div class="choice herocard" data-act="discover" data-idx="${i}">
           <div class="hero-portrait" style="background-image:url('${heroArt(h.id)}')"></div>
@@ -1204,7 +1204,7 @@ export class App {
         </div>`;
       }).join('')}</div></div>`;
     }
-    return `<div class="modal"><button class="btn modal-hide" data-act="modal-hide" title="Look at your army, then come back">Look at army ▼</button><h2>${esc(d.reason)}</h2><div class="choices">${d.options.map((id, i) => {
+    return `<div class="modal"><button class="btn modal-hide" data-act="modal-hide" title="Look at your army, then come back">Look at army ▼</button><h2 class="disc-title">${esc(d.reason)}</h2><div class="choices">${d.options.map((id, i) => {
       // with the stats it will have once it's yours (War Mech's Deathrattles and so on), not its base stats
       const u = d.units?.[i] ?? offeredUnit(id, !!d.golden, this.me);
       return `<div class="choice" data-act="discover" data-idx="${i}">${bigCardHtml(u, '', this.me)}</div>`;

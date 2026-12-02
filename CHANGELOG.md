@@ -2,6 +2,9 @@
 
 Newest first. The version shows on the title screen.
 
+## 0.16.73 — 2026-12-02
+- New hero Tom Judith (Power Chord); the Tom Judith unit is now Amp Cabinet; f.howitt is now s.suugyomatsu; Discover headings half size and centred
+
 ## 0.16.72 — 2026-12-02
 - Sound no longer dies for good: it restarts on any click or key after the browser pauses it; louder combat hits
 

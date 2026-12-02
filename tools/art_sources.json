@@ -156,6 +156,14 @@
     0.42,
     0.6
    ]
+  },
+  "tom_judith_hero": {
+   "src": "P/blue.png",
+   "crop": [
+    0.47,
+    0.5,
+    0.86
+   ]
   }
  },
  "cards": {

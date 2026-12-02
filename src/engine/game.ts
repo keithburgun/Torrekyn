@@ -535,7 +535,7 @@ export function destroyUnit(g: GameState, p: Player, u: Unit, dies = false) {
 
 /**
  * A Deathrattle going off in the Tavern. Deathrattles are written for battle, so this sets up a quiet battle (your
- * army against nobody), runs it there (Tom Judith and Gravebell repeat it, as in battle), and writes everything it
+ * army against nobody), runs it there (Amp Cabinet and Gravebell repeat it, as in battle), and writes everything it
  * did back onto your real army for good: stats and keywords gained, units summoned (if there's room). Cards it puts
  * in your hand are already real.
  */

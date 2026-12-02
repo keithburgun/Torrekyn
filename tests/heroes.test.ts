@@ -35,8 +35,27 @@ describe('hero powers', () => {
   it('covers every hero', () => {
     const tested = ['andromeda_robin', 'gelf_lanz', 'derby_pocket', 'bunny_wizard', 'croh_vosh', 'may_danaris', 'locas_clare', 'venice_gorn',
       'omar_evans', 'eve_williams', 'abragail', 'bill_milton', 'clover', 'trevor_l', 'mazrael_bettencourt',
-      'lori_ann_davis', 'robot_boy_hero', 'zara', 'marn_torf', 'oren_bark']; // the last five: tests/noslots.test.ts
+      'lori_ann_davis', 'robot_boy_hero', 'zara', 'marn_torf', 'oren_bark', 'tom_judith_hero']; // zara..oren_bark: tests/noslots.test.ts
     expect(HEROES.map((h) => h.id).sort()).toEqual([...tested].sort());
+  });
+
+  it('Tom Judith: the left-most and right-most units gain Bubble and Windfury and attack before Start of Combat', () => {
+    const { g, p } = setup('tom_judith_hero');
+    const mine = [unit(g, 'skel', 3, 5), unit(g, 'skel', 1, 1), unit(g, 'skel', 4, 6)];
+    const foes = [unit(g, 'skel', 1, 50), unit(g, 'mod', 1, 50)];
+    const c = combat(g, p, mine, foes);
+    c.run();
+    const i = c.frames.findIndex((f) => f.note?.startsWith('Power Chord'));
+    expect(i).toBeGreaterThanOrEqual(0);
+    const f0 = c.frames[i].sides[0];
+    expect(f0[0].kw).toEqual(expect.arrayContaining(['divineShield', 'windfury']));
+    expect(f0[2].kw).toEqual(expect.arrayContaining(['divineShield', 'windfury']));
+    expect(f0[1].kw).not.toContain('windfury');
+    const attacks = c.frames.slice(i).filter((f) => f.kind === 'attack');
+    expect([attacks[0].attacker, attacks[1].attacker]).toEqual([f0[0].id, f0[2].id]);
+    // both attacks come before the units' Start of Combat (Mod's)
+    const modAt = c.frames.findIndex((f) => f.note === 'Mod: Start of Combat');
+    expect(c.frames.indexOf(attacks[1])).toBeLessThan(modAt);
   });
 
   it('Andromeda Robin: starts with a Pumpkin that takes the Deathrattles of units that die, for that battle only', () => {

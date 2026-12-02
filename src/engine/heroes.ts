@@ -295,6 +295,23 @@ export const HEROES: HeroDef[] = [
     startTurn: (g, p) => { if ((p.heroMem.potionWait ?? 0) > 0) p.heroMem.potionWait--; },
     progress: (g, p) => ((p.heroMem.potionWait ?? 0) > 0 ? `${p.heroMem.potionWait} turn${p.heroMem.potionWait === 1 ? '' : 's'}` : 'Ready'),
   },
+  {
+    id: 'tom_judith_hero', name: 'Tom Judith', title: 'Lead guitarist', power: 'Power Chord', avatar: 20, health: 25, passive: true,
+    text: 'Start of Combat: Your left-most and right-most units gain Bubble and Windfury and attack immediately.',
+    // before any other Start of Combat (heroSoc runs before the units'); the left-most swings first
+    soc: (c, s) => {
+      const live = s.units.filter((u) => u.hp > 0);
+      const ends = [...new Set([live[0], live[live.length - 1]])].filter((u): u is NonNullable<typeof u> => !!u);
+      if (!ends.length) return;
+      for (const u of ends) { addKw(u, 'divineShield'); addKw(u, 'windfury'); }
+      c.snap('trigger', { note: 'Power Chord: Bubble and Windfury', noteSide: s.idx });
+      for (const u of ends) {
+        if (u.hp <= 0 || u.atk <= 0) continue;
+        c.attackNow(u);
+        c.resolveDeaths();
+      }
+    },
+  },
 ];
 
 export interface TrinketDef {

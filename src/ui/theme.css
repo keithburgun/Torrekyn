@@ -666,6 +666,8 @@ html, body { background: #202125; }
 #stage.portrait .trinket-title .tk-ico { width: calc(16 * var(--u)); height: calc(16 * var(--u)); }
 #stage.portrait .modal .trinketcard { width: 400px !important; }
 #stage.portrait .modal h2.trinket-title { font-size: calc(22 * var(--u)) !important; }
+/* Discover headings ("You defeated <name>! Discover a unit from their army") can be long: half size, centred */
+#stage .modal h2.disc-title { font-size: calc(13 * var(--u)) !important; line-height: calc(15 * var(--u)); text-align: center; max-width: 90%; }
 /* the (!) by the turn counter: late-game damage warning, red once it applies */
 #stage .turn-label .late-dmg { position: relative; pointer-events: auto; cursor: help; color: var(--gold-c); }
 #stage .turn-label .late-dmg.on { color: var(--hp-num); }
