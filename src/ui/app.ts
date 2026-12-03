@@ -1225,7 +1225,7 @@ export class App {
           <div class="tn">${esc(t.name)}</div><div class="tt">${esc(t.text)}</div>
           <div class="pc" style="font-family:var(--display);color:#e6a10f;font-size:18px">${p.trinketFree ? 'Free' : `${t.cost} <span class="coin"></span>`}</div></div>`;
       }).join('')}</div>
-      <button class="btn" data-act="trinket-skip">Skip</button></div>`;
+      <button class="btn skip-btn" data-act="trinket-skip">Skip</button></div>`;
   }
 
   /** a player's last 3 battles: round, opponent, result and damage */

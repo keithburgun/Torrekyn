@@ -2,6 +2,9 @@
 
 Newest first. The version shows on the title screen.
 
+## 0.16.90 — 2026-12-03
+- Trinket screen: Skip centred on its button
+
 ## 0.16.89 — 2026-12-03
 - Golden Hack Factory: transforms the unit to its left into one at least 2 Tiers higher
 

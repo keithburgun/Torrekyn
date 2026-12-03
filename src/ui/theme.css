@@ -726,3 +726,5 @@ html, body { background: #202125; }
 /* a hovered card shown as its Golden version (after 5 seconds) */
 #stage .pop-card .gold-label { position: absolute; left: 50%; transform: translateX(-50%); top: -22px; padding: 2px 6px; background: rgba(20, 18, 24, 0.85); text-align: center; font-family: var(--display) !important; color: #f2c94c !important; font-size: 14px !important; line-height: 1 !important; white-space: nowrap; text-shadow: 0 1px 0 #000; pointer-events: none; z-index: 5; }
 #stage .pop-card { position: relative; }
+/* the Trinket screen's Skip: TinyComfortable sits a UI pixel low in a button's line, so lift it one (same height) */
+#stage .btn.skip-btn { padding-top: calc(1 * var(--u)); padding-bottom: calc(4 * var(--u)); }
