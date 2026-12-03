@@ -420,7 +420,7 @@ export const TRINKETS: TrinketDef[] = [
   { id: 'golden_lantern', name: 'Golden Brass', cost: 6, greater: true, text: 'Every other End of Turn: Make a random non-Golden unit in your army Golden.',
     endTurn: (g, p) => { if (everyOther(p, 'golden_lantern')) makeGolden(g, p); },
     progress: (p) => `${p.heroMem.t_golden_lantern ?? 0}/2` },
-  { id: 'crown_of_echoes', name: 'Double Crown: Fusion', cost: 7, greater: true, text: 'Your Arrive effects trigger an extra time.' },
+  { id: 'crown_of_echoes', name: 'Double Crown: Fusion', cost: 5, greater: true, text: 'Your Arrive effects trigger an extra time.' },
   { id: 'summit_vault', name: 'Secret Guy', cost: 4, greater: true, text: 'Discover two Tier 6 units.',
     onGain: (g, p) => {
       for (let i = 0; i < 2; i++) queueDiscover(g, p, discoverOptions(g, (id) => def(id).tier === 6), `${trinketDef('summit_vault').name}: Discover a Tier 6 unit`);

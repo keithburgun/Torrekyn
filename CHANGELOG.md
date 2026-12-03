@@ -2,6 +2,9 @@
 
 Newest first. The version shows on the title screen.
 
+## 0.16.80 — 2026-12-03
+- Double Crown: Fusion costs 5 (was 7)
+
 ## 0.16.79 — 2026-12-03
 - Omni-Slash: left-most and right-most units gain +2/+1 and attack before Start of Combat
 
