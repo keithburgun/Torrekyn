@@ -573,11 +573,8 @@ export const EFFECTS: Record<string, Effect> = {
   },
   gem_wizard_kindred: {}, // Gem Wizard (Kindred): +5/+5 whenever you play a Gem (game.ts castSpell; playGemOn in battle)
   honeysuckle_kindred: {
-    deathrattle: (c) => {
-      const best = handUnits(c.p).filter((u) => isTribe(u, 'kindred') && c.c.handFree(u)).sort((a, b) => hpOf(c.p, b) - hpOf(c.p, a)).slice(0, c.m);
-      let pos = c.pos;
-      for (const u of best) if (c.c.spawnUnit(c.side, u, pos)) pos++;
-    },
+    // Deathrattle: Gain a random Kindred unit (Golden: 2)
+    deathrattle: (c) => { for (let i = 0; i < c.m; i++) gain(c, drawFromPool(c.g, (id) => def(id).tribe === 'kindred' && !def(id).spell)); },
   },
   devotion: {
     onPlay: (c) => { c.p.quests.push({ kind: 'devotion', have: 0, need: c.m === 2 ? 4 : 8, reward: c.m === 2 ? 1 : 0 }); }, // reward 1: Greater
@@ -643,9 +640,7 @@ export const EFFECTS: Record<string, Effect> = {
     // Potato Gem (a Spell): Tavern units have +1 Health for the rest of the game (+1 per improvement)
     battlecry: (c) => { if (!c.combat || c.side?.persistent) addShopBuff(c.p, 'all', 0, potatoHp(c.p) * c.m, 'Potato Gem'); },
   },
-  chosen_name: {
-    soc: (c) => buff(c.self, c.self.atk * c.m, c.self.hp * c.m),
-  },
+  chosen_name: {}, // Chosen Name: just Doomstrike (a keyword)
   andromeda_robin: {
     // Arrive: Discover a Spell, any up to your Tier (Golden: 2)
     battlecry: (c) => discoverFrom(c, SPELLS.filter((d) => d.tier <= c.p.tier).map((d) => d.id), 'Enchantress: Discover a Spell', c.m),

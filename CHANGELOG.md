@@ -2,6 +2,9 @@
 
 Newest first. The version shows on the title screen.
 
+## 0.16.82 — 2026-12-03
+- Honeysuckle gains a random Kindred unit; Elder is Hideout; late damage from Turn 10; Chosen Name is just Doomstrike; Gargoil has Doomstrike; sound status and Test in Options
+
 ## 0.16.81 — 2026-12-03
 - Crystal Gem: End of Turn; sound engine no longer piles up audio nodes in long battles and restarts itself if paused
 

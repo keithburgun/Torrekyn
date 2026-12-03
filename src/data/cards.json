@@ -552,8 +552,8 @@
    "tier": 4,
    "atk": 40,
    "hp": 30,
-   "text": "Deathrattle: Summon the highest-Health Kindred unit from your hand into battle.",
-   "goldenText": "Deathrattle: Summon the 2 highest-Health Kindred units from your hand into battle.",
+   "text": "Deathrattle: Gain a random Kindred unit.",
+   "goldenText": "Deathrattle: Gain 2 random Kindred units.",
    "keywords": []
   },
   {
@@ -660,7 +660,7 @@
   },
   {
    "id": "elder",
-   "name": "Elder",
+   "name": "Hideout",
    "tribe": "brambor",
    "tier": 3,
    "atk": 1,
@@ -733,9 +733,11 @@
    "tier": 5,
    "atk": 5,
    "hp": 5,
-   "text": "Start of Combat: Double this unit's stats.",
-   "goldenText": "Start of Combat: Triple this unit's stats.",
-   "keywords": []
+   "text": "Doomstrike.",
+   "goldenText": "Doomstrike.",
+   "keywords": [
+    "venomous"
+   ]
   },
   {
    "id": "andromeda_robin",
@@ -1209,9 +1211,11 @@
    "tier": 4,
    "atk": 10,
    "hp": 1,
-   "text": "Deathrattle: Deal 10 damage to 3 random enemy units.",
-   "goldenText": "Deathrattle: Deal 20 damage to 3 random enemy units.",
-   "keywords": []
+   "text": "Doomstrike. Deathrattle: Deal 10 damage to 3 random enemy units.",
+   "goldenText": "Doomstrike. Deathrattle: Deal 20 damage to 3 random enemy units.",
+   "keywords": [
+    "venomous"
+   ]
   },
   {
    "id": "miner",

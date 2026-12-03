@@ -14,7 +14,7 @@ import { art, bigCardHtml, cardArt, cardHtml, offeredUnit, setStat, statOf, esc,
 import { clearSave, loadSave, save } from './save';
 import { debugOn, setDebug } from './debug';
 import { checkForUpdates, versionLabel } from './update';
-import { isMuted, setMuted, sfx } from './sfx';
+import { isMuted, setMuted, sfx, soundStatus } from './sfx';
 import { rollDie } from './dice';
 import { statsPanelHtml, type StatsTab, cardViewerHtml, tribesAnnounceHtml, viewerCount, viewerGridHtml, type ViewerState } from './screens';
 import { playTriple } from './ceremony';
@@ -979,7 +979,8 @@ export class App {
       <h2 style="font-size:34px">Options</h2>
       <div class="opt-row"><span>Screen layout</span>${seg('layout', [['auto', 'Auto'], ['landscape', 'Landscape'], ['portrait', 'Portrait']], mode)}</div>
       <div class="hint" style="margin-top:-8px">Auto picks portrait when the window is taller than it is wide.</div>
-      <div class="opt-row"><span>Sound</span>${seg('sound', [['on', 'On'], ['off', 'Off']], isMuted() ? 'off' : 'on')}</div>
+      <div class="opt-row"><span>Sound</span>${seg('sound', [['on', 'On'], ['off', 'Off'], ['test', 'Test']], isMuted() ? 'off' : 'on')}</div>
+      <div class="hint sound-status" style="margin-top:-8px">Sound engine: ${esc(soundStatus())}</div>
       ${this.cloudRowHtml()}
       <div class="opt-row"><span>Battle speed</span>${seg('speed', SPEEDS.map((s) => [String(s.v), s.label]), String(speed), 'v')}</div>
       <div class="opt-row"><span>Debug mode (errors on screen)</span>${seg('debug', [['on', 'On'], ['off', 'Off']], debugOn() ? 'on' : 'off')}</div>
@@ -2051,7 +2052,12 @@ export class App {
       case 'sync-now': void syncNow(); break;
       case 'sign-out': void sync.signOut().then(() => { this.toast('Signed out. Your progress stays on this device.'); this.render(); }); break;
       case 'layout': setMode(el.dataset.mode as LayoutMode); break;
-      case 'sound': setMuted(el.dataset.mode === 'off'); this.render(); break;
+      case 'sound':
+        if (el.dataset.mode === 'test') { if (isMuted()) setMuted(false); sfx.win(); }
+        else setMuted(el.dataset.mode === 'off');
+        this.render();
+        setTimeout(() => { const h = document.querySelector('.sound-status'); if (h) h.textContent = `Sound engine: ${soundStatus()}`; }, 900);
+        break;
       case 'debug': setDebug(el.dataset.mode === 'on'); this.render(); break;
       case 'rating-adj': setRatingDebug(getRating().rating + Number(el.dataset.d)); this.render(); break;
       case 'art-style': setArtStyle(el.dataset.mode as ArtStyle); this.render(); break;

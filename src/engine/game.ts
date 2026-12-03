@@ -1010,7 +1010,7 @@ export function endTurn(g: GameState): CombatResult[] {
 export const BASE_DAMAGE = 1;
 export const DAMAGE_PER_UNIT = 1;
 /** from this turn on, the base damage is 2 higher (so late games end) */
-export const LATE_DAMAGE_TURN = 12;
+export const LATE_DAMAGE_TURN = 10;
 export const LATE_DAMAGE_BONUS = 2;
 export const baseDamage = (round: number) => BASE_DAMAGE + (round >= LATE_DAMAGE_TURN ? LATE_DAMAGE_BONUS : 0);
 /** `tier` no longer counts (it used to be the base); kept so callers needn't change */

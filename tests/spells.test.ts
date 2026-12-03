@@ -149,7 +149,7 @@ describe('Spells', () => {
     expect(p.powers).toEqual([pick]);
   });
 
-  it('Elder: Start of Combat, ONE other Brambor unit gets its Attack', () => {
+  it('Hideout (was Elder): Start of Combat, ONE other Brambor unit gets its Attack', () => {
     const { g, p } = setup();
     const o = g.players[1];
     const e = U(g, 'elder', 5, 50), b1 = U(g, 'farmer', 1, 50), b2 = U(g, 'farmer', 1, 50);

@@ -164,7 +164,7 @@ describe('cards rewritten without slots', () => {
     expect(Math.max(...c.frames.map((f) => f.sides[0].find((u) => u.cardId === 'skel')?.atk ?? 0))).toBeGreaterThanOrEqual(5);
   });
 
-  it('Elder: Start of Combat gives other Brambor units its Attack', () => {
+  it('Hideout (was Elder): Start of Combat gives other Brambor units its Attack', () => {
     const { g, p, o } = setup();
     const br = U(g, 'sapling', 2, 50);
     expect(def('sapling').tribe).toBe('brambor');
@@ -510,6 +510,16 @@ describe('v0.12.3 Kindred', () => {
       expect(k.kw).not.toContain('divineShield'); expect(n.kw).not.toContain('divineShield');
     }
     expect(def('honeysuckle_kindred').tier).toBe(4);
+  });
+
+  it('Honeysuckle: Deathrattle gains a random Kindred unit (Golden: 2)', () => {
+    for (const golden of [false, true]) {
+      const { g, p, o } = setup();
+      p.hand = [];
+      fight(g, p, o, [U(g, 'honeysuckle_kindred', 1, 1, golden)], [U(g, 'skel', 5, 999)]).run();
+      const got = p.hand.filter((u) => def(u.cardId).tribe === 'kindred');
+      expect(got.length).toBe(golden ? 2 : 1);
+    }
   });
 
   it('Elemental: Tier 6 Kindred 10/10; selling a Kindred unit gives it that unit\'s stats (Golden: double)', () => {
@@ -1167,12 +1177,12 @@ describe('new units (v0.12.39)', () => {
 });
 
 describe('summoning from hand', () => {
-  it('a hand card is summoned into a battle once, then locked (a Honeysuckle in hand can\'t keep summoning itself)', () => {
+  it('a hand card is summoned into a battle once, then locked (an Ambush in hand can\'t keep summoning itself)', () => {
     const { g, p, o } = setup();
-    p.hand = [U(g, 'honeysuckle_kindred', 1, 1)];
-    const c = fight(g, p, o, [U(g, 'honeysuckle_kindred', 1, 1)], [U(g, 'skel', 1, 999, false)]);
+    p.hand = [U(g, 'ambush', 1, 1)];
+    const c = fight(g, p, o, [U(g, 'ambush', 1, 1)], [U(g, 'skel', 1, 999, false)]);
     c.run();
-    const summons = c.frames.filter((f) => (f.note ?? '').startsWith('Summon Honeysuckle')).length;
+    const summons = c.frames.filter((f) => (f.note ?? '').startsWith('Summon Ambush')).length;
     expect(summons).toBe(1);
     expect(c.frames.length).toBeLessThan(200);
     expect(c.frames.at(-1)!.hand![0].used).toBe(true);
