@@ -733,10 +733,10 @@
    "tier": 4,
    "atk": 5,
    "hp": 5,
-   "text": "Doomstrike.",
-   "goldenText": "Doomstrike.",
+   "text": "Poisonous.",
+   "goldenText": "Poisonous.",
    "keywords": [
-    "venomous"
+    "poisonous"
    ]
   },
   {
