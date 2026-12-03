@@ -2,6 +2,9 @@
 
 Newest first. The version shows on the title screen.
 
+## 0.16.92 — 2026-12-03
+- Green Ninja text: no 'if there's room'
+
 ## 0.16.91 — 2026-12-03
 - Enforcer is Vacummer (Vacuum up); Golden Secret summons 2 Beastoids
 
