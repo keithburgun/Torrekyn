@@ -655,7 +655,10 @@ export const EFFECTS: Record<string, Effect> = {
       if (!t) return;
       // +3 Attack (+1 per improvement; Golden doubles) and Twinstrike; a Cloister unit gets it twice
       buff(t, (3 + gemLevel(c.p, 'green_gem')) * c.m * (isTribe(t, 'cloister') ? 2 : 1), 0);
-      addKw(t, 'windfury');
+      // Twinstrike until next turn (only marked temporary if it didn't have it already)
+      if (has(t, 'windfury')) return;
+      t.kw.push('windfury');
+      if (!c.combat) (t as Unit).mem.tmpTwin = 1;
     },
   },
 
@@ -961,17 +964,15 @@ export const EFFECTS: Record<string, Effect> = {
       discover(c, (id) => def(id).tier === tier, `Scout: Discover a Tier ${tier} unit`, c.m);
     },
   },
-  // Banners (Spells): the chosen unit and the units next to it (+1 per Banner played before; see bannerBonus)
+  // Banners (Spells): 3 random friendly units (+1 per Banner played before; see bannerBonus)
   silver_banner: {
-    target: 'friendly',
-    spell: (c) => { for (const u of withNeighbours(c)) u.atk += 3 + c.p.bannerBonus; c.p.bannerBonus++; },
+    spell: (c) => { for (const u of sample(c.g, c.board, 3)) buff(u, 3 + c.p.bannerBonus, 0); c.p.bannerBonus++; },
   },
   gold_banner: {
-    target: 'friendly',
-    spell: (c) => { for (const u of withNeighbours(c)) u.hp += 3 + c.p.bannerBonus; c.p.bannerBonus++; },
+    spell: (c) => { for (const u of sample(c.g, c.board, 3)) buff(u, 0, 3 + c.p.bannerBonus); c.p.bannerBonus++; },
   },
   red_banner: {
-    spell: (c) => { for (const u of sample(c.g, c.board, 4)) buff(u, 1 + c.p.bannerBonus, 2 + c.p.bannerBonus); c.p.bannerBonus++; },
+    spell: (c) => { for (const u of sample(c.g, c.board, 3)) buff(u, 1 + c.p.bannerBonus, 2 + c.p.bannerBonus); c.p.bannerBonus++; },
   },
   poison: {
     deathrattle: (c) => {

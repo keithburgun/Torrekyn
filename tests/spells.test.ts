@@ -72,7 +72,7 @@ describe('Spells', () => {
     p.hand = [];
     const a = U(g, 'ash', 1, 1), h = U(g, 'ash', 1, 1);
     p.board = [a]; p.hand = [h, makeUnit(g, 'coin')];
-    cast(g, p, 'red_banner'); // four random friendly units: the army, not the hand
+    cast(g, p, 'red_banner'); // three random friendly units: the army, not the hand
     expect([a.hp, h.hp, p.hand[1].hp]).toEqual([3, 1, 0]);
   });
 
@@ -126,17 +126,28 @@ describe('Spells', () => {
     expect([b.atk, b.hp, p.gold]).toEqual([6, 8, 1]);
   });
 
-  it('Banners: the chosen unit and its neighbours; each Banner improves the next; Red Banner: four random units +1/+2', () => {
+  it('Banners: 3 random friendly units each; each Banner improves the next', () => {
     const { g, p } = setup();
-    const us = [1, 2, 3, 4].map(() => U(g, 'ash', 1, 1));
+    const us = [1, 2, 3, 4, 5].map(() => U(g, 'ash', 1, 1));
     p.board = [...us];
-    cast(g, p, 'silver_banner', us[1]);
-    expect(us.map((u) => u.atk)).toEqual([4, 4, 4, 1]);
-    cast(g, p, 'gold_banner', us[3]);
-    expect(us.map((u) => u.hp)).toEqual([1, 1, 5, 5]);
+    expect(cast(g, p, 'silver_banner').ok).toBe(true); // no target to choose
+    expect(us.map((u) => u.atk).sort()).toEqual([1, 1, 4, 4, 4]);
+    cast(g, p, 'gold_banner');
+    expect(us.map((u) => u.hp).sort((a, b) => a - b)).toEqual([1, 1, 5, 5, 5]);
     p.bannerBonus = 0;
+    const before = us.map((u) => [u.atk, u.hp]);
     cast(g, p, 'red_banner');
-    expect(us.every((u) => u.hp >= 3)).toBe(true);
+    expect(us.filter((u, i) => u.atk === before[i][0] + 1 && u.hp === before[i][1] + 2).length).toBe(3);
+  });
+
+  it('Green Gem: +3 Attack for good, Twinstrike only until next turn', () => {
+    const { g, p } = setup();
+    const t = U(g, 'ash', 1, 1);
+    p.board = [t];
+    cast(g, p, 'green_gem', t);
+    expect([t.atk, t.kw.includes('windfury')]).toEqual([4, true]);
+    g.round++; startTurn(g, p);
+    expect([t.atk, t.kw.includes('windfury')]).toEqual([4, false]);
   });
 
   it('Different Power Time: Discover a Hero Power that replaces yours', () => {

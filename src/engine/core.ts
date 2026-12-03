@@ -102,6 +102,7 @@ export function addKw(b: { kw: Keyword[]; mem?: Record<string, number | undefine
   // a keyword given for good makes a temporary one (Pink Gem's Shield, Purple Gem's Reborn) permanent
   else if (b.mem && k === 'divineShield' && b.mem.tmpShield) delete b.mem.tmpShield;
   else if (b.mem && k === 'reborn' && b.mem.tmpReborn) delete b.mem.tmpReborn;
+  else if (b.mem && k === 'windfury' && b.mem.tmpTwin) delete b.mem.tmpTwin;
 }
 export function removeKw(b: { kw: Keyword[] }, k: Keyword) {
   const i = b.kw.indexOf(k);

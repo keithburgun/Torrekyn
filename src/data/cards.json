@@ -757,8 +757,8 @@
    "tier": 3,
    "atk": 0,
    "hp": 0,
-   "text": "Give a unit +3 Attack and Twinstrike. If it's Cloister, do it again.",
-   "goldenText": "Give a unit +3 Attack and Twinstrike. If it's Cloister, do it again.",
+   "text": "Give a unit +3 Attack, and Twinstrike until next turn. Cloister units get the Attack twice.",
+   "goldenText": "Give a unit +3 Attack, and Twinstrike until next turn. Cloister units get the Attack twice.",
    "keywords": [],
    "spell": true,
    "cost": 2
@@ -1349,8 +1349,8 @@
    "tier": 2,
    "atk": 0,
    "hp": 0,
-   "text": "Give a unit and the units next to it +3 Attack. Improve your future Banners.",
-   "goldenText": "Give a unit and the units next to it +3 Attack. Improve your future Banners.",
+   "text": "Give 3 random friendly units +3 Attack. Improve your future Banners.",
+   "goldenText": "Give 3 random friendly units +3 Attack. Improve your future Banners.",
    "keywords": [],
    "spell": true,
    "cost": 2
@@ -1362,8 +1362,8 @@
    "tier": 2,
    "atk": 0,
    "hp": 0,
-   "text": "Give a unit and the units next to it +3 Health. Improve your future Banners.",
-   "goldenText": "Give a unit and the units next to it +3 Health. Improve your future Banners.",
+   "text": "Give 3 random friendly units +3 Health. Improve your future Banners.",
+   "goldenText": "Give 3 random friendly units +3 Health. Improve your future Banners.",
    "keywords": [],
    "spell": true,
    "cost": 2
@@ -2191,8 +2191,8 @@
    "tier": 2,
    "atk": 0,
    "hp": 0,
-   "text": "Give four random friendly units +1/+2. Improve your future Banners.",
-   "goldenText": "Give four random friendly units +1/+2. Improve your future Banners.",
+   "text": "Give 3 random friendly units +1/+2. Improve your future Banners.",
+   "goldenText": "Give 3 random friendly units +1/+2. Improve your future Banners.",
    "keywords": [],
    "spell": true,
    "cost": 2

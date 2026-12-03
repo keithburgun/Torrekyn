@@ -182,12 +182,6 @@ function bestTarget(g: GameState, p: Player, u: Unit): number | undefined {
     // sell the weakest unit (its stats go to a random other one)
     return cands.reduce((a, b) => (unitScore(p, a, 'board') < unitScore(p, b, 'board') ? a : b)).uid;
   }
-  if (u.cardId === 'silver_banner' || u.cardId === 'gold_banner') {
-    // the unit with the most neighbours (the middle of the army)
-    const i = p.board.indexOf(cands[0]);
-    const mid = cands.reduce((a, b) => { const ia = p.board.indexOf(a), ib = p.board.indexOf(b); const k = (j: number) => (j > 0 ? 1 : 0) + (j < p.board.length - 1 ? 1 : 0); return k(ib) > k(ia) ? b : a; }, p.board[i]);
-    return mid.uid;
-  }
   if (u.cardId === 'blessin') {
     const share = (t: Unit) => p.board.filter((x) => x === t || ALL_TRIBES.some((k) => isTribe(t, k) && isTribe(x, k))).length;
     return best(cands, share).uid;
@@ -254,7 +248,7 @@ export function spellScore(g: GameState | undefined, p: Player, id: string): num
     case 'white_gem': v = W(4 + l(id), 4 + l(id)) * ALL_TRIBES.filter((t) => have(t)).length; break;
     case 'silver_banner': v = W((3 + b) * Math.min(3, n), 0); break;
     case 'gold_banner': v = W(0, (3 + b) * Math.min(3, n)); break;
-    case 'red_banner': v = W(1 + b, 2 + b) * Math.min(4, n); break;
+    case 'red_banner': v = W(1 + b, 2 + b) * Math.min(3, n); break;
     case 'blessin': v = W(2, 2) * Math.max(0, ...p.board.map((t) => p.board.filter((u) => u === t || ALL_TRIBES.some((x) => isTribe(t, x) && isTribe(u, x))).length)); break;
     default: v = 3;
   }

@@ -1184,12 +1184,15 @@
    }
   },
   "coin": {
-   "src": "L/coin_px.png",
-   "px": true,
+   "src": "K/goldcoin rgb.png",
+   "crop": [
+    0.5,
+    0.5,
+    1.0
+   ],
    "retro": {
-    "copy": "L/coin_retro.png"
-   },
-   "_note": "pixel version of K/goldcoin rgb.png (drawn by hand in code, 5 golds)"
+    "draw": "coin"
+   }
   },
   "growth_sprout": {
    "src": "M/Skills/wateringcan.png",

@@ -219,12 +219,13 @@ export function startTurn(g: GameState, p: Player) {
   drainOverflow(g, p);
   // "until your next turn" buffs wear off (Purple Gem, Pink Gem)
   for (const u of [...p.board, ...p.hand]) {
-    if (u.mem.tmpAtk || u.mem.tmpHp || u.mem.tmpReborn || u.mem.tmpShield) {
+    if (u.mem.tmpAtk || u.mem.tmpHp || u.mem.tmpReborn || u.mem.tmpShield || u.mem.tmpTwin) {
       u.atk = Math.max(0, u.atk - (u.mem.tmpAtk ?? 0));
       u.hp = Math.max(1, u.hp - (u.mem.tmpHp ?? 0));
       if (u.mem.tmpReborn) u.kw = u.kw.filter((k) => k !== 'reborn');
       if (u.mem.tmpShield) u.kw = u.kw.filter((k) => k !== 'divineShield');
-      delete u.mem.tmpAtk; delete u.mem.tmpHp; delete u.mem.tmpReborn; delete u.mem.tmpShield;
+      if (u.mem.tmpTwin) u.kw = u.kw.filter((k) => k !== 'windfury');
+      delete u.mem.tmpAtk; delete u.mem.tmpHp; delete u.mem.tmpReborn; delete u.mem.tmpShield; delete u.mem.tmpTwin;
     }
   }
   for (const u of p.board) { u.mem.pv = u.hp; u.mem.pa = u.atk; } // stats lost as those wear off aren't a change Turtlepult tracks
@@ -379,7 +380,7 @@ export function checkTriples(g: GameState, p: Player) {
     const d = def(three[0].cardId);
     const gold = makeUnit(g, d.id, true);
     // keywords that are only until next turn (Purple Gem's Reborn, Pink Gem's Bubble) stay temporary on the Golden one
-    const temp = (u: Unit, k: string) => (k === 'reborn' && !!u.mem.tmpReborn) || (k === 'divineShield' && !!u.mem.tmpShield);
+    const temp = (u: Unit, k: string) => (k === 'reborn' && !!u.mem.tmpReborn) || (k === 'divineShield' && !!u.mem.tmpShield) || (k === 'windfury' && !!u.mem.tmpTwin);
     const permanent = new Set<string>(gold.kw);
     for (const u of three) {
       gold.atk += u.atk - d.atk;
@@ -396,6 +397,7 @@ export function checkTriples(g: GameState, p: Player) {
     }
     if (gold.kw.includes('reborn') && !permanent.has('reborn')) gold.mem.tmpReborn = 1;
     if (gold.kw.includes('divineShield') && !permanent.has('divineShield')) gold.mem.tmpShield = 1;
+    if (gold.kw.includes('windfury') && !permanent.has('windfury')) gold.mem.tmpTwin = 1;
     gold.mem.tripleReward = 1;
     p.hand.push(gold);
     if (p.human) (p.tripleEvents ??= []).push({ cardId: d.id, uids: three.map((u) => u.uid), goldenUid: gold.uid });

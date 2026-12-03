@@ -2,6 +2,9 @@
 
 Newest first. The version shows on the title screen.
 
+## 0.16.88 — 2026-12-03
+- Coin back to its old art; Green Gem's Twinstrike lasts until next turn; all Banners hit 3 random friendly units
+
 ## 0.16.87 — 2026-12-03
 - Coin has new pixel art
 
