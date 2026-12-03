@@ -1033,7 +1033,7 @@ describe('two Trinket choices at once', () => {
 });
 
 describe('new units (v0.12.39)', () => {
-  it('Golbana: +2/+2 to your other units, once more for each other Golden unit (Golden: +4/+4, and it does not count itself)', () => {
+  it('Tennor (was Golbana): +2/+2 to your other units, once more for each other Golden unit (Golden: +4/+4, and it does not count itself)', () => {
     for (const golden of [false, true]) {
       const { g, p } = setup();
       const a = U(g, 'ash', 1, 1), b = U(g, 'ash', 1, 1, true);

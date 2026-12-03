@@ -2,6 +2,9 @@
 
 Newest first. The version shows on the title screen.
 
+## 0.16.84 — 2026-12-03
+- Golbana is now Tennor
+
 ## 0.16.83 — 2026-12-03
 - Enforcer has a new sprite
 
