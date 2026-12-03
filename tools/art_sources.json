@@ -1502,14 +1502,14 @@
    }
   },
   "enforcer": {
-   "src": "L/enforcer.png",
+   "src": "U/ui-spraymaster.png",
    "px": true,
    "retro": {
-    "src": "L/enforcer.png",
+    "src": "U/ui-spraymaster.png",
     "px": true,
-    "K": 7
+    "K": 12
    },
-   "_note": "frame 1 of Keith's Enforcer.aseprite (units.zip)"
+   "_note": "was frame 1 of Keith's Enforcer.aseprite (L/enforcer.png)"
   },
   "quina": {
    "src": "L/quina.png",

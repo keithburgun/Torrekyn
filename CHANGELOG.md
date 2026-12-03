@@ -2,6 +2,9 @@
 
 Newest first. The version shows on the title screen.
 
+## 0.16.83 — 2026-12-03
+- Enforcer has a new sprite
+
 ## 0.16.82 — 2026-12-03
 - Honeysuckle gains a random Kindred unit; Elder is Hideout; late damage from Turn 10; Chosen Name is just Doomstrike; Gargoil has Doomstrike; sound status and Test in Options
 
