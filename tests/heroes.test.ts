@@ -39,7 +39,7 @@ describe('hero powers', () => {
     expect(HEROES.map((h) => h.id).sort()).toEqual([...tested].sort());
   });
 
-  it('Tom Judith: the left-most and right-most units gain Bubble and Windfury and attack before Start of Combat', () => {
+  it('Tom Judith: the left-most and right-most units gain +2/+1 and attack before Start of Combat', () => {
     const { g, p } = setup('tom_judith_hero');
     const mine = [unit(g, 'skel', 3, 5), unit(g, 'skel', 1, 1), unit(g, 'skel', 4, 6)];
     const foes = [unit(g, 'skel', 1, 50), unit(g, 'mod', 1, 50)];
@@ -48,9 +48,9 @@ describe('hero powers', () => {
     const i = c.frames.findIndex((f) => f.note?.startsWith('Omni-Slash'));
     expect(i).toBeGreaterThanOrEqual(0);
     const f0 = c.frames[i].sides[0];
-    expect(f0[0].kw).toEqual(expect.arrayContaining(['divineShield', 'windfury']));
-    expect(f0[2].kw).toEqual(expect.arrayContaining(['divineShield', 'windfury']));
-    expect(f0[1].kw).not.toContain('windfury');
+    expect(f0[0]).toMatchObject({ atk: 5, hp: 6 });
+    expect(f0[2]).toMatchObject({ atk: 6, hp: 7 });
+    expect(f0[1]).toMatchObject({ atk: 1, hp: 1 });
     const attacks = c.frames.slice(i).filter((f) => f.kind === 'attack');
     expect([attacks[0].attacker, attacks[1].attacker]).toEqual([f0[0].id, f0[2].id]);
     // both attacks come before the units' Start of Combat (Mod's)

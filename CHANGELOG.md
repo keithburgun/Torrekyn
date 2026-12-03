@@ -2,6 +2,9 @@
 
 Newest first. The version shows on the title screen.
 
+## 0.16.79 — 2026-12-03
+- Omni-Slash: left-most and right-most units gain +2/+1 and attack before Start of Combat
+
 ## 0.16.78 — 2026-12-02
 - Tom Judith's sprite: Keith's hand-edited version
 

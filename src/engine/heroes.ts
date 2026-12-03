@@ -297,14 +297,14 @@ export const HEROES: HeroDef[] = [
   },
   {
     id: 'tom_judith_hero', name: 'Tom Judith', title: 'Swordsman of Legend', power: 'Omni-Slash', avatar: 20, health: 25, passive: true,
-    text: 'Start of Combat: Your left-most and right-most units gain Bubble and Windfury and attack immediately.',
+    text: 'Before Start of Combat: Your left-most and right-most units gain +2/+1 and attack immediately.',
     // before any other Start of Combat (heroSoc runs before the units'); the left-most swings first
     soc: (c, s) => {
       const live = s.units.filter((u) => u.hp > 0);
       const ends = [...new Set([live[0], live[live.length - 1]])].filter((u): u is NonNullable<typeof u> => !!u);
       if (!ends.length) return;
-      for (const u of ends) { addKw(u, 'divineShield'); addKw(u, 'windfury'); }
-      c.snap('trigger', { note: 'Omni-Slash: Bubble and Windfury', noteSide: s.idx });
+      for (const u of ends) { u.atk += 2; u.hp += 1; }
+      c.snap('trigger', { note: 'Omni-Slash: +2/+1', noteSide: s.idx });
       for (const u of ends) {
         if (u.hp <= 0 || u.atk <= 0) continue;
         c.attackNow(u);
