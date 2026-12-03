@@ -1,7 +1,7 @@
 /**
  * Card abilities. Each card id maps to a set of hooks.
  *  - Shop hooks receive a Ctx whose `board` is the player's persistent board.
- *  - Arrive effects may also be triggered during combat (Returner, Spoonful); then `combat` is set and
+ *  - Arrive effects may also be triggered during combat (Returner, Roadie); then `combat` is set and
  *    `board` holds combat units, so effects there are temporary unless they touch hand/player.
  *  - Combat hooks receive a CCtx.
  * m = 1 for normal, 2 for golden.

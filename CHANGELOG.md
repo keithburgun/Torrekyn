@@ -2,6 +2,9 @@
 
 Newest first. The version shows on the title screen.
 
+## 0.16.93 — 2026-12-03
+- Spoonful is now Roadie
+
 ## 0.16.92 — 2026-12-03
 - Green Ninja text: no 'if there's room'
 

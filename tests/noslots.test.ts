@@ -590,7 +590,7 @@ describe('v0.12.3 Kindred', () => {
     expect(offeredUnit('warmech', true, p)).toMatchObject({ atk: 8 + 12, hp: 4 + 6 });
   });
 
-  it("Spoonful's Deathrattle triggers the Arrive of a unit that was next to it, never one further away", () => {
+  it("Roadie's (was Spoonful) Deathrattle triggers the Arrive of a unit that was next to it, never one further away", () => {
     const hit = new Set<string>();
     for (let seed = 1; seed <= 12; seed++) {
       const { g, p, o } = setup();
