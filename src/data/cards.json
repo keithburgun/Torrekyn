@@ -571,11 +571,11 @@
    "id": "devotion",
    "name": "Devotion",
    "tribe": "kindred",
-   "tier": 5,
+   "tier": 4,
    "atk": 12,
    "hp": 18,
-   "text": "Quest: After you buy 8 Kindred units, gain a Lesser Trinket.",
-   "goldenText": "Quest: After you buy 4 Kindred units, gain a Greater Trinket.",
+   "text": "When you sell this, gain a Quest: Buy 8 Kindred units to gain a Lesser Trinket.",
+   "goldenText": "When you sell this, gain a Quest: Buy 4 Kindred units to gain a Greater Trinket.",
    "keywords": []
   },
   {
@@ -1105,13 +1105,13 @@
   },
   {
    "id": "shopkeep",
-   "name": "Shopkeep",
+   "name": "Soda Truck",
    "tribe": "demons",
    "tier": 1,
    "atk": 1,
    "hp": 2,
-   "text": "After you buy 4 units, gain a random Tier 1 unit.",
-   "goldenText": "After you buy 4 units, gain 2 random Tier 1 units.",
+   "text": "After you buy 3 units, gain a random Tier 2 unit.",
+   "goldenText": "After you buy 3 units, gain 2 random Tier 2 units.",
    "keywords": []
   },
   {

@@ -72,15 +72,21 @@ const ABILITIES: [string, (c: CardDef) => boolean][] = [
   ['Token', (c) => !!c.token],
 ];
 
+/** the ability filters that can match a Spell (Gems use the Arrive hook for their effect, but Spells have
+ *  no Arrive, Deathrattle, keywords or the like): every other one shows units only */
+const SPELL_ABILITIES = new Set(['Discover']);
+const abilitiesFor = (v: ViewerState) => (v.tribe === 'spell' ? ABILITIES.filter(([n]) => SPELL_ABILITIES.has(n)) : ABILITIES);
+
 export function filteredCards(v: ViewerState, g: GameState | null): CardDef[] {
   const q = v.q.trim().toLowerCase();
-  const ab = ABILITIES.find(([n]) => n === v.ability)?.[1];
+  const ab = abilitiesFor(v).find(([n]) => n === v.ability)?.[1];
   return CARDS.filter((c) => {
     if (c.hidden) return false;
     if (v.onlyMatch && g && c.tribe !== 'neutral' && !g.tribes.includes(c.tribe)) return false;
     if (v.tribe === 'spell' ? !c.spell : v.tribe && (c.tribe !== v.tribe || c.spell)) return false;
     if (v.tier && c.tier !== v.tier) return false;
     if (ab && !ab(c)) return false;
+    if (ab && c.spell && !SPELL_ABILITIES.has(v.ability)) return false;
     if (!v.ability && c.token && !q) return false; // tokens only when asked for
     if (q && !`${c.name} ${c.text} ${c.goldenText} ${TRIBE_NAMES[c.tribe]} ${abilityTags(c.id).join(' ')}`.toLowerCase().includes(q)) return false;
     return true;
@@ -146,7 +152,7 @@ export function cardViewerHtml(v: ViewerState, g: GameState | null) {
     <div class="cv-filters">
       ${chip('cv-tier', '0', 'All tiers', !v.tier)}${[1, 2, 3, 4, 5, 6].map((t) => chip('cv-tier', String(t), `Tier ${t}`, v.tier === t)).join('')}
       <span class="cv-sep"></span>
-      ${chip('cv-ab', '', 'Any ability', !v.ability)}${ABILITIES.map(([n]) => chip('cv-ab', n, n, v.ability === n)).join('')}
+      ${chip('cv-ab', '', 'Any ability', !v.ability)}${abilitiesFor(v).map(([n]) => chip('cv-ab', n, n, v.ability === n)).join('')}
     </div>` : tab === 'trinkets' ? `
     <div class="cv-filters">${chip('cv-kind', '', 'All trinkets', !v.kind)}${chip('cv-kind', 'lesser', 'Lesser (turn 6)', v.kind === 'lesser')}${chip('cv-kind', 'greater', 'Greater (turn 9)', v.kind === 'greater')}</div>` : '';
   return `<div class="modal" style="z-index:85"><div class="panel cv">

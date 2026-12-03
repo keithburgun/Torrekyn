@@ -577,7 +577,8 @@ export const EFFECTS: Record<string, Effect> = {
     deathrattle: (c) => { for (let i = 0; i < c.m; i++) gain(c, drawFromPool(c.g, (id) => def(id).tribe === 'kindred' && !def(id).spell)); },
   },
   devotion: {
-    onPlay: (c) => { c.p.quests.push({ kind: 'devotion', have: 0, need: c.m === 2 ? 4 : 8, reward: c.m === 2 ? 1 : 0 }); }, // reward 1: Greater
+    // When you sell this (like Exploit): the Quest starts
+    onSell: (c) => { c.p.quests.push({ kind: 'devotion', have: 0, need: c.m === 2 ? 4 : 8, reward: c.m === 2 ? 1 : 0 }); }, // reward 1: Greater
   },
 
   // ===== Brambor =====
@@ -630,7 +631,8 @@ export const EFFECTS: Record<string, Effect> = {
   item_shop: {
     // Your Tavern has an extra Spell for sale (Golden: 2): at once when it comes into play, and gone
     // again when it's sold (game.ts fitItemShop / rollShop)
-    battlecry: (c) => { if (!c.combat) fitItemShop(c.g, c.p); },
+    // (onPlay, not battlecry: it isn't an Arrive, so it doesn't count for Derby, Brann effects and the like)
+    onPlay: (c) => fitItemShop(c.g, c.p),
     onSell: (c) => fitItemShop(c.g, c.p),
   },
   distant_land: {
@@ -871,10 +873,12 @@ export const EFFECTS: Record<string, Effect> = {
     soc: (c) => { if (c.side.tier <= 3) buff(c.self, 5 * c.m, 0); },
   },
   shopkeep: {
+    // Soda Truck: after you buy 3 units, gain a random Tier 2 unit (Golden: 2). Once only.
     onBuy: (c) => {
       const u = c.self as Unit;
+      if (u.mem.done) return;
       u.mem.buys = (u.mem.buys ?? 0) + 1;
-      if (u.mem.buys % 4 === 0) for (let i = 0; i < c.m; i++) gain(c, randomTier(c, 1));
+      if (u.mem.buys >= 3) { u.mem.done = 1; for (let i = 0; i < c.m; i++) gain(c, randomTier(c, 2)); }
     },
   },
   intern: {

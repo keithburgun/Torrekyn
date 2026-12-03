@@ -81,7 +81,9 @@ describe('Item Shop, Mining Robot, five factions', () => {
       expect([units(), spells()]).toEqual([4, 1]);
       const before = p.shop.map((x) => x.uid);
       p.hand = [makeUnit(g, 'item_shop', golden)];
+      const arrives = p.battlecryUnitsThisTurn ?? 0;
       play(g, p, 0, 0);
+      expect(p.battlecryUnitsThisTurn ?? 0).toBe(arrives); // not an Arrive (doesn't count for Derby)
       expect([units(), spells()]).toEqual([4, golden ? 3 : 2]);
       expect(before.every((uid) => p.shop.some((x) => x.uid === uid))).toBe(true);
       const sp = p.shop.filter((x) => isSpell(x));
@@ -111,6 +113,8 @@ describe('Item Shop, Mining Robot, five factions', () => {
     const { g, p } = setup();
     p.board = []; p.hand = [makeUnit(g, 'devotion', true)];
     play(g, p, 0, 0);
+    expect(p.quests.length).toBe(0); // the Quest starts when it's sold
+    sell(g, p, 0);
     expect(p.quests[0].reward).toBe(1);
   });
   it('Grab Bag: get 3 random Tier 2 units', () => {

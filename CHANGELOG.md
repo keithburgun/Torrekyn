@@ -2,6 +2,9 @@
 
 Newest first. The version shows on the title screen.
 
+## 0.16.85 — 2026-12-03
+- Item Shop is no longer an Arrive; Devotion starts its Quest when sold, Tier 4; Shopkeep is Soda Truck (3 buys, a Tier 2 unit, once); Card Viewer ability filters show units only
+
 ## 0.16.84 — 2026-12-03
 - Golbana is now Tennor
 

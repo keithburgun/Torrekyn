@@ -135,6 +135,8 @@ describe('cards rewritten without slots', () => {
     const { g, p } = setup();
     p.hand = [U(g, 'devotion')];
     play(g, p, 0, 0);
+    expect(p.quests.length).toBe(0); // the Quest starts when it's sold
+    sell(g, p, 0);
     const ids = ['doctor', 'architect', 'hug', 'patchwork', 'therapist', 'librarian', 'barton', 'life'];
     for (const id of ids) { p.hand = []; p.shop = [U(g, id)]; buy(g, p, 0); }
     expect(p.trinketOffer!.length).toBeGreaterThan(0);

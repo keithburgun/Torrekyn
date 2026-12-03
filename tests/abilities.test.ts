@@ -7,6 +7,7 @@ import { newGame, buy, play, sell, validTargets } from '../src/engine/game';
 import { CARDS, makeUnit, def } from '../src/engine/core';
 import { EFFECTS } from '../src/engine/effects';
 import { Combat } from '../src/engine/combat';
+import { unitCounter } from '../src/engine/fx';
 import { arrange } from '../src/engine/ai';
 import type { GameState, Player, Unit } from '../src/engine/types';
 
@@ -183,7 +184,18 @@ describe('every ability changes something', () => {
     expect(b.atk).toBeGreaterThan(1);
   });
 
-  it('shop watchers: Shadow Place, Aerial Drone, Shopkeep, Patchwork, Devotion', () => {
+  it('Soda Truck: after you buy 3 units, gain a random Tier 2 unit, once only (then Done!)', () => {
+    const { g, p } = setup(7);
+    const truck = U(g, 'shopkeep');
+    p.board = [truck]; p.gold = 99; p.hand = [];
+    for (let i = 0; i < 6; i++) { p.shop = [U(g, 'doctor')]; buy(g, p, 0); }
+    const extra = p.hand.filter((u) => u.cardId !== 'doctor');
+    expect(extra.length).toBe(1);
+    expect(def(extra[0].cardId).tier).toBe(2);
+    expect(unitCounter(truck)).toBe('Done!');
+  });
+
+  it('shop watchers: Shadow Place, Aerial Drone, Soda Truck, Patchwork, Devotion', () => {
     const { g, p } = setup(7);
     const shadow = U(g, 'shadow_place'), drone = U(g, 'aerial_drone'), keep = U(g, 'shopkeep'), patch = U(g, 'patchwork');
     p.board = [shadow, drone, keep, patch];
@@ -196,7 +208,7 @@ describe('every ability changes something', () => {
     play(g, p, 0, 5); // an Arrive: Aerial Drone grows
     expect(drone.atk).toBeGreaterThan(before);
     p.discovers = [];
-    // Shopkeep: 4 buys gain a Tier 1 unit; Patchwork: a Kindred unit gained grows its slot
+    // Soda Truck: 3 buys gain a Tier 2 unit; Patchwork: a Kindred unit gained grows its slot
     p.gold = 99; p.hand = [];
     for (const id of ['doctor', 'architect', 'hug', 'command']) { p.shop = [U(g, id)]; buy(g, p, 0); }
     expect(p.hand.length).toBeGreaterThanOrEqual(5);
@@ -204,6 +216,8 @@ describe('every ability changes something', () => {
     // Devotion: buying 8 Kindred units offers a free Lesser Trinket
     p.board = []; p.hand = [U(g, 'devotion')];
     play(g, p, 0, 0);
+    expect(p.quests.length).toBe(0); // the Quest starts when it's sold
+    sell(g, p, 0);
     for (let i = 0; i < 8; i++) { p.hand = []; p.shop = [U(g, 'doctor')]; buy(g, p, 0); }
     expect(p.trinketOffer?.length).toBeGreaterThan(0);
     expect(p.trinketFree).toBe(true);

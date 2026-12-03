@@ -2069,7 +2069,7 @@ export class App {
       case 'cv-close': this.viewer = null; this.render(); break;
       case 'cv-tab': if (this.viewer) { this.viewer.tab = el.dataset.v as ViewerState['tab']; this.render(); } break;
       case 'cv-kind': if (this.viewer) { this.viewer.kind = el.dataset.v!; this.render(); } break;
-      case 'cv-tribe': if (this.viewer) { this.viewer.tribe = el.dataset.v!; this.render(); } break;
+      case 'cv-tribe': if (this.viewer) { this.viewer.tribe = el.dataset.v!; if (this.viewer.tribe === 'spell' && this.viewer.ability !== 'Discover') this.viewer.ability = ''; this.render(); } break;
       case 'cv-tier': if (this.viewer) { this.viewer.tier = Number(el.dataset.v); this.render(); } break;
       case 'cv-ab': if (this.viewer) { this.viewer.ability = el.dataset.v!; this.render(); } break;
       case 'cv-golden': if (this.viewer) { this.viewer.golden = (el as HTMLInputElement).checked; this.render(); } break;
