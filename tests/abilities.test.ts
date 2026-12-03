@@ -43,7 +43,7 @@ describe('every ability changes something', () => {
             const { g, p } = setup(seed * 7 + ids.indexOf(id));
             p.board = FILL.slice(0, 4).map((x) => makeUnit(g, x));
             p.hand = ['librarian', 'patchwork', 'secret'].map((x) => makeUnit(g, x));
-            p.shop = ['skel', 'knight'].map((x) => makeUnit(g, x)); // (Enforcer eats one)
+            p.shop = ['skel', 'knight'].map((x) => makeUnit(g, x)); // (Vacummer eats one)
             const self = makeUnit(g, id, golden);
             p.board.splice(2, 0, self);
             const before = snap(g, p);

@@ -53,6 +53,18 @@ describe('rework', () => {
     expect(c2.sides[0].units[0].hp).toBe(def('right_twinbot').hp); // Attack only, as the card says
   });
 
+  it('Secret: your last unit dying summons a Beastoid; a Golden Secret, 2 regular Beastoids', () => {
+    for (const golden of [false, true]) {
+      const { g, p, o } = setup();
+      const c = fight(g, p, o, [u(g, 'secret', 0, 1, golden)], [u(g, 'skel', 1, 999)]);
+      const seen: boolean[] = [];
+      const orig = c.spawn.bind(c);
+      c.spawn = (s, id, gold, pos) => { const r = orig(s, id, gold, pos); if (r && id === 'white_ninja') seen.push(gold); return r; };
+      c.run();
+      expect(seen).toEqual(golden ? [false, false] : [false]);
+    }
+  });
+
   it('Intern: Avenge (5) makes it sell for 1 more gold, for good', () => {
     const { g, p, o } = setup();
     const intern = u(g, 'intern', 0, 100);

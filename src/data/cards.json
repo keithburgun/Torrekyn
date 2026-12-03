@@ -826,7 +826,7 @@
    "atk": 3,
    "hp": 3,
    "text": "Start of Combat: When your last unit dies, summon a Beastoid.",
-   "goldenText": "Start of Combat: When your last unit dies, summon a Golden Beastoid.",
+   "goldenText": "Start of Combat: When your last unit dies, summon 2 Beastoids.",
    "keywords": []
   },
   {
@@ -2129,13 +2129,13 @@
   },
   {
    "id": "enforcer",
-   "name": "Enforcer",
+   "name": "Vacummer",
    "tribe": "brambor",
    "tier": 4,
    "atk": 4,
    "hp": 5,
-   "text": "End of Turn: Consume the highest-Health unit in the Tavern to gain its stats.",
-   "goldenText": "End of Turn: Consume the highest-Health unit in the Tavern to gain double its stats.",
+   "text": "End of Turn: Vacuum up the highest-Health unit in the Tavern to gain its stats.",
+   "goldenText": "End of Turn: Vacuum up the highest-Health unit in the Tavern to gain double its stats.",
    "keywords": []
   },
   {
