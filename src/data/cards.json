@@ -826,7 +826,7 @@
    "atk": 3,
    "hp": 3,
    "text": "Start of Combat: When your last unit dies, summon a Beastoid.",
-   "goldenText": "Start of Combat: When your last unit dies, summon 2 Beastoids.",
+   "goldenText": "Start of Combat: When your last unit dies, summon a Beastoid.",
    "keywords": []
   },
   {

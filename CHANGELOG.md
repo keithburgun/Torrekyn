@@ -2,6 +2,9 @@
 
 Newest first. The version shows on the title screen.
 
+## 0.16.95 — 2026-12-03
+- Golden Secret is the same as Secret: one regular Beastoid
+
 ## 0.16.94 — 2026-12-03
 - Chosen Name has Poisonous instead of Doomstrike
 

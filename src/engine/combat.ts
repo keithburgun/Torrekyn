@@ -457,12 +457,12 @@ export class Combat {
           }
         }
       }
-      // Secret: when your last unit dies, spawn a Beastoid (id white_ninja); a Golden Secret, 2 regular ones
+      // Secret: when your last unit dies, spawn a regular Beastoid (id white_ninja); a Golden Secret does the same
       for (const s of this.sides) {
         if (!s.units.some((u) => u.hp > 0) && s.secrets.length) {
-          const golden = s.secrets.shift()!;
-          for (let i = 0; i < (golden ? 2 : 1); i++) this.spawn(s, 'white_ninja', false, i);
-          this.snap('trigger', { note: golden ? 'Secret: 2 Beastoids' : 'Secret: Beastoid' });
+          s.secrets.shift();
+          this.spawn(s, 'white_ninja', false, 0);
+          this.snap('trigger', { note: 'Secret: Beastoid' });
         }
       }
       this.snap('resolve');
