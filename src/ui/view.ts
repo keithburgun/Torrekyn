@@ -54,15 +54,15 @@ export const KEYWORD_HELP: Record<string, string> = {
   Arrive: 'Happens when you play it from your hand.',
   Deathrattle: 'Happens when it dies.',
   Rally: 'Happens whenever this attacks.',
-  Activate: 'Once per turn in the Tavern, click this unit and pay the Gold shown to do it.',
+  Activate: 'Once per turn in the Shop, click this unit and pay the Gold shown to do it.',
   Avenge: 'Happens after the given number of friendly units die.',
   'Start of Combat': 'Happens before the first attack.',
   Discover: 'Choose one of three cards.',
   Merge: 'Drop it into the gap on the left of an Alcove unit (even with a full army): that unit gets its stats and keywords.',
-  'End of Turn': 'Happens when you end your turn in the Tavern.',
-  'Start of Turn': 'Happens when your turn in the Tavern begins.',
+  'End of Turn': 'Happens when you end your turn in the Shop.',
+  'Start of Turn': 'Happens when your turn in the Shop begins.',
   Quest: 'Do what it asks, and get the reward when you finish.',
-  Spell: "Play it from your hand for its effect, then it's gone. There's one in the Tavern after every Refresh.",
+  Spell: "Play it from your hand for its effect, then it's gone. There's one in the Shop after every Refresh.",
 };
 
 /**

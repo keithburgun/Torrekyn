@@ -316,7 +316,7 @@ describe('hero powers', () => {
     expect(m.discovers.map((d) => d.unlockTier)).toEqual([3, 4, 5]);
     for (let i = 0; i < 3; i++) chooseDiscover(g2, m, 0);
     expect(m.hand.map((u) => def(u.cardId).tier)).toEqual([3, 4, 5]);
-    expect(play(g2, m, 0, 0)).toEqual({ ok: false, reason: 'Unlocks at Tavern Tier 3' });
+    expect(play(g2, m, 0, 0)).toEqual({ ok: false, reason: 'Unlocks at Shop Tier 3' });
     m.tier = 3;
     expect(play(g2, m, 0, 0).ok).toBe(true);
     expect(m.board[0].mem.unlockTier).toBeUndefined();

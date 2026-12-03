@@ -1,6 +1,6 @@
 /** v0.10: slots no longer have bonuses; the cards and trinkets that used them were rewritten. Each one, checked. */
 import { describe, it, expect } from 'vitest';
-import { newGame, play, endTurnEffects, buy, sell } from '../src/engine/game';
+import { newGame, play, endTurnEffects, buy, sell, reroll } from '../src/engine/game';
 import { makeUnit, def, CARDS, isTribe } from '../src/engine/core';
 import { Combat } from '../src/engine/combat';
 import { gemLevel } from '../src/engine/effects';
@@ -145,6 +145,15 @@ describe('cards rewritten without slots', () => {
     expect(pickTrinket(g, p, pickId)).toBe(true);
     expect(p.gold).toBe(gold);
     expect(p.trinkets).toContain(pickId);
+  });
+
+  it("Techin': become Tier 3, and the Shop has no Tier 1 or 2 units", () => {
+    const { g, p } = setup();
+    p.tier = 1; p.gold = 10; p.trinketOffer = ['healing_draught']; p.trinketFree = true;
+    expect(pickTrinket(g, p, 'healing_draught')).toBe(true);
+    expect(p.tier).toBe(3);
+    expect(p.gold).toBe(10);
+    for (let i = 0; i < 10; i++) { reroll(g, p); expect(p.shop.filter((u) => !def(u.cardId).spell).every((u) => def(u.cardId).tier >= 3)).toBe(true); p.gold = 10; }
   });
 
   it('The Mayor: Start of Combat summons two random Tier 5 units when there is room', () => {

@@ -643,8 +643,8 @@
    "tier": 2,
    "atk": 2,
    "hp": 8,
-   "text": "Arrive: For the rest of the game, whenever the Tavern is refreshed, give a random unit in it +6/+6.",
-   "goldenText": "Arrive: For the rest of the game, whenever the Tavern is refreshed, give a random unit in it +12/+12.",
+   "text": "Arrive: For the rest of the game, whenever the Shop is refreshed, give a random unit in it +6/+6.",
+   "goldenText": "Arrive: For the rest of the game, whenever the Shop is refreshed, give a random unit in it +12/+12.",
    "keywords": []
   },
   {
@@ -720,8 +720,8 @@
    "tier": 3,
    "atk": 0,
    "hp": 0,
-   "text": "All units in the Tavern have +1 Health for the rest of the game.",
-   "goldenText": "All units in the Tavern have +1 Health for the rest of the game.",
+   "text": "All units in the Shop have +1 Health for the rest of the game.",
+   "goldenText": "All units in the Shop have +1 Health for the rest of the game.",
    "keywords": [],
    "spell": true,
    "cost": 2
@@ -951,8 +951,8 @@
    "tier": 1,
    "atk": 1,
    "hp": 1,
-   "text": "When you Refresh the Tavern, give Doomstrike, Bubble or Reborn to a random unit in it.",
-   "goldenText": "When you Refresh the Tavern, give Doomstrike, Bubble or Reborn to 2 random units in it.",
+   "text": "When you Refresh the Shop, give Doomstrike, Bubble or Reborn to a random unit in it.",
+   "goldenText": "When you Refresh the Shop, give Doomstrike, Bubble or Reborn to 2 random units in it.",
    "keywords": []
   },
   {
@@ -1006,8 +1006,8 @@
    "tier": 3,
    "atk": 10,
    "hp": 10,
-   "text": "Taunt. Deathrattle: Upgrading your Tavern costs 1 less Gold.",
-   "goldenText": "Taunt. Deathrattle: Upgrading your Tavern costs 2 less Gold.",
+   "text": "Taunt. Deathrattle: Upgrading your Shop costs 1 less Gold.",
+   "goldenText": "Taunt. Deathrattle: Upgrading your Shop costs 2 less Gold.",
    "keywords": [
     "taunt"
    ]
@@ -1099,8 +1099,8 @@
    "tier": 1,
    "atk": 1,
    "hp": 1,
-   "text": "Start of Combat: If your Tavern is Tier 3 or lower, gain +5 Attack.",
-   "goldenText": "Start of Combat: If your Tavern is Tier 3 or lower, gain +10 Attack.",
+   "text": "Start of Combat: If your Shop is Tier 3 or lower, gain +5 Attack.",
+   "goldenText": "Start of Combat: If your Shop is Tier 3 or lower, gain +10 Attack.",
    "keywords": []
   },
   {
@@ -1316,8 +1316,8 @@
    "tier": 3,
    "atk": 1,
    "hp": 2,
-   "text": "Your Tavern has an extra Spell for sale.",
-   "goldenText": "Your Tavern has 2 extra Spells for sale.",
+   "text": "Your Shop has an extra Spell for sale.",
+   "goldenText": "Your Shop has 2 extra Spells for sale.",
    "keywords": []
   },
   {
@@ -1419,8 +1419,8 @@
    "tier": 2,
    "atk": 1,
    "hp": 2,
-   "text": "Deathrattle: Upgrading your Tavern costs 2 less Gold.",
-   "goldenText": "Deathrattle: Upgrading your Tavern costs 4 less Gold.",
+   "text": "Deathrattle: Upgrading your Shop costs 2 less Gold.",
+   "goldenText": "Deathrattle: Upgrading your Shop costs 4 less Gold.",
    "keywords": []
   },
   {
@@ -1835,8 +1835,8 @@
    "tier": 1,
    "atk": 3,
    "hp": 3,
-   "text": "Brambor in the Tavern have +2/+2.",
-   "goldenText": "Brambor in the Tavern have +4/+4.",
+   "text": "Brambor in the Shop have +2/+2.",
+   "goldenText": "Brambor in the Shop have +4/+4.",
    "keywords": []
   },
   {
@@ -1912,8 +1912,8 @@
    "tier": 2,
    "atk": 3,
    "hp": 4,
-   "text": "Activate (2): Steal the highest-Attack unit in the Tavern.",
-   "goldenText": "Activate (2): Steal the 2 highest-Attack units in the Tavern.",
+   "text": "Activate (2): Steal the highest-Attack unit in the Shop.",
+   "goldenText": "Activate (2): Steal the 2 highest-Attack units in the Shop.",
    "keywords": []
   },
   {
@@ -2000,8 +2000,8 @@
    "tier": 3,
    "atk": 1,
    "hp": 8,
-   "text": "Taunt. Whenever an Azure unit appears in the Tavern, give it and this +2 Attack.",
-   "goldenText": "Taunt. Whenever an Azure unit appears in the Tavern, give it and this +4 Attack.",
+   "text": "Taunt. Whenever an Azure unit appears in the Shop, give it and this +2 Attack.",
+   "goldenText": "Taunt. Whenever an Azure unit appears in the Shop, give it and this +4 Attack.",
    "keywords": [
     "taunt"
    ]
@@ -2134,8 +2134,8 @@
    "tier": 4,
    "atk": 4,
    "hp": 5,
-   "text": "End of Turn: Vacuum up the highest-Health unit in the Tavern to gain its stats.",
-   "goldenText": "End of Turn: Vacuum up the highest-Health unit in the Tavern to gain double its stats.",
+   "text": "End of Turn: Vacuum up the highest-Health unit in the Shop to gain its stats.",
+   "goldenText": "End of Turn: Vacuum up the highest-Health unit in the Shop to gain double its stats.",
    "keywords": []
   },
   {
@@ -2145,8 +2145,8 @@
    "tier": 4,
    "atk": 3,
    "hp": 5,
-   "text": "Activate (2): Your Brambor units each gain the stats of a random unit in the Tavern.",
-   "goldenText": "Activate (2): Your Brambor units each gain double the stats of a random unit in the Tavern.",
+   "text": "Activate (2): Your Brambor units each gain the stats of a random unit in the Shop.",
+   "goldenText": "Activate (2): Your Brambor units each gain double the stats of a random unit in the Shop.",
    "keywords": []
   },
   {
@@ -2296,8 +2296,8 @@
    "tier": 4,
    "atk": 0,
    "hp": 0,
-   "text": "Discover a unit of your Tavern Tier.",
-   "goldenText": "Discover a unit of your Tavern Tier.",
+   "text": "Discover a unit of your Shop Tier.",
+   "goldenText": "Discover a unit of your Shop Tier.",
    "keywords": [],
    "spell": true,
    "cost": 3
@@ -2322,8 +2322,8 @@
    "tier": 4,
    "atk": 0,
    "hp": 0,
-   "text": "Choose a unit. For the rest of the game, units of its faction in the Tavern have +3/+3.",
-   "goldenText": "Choose a unit. For the rest of the game, units of its faction in the Tavern have +3/+3.",
+   "text": "Choose a unit. For the rest of the game, units of its faction in the Shop have +3/+3.",
+   "goldenText": "Choose a unit. For the rest of the game, units of its faction in the Shop have +3/+3.",
    "keywords": [],
    "spell": true,
    "cost": 2

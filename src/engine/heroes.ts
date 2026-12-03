@@ -8,7 +8,7 @@ import type { GameState, Player, Tribe, Unit } from './types';
 import type { CUnit, Side, Combat } from './combat';
 import { EFFECTS, GEMS, hasBattlecry } from './effects';
 import { fxHooks, withFx } from './fx';
-import { discoverOptions, drawFromPool, gainCard, gainNew, queueDiscover, queuePowerDiscover, randomCardOfTier, returnToPool } from './game';
+import { discoverOptions, drawFromPool, gainCard, gainNew, queueDiscover, queuePowerDiscover, randomCardOfTier, returnToPool, techUp } from './game';
 
 export interface HeroDef {
   id: string;
@@ -107,8 +107,8 @@ export const HEROES: HeroDef[] = [
   },
   {
     id: 'bunny_wizard', name: 'Bunny Wizard', title: 'A very soft healer', power: 'New Friends', avatar: 3, health: 27, cost: 1, needsTribe: 'kindred',
-    text: 'Discover a Kindred unit. (Unlocks at Tavern Tier 4.)',
-    locked: (g, p) => (p.tier < 4 ? 'Unlocks at Tavern Tier 4' : null),
+    text: 'Discover a Kindred unit. (Unlocks at Shop Tier 4.)',
+    locked: (g, p) => (p.tier < 4 ? 'Unlocks at Shop Tier 4' : null),
     use: (g, p) => queueDiscover(g, p, discoverOptions(g, (id) => isTribe(id, 'kindred') && def(id).tier <= p.tier), 'New Friends: Discover a Kindred unit'),
   },
   {
@@ -127,9 +127,9 @@ export const HEROES: HeroDef[] = [
   },
   {
     id: 'locas_clare', name: 'Locas Clare', title: 'Prankster and lockpick', power: 'Stealing A Boat', avatar: 6, health: 30,
-    text: 'Steal every card in the Tavern (they go to your hand), then this resets to 7. Costs 1 less each turn.', // the Spell too
+    text: 'Steal every card in the Shop (they go to your hand), then this resets to 7. Costs 1 less each turn.', // the Spell too
     costFn: (g, p) => Math.max(0, 7 - (g.round - (p.heroMem.locasFrom ?? 1))),
-    locked: (g, p) => (!p.shop.length ? 'The Tavern is empty' : p.hand.length >= CONFIG.handSize ? 'Your hand is full' : null),
+    locked: (g, p) => (!p.shop.length ? 'The Shop is empty' : p.hand.length >= CONFIG.handSize ? 'Your hand is full' : null),
     use: (g, p) => {
       for (const u of [...p.shop]) {
         if (p.hand.length >= CONFIG.handSize) break;
@@ -137,12 +137,12 @@ export const HEROES: HeroDef[] = [
         gainCard(g, p, u);
       }
       p.heroMem.locasFrom = g.round + 1; // back to 7 next turn
-      log(p, 'Locas cleaned out the Tavern!');
+      log(p, 'Locas cleaned out the Shop!');
     },
   },
   {
     id: 'venice_gorn', name: 'Venice Gorn', title: 'Potato farmer', power: 'Sow Seeds', avatar: 7, health: 23, cost: 2,
-    text: 'Plant a seed. In 2 turns it sprouts into a random unit from 1 Tier higher than your Tavern.',
+    text: 'Plant a seed. In 2 turns it sprouts into a random unit from 1 Tier higher than your Shop.',
     use: (g, p) => { p.heroSeeds.push(2); },
     startTurn: (g, p) => {
       const ready = p.heroSeeds.map((t) => t - 1);
@@ -168,8 +168,8 @@ export const HEROES: HeroDef[] = [
   },
   {
     id: 'eve_williams', name: 'Eve Williams', title: 'Revolutionary', power: 'Doom Bauble', avatar: 9, health: 26, cost: 1, targetShop: true,
-    text: 'Select a unit in the Tavern. When you have space in a battle, FIRE it at a random enemy.',
-    locked: (g, p) => (!p.shop.some((u) => !isSpell(u)) ? 'The Tavern is empty' : null),
+    text: 'Select a unit in the Shop. When you have space in a battle, FIRE it at a random enemy.',
+    locked: (g, p) => (!p.shop.some((u) => !isSpell(u)) ? 'The Shop is empty' : null),
     use: (g, p, t) => {
       const i = t ? p.shop.indexOf(t) : -1;
       if (i < 0) return;
@@ -218,7 +218,7 @@ export const HEROES: HeroDef[] = [
       p.heroMem.longGame = 1;
       p.heroMem.skipRound = g.round; // game.ts startTurn empties the shop and the gold
       for (const t of [3, 4, 5]) {
-        queueDiscover(g, p, discoverOptions(g, (id) => def(id).tier === t), `1000 Years Old: Discover a Tier ${t} unit (unlocks at Tavern Tier ${t})`, false, t);
+        queueDiscover(g, p, discoverOptions(g, (id) => def(id).tier === t), `1000 Years Old: Discover a Tier ${t} unit (unlocks at Shop Tier ${t})`, false, t);
       }
     },
     progress: (g, p) => {
@@ -239,7 +239,7 @@ export const HEROES: HeroDef[] = [
   },
   {
     id: 'lori_ann_davis', name: 'Lori-Ann Davis', title: 'Zuzuni researcher', power: 'Deep Research', avatar: 15, health: 25, passive: true, needsTribe: ZUZUNI,
-    text: `After you play ${ZUZUNI_FOR_RESEARCH} Cloister units, upgrading your Tavern costs 3 less. (Repeats.)`,
+    text: `After you play ${ZUZUNI_FOR_RESEARCH} Cloister units, upgrading your Shop costs 3 less. (Repeats.)`,
     onPlay: (g, p, u) => {
       if (!isTribe(u, ZUZUNI)) return;
       p.heroMem.research = (p.heroMem.research ?? 0) + 1;
@@ -258,12 +258,12 @@ export const HEROES: HeroDef[] = [
   },
   {
     id: 'zara', name: 'Zara', title: 'Student of healing magic', power: 'Read the Material', avatar: 17, health: 25, passive: true,
-    text: 'After you increase your Tavern Tier, gain 2 Gold.',
+    text: 'After you increase your Shop Tier, gain 2 Gold.',
     onTierUp: (g, p) => { p.gold += 2; },
   },
   {
     id: 'marn_torf', name: 'Marn Torf', title: 'Magic chef', power: 'Into the Pot', avatar: 18, health: 25, cost: 0, targetShop: true,
-    text: `Remove a unit from the Tavern. After you've removed ${POT_SIZE}, Discover a unit from their tribes.`,
+    text: `Remove a unit from the Shop. After you've removed ${POT_SIZE}, Discover a unit from their tribes.`,
     use: (g, p, t) => {
       if (!t) return;
       const i = p.shop.indexOf(t);
@@ -279,7 +279,7 @@ export const HEROES: HeroDef[] = [
       for (const k of Object.keys(p.heroMem)) if (k.startsWith('pot_') || k === 'pot') delete p.heroMem[k];
       queueDiscover(g, p, discoverOptions(g, (id) => tribes.includes(def(id).tribe) && def(id).tier <= p.tier), 'Into the Pot: Discover a unit');
     },
-    locked: (g, p) => (p.shop.some((u) => !isSpell(u)) ? null : 'The Tavern is empty'),
+    locked: (g, p) => (p.shop.some((u) => !isSpell(u)) ? null : 'The Shop is empty'),
     progress: (g, p) => `${p.heroMem.pot ?? 0}/${POT_SIZE}`,
   },
   {
@@ -336,7 +336,8 @@ export interface TrinketDef {
 
 export const TRINKETS: TrinketDef[] = [
   // lesser (offered at the start of turn 6)
-  { id: 'healing_draught', name: "Techin'", cost: 0, text: 'Gain 3 Gold. Your Tavern no longer offers Tier 1 or 2 units.', onGain: (g, p) => { p.gold += 3; } },
+  { id: 'healing_draught', name: "Techin'", cost: 0, text: 'Become Tier 3. Your Shop no longer offers Tier 1 or 2 units.',
+    onGain: (g, p) => { while (p.tier < 3) { techUp(p); heroHooks.onTierUp(g, p); } } },
   { id: 'whetstone', name: 'Crop Circle', cost: 1, needsTribe: 'brambor', text: 'End of Turn: Gain a random Brambor unit.', endTurn: (g, p) => {
     const id = drawFromPool(g, (cid) => isTribe(cid, 'brambor') && def(cid).tier <= p.tier);
     if (id) gainNew(g, p, id);

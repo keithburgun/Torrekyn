@@ -632,7 +632,7 @@ export function play(g: GameState, p: Player, handIdx: number, pos: number, targ
   // Merge (like Magnetic): Merge-o can still go into an Alcove unit when the army is full
   const mergeTarget = u.cardId === 'merge_o' && targetUid !== undefined ? p.board.find((b) => b.uid === targetUid && isTribe(b, 'alcove')) : undefined;
   if (p.board.length >= CONFIG.boardSize && !mergeTarget) return fail('Your army is full');
-  if (handLocked(p, u)) return fail(`Unlocks at Tavern Tier ${u.mem.unlockTier}`);
+  if (handLocked(p, u)) return fail(`Unlocks at Shop Tier ${u.mem.unlockTier}`);
   delete u.mem.unlockTier;
   p.hand.splice(handIdx, 1);
   pos = Math.max(0, Math.min(pos, p.board.length));
@@ -777,7 +777,7 @@ export function activateBlocked(g: GameState, p: Player, u: Unit): string | null
   if (u.mem.actRound === g.round) return 'Already activated this turn';
   if (p.gold < a.cost) return `Needs ${a.cost} Gold`;
   if (a.target && !activateTargets(p, u).length) return a.target === 'neverending' ? 'No other Neverending unit' : a.target === 'rally' ? 'No other unit with a Rally' : a.target === 'arrive' ? 'No other unit with an Arrive' : 'No other unit';
-  if ((u.cardId === 'conjurer' || u.cardId === 'quina') && !p.shop.some((x) => !isSpell(x))) return 'No unit in the Tavern';
+  if ((u.cardId === 'conjurer' || u.cardId === 'quina') && !p.shop.some((x) => !isSpell(x))) return 'No unit in the Shop';
   return null;
 }
 

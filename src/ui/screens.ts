@@ -204,9 +204,9 @@ function statsBody() {
     <h3 class="ach-group">Battles</h3><div class="st-grid">
       ${box('Battles won', n('combatWins'), battles ? `${Math.round(((s.combatWins ?? 0) / battles) * 100)}% of battles` : '')}${box('Battles lost', n('combatLosses'))}${box('Damage dealt', n('damage'))}
     </div>
-    <h3 class="ach-group">In the Tavern</h3><div class="st-grid">
+    <h3 class="ach-group">In the Shop</h3><div class="st-grid">
       ${box('Units bought', n('bought'))}${box('Units played', n('played'))}${box('Units sold', n('sold'))}${box('Spells cast', n('cast'))}
-      ${box('Refreshes', n('rerolls'))}${box('Tavern upgrades', n('upgrades'))}${box('Freezes', n('freezes'))}${box('Golden units', n('triples'))}
+      ${box('Refreshes', n('rerolls'))}${box('Shop upgrades', n('upgrades'))}${box('Freezes', n('freezes'))}${box('Golden units', n('triples'))}
       ${box('Discovers', n('discovers'))}${box('Trinkets', n('trinkets'))}${box('Hero Powers used', n('heroPowers'))}
     </div>
     <h3 class="ach-group">Heroes</h3>${heroes.length ? `<div class="st-heroes">${heroes.map(({ h, plays, wins }) => `<div class="st-hero">

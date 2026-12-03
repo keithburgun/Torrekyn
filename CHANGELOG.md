@@ -2,6 +2,9 @@
 
 Newest first. The version shows on the title screen.
 
+## 0.16.96 — 2026-12-03
+- Techin': become Tier 3, no Tier 1-2 units in the Shop; 'Tavern' is now 'Shop' everywhere in the game's text
+
 ## 0.16.95 — 2026-12-03
 - Golden Secret is the same as Secret: one regular Beastoid
 

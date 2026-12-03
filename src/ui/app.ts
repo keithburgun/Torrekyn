@@ -498,7 +498,7 @@ export class App {
     return `<div class="save-peek panel">
       <div class="pk-top"><div class="pk-hero" style="background-image:url('${heroArt(me.hero)}')"></div>
         <div class="pk-info"><div class="pk-name">${esc(h?.name ?? '')}</div>
-          <div>Turn ${g.round} · Tavern Tier ${me.tier}</div>
+          <div>Turn ${g.round} · Shop Tier ${me.tier}</div>
           <div><span class="pk-hp">${me.health}</span> Health · ${alive} players left</div></div></div>
       <div class="pk-army">${army || '<span class="hint">No units yet.</span>'}</div>
     </div>`;
@@ -518,10 +518,10 @@ export class App {
       Lose a battle and you take 1 damage, plus 1 for each of the winner's surviving units. On or after Turn ${LATE_DAMAGE_TURN}, the base damage is ${1 + LATE_DAMAGE_BONUS} instead of 1. If time runs out with both armies still standing, both players take damage that way.
       Be the last one standing.
       <h3>Your Turn</h3>
-      Buy units from the Tavern for ${CONFIG.buyCost} gold, then play them from your hand into your army (up to ${CONFIG.boardSize}).
-      Sell units for ${CONFIG.sellValue} gold. Refresh the Tavern for ${CONFIG.rerollCost}. Freeze it to keep the same units next turn.
-      The Tavern also always has one Spell (on the right), with its price on its coin: buy it, then cast it from your hand. It doesn't take a place in your army.
-      Upgrade your Tavern to find stronger units (Tier 1 to ${CONFIG.maxTier}). Gold refills each turn and grows by 1, up to ${CONFIG.maxGold}.
+      Buy units from the Shop for ${CONFIG.buyCost} gold, then play them from your hand into your army (up to ${CONFIG.boardSize}).
+      Sell units for ${CONFIG.sellValue} gold. Refresh the Shop for ${CONFIG.rerollCost}. Freeze it to keep the same units next turn.
+      The Shop also always has one Spell (on the right), with its price on its coin: buy it, then cast it from your hand. It doesn't take a place in your army.
+      Upgrade your Shop to find stronger units (Tier 1 to ${CONFIG.maxTier}). Gold refills each turn and grows by 1, up to ${CONFIG.maxGold}.
       <h3>Your Army</h3>
       Your army has room for 7 units. Units attack in order from left to right, so drag them to rearrange.
       <h3>Golden Units</h3>
@@ -624,7 +624,7 @@ export class App {
         badge: have >= 2 ? '<div class="trip-tag">TRIPLE!</div>' : '' });
     });
     const skipping = p.heroMem.skipRound === this.g!.round;
-    if (!p.shop.length) h += `<div class="hint abs" style="left:${L.cx - 240}px;top:${L.shopY + 70}px;width:480px">${skipping ? 'You skip your first turn. The Tavern opens next turn.' : 'The Tavern is empty. Refresh for new units.'}</div>`;
+    if (!p.shop.length) h += `<div class="hint abs" style="left:${L.cx - 240}px;top:${L.shopY + 70}px;width:480px">${skipping ? 'You skip your first turn. The Shop opens next turn.' : 'The Shop is empty. Refresh for new units.'}</div>`;
     // the play area and the hand: one plain panel each (no slots drawn)
     h += this.zonePlatesHtml(true);
     // army positions (drop targets)
@@ -665,7 +665,7 @@ export class App {
     if (tgt) {
       const merging = tgt.kind === 'play' && p.hand[tgt.handIdx]?.cardId === 'merge_o';
       h += `<div class="abs panel target-bar" style="left:${L.targetBar.x}px;top:${L.targetBar.y}px;width:${L.targetBar.w}px">
-        <span>${tgt.kind === 'act' ? `Choose a unit for ${esc(def(p.board.find((b) => b.uid === tgt.uid)?.cardId ?? 'skel').name)}` : tgt.kind === 'hero' ? (tgt.shop ? 'Choose a unit in the Tavern to load' : 'Choose a unit for your Hero Power') : merging ? `Choose an Alcove unit to Merge ${esc(def('merge_o').name)} into` : `Choose a target for ${esc(def(p.hand[tgt.handIdx]?.cardId ?? 'skel').name)}`}</span>
+        <span>${tgt.kind === 'act' ? `Choose a unit for ${esc(def(p.board.find((b) => b.uid === tgt.uid)?.cardId ?? 'skel').name)}` : tgt.kind === 'hero' ? (tgt.shop ? 'Choose a unit in the Shop to load' : 'Choose a unit for your Hero Power') : merging ? `Choose an Alcove unit to Merge ${esc(def('merge_o').name)} into` : `Choose a target for ${esc(def(p.hand[tgt.handIdx]?.cardId ?? 'skel').name)}`}</span>
         ${tgt.kind === 'play' && !tgt.spell ? `<button class="btn" data-act="no-target">${merging ? "Don't Merge" : 'No target'}</button>` : ''}
         <button class="btn" data-act="cancel-target">Cancel</button></div>`;
     }
@@ -833,7 +833,7 @@ export class App {
     const t = L.phone?.tavern;
     const at = (cx: number, landX: number) => (t ? `left:${cx - t.btn / 2}px;top:${t.btnTop}px` : `left:${landX}px;top:${L.tavernY + 14}px`);
     return `
-      <div class="tavern-btn upgrade ${upCost === null || p.gold < upCost ? 'off' : ''}" data-act="upgrade" style="${at(t?.up ?? 0, L.cx - 175)}" title="Upgrade the Tavern">
+      <div class="tavern-btn upgrade ${upCost === null || p.gold < upCost ? 'off' : ''}" data-act="upgrade" style="${at(t?.up ?? 0, L.cx - 175)}" title="Upgrade the Shop">
         <div class="tb-icon">${PIX_ICON.up}</div>${upCost === null ? '' : `<div class="tb-cost">${upCost}</div>`}
         <div class="tb-label">${upCost === null ? 'Max Tier' : 'Upgrade'}</div>
       </div>
@@ -841,12 +841,12 @@ export class App {
         <div class="tk-portrait"></div>
         <div class="tk-num"><small>Tier</small><span>${p.tier}</span></div>
         <div class="tk-tier">${'<i class="pip"></i>'.repeat(p.tier)}</div>
-        <div class="tk-label">Tavern · Tier ${p.tier}</div>
+        <div class="tk-label">Shop · Tier ${p.tier}</div>
       </div>
-      <div class="tavern-btn refresh ${p.gold < CONFIG.rerollCost && !p.freeRerolls ? 'off' : ''}" data-act="reroll" style="${at(t?.refresh ?? 0, L.cx + 87)}" title="${p.freeRerolls ? `${p.freeRerolls} free Refresh${p.freeRerolls > 1 ? 'es' : ''} left` : 'Refresh the Tavern'}">
+      <div class="tavern-btn refresh ${p.gold < CONFIG.rerollCost && !p.freeRerolls ? 'off' : ''}" data-act="reroll" style="${at(t?.refresh ?? 0, L.cx + 87)}" title="${p.freeRerolls ? `${p.freeRerolls} free Refresh${p.freeRerolls > 1 ? 'es' : ''} left` : 'Refresh the Shop'}">
         <div class="tb-icon">${PIX_ICON.refresh}</div><div class="tb-cost">${p.freeRerolls ? 0 : CONFIG.rerollCost}</div><div class="tb-label">${p.freeRerolls ? `Free ×${p.freeRerolls}` : 'Refresh'}</div>
       </div>
-      <div class="tavern-btn freeze ${p.frozen ? 'on' : ''}" data-act="freeze" style="${at(t?.freeze ?? 0, L.cx + 187)}" title="Freeze the Tavern">
+      <div class="tavern-btn freeze ${p.frozen ? 'on' : ''}" data-act="freeze" style="${at(t?.freeze ?? 0, L.cx + 187)}" title="Freeze the Shop">
         <div class="tb-icon">${PIX_ICON.freeze}</div><div class="tb-label">${p.frozen ? 'Frozen' : 'Freeze'}</div>
       </div>`;
   }
@@ -1256,7 +1256,7 @@ export class App {
         <div style="display:flex;gap:18px;align-items:center">
           <div class="hero-portrait" style="width:96px;height:96px;background-image:url('${heroArt(p.hero)}')"><div class="hp">${p.health}</div></div>
           <div><div class="ip-name" style="font-family:var(--display);font-size:26px">${esc(p.name)}${per ? ` <span class="ip-rating">${seatRating(this.g!, p.id)}</span>` : ''}</div>
-          <div class="hint" style="padding:0;text-align:left">Playing <b>${esc(h?.name ?? '')}</b>, ${esc(h?.title ?? '')}<br>${powersOf(p).map((x) => `${esc(x.power)}: ${esc(x.text)}`).join('<br>')}<br>Tavern Tier ${p.tier}${p.trinkets.length ? ' · Trinkets: ' + p.trinkets.map((t) => trinketDef(t).name).join(', ') : ''}</div></div>
+          <div class="hint" style="padding:0;text-align:left">Playing <b>${esc(h?.name ?? '')}</b>, ${esc(h?.title ?? '')}<br>${powersOf(p).map((x) => `${esc(x.power)}: ${esc(x.text)}`).join('<br>')}<br>Shop Tier ${p.tier}${p.trinkets.length ? ' · Trinkets: ' + p.trinkets.map((t) => trinketDef(t).name).join(', ') : ''}</div></div>
         </div>
         <div class="ip-hist">${this.historyHtml(p)}</div>
         ${p.human ? '' : `<div class="hint">Army when you last fought:</div>

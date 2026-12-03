@@ -54,7 +54,7 @@ const feat = (id: string, name: string, desc: string, group: string, check: (c: 
 // ---- Playing (lifetime counters) ----
 counter('games1', 'First Steps', 'Finish a game.', 'Career', 'games', 1);
 counter('games5', 'Regular', 'Finish 5 games.', 'Career', 'games', 5);
-counter('games10', 'Tavern Local', 'Finish 10 games.', 'Career', 'games', 10);
+counter('games10', 'Shop Local', 'Finish 10 games.', 'Career', 'games', 10);
 counter('games25', 'Seasoned', 'Finish 25 games.', 'Career', 'games', 25);
 counter('first1', 'Champion', 'Finish 1st.', 'Career', 'firsts', 1);
 counter('first5', 'Repeat Champion', 'Finish 1st 5 times.', 'Career', 'firsts', 5);
@@ -66,19 +66,19 @@ counter('cw50', 'Warlord', 'Win 50 combats.', 'Combat', 'combatWins', 50);
 counter('cw100', 'Conqueror', 'Win 100 combats.', 'Combat', 'combatWins', 100);
 counter('dmg100', 'Heavy Hitter', 'Deal 100 damage to opponents in total.', 'Combat', 'damage', 100);
 counter('dmg1000', 'Devastator', 'Deal 1,000 damage to opponents in total.', 'Combat', 'damage', 1000);
-counter('tri1', 'Three of a Kind', 'Make a Golden unit.', 'Tavern', 'triples', 1);
-counter('tri10', 'Goldsmith', 'Make 10 Golden units.', 'Tavern', 'triples', 10);
-counter('tri50', 'Midas Touch', 'Make 50 Golden units.', 'Tavern', 'triples', 50);
-counter('buy10', 'Customer', 'Buy 10 units.', 'Tavern', 'bought', 10);
-counter('buy100', 'Shopaholic', 'Buy 100 units.', 'Tavern', 'bought', 100);
-counter('buy500', 'Bulk Buyer', 'Buy 500 units.', 'Tavern', 'bought', 500);
-counter('sell10', 'Trader', 'Sell 10 units.', 'Tavern', 'sold', 10);
-counter('sell100', 'Merchant', 'Sell 100 units.', 'Tavern', 'sold', 100);
-counter('roll25', 'Window Shopper', 'Refresh the Tavern 25 times.', 'Tavern', 'rerolls', 25);
-counter('roll250', 'Picky', 'Refresh the Tavern 250 times.', 'Tavern', 'rerolls', 250);
-counter('frz10', 'Cold Storage', 'Freeze the Tavern 10 times.', 'Tavern', 'freezes', 10);
+counter('tri1', 'Three of a Kind', 'Make a Golden unit.', 'Shop', 'triples', 1);
+counter('tri10', 'Goldsmith', 'Make 10 Golden units.', 'Shop', 'triples', 10);
+counter('tri50', 'Midas Touch', 'Make 50 Golden units.', 'Shop', 'triples', 50);
+counter('buy10', 'Customer', 'Buy 10 units.', 'Shop', 'bought', 10);
+counter('buy100', 'Shopaholic', 'Buy 100 units.', 'Shop', 'bought', 100);
+counter('buy500', 'Bulk Buyer', 'Buy 500 units.', 'Shop', 'bought', 500);
+counter('sell10', 'Trader', 'Sell 10 units.', 'Shop', 'sold', 10);
+counter('sell100', 'Merchant', 'Sell 100 units.', 'Shop', 'sold', 100);
+counter('roll25', 'Window Shopper', 'Refresh the Shop 25 times.', 'Shop', 'rerolls', 25);
+counter('roll250', 'Picky', 'Refresh the Shop 250 times.', 'Shop', 'rerolls', 250);
+counter('frz10', 'Cold Storage', 'Freeze the Shop 10 times.', 'Shop', 'freezes', 10);
 counter('hp10', 'Empowered', 'Use your Hero Power 10 times.', 'Heroes', 'heroPowers', 10);
-counter('trk1', 'Collector', 'Buy a Trinket.', 'Tavern', 'trinkets', 1);
+counter('trk1', 'Collector', 'Buy a Trinket.', 'Shop', 'trinkets', 1);
 
 // ---- Heroes (2 per hero) ----
 for (const h of HEROES) {
@@ -96,8 +96,8 @@ for (const t of ALL_TRIBES) {
 // ---- Feats in a single game ----
 const board = (c: Ctx) => c.p?.board ?? [];
 const stat = (c: Ctx, i: number) => effStats(c.p!, c.p!.board[i], 'board', i);
-feat('tier5', 'Top Shelf', 'Reach Tavern Tier 5.', 'Feats', (c) => !!c.p && c.p.tier >= 5);
-feat('tier5fast', 'Fast Climber', 'Reach Tavern Tier 5 by turn 8.', 'Feats', (c) => !!c.p && c.p.tier >= 5 && c.g!.round <= 8);
+feat('tier5', 'Top Shelf', 'Reach Shop Tier 5.', 'Feats', (c) => !!c.p && c.p.tier >= 5);
+feat('tier5fast', 'Fast Climber', 'Reach Shop Tier 5 by turn 8.', 'Feats', (c) => !!c.p && c.p.tier >= 5 && c.g!.round <= 8);
 feat('gold3', 'Gilded Army', 'Have 3 Golden units in your army at once.', 'Feats', (c) => board(c).filter((u) => u.golden).length >= 3);
 feat('gold7', 'Solid Gold', 'Have 7 Golden units in your army at once.', 'Feats', (c) => board(c).filter((u) => u.golden).length >= 7);
 feat('atk100', 'Overkill', 'Have a unit with 100 or more Attack.', 'Feats', (c) => board(c).some((_, i) => stat(c, i).atk >= 100));
