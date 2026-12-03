@@ -1880,7 +1880,7 @@
    "atk": 2,
    "hp": 3,
    "text": "End of Turn: Transform the unit to the left of this into a random unit of a higher Tier (up to Tier 6!).",
-   "goldenText": "End of Turn: Transform the units next to this into random units of a higher Tier (up to Tier 6!).",
+   "goldenText": "End of Turn: Transform the unit to the left of this into a random unit at least 2 Tiers higher (up to Tier 6!).",
    "keywords": []
   },
   {

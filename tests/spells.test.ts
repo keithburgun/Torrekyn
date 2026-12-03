@@ -391,6 +391,15 @@ describe('Spells', () => {
       if (def(l.cardId).tier === 6) six = true;
     }
     expect(six).toBe(true);
+    // Golden: the left unit only, at least 2 Tiers higher
+    for (let seed = 1; seed < 30; seed++) {
+      const { g, p } = setup(seed);
+      const l = makeUnit(g, 'ash'), hf = makeUnit(g, 'hack_factory', true), r = makeUnit(g, 'skeleton');
+      p.board = [l, hf, r];
+      endTurnEffects(g, p);
+      expect(def(l.cardId).tier).toBeGreaterThanOrEqual(3);
+      expect(r.cardId).toBe('skeleton');
+    }
   });
 
   it('Faris (Tier 2 Neutral 6/1): +3 Attack and Bubble whenever a friendly unit is summoned in battle', () => {

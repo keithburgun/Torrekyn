@@ -2,6 +2,9 @@
 
 Newest first. The version shows on the title screen.
 
+## 0.16.89 — 2026-12-03
+- Golden Hack Factory: transforms the unit to its left into one at least 2 Tiers higher
+
 ## 0.16.88 — 2026-12-03
 - Coin back to its old art; Green Gem's Twinstrike lasts until next turn; all Banners hit 3 random friendly units
 
