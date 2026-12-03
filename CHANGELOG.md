@@ -2,6 +2,9 @@
 
 Newest first. The version shows on the title screen.
 
+## 0.16.87 — 2026-12-03
+- Coin has new pixel art
+
 ## 0.16.86 — 2026-12-03
 - Charm of Charms is Bubble Charm; Chosen Name is Tier 4
 
