@@ -23,7 +23,37 @@ function create() {
   master = ctx.createGain();
   master.gain.value = muted ? 0 : 0.32;
   master.connect(ctx.destination);
+  noiseBuf = null; voiceEnds = [];
   clock = { at: performance.now(), t: ctx.currentTime };
+  // if the browser pauses it (another tab or app took the audio, the device changed), start it again at once
+  const c = ctx;
+  c.onstatechange = () => { if (c === ctx && !muted && !document.hidden && c.state !== 'running' && (c.state as AnyState) !== 'closed') void c.resume().catch(() => undefined); };
+}
+
+/** One shared 2-second noise buffer per context (noise sounds play a random slice of it) instead of a new
+ *  buffer for every hit, and a cap on how many sounds play at once: a long battle used to pile up hundreds
+ *  of short-lived nodes and buffers, more than slower machines' audio could keep up with. */
+let noiseBuf: AudioBuffer | null = null;
+/** when each playing sound ends (audio-clock time); counted from the clock, not from 'ended' events,
+ *  so a browser that skips those events can't leave the count stuck full */
+let voiceEnds: number[] = [];
+const MAX_VOICES = 32;
+function room(c: AudioContext) {
+  voiceEnds = voiceEnds.filter((e) => e > c.currentTime);
+  return voiceEnds.length < MAX_VOICES;
+}
+function getNoise(c: AudioContext) {
+  if (!noiseBuf) {
+    noiseBuf = c.createBuffer(1, c.sampleRate * 2, c.sampleRate);
+    const d = noiseBuf.getChannelData(0);
+    for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1;
+  }
+  return noiseBuf;
+}
+/** a finished sound's nodes are disconnected, so nothing lingers in the audio graph */
+function track(src: AudioScheduledSourceNode, nodes: AudioNode[], end: number) {
+  voiceEnds.push(end);
+  src.onended = () => { for (const n of nodes) { try { n.disconnect(); } catch { /* gone */ } } };
 }
 
 function ensure(): AudioContext | null {
@@ -40,7 +70,12 @@ setInterval(() => {
   if (!ctx || muted || document.hidden) { clock = { at: performance.now(), t: ctx?.currentTime ?? 0 }; return; }
   const wall = (performance.now() - clock.at) / 1000;
   if (ctx.state === 'running' && wall > 1.5 && ctx.currentTime - clock.t < wall * 0.2) stalled = true;
-  clock = { at: performance.now(), t: ctx.currentTime };
+  else if (ctx.state !== 'running') void ctx.resume().catch(() => undefined);
+  // once the page has had a click, browsers let a new context start without another one: rebuild it now,
+  // rather than leaving the rest of the battle silent until the next click
+  const active = (navigator as unknown as { userActivation?: { hasBeenActive: boolean } }).userActivation?.hasBeenActive;
+  if (stalled && active) { stalled = false; create(); }
+  clock = { at: performance.now(), t: ctx?.currentTime ?? 0 };
 }, 2000);
 
 /** Browsers only let audio start (or start again, after it was suspended) inside a tap, click or key press,
@@ -65,9 +100,10 @@ export function onMuteChange(f: (m: boolean) => void) { listeners.add(f); }
 
 interface Tone { f: number; f2?: number; t?: number; d: number; type?: OscillatorType; v?: number; a?: number }
 
-function tone({ f, f2, t = 0, d, type = 'triangle', v = 0.5, a = 0.008 }: Tone) {
+function tone(o: Tone) { try { toneRaw(o); } catch { /* a sound must never break the game */ } }
+function toneRaw({ f, f2, t = 0, d, type = 'triangle', v = 0.5, a = 0.008 }: Tone) {
   const c = ensure();
-  if (!c || !master) return;
+  if (!c || !master || !room(c)) return;
   const now = c.currentTime + 0.01 + t;
   const o = c.createOscillator();
   const g = c.createGain();
@@ -78,32 +114,32 @@ function tone({ f, f2, t = 0, d, type = 'triangle', v = 0.5, a = 0.008 }: Tone) 
   g.gain.exponentialRampToValueAtTime(v, now + a);
   g.gain.exponentialRampToValueAtTime(0.0001, now + d);
   o.connect(g).connect(master);
+  track(o, [o, g], now + d + 0.05);
   o.start(now);
   o.stop(now + d + 0.05);
 }
 
-function noise({ t = 0, d, v = 0.4, lp = 2000, hp = 0 }: { t?: number; d: number; v?: number; lp?: number; hp?: number }) {
+type Noise = { t?: number; d: number; v?: number; lp?: number; hp?: number };
+function noise(o: Noise) { try { noiseRaw(o); } catch { /* a sound must never break the game */ } }
+function noiseRaw({ t = 0, d, v = 0.4, lp = 2000, hp = 0 }: Noise) {
   const c = ensure();
-  if (!c || !master) return;
+  if (!c || !master || !room(c)) return;
   const now = c.currentTime + 0.01 + t;
-  const len = Math.floor(c.sampleRate * d);
-  const buf = c.createBuffer(1, len, c.sampleRate);
-  const data = buf.getChannelData(0);
-  for (let i = 0; i < len; i++) data[i] = Math.random() * 2 - 1;
   const src = c.createBufferSource();
-  src.buffer = buf;
+  src.buffer = getNoise(c);
   const low = c.createBiquadFilter();
   low.type = 'lowpass';
   low.frequency.setValueAtTime(lp, now);
   low.frequency.exponentialRampToValueAtTime(Math.max(80, lp / 6), now + d);
   const high = c.createBiquadFilter();
   high.type = 'highpass';
-  high.frequency.value = hp;
+  high.frequency.value = Math.max(10, hp);
   const g = c.createGain();
   g.gain.setValueAtTime(v, now);
   g.gain.exponentialRampToValueAtTime(0.0001, now + d);
   src.connect(low).connect(high).connect(g).connect(master);
-  src.start(now);
+  track(src, [src, low, high, g], now + d + 0.02);
+  src.start(now, Math.random() * Math.max(0, 2 - d - 0.05), d + 0.02);
 }
 
 let lastPlayed: Record<string, number> = {};

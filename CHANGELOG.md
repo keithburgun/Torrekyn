@@ -2,6 +2,9 @@
 
 Newest first. The version shows on the title screen.
 
+## 0.16.81 — 2026-12-03
+- Crystal Gem: End of Turn; sound engine no longer piles up audio nodes in long battles and restarts itself if paused
+
 ## 0.16.80 — 2026-12-03
 - Double Crown: Fusion costs 5 (was 7)
 

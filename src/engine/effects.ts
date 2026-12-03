@@ -558,11 +558,8 @@ export const EFFECTS: Record<string, Effect> = {
     soc: (c) => buff(c.self, c.self.atk * c.m, c.self.hp * c.m),
   },
   life: {
-    // Crystal Gem: a Pink Gem into your hand at the start of each battle (Golden: two)
-    soc: (c) => {
-      for (let i = 0; i < c.m; i++) gain(c, 'pink_gem');
-      c.c.snap('trigger', { note: `Crystal Gem: Gain ${c.m === 2 ? '2 Pink Gems' : 'a Pink Gem'}` });
-    },
+    // Crystal Gem: a Pink Gem into your hand at the end of each turn (Golden: two)
+    endTurn: (c) => { for (let i = 0; i < c.m; i++) gain(c, 'pink_gem'); },
   },
   restore: {
     // Avenge (2): a Pink Gem, and your Pink Gems improve (Golden: 2 of each)

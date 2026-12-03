@@ -473,12 +473,15 @@ it('Broken Land improves every Gem twice (Golden: four times)', async () => {
   }
 });
 
-it('Life: Start of Combat gains a Pink Gem to your hand (Golden: 2); Grief: Upgrading costs 2 less (Golden 4)', () => {
+it('Crystal Gem: End of Turn gains a Pink Gem to your hand (Golden: 2); Grief: Upgrading costs 2 less (Golden 4)', () => {
   for (const golden of [false, true]) {
     const { g, p, o } = setup();
     p.hand = [];
-    fight(g, p, o, [U(g, 'life', 1, 99, golden)], [U(g, 'skel', 1, 99)]).run();
+    p.board = [U(g, 'life', 1, 99, golden)];
+    endTurnEffects(g, p);
     expect(p.hand.filter((u) => u.cardId === 'pink_gem').length).toBe(golden ? 2 : 1);
+    fight(g, p, o, [U(g, 'life', 1, 99, golden)], [U(g, 'skel', 1, 99)]).run();
+    expect(p.hand.filter((u) => u.cardId === 'pink_gem').length).toBe(golden ? 2 : 1); // none in battle
     const { g: g2, p: p2, o: o2 } = setup();
     p2.upgradeCost = 7;
     const c2 = fight(g2, p2, o2, [U(g2, 'grief', 1, 1, golden)], [U(g2, 'skel', 5, 99)]);
