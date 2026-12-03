@@ -893,7 +893,7 @@ describe('new trinkets (v0.12.12)', () => {
   it('renamed trinkets keep working under their new names', async () => {
     const { trinketDef } = await import('../src/engine/heroes');
     expect(['healing_draught', 'bronze_compass', 'iron_bracer', 'aegis_charm', 'hourglass_of_plenty', 'summit_vault', 'phoenix_feather', 'warlords_horn', 'golden_lantern', 'gravebell', 'crown_of_echoes'].map((id) => trinketDef(id).name))
-      .toEqual(["Techin'", 'Purple Bracer', 'Double Bubble', 'Charm of Charms', 'Guys Comin Up Outta the Woodwork', 'Secret Guy', 'Fenix Down', 'Horn of Horn', 'Golden Brass', "Bell o' the Grave", 'Double Crown: Fusion']);
+      .toEqual(["Techin'", 'Purple Bracer', 'Double Bubble', 'Bubble Charm', 'Guys Comin Up Outta the Woodwork', 'Secret Guy', 'Fenix Down', 'Horn of Horn', 'Golden Brass', "Bell o' the Grave", 'Double Crown: Fusion']);
   });
 
   it('Double Thing becomes another copy of your Greater Trinket (and it works twice)', async () => {

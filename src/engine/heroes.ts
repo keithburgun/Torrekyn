@@ -394,7 +394,7 @@ export const TRINKETS: TrinketDef[] = [
       }
     } },
   { id: 'bannerlords_standard', name: "Bannerguy's Story", cost: 3, greater: true, text: 'End of Turn: Give your units +3/+3.', endTurn: (g, p) => { for (const u of p.board) { u.atk += 3; u.hp += 3; } } },
-  { id: 'aegis_charm', name: 'Charm of Charms', cost: 4, greater: true, text: 'Start of Combat: Give your 2 left-most units Bubble.', soc: (c, s) => { for (const u of s.units.slice(0, 2)) addKw(u, 'divineShield'); } },
+  { id: 'aegis_charm', name: 'Bubble Charm', cost: 4, greater: true, text: 'Start of Combat: Give your 2 left-most units Bubble.', soc: (c, s) => { for (const u of s.units.slice(0, 2)) addKw(u, 'divineShield'); } },
   { id: 'hourglass_of_plenty', name: 'Guys Comin Up Outta the Woodwork', cost: 4, greater: true, text: 'Avenge (6): Summon a random Deathrattle unit.',
     onFriendlyDeath: (c, s) => {
       if (!heroAvenge(s, 'hourglass_of_plenty', 6)) return;
