@@ -1,4 +1,4 @@
-/** Assassin Bug, Teacher, Trapdoor, The Rumbler, Peridot (Cloister units that feed or read your hand) */
+/** Assassin Bug, Teacher, Trapdoor, The Rumbler, Vesper (was Peridot) (Cloister units that feed or read your hand) */
 import { describe, it, expect } from 'vitest';
 import { newGame, selectHero, human, play } from '../src/engine/game';
 import { ALL_TRIBES, def, makeUnit } from '../src/engine/core';
@@ -56,7 +56,7 @@ describe('Cloister hand units', () => {
     expect([t.atk, t.hp]).toEqual([12, 12]);
   });
 
-  it('The Rumbler and Peridot read your hand at Start of Combat', () => {
+  it('The Rumbler and Vesper (was Peridot) read your hand at Start of Combat', () => {
     const { g, p, o } = setup();
     p.hand = [U(g, 'skel', 7, 2), U(g, 'skel', 3, 9)];
     const c = fight(g, p, o, [U(g, 'rumbler'), U(g, 'peridot')], [U(g, 'skel', 0, 99)]);

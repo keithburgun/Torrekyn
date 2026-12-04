@@ -1482,14 +1482,14 @@
    }
   },
   "peridot": {
-   "src": "X/biggem.png",
+   "src": "X/vampiire.png",
    "px": true,
    "retro": {
-    "src": "X/biggem.png",
+    "src": "X/vampiire.png",
     "px": true,
-    "K": 6,
-    "tint": "hue:150"
-   }
+    "K": 12
+   },
+   "_note": "Vesper (was Peridot: a green-tinted X/biggem.png)"
   },
   "dwelling": {
    "src": "X/doodad-house.png",
