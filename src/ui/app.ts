@@ -944,7 +944,7 @@ export class App {
     const pips = Array.from({ length: Math.min(max, 12) }, (_, i) => `<span class="pip ${i < p.gold ? 'full' : ''}"></span>`).join('');
     const ph = L.phone;
     return `
-      <div class="turn-label" style="${ph ? `left:${ph.turnLabel.x}px;top:${ph.turnLabel.y}px;width:${ph.turnLabel.w}px` : `left:${L.endTurn.x + 6}px;top:${L.endTurn.y - 40}px`}">Turn ${this.g!.round}<br><span class="late-dmg${baseDamage(this.g!.round) > 1 ? ' on' : ''}" tabindex="0">Base Damage: ${baseDamage(this.g!.round)}<span class="tip">Lose a battle and you take the base damage, plus 1 for each of the winner's surviving units. The base damage is 1 up to Turn ${LATE_DAMAGE_TURN}, then goes up by 1 every turn after that.</span></span></div>
+      <div class="turn-label" style="${ph ? `left:${ph.turnLabel.x}px;top:${ph.turnLabel.y}px;width:${ph.turnLabel.w}px` : `left:${L.endTurn.x + 6}px;top:${L.endTurn.y - 40}px`}">Turn ${this.g!.round}<br><span class="late-dmg${baseDamage(this.g!.round) > 1 ? ' on' : ''}" tabindex="0">Base Damage: ${baseDamage(this.g!.round)}<span class="tip">End of battle: take 1 damage per enemy remaining plus base damage. Base damage is 1, and increases by 1 every turn after turn ${LATE_DAMAGE_TURN}.</span></span></div>
       <button class="end-turn" data-act="end-turn" style="left:${L.endTurn.x}px;top:${L.endTurn.y}px${ph ? `;width:${ph.endTurnW}px` : ''}">Begin Battle</button>
       <div class="gold-bar" style="left:${L.gold.x}px;top:${L.gold.y}px">
         <div class="gold-display"><span class="coin"></span>${p.gold}<span class="gmax">/${max}</span></div>

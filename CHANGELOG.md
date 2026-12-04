@@ -2,6 +2,9 @@
 
 Newest first. The version shows on the title screen.
 
+## 0.16.108 — 2026-12-04
+- Shorter Base Damage explanation
+
 ## 0.16.107 — 2026-12-04
 - Base damage: 1 through Turn 10, then +1 every turn; the turn indicator shows it
 
