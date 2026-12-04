@@ -192,7 +192,7 @@ describe('every ability changes something', () => {
     const extra = p.hand.filter((u) => u.cardId !== 'doctor');
     expect(extra.length).toBe(1);
     expect(def(extra[0].cardId).tier).toBe(2);
-    expect(unitCounter(truck)).toBe('Done!');
+    expect(unitCounter(truck)).toBeNull(); // no counter once done: the card text says (Done!)
   });
 
   it('shop watchers: Shadow Place, Aerial Drone, Soda Truck, Patchwork, Devotion', () => {

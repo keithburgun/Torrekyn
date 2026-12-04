@@ -2,6 +2,9 @@
 
 Newest first. The version shows on the title screen.
 
+## 0.16.104 — 2026-12-04
+- Finished one-time abilities say (Done!) in the card text instead of on the card
+
 ## 0.16.103 — 2026-12-04
 - Summit Key: 1 Gold, End of Turn: gain a free Refresh
 
