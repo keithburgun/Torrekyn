@@ -1187,8 +1187,8 @@
    "tier": 3,
    "atk": 0,
    "hp": 0,
-   "text": "Give 3 random friendly units +3 Attack.",
-   "goldenText": "Give 3 random friendly units +3 Attack.",
+   "text": "Give all your units +1 Attack. Then give your Business Demons +1 Attack.",
+   "goldenText": "Give all your units +2 Attack. Then give your Business Demons +2 Attack.",
    "keywords": [],
    "spell": true,
    "cost": 2
@@ -2090,8 +2090,8 @@
    "tier": 4,
    "atk": 1,
    "hp": 8,
-   "text": "Whenever you summon units in battle, summon twice as many.",
-   "goldenText": "Whenever you summon units in battle, summon three times as many.",
+   "text": "When you summon units from a Deathrattle, summon twice as many.",
+   "goldenText": "When you summon units from a Deathrattle, summon three times as many.",
    "keywords": []
   },
   {

@@ -905,9 +905,10 @@ export const EFFECTS: Record<string, Effect> = {
   },
   red_gem: {
     battlecry: (c) => {
-      const amt = (3 + gemLevel(c.p, 'red_gem')) * c.m;
-      // 3 random friendly units
-      for (const u of sample(c.g, c.board, 3)) buff(u, amt, 0);
+      // all your units +1 Attack, then your Business Demons +1 Attack more (both +1 per improvement; Golden double)
+      const amt = (1 + gemLevel(c.p, 'red_gem')) * c.m;
+      for (const u of c.board) buff(u, amt, 0);
+      for (const u of c.board) if (isTribe(u, 'demons')) buff(u, amt, 0);
     },
   },
   purveyor: {

@@ -285,13 +285,15 @@ export class Combat {
   }
 
   /**
-   * Deathberry Bush: each summon on its side happens twice (Golden: 3 times; two Bushes multiply). The extra copies
-   * are summons too (Faris, Alabaster see them) but aren't multiplied again. Reborn is a summon too (copies come
-   * back the same way, without Reborn).
+   * Deathberry Bush: each unit summoned by a Deathrattle on its side is summoned twice (Golden: 3 times; two Bushes
+   * multiply). The extra copies are summons too (Faris, Alabaster see them) but aren't multiplied again. Other
+   * summons (Reborn, Start of Combat, Rally, hero powers...) aren't doubled.
    */
   private berryBusy = false;
+  /** > 0 while a Deathrattle is running (Deathberry Bush only doubles what those summon) */
+  private drDepth = 0;
   private berries(s: Side, cu: CUnit) {
-    if (this.berryBusy) return;
+    if (this.berryBusy || this.drDepth <= 0) return;
     const k = s.units.filter((u) => u.cardId === 'deathberry_bush' && u.hp > 0 && u !== cu).reduce((n, u) => n * (u.golden ? 3 : 2), 1);
     if (k <= 1) return;
     this.berryBusy = true;
@@ -421,7 +423,11 @@ export class Combat {
           let at = Math.min(pos, s.units.length);
           for (let i = 0; i < times * u.mem.rattle; i++) {
             const id = drawFromPool(this.g, (cid) => def(cid).tier === 1, false);
-            if (!id || !this.spawn(s, id, false, at)) break;
+            if (!id) break;
+            this.drDepth++;
+            let ok: unknown;
+            try { ok = this.spawn(s, id, false, at); } finally { this.drDepth--; }
+            if (!ok) break;
             at++;
             this.snap('trigger', { note: `Rattler: Summon ${def(id).name}` });
           }
@@ -431,7 +437,8 @@ export class Combat {
         this.tally(u, 'ltDeaths');
         if (dr && !pumpkinEmpty) {
           this.tally(u, 'ltDr', times);
-          for (let i = 0; i < times; i++) dr(this.ctx(u, Math.min(pos, s.units.length)));
+          this.drDepth++;
+          try { for (let i = 0; i < times; i++) dr(this.ctx(u, Math.min(pos, s.units.length))); } finally { this.drDepth--; }
           // WARMECH: +2/+1 (Golden +4/+2) per Deathrattle triggered this game, growing as they happen
           if (s.persistent) s.owner.deathrattlesGame = (s.owner.deathrattlesGame ?? 0) + times;
           for (const w of s.units) if (w.cardId === 'warmech' && w.hp > 0) { w.atk += 2 * mult(w) * times; w.hp += 1 * mult(w) * times; }

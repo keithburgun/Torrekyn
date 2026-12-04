@@ -2,6 +2,9 @@
 
 Newest first. The version shows on the title screen.
 
+## 0.16.102 — 2026-12-04
+- Red Gem: all units +1 Attack, Business Demons +1 more; Deathberry Bush only doubles Deathrattle summons
+
 ## 0.16.101 — 2026-12-04
 - Red Gem hits 3 random units; a card gained with a full hand is lost
 

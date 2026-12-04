@@ -425,7 +425,7 @@ describe('Spells', () => {
     }
   });
 
-  it('Reborn counts as a summon: Faris reacts, and Deathberry Bush brings back two', () => {
+  it('Reborn counts as a summon: Faris reacts; Deathberry Bush does not double it (not a Deathrattle)', () => {
     const { g, p } = setup();
     const o = g.players[1];
     const rb = U(g, 'ash', 1, 1); rb.kw = ['reborn'];
@@ -434,9 +434,9 @@ describe('Spells', () => {
     c.run();
     const i = c.frames.findIndex((fr) => (fr.note ?? '').includes('Reborn'));
     expect(i).toBeGreaterThan(-1);
-    const fr = c.frames.slice(i).find((x) => x.sides[0].filter((u) => u.cardId === 'ash').length === 2);
-    expect(fr).toBeTruthy(); // the Reborn one and its Deathberry copy
-    expect(fr!.sides[0].find((u) => u.cardId === 'faris')!.kw).toContain('divineShield');
+    expect(c.frames.slice(i).some((x) => x.sides[0].filter((u) => u.cardId === 'ash').length === 2)).toBe(false);
+    const fr = c.frames[i];
+    expect(fr.sides[0].find((u) => u.cardId === 'faris')!.kw).toContain('divineShield');
   });
 
   it("Alabaster doesn't give Reborn again to a unit coming back from Reborn", () => {
@@ -496,7 +496,7 @@ describe('Enchantments: where a unit\'s gains came from', () => {
     p.board = [a];
     p.hand = [makeUnit(g, 'red_gem')];
     play(g, p, 0, 0);
-    expect(a.ench).toEqual([{ s: 'Red Gem', a: 3, h: 0 }]);
+    expect(a.ench).toEqual([{ s: 'Red Gem', a: 1, h: 0 }]);
     p.hand = [makeUnit(g, 'tourmaline')];
     play(g, p, 0, 0, a.uid);
     expect(a.ench?.find((e) => e.s === 'Blue Gem')).toMatchObject({ a: 1, h: 1, k: ['divineShield'] });
@@ -522,8 +522,8 @@ describe('Shotgun', () => {
       p.hand = [makeUnit(g, 'red_gem')];
       play(g, p, 0, 0);
       const m = golden ? 2 : 1;
-      expect([a.atk, b.atk]).toEqual([1 + 3 + m, 1 + 3 + m]);
-      expect(s.atk).toBe(def('shotgun').atk * m + 3);
+      expect([a.atk, b.atk]).toEqual([1 + 1 + m, 1 + 1 + m]);
+      expect(s.atk).toBe(def('shotgun').atk * m + 1 + (def('shotgun').tribe === 'demons' ? 1 : 0));
       expect(a.ench?.find((e) => e.s === 'Shotgun')).toMatchObject({ a: m });
     }
   });

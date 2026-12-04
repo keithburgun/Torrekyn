@@ -315,7 +315,7 @@ export function gemText(p: Player, cardId: string, golden: boolean, text: string
     case 'tourmaline': t = t.replace(/\+\d+\/\+\d+/g, `+${(1 + l) * m}/+${(1 + l) * m}`); break;
     case 'green_gem': t = t.replace(/\+\d+ Attack/, `+${(3 + l) * m} Attack`); break;
     case 'white_gem': t = t.replace(/\+\d+\/\+\d+/, `+${(4 + l) * m}/+${(4 + l) * m}`); break;
-    case 'red_gem': t = t.replace(/\+\d+ Attack/, `+${(3 + l) * m} Attack`); break;
+    case 'red_gem': t = t.replace(/\+\d+ Attack/g, `+${(1 + l) * m} Attack`); break;
     case 'ancient_name_brambor': t = t.replace(/\+\d+ Health/, `+${(1 + l) * m} Health`); break;
   }
   return `${t} (Improved ${l === 1 ? 'once' : `${l} times`}.)`;
@@ -333,7 +333,7 @@ function gemNote(p: Player, u: Unit): string | undefined {
     case 'tourmaline': return `+${(1 + l) * m}/+${(1 + l) * m}`;
     case 'green_gem': return `+${(3 + l) * m} Attack`;
     case 'white_gem': return `+${(4 + l) * m}/+${(4 + l) * m}`;
-    case 'red_gem': return `+${(3 + l) * m} Atk`;
+    case 'red_gem': return `+${(1 + l) * m} Atk`;
     case 'ancient_name_brambor': return `+${(1 + l) * m} Health`;
   }
   return undefined;

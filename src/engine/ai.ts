@@ -243,7 +243,7 @@ export function spellScore(g: GameState | undefined, p: Player, id: string): num
     case 'omni_gem': v = 36 + 4 * GEMS.length; break; // (+ every Gem improved)
     case 'purple_gem': v = W(1 + l(id), 1 + l(id)) + 4; break;
     case 'green_gem': v = W((3 + l(id)) * (have('cloister') ? 2 : 1), 0) + maxAtk * 0.4; break;
-    case 'red_gem': v = W((3 + l(id)) * Math.min(3, n), 0) * (p.board.some((u) => u.cardId === 'gem_wizard') ? 2 : 1); break;
+    case 'red_gem': v = W((1 + l(id)) * (n + p.board.filter((u) => isTribe(u, 'demons')).length), 0) * (p.board.some((u) => u.cardId === 'gem_wizard') ? 2 : 1); break;
     case 'ancient_name_brambor': v = W(0, (1 + l(id)) * Math.max(4, 16 - round)); break; // (every unit bought from now on)
     case 'white_gem': v = W(4 + l(id), 4 + l(id)) * ALL_TRIBES.filter((t) => have(t)).length; break;
     case 'silver_banner': v = W((3 + b) * Math.min(3, n), 0); break;

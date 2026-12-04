@@ -61,13 +61,13 @@ describe('rework', () => {
     expect(p.hand.filter((x) => GEMS.includes(x.cardId)).length).toBe(2);
   });
 
-  it('Red Gem: 3 random friendly units get +3 Attack', () => {
+  it('Red Gem: all your units +1 Attack, then Business Demons +1 more (Golden +2 each)', () => {
     const { g, p } = setup();
-    const us = [1, 2, 3, 4, 5].map(() => makeUnit(g, 'skel'));
-    for (const x of us) { x.atk = 1; x.hp = 1; }
-    p.board = [...us]; p.hand = [makeUnit(g, 'red_gem')];
+    const skel = makeUnit(g, 'skel'), demon = makeUnit(g, 'shopkeep');
+    for (const x of [skel, demon]) { x.atk = 1; x.hp = 1; }
+    p.board = [skel, demon]; p.hand = [makeUnit(g, 'red_gem')];
     play(g, p, 0, 0);
-    expect(us.filter((x) => x.atk === 4).length).toBe(3);
+    expect([skel.atk, demon.atk]).toEqual([2, 3]);
   });
 
   it('Secret: your last unit dying summons a regular Beastoid, Golden or not', () => {
@@ -153,8 +153,8 @@ describe('rework 2', () => {
     c.attackNow(c.sides[0].units[0]);
     expect(p.hand.filter((x) => x.cardId === 'red_gem').length).toBe(1);
     const after = c.sides[0].units.map((x) => x.atk + x.hp);
-    // one Red Gem played twice (Gem Wizard): +3 to each of the two units, twice
-    expect(after[1] - before[1]).toBe(6);
+    // one Red Gem played twice (Gem Wizard): +1, and +1 more for a Business Demon (Gem Wizard is one), twice
+    expect(after[1] - before[1]).toBe(4);
   });
 
   it('Fighter: Rally summons a random Tier 1 unit', () => {
@@ -288,7 +288,7 @@ describe('rework 2', () => {
     for (const id of p.discovers[0].options as string[]) expect(def(id).tier).toBe(6);
   });
 
-  it('Invisible Hand: its Deathrattle plays 2 Red Gems on your 3 left-most units, each shown as its own step', () => {
+  it('Invisible Hand: its Deathrattle plays 2 Red Gems on all your units, each shown as its own step', () => {
     const { g, p, o } = setup();
     const a = u(g, 'skel', 1, 100), b = u(g, 'skel', 1, 100), d = u(g, 'skel', 1, 100), e = u(g, 'skel', 1, 100);
     const hand = u(g, 'invisible_hand', 0, 1);
@@ -297,10 +297,10 @@ describe('rework 2', () => {
     c.run();
     const gemFrames = c.frames.filter((f) => /Invisible Hand: Red Gem/.test(f.note ?? ''));
     expect(gemFrames.length).toBe(2);
-    // each Red Gem lands on the 3 left-most units, including the first one (it used to be skipped)
-    const targets = gemFrames[0].fx!.filter((x) => x.k === 'gem').map((x) => x.to);
+    // each Red Gem lands on every living unit
+    const targets = new Set(gemFrames[0].fx!.filter((x) => x.k === 'gem').map((x) => x.to));
     const live = gemFrames[0].sides[0].filter((x) => !x.dead).map((x) => x.id);
-    expect(targets).toEqual(live.slice(0, 3));
+    expect(live.every((id) => targets.has(id))).toBe(true);
   });
 });
 
