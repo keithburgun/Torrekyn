@@ -423,8 +423,7 @@ export class CombatPlayer {
     const stars: HTMLElement[] = [];
     const pop = async (x: number, y: number, extra = '') => {
       const st = document.createElement('div');
-      st.className = `dmg-star ${extra}`;
-      st.textContent = '★';
+      st.className = `dmg-star ${extra}`; // a pixel-art pink-red dot (stars mean Tier)
       st.style.left = `${x}px`;
       st.style.top = `${y}px`;
       this.fxLayer.appendChild(st);

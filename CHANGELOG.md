@@ -2,6 +2,9 @@
 
 Newest first. The version shows on the title screen.
 
+## 0.16.109 — 2026-12-04
+- Damage count uses pixel-art pink-red dots instead of stars; title Rating has no plate
+
 ## 0.16.108 — 2026-12-04
 - Shorter Base Damage explanation
 

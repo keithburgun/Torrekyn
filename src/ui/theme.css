@@ -619,7 +619,10 @@ html, body { background: #202125; }
 /* the damage total: a star beside the number (they used to sit on top of each other) */
 #stage .dmg-star.big { display: flex; align-items: center; gap: calc(3 * var(--u)); text-shadow: none; background: var(--ink-dark); padding: calc(3 * var(--u)) calc(5 * var(--u)) calc(2 * var(--u));
   box-shadow: 0 0 0 var(--u) var(--frame); }
-#stage .dmg-star.big .st { display: block; width: calc(22 * var(--u)); height: calc(22 * var(--u)); background: url('../assets/ui/star_gold.png') center / 100% 100% no-repeat; }
+#stage .dmg-star.big .st { display: block; width: calc(22 * var(--u)); height: calc(22 * var(--u)); background: url('../assets/ui/dmg_dot.png') center / 100% 100% no-repeat; }
+/* the damage counters: low-res pink-red dots (dmg_dot.png, 11 UI px like the Tier stars; no glow, no outline) */
+#stage .dmg-star:not(.big) { width: calc(11 * var(--u)); height: calc(11 * var(--u)); font-size: 0 !important; text-shadow: none;
+  background: url('../assets/ui/dmg_dot.png') center / 100% 100% no-repeat; }
 #stage .dmg-star.big b { position: static; padding: 0; font-family: var(--display); font-size: var(--fs-big) !important; line-height: calc(22 * var(--u)); color: var(--gold-c); }
 /* Bubble: a light, saturated blue outline */
 #stage .card.kw-divineShield::after { background: rgba(110, 215, 255, 0.12);
@@ -750,3 +753,5 @@ html, body { background: #202125; }
   --bx-edge: #d7bb90; --bx-fill: rgba(46, 44, 51, 0.94);
   border-image-source: url('../assets/ui/box_hi.png');
 }
+/* the title screen's Rating: floating text, no plate behind it */
+#stage .rating-badge { border-image: none !important; background: none !important; border-color: transparent !important; box-shadow: none !important; }
