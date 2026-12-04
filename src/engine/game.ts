@@ -199,16 +199,18 @@ export function startTurn(g: GameState, p: Player) {
   }
   for (const u of [...p.hand, ...p.board]) if (u.cardId === 'scout') withFx(g, p, { unit: u }, 'Growing up', () => { u.mem.age = (u.mem.age ?? 0) + 1; });
   for (const u of [...p.hand]) {
-    // Larva: a one-shot. It stays a Larva and gains its Golden Tier 5 Cloister unit once, then it's done
+    // Slime (larva): after 3 turns in hand (Golden: 2) it becomes a random Golden Tier 5 unit, in the same spot
+    // in your hand (it isn't "gained": no gain effects; the Slime's copy goes back to the pool)
     if (u.cardId === 'larva' && !u.mem.done) withFx(g, p, { unit: u }, 'Growing', () => {
       u.mem.turns = (u.mem.turns ?? 0) + 1;
       if (u.mem.turns >= (u.golden ? 2 : 3)) {
-        const id = randomCardOfTier(g, 5, 'cloister');
-        if (id) {
-          u.mem.done = 1;
+        const id = drawFromPool(g, (cid) => def(cid).tier === 5 && !def(cid).spell);
+        const i = p.hand.indexOf(u);
+        if (id && i >= 0) {
           const nu = makeUnit(g, id, true);
-          gainCard(g, p, nu);
-          log(p, `Slime hatched ${displayName(nu)}!`);
+          p.hand[i] = nu;
+          returnToPool(g, u);
+          log(p, `Slime became ${displayName(nu)}!`);
         }
       }
     });

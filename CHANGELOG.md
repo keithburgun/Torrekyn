@@ -2,6 +2,9 @@
 
 Newest first. The version shows on the title screen.
 
+## 0.16.106 — 2026-12-04
+- Slime becomes a Golden Tier 5 unit after its turns in hand; MARKUS is now Xena
+
 ## 0.16.105 — 2026-12-04
 - Golden Winchip gives four Azure units Bubble
 

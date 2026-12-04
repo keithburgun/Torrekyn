@@ -874,8 +874,8 @@
    "tier": 4,
    "atk": 1,
    "hp": 1,
-   "text": "After this is in your hand for 3 turns, gain a Golden Tier 5 Cloister unit.",
-   "goldenText": "After this is in your hand for 2 turns, gain a Golden Tier 5 Cloister unit.",
+   "text": "After this is in your hand for 3 turns, it becomes a Golden Tier 5 unit.",
+   "goldenText": "After this is in your hand for 2 turns, it becomes a Golden Tier 5 unit.",
    "keywords": []
   },
   {

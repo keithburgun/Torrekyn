@@ -290,21 +290,21 @@ describe('v0.10.2 changes', () => {
 });
 
 describe('Larva', () => {
-  it('after 3 turns in hand it gains a Golden Tier 5 Cloister unit once, then stays a Larva marked Done', async () => {
+  it('Slime: after 3 turns in hand it becomes a Golden Tier 5 unit, in the same spot', async () => {
     const { startRound } = await import('../src/engine/game');
     const g = newGame(4, 'You', ['cloister', 'azure', 'kindred', 'alcove']);
     const p = g.players[0];
     for (const x of g.players) { x.discovers = []; x.heroOffer = undefined; }
     const larva = U(g, 'larva');
     p.hand = [larva];
-    for (let t = 0; t < 5; t++) { startRound(g); p.discovers = []; }
-    const gained = p.hand.filter((u) => u !== larva);
-    expect(p.hand).toContain(larva);
-    expect(larva.mem.done).toBe(1);
-    expect(gained.length).toBe(1);
-    expect(gained[0].golden).toBe(true);
-    expect(def(gained[0].cardId).tier).toBe(5);
-    expect(def(gained[0].cardId).tribe).toBe('cloister');
+    for (let t = 0; t < 2; t++) { startRound(g); p.discovers = []; }
+    expect(p.hand).toEqual([larva]);
+    for (let t = 0; t < 3; t++) { startRound(g); p.discovers = []; }
+    expect(p.hand.length).toBe(1);
+    expect(p.hand[0].cardId).not.toBe('larva');
+    expect(p.hand[0].golden).toBe(true);
+    expect(def(p.hand[0].cardId).tier).toBe(5);
+    expect(def(p.hand[0].cardId).spell).toBeFalsy();
   });
 });
 
