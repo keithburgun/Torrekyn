@@ -2,6 +2,9 @@
 
 Newest first. The version shows on the title screen.
 
+## 0.16.98 — 2026-12-04
+- UI boxes use Keith's new corner shape
+
 ## 0.16.97 — 2026-12-04
 - Phones: typing in the Card Viewer search no longer loses the keyboard
 

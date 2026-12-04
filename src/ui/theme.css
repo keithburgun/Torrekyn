@@ -728,3 +728,24 @@ html, body { background: #202125; }
 #stage .pop-card { position: relative; }
 /* the Trinket screen's Skip: TinyComfortable sits a UI pixel low in a button's line, so lift it one (same height) */
 #stage .btn.skip-btn { padding-top: calc(1 * var(--u)); padding-bottom: calc(4 * var(--u)); }
+
+/* ---- UI boxes: Keith's corner (corner.png) on all four corners, 10 UI pixels, in the panel's own colours.
+   box.png / box_hi.png are 9-slices (4 image px per UI pixel). Under them, the seam filler: the 1-UI-pixel edge
+   line between the corners, and the fill inside the corner loops (the little square outside each notch, and
+   the dashes' gaps, stay empty). Small chips and rows keep the plain panel: a 10-pixel corner is too big for them. */
+#stage .panel, #stage .modal .panel, #stage .sheet, #stage .zone-plate, #stage .trinketcard, #stage .kw-panel, #stage .ench-panel,
+#stage .tip, #stage .tribes-tip, #stage .toast, #stage .ach, #stage .st-card, #stage .over-stat, #stage .leader .row .lb-hist {
+  --bx-edge: #6d6253; --bx-fill: rgba(38, 37, 42, 0.925);
+  border-image: url('../assets/ui/box.png') 40 fill / calc(10 * var(--u)) stretch;
+  background:
+    linear-gradient(var(--bx-edge), var(--bx-edge)) calc(9 * var(--u)) 0 / calc(100% - 18 * var(--u)) var(--u) no-repeat border-box,
+    linear-gradient(var(--bx-edge), var(--bx-edge)) calc(9 * var(--u)) 100% / calc(100% - 18 * var(--u)) var(--u) no-repeat border-box,
+    linear-gradient(var(--bx-edge), var(--bx-edge)) 0 calc(9 * var(--u)) / var(--u) calc(100% - 18 * var(--u)) no-repeat border-box,
+    linear-gradient(var(--bx-edge), var(--bx-edge)) 100% calc(9 * var(--u)) / var(--u) calc(100% - 18 * var(--u)) no-repeat border-box,
+    linear-gradient(var(--bx-fill), var(--bx-fill)) var(--u) calc(3 * var(--u)) / calc(100% - 2 * var(--u)) calc(100% - 6 * var(--u)) no-repeat border-box,
+    linear-gradient(var(--bx-fill), var(--bx-fill)) calc(3 * var(--u)) var(--u) / calc(100% - 6 * var(--u)) calc(100% - 2 * var(--u)) no-repeat border-box;
+}
+#stage .tip, #stage .tribes-tip, #stage .toast, #stage .leader .row .lb-hist, #stage.shop-drag .zone-plate.hand {
+  --bx-edge: #d7bb90; --bx-fill: rgba(46, 44, 51, 0.94);
+  border-image-source: url('../assets/ui/box_hi.png');
+}
