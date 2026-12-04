@@ -5,7 +5,7 @@ import { friendly, supabase } from '../save/providers/supabase';
 import { reloadAchievements } from './achievements';
 import { reloadArtStyle } from './view';
 import {
-  LATE_DAMAGE_BONUS, LATE_DAMAGE_TURN, activate, activateBlocked, activateTargets, activation, buy, chooseDiscover, endTurn, maxGoldFor, move, needsTarget, newGame, play, reroll, selectHero, sell, sellValue, toggleFreeze, upgrade, validTargets, handLocked,
+  LATE_DAMAGE_TURN, baseDamage, activate, activateBlocked, activateTargets, activation, buy, chooseDiscover, endTurn, maxGoldFor, move, needsTarget, newGame, play, reroll, selectHero, sell, sellValue, toggleFreeze, upgrade, validTargets, handLocked,
 } from '../engine/game';
 import { HEROES, buyCost, canUseHeroPower, heroDef, heroHealth, mainActive, pickTrinket, powerCost, powersOf, trinketDef, useHeroPower, type HeroDef } from '../engine/heroes';
 import type { CombatResult, GameState, Player, Unit } from '../engine/types';
@@ -519,7 +519,7 @@ export class App {
     return `<div class="title-wrap"><div class="panel rules">
       <h3>The Goal</h3>
       Six players draft armies of units and battle automatically each round. Everyone starts at about ${CONFIG.startHealth} Health (stronger heroes start with less).
-      Lose a battle and you take 1 damage, plus 1 for each of the winner's surviving units. On or after Turn ${LATE_DAMAGE_TURN}, the base damage is ${1 + LATE_DAMAGE_BONUS} instead of 1. If time runs out with both armies still standing, both players take damage that way.
+      Lose a battle and you take the base damage, plus 1 for each of the winner's surviving units. The base damage is 1 up to Turn ${LATE_DAMAGE_TURN}, then goes up by 1 every turn after that (Turn ${LATE_DAMAGE_TURN + 1}: 2, Turn ${LATE_DAMAGE_TURN + 2}: 3, and so on). If time runs out with both armies still standing, both players take damage that way.
       Be the last one standing.
       <h3>Your Turn</h3>
       Buy units from the Shop for ${CONFIG.buyCost} gold, then play them from your hand into your army (up to ${CONFIG.boardSize}).
@@ -944,7 +944,7 @@ export class App {
     const pips = Array.from({ length: Math.min(max, 12) }, (_, i) => `<span class="pip ${i < p.gold ? 'full' : ''}"></span>`).join('');
     const ph = L.phone;
     return `
-      <div class="turn-label" style="${ph ? `left:${ph.turnLabel.x}px;top:${ph.turnLabel.y}px;width:${ph.turnLabel.w}px` : `left:${L.endTurn.x + 6}px;top:${L.endTurn.y - 40}px`}">Turn ${this.g!.round} <span class="late-dmg${this.g!.round >= LATE_DAMAGE_TURN ? ' on' : ''}" tabindex="0">(!)<span class="tip">On or after Turn ${LATE_DAMAGE_TURN}, player base damage is increased by ${LATE_DAMAGE_BONUS}.</span></span></div>
+      <div class="turn-label" style="${ph ? `left:${ph.turnLabel.x}px;top:${ph.turnLabel.y}px;width:${ph.turnLabel.w}px` : `left:${L.endTurn.x + 6}px;top:${L.endTurn.y - 40}px`}">Turn ${this.g!.round}<br><span class="late-dmg${baseDamage(this.g!.round) > 1 ? ' on' : ''}" tabindex="0">Base Damage: ${baseDamage(this.g!.round)}<span class="tip">Lose a battle and you take the base damage, plus 1 for each of the winner's surviving units. The base damage is 1 up to Turn ${LATE_DAMAGE_TURN}, then goes up by 1 every turn after that.</span></span></div>
       <button class="end-turn" data-act="end-turn" style="left:${L.endTurn.x}px;top:${L.endTurn.y}px${ph ? `;width:${ph.endTurnW}px` : ''}">Begin Battle</button>
       <div class="gold-bar" style="left:${L.gold.x}px;top:${L.gold.y}px">
         <div class="gold-display"><span class="coin"></span>${p.gold}<span class="gmax">/${max}</span></div>

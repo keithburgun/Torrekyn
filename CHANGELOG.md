@@ -2,6 +2,9 @@
 
 Newest first. The version shows on the title screen.
 
+## 0.16.107 — 2026-12-04
+- Base damage: 1 through Turn 10, then +1 every turn; the turn indicator shows it
+
 ## 0.16.106 — 2026-12-04
 - Slime becomes a Golden Tier 5 unit after its turns in hand; MARKUS is now Xena
 

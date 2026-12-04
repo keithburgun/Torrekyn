@@ -62,9 +62,10 @@ describe('mechanics', () => {
     expect(combatDamage(5, 7)).toBe(8); // the most there can be (without bonuses)
     expect(combatDamage(1, 3)).toBe(4);
     expect(combatDamage(6, 0)).toBe(1);
-    // from Turn 10 on, the base is 2 higher
-    expect(combatDamage(1, 3, 0, 9)).toBe(4);
-    expect(combatDamage(1, 3, 0, 10)).toBe(6);
+    // the base is 1 through Turn 10, then 1 more every turn after
+    expect(combatDamage(1, 3, 0, 10)).toBe(4);
+    expect(combatDamage(1, 3, 0, 11)).toBe(5);
+    expect(combatDamage(1, 3, 0, 14)).toBe(8);
   });
 
   it('buying 3 copies makes a golden with combined buffs', () => {
