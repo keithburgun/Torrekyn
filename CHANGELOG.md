@@ -2,6 +2,9 @@
 
 Newest first. The version shows on the title screen.
 
+## 0.16.100 — 2026-12-04
+- Right-click cancels choosing a target
+
 ## 0.16.99 — 2026-12-04
 - Peridot is now Vesper, with a new sprite
 

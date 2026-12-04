@@ -124,7 +124,11 @@ export class App {
     stage.addEventListener('click', (e) => this.onClick(e));
     stage.addEventListener('mouseover', (e) => this.onHover(e));
     stage.addEventListener('mousemove', (e) => { this.mouse = { x: e.clientX, y: e.clientY }; });
-    stage.addEventListener('contextmenu', (e) => e.preventDefault());
+    stage.addEventListener('contextmenu', (e) => {
+      e.preventDefault();
+      // right-click cancels choosing a target (a Spell's, a hero power's or an Activate's), like the Cancel button
+      if (this.targeting && this.screen !== 'combat') { this.targeting = null; this.render(); }
+    });
     // Match History: a replay file picked to import
     // Card Viewer: hovering a card (with a mouse) shows it enlarged beside it, with its keyword panels, as in a game
     stage.addEventListener('pointerover', (e) => {
