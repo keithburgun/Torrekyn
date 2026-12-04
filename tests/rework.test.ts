@@ -274,18 +274,14 @@ describe('rework 2', () => {
     expect(reroll(g, p).ok).toBe(false);
   });
 
-  it('Summit Key: Discover a Tier 6 unit two turns later', async () => {
-    const { TRINKETS, heroHooks } = await import('../src/engine/heroes');
+  it('Summit Key (1 Gold): End of Turn, gain a free Refresh (they add up)', async () => {
+    const { trinketDef } = await import('../src/engine/heroes');
     const { g, p } = setup();
-    p.trinkets = ['summit_key'];
-    p.discovers = [];
-    TRINKETS.find((t) => t.id === 'summit_key')!.onGain!(g, p);
-    expect(p.discovers.length).toBe(0);
-    g.round += 1; heroHooks.startTurn(g, p);
-    expect(p.discovers.length).toBe(0);
-    g.round += 1; heroHooks.startTurn(g, p);
-    expect(p.discovers.length).toBe(1);
-    for (const id of p.discovers[0].options as string[]) expect(def(id).tier).toBe(6);
+    expect(trinketDef('summit_key').cost).toBe(1);
+    p.trinkets = ['summit_key']; p.freeRerolls = 0;
+    trinketDef('summit_key').endTurn!(g, p);
+    trinketDef('summit_key').endTurn!(g, p);
+    expect(p.freeRerolls).toBe(2);
   });
 
   it('Invisible Hand: its Deathrattle plays 2 Red Gems on all your units, each shown as its own step', () => {

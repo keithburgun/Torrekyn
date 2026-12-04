@@ -2,6 +2,9 @@
 
 Newest first. The version shows on the title screen.
 
+## 0.16.103 — 2026-12-04
+- Summit Key: 1 Gold, End of Turn: gain a free Refresh
+
 ## 0.16.102 — 2026-12-04
 - Red Gem: all units +1 Attack, Business Demons +1 more; Deathberry Bush only doubles Deathrattle summons
 

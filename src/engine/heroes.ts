@@ -367,13 +367,8 @@ export const TRINKETS: TrinketDef[] = [
       }
     } },
   { id: 'lucky_coin', name: 'Lucky Coin', cost: 0, text: 'Gain 8 Gold.', onGain: (g, p) => { p.gold += 8; } },
-  { id: 'summit_key', name: 'Summit Key', cost: 2, text: 'In two turns, Discover a Tier 6 unit.',
-    onGain: (g, p) => { p.heroMem.summitAt = g.round + 2; },
-    startTurn: (g, p) => {
-      if (p.heroMem.summitAt !== g.round) return;
-      delete p.heroMem.summitAt;
-      queueDiscover(g, p, discoverOptions(g, (id) => def(id).tier === 6), 'Summit Key: Discover a Tier 6 unit');
-    } },
+  { id: 'summit_key', name: 'Summit Key', cost: 1, text: 'End of Turn: Gain a free Refresh.',
+    endTurn: (g, p) => { p.freeRerolls = (p.freeRerolls ?? 0) + 1; } },
   { id: 'double_thing', name: 'Double Thing', cost: 1, text: 'When you get your Greater Trinket, this becomes another copy of it.' }, // see pickTrinket
   { id: 'incense', name: 'Incense', cost: 3, needsTribe: 'neverending', text: 'Start of Combat: Give your left-most and right-most Neverending units Reborn.',
     soc: (c, s) => {
