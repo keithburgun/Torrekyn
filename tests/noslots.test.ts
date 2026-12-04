@@ -51,6 +51,15 @@ describe('cards rewritten without slots', () => {
     expect(f.sides[0][0].kw).not.toContain('divineShield'); // the Skel isn't Azure
   });
 
+  it('Golden Winchip: Start of Combat gives four Azure units Bubble', () => {
+    const { g, p, o } = setup();
+    const az = [U(g, 'knight', 1, 50), U(g, 'longbow', 1, 50), U(g, 'knight', 1, 50), U(g, 'longbow', 1, 50), U(g, 'front_and_center', 1, 50, true)];
+    az.forEach((x) => (x.kw = []));
+    const c = fight(g, p, o, az, [U(g, 'skel', 1, 50)]);
+    c.run();
+    expect(c.frames[afterSoc(c)].sides[0].filter((u) => u.kw.includes('divineShield')).length).toBe(4);
+  });
+
   it('Remember: adjacent Azure units keep stats and keywords gained in battle (Golden doubles)', () => {
     for (const golden of [false, true]) {
       const { g, p, o } = setup();

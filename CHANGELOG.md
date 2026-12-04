@@ -2,6 +2,9 @@
 
 Newest first. The version shows on the title screen.
 
+## 0.16.105 — 2026-12-04
+- Golden Winchip gives four Azure units Bubble
+
 ## 0.16.104 — 2026-12-04
 - Finished one-time abilities say (Done!) in the card text instead of on the card
 

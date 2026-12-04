@@ -430,10 +430,10 @@ export const EFFECTS: Record<string, Effect> = {
     battlecry: (c) => { for (const u of c.board) if (has(u, 'taunt') || has(u, 'divineShield')) buff(u, 2 * c.m, 2 * c.m); },
   },
   front_and_center: {
-    // Bubble to two Azure units (ones without it; this one counts)
+    // Bubble to two Azure units (Golden: four; ones without it; this one counts)
     soc: (c) => {
       const pool = c.side.units.filter((u) => u.hp > 0 && isTribe(u, 'azure') && !has(u, 'divineShield'));
-      for (const u of sample(c.g, pool, 2)) addKw(u, 'divineShield');
+      for (const u of sample(c.g, pool, 2 * c.m)) addKw(u, 'divineShield');
     },
   },
   knight: {
