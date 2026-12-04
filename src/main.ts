@@ -60,7 +60,21 @@ function checkRotate() {
   rotate.classList.toggle('show', phone && window.innerWidth > window.innerHeight && getMode() === 'auto' && !sidewaysOk);
 }
 checkRotate();
-window.addEventListener('resize', () => { checkRotate(); if (fit()) appRef?.render(); });
+/** Typing in a text box (the Card Viewer's search) on a phone opens the keyboard, which shrinks the window: that
+ *  used to re-pick the layout (the shortened window looks sideways), redraw the screen and so throw the text box
+ *  and its keyboard away at once. While a text box has focus, a resize changes nothing; the screen catches up
+ *  when you leave the box. */
+const typing = () => { const a = document.activeElement as HTMLElement | null; return !!a && (a.tagName === 'INPUT' || a.tagName === 'TEXTAREA') && !['button', 'checkbox', 'radio', 'file', 'range'].includes((a as HTMLInputElement).type); };
+let resizedWhileTyping = false;
+window.addEventListener('resize', () => {
+  if (typing()) { resizedWhileTyping = true; return; }
+  checkRotate(); if (fit()) appRef?.render();
+});
+document.addEventListener('focusout', () => {
+  if (!resizedWhileTyping) return;
+  // after the keyboard has gone away
+  setTimeout(() => { if (typing()) return; resizedWhileTyping = false; checkRotate(); if (fit()) appRef?.render(); }, 300);
+});
 fit();
 let appRef: App | null = null;
 onLayoutChange(() => { checkRotate(); fit(); appRef?.render(); });

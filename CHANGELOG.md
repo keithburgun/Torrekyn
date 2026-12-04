@@ -2,6 +2,9 @@
 
 Newest first. The version shows on the title screen.
 
+## 0.16.97 — 2026-12-04
+- Phones: typing in the Card Viewer search no longer loses the keyboard
+
 ## 0.16.96 — 2026-12-03
 - Techin': become Tier 3, no Tier 1-2 units in the Shop; 'Tavern' is now 'Shop' everywhere in the game's text
 
