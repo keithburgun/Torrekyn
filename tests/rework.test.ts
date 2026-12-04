@@ -2,7 +2,7 @@
 import { describe, it, expect } from 'vitest';
 import { newGame, play, reroll, sellValue, endTurn, sell, endTurnEffects } from '../src/engine/game';
 import { def, makeUnit } from '../src/engine/core';
-import { gemLevel } from '../src/engine/effects';
+import { gemLevel, GEMS } from '../src/engine/effects';
 import { Combat } from '../src/engine/combat';
 import type { GameState, Player, Unit } from '../src/engine/types';
 
@@ -51,6 +51,23 @@ describe('rework', () => {
     const c2 = fight(g, p, o, p.board, [u(g, 'skel', 0, 1)]);
     expect(c2.sides[0].units[0].atk).toBe(def('right_twinbot').atk + p.twinBonus!);
     expect(c2.sides[0].units[0].hp).toBe(def('right_twinbot').hp); // Attack only, as the card says
+  });
+
+  it("Deathberry Bush doubles summons, not cards gained: Distant Land's Deathrattle still gives 2 Gems", () => {
+    const { g, p, o } = setup();
+    p.hand = [];
+    const c = fight(g, p, o, [u(g, 'distant_land', 0, 1), u(g, 'deathberry_bush', 0, 999)], [u(g, 'skel', 99, 9999)]);
+    c.run();
+    expect(p.hand.filter((x) => GEMS.includes(x.cardId)).length).toBe(2);
+  });
+
+  it('Red Gem: 3 random friendly units get +3 Attack', () => {
+    const { g, p } = setup();
+    const us = [1, 2, 3, 4, 5].map(() => makeUnit(g, 'skel'));
+    for (const x of us) { x.atk = 1; x.hp = 1; }
+    p.board = [...us]; p.hand = [makeUnit(g, 'red_gem')];
+    play(g, p, 0, 0);
+    expect(us.filter((x) => x.atk === 4).length).toBe(3);
   });
 
   it('Secret: your last unit dying summons a regular Beastoid, Golden or not', () => {

@@ -1187,8 +1187,8 @@
    "tier": 3,
    "atk": 0,
    "hp": 0,
-   "text": "Give your 3 left-most units +3 Attack.",
-   "goldenText": "Give your 3 left-most units +3 Attack.",
+   "text": "Give 3 random friendly units +3 Attack.",
+   "goldenText": "Give 3 random friendly units +3 Attack.",
    "keywords": [],
    "spell": true,
    "cost": 2

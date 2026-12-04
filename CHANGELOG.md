@@ -2,6 +2,9 @@
 
 Newest first. The version shows on the title screen.
 
+## 0.16.101 — 2026-12-04
+- Red Gem hits 3 random units; a card gained with a full hand is lost
+
 ## 0.16.100 — 2026-12-04
 - Right-click cancels choosing a target
 

@@ -906,8 +906,8 @@ export const EFFECTS: Record<string, Effect> = {
   red_gem: {
     battlecry: (c) => {
       const amt = (3 + gemLevel(c.p, 'red_gem')) * c.m;
-      // the Gem itself counts if it's one of the 3
-      for (const u of c.board.slice(0, 3)) buff(u, amt, 0);
+      // 3 random friendly units
+      for (const u of sample(c.g, c.board, 3)) buff(u, amt, 0);
     },
   },
   purveyor: {

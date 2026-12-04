@@ -343,19 +343,19 @@ describe('Treasure', () => {
 });
 
 describe('full hand and triples', () => {
-  it('a card gained with a full hand waits and arrives when there is room', async () => {
-    const { gainCard, play } = await import('../src/engine/game');
+  it('a card gained with a full hand is lost (a unit goes back to the pool)', async () => {
+    const { gainCard } = await import('../src/engine/game');
     const g = newGame(8); const p = g.players[0];
     p.discovers = []; p.trinketOffer = null; p.board = [];
     const ids = CARDS.filter((c) => !c.token && c.tier === 1).map((c) => c.id);
     p.hand = Array.from({ length: 10 }, (_, i) => makeUnit(g, ids[i % 2]));
     const extra = makeUnit(g, ids[2]);
+    const before = g.pool[extra.cardId];
     expect(gainCard(g, p, extra)).toBe(false);
-    expect(p.overflow).toEqual([extra]);
-    const idx = p.hand.findIndex((u) => !EFFECTS[u.cardId]?.target);
-    play(g, p, idx, 0);
-    expect(p.hand).toContain(extra);
-    expect(p.overflow?.length).toBe(0);
+    expect(p.hand.length).toBe(10);
+    expect(p.hand).not.toContain(extra);
+    expect(p.overflow ?? []).toEqual([]);
+    expect(g.pool[extra.cardId]).toBe(before + 1);
   });
 
   it('locked units count toward a triple, and the Golden copy arrives unlocked', async () => {

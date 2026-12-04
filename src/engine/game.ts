@@ -315,8 +315,9 @@ export function fitItemShop(g: GameState, p: Player) {
 // ---------------- gaining cards ----------------
 export function gainCard(g: GameState, p: Player, u: Unit, how: 'buy' | 'gain' = 'gain'): boolean {
   if (p.hand.length >= CONFIG.handSize) {
-    // hand full: the card waits and arrives when there's room (drainOverflow)
-    (p.overflow ??= []).push(u);
+    // hand full: the card is lost (a unit's copy goes back to the pool)
+    if (!isSpell(u)) returnToPool(g, u);
+    log(p, `Your hand is full: ${def(u.cardId).name} was lost.`);
     return false;
   }
   p.hand.push(u);
@@ -359,7 +360,8 @@ function completeQuest(g: GameState, p: Player, kind: 'devotion' | 'bill', rewar
   }
 }
 
-/** move waiting cards into the hand while it has room (they count as gained then) */
+/** move waiting cards into the hand while it has room (they count as gained then). Only cards saved by older
+ *  versions still wait here: a card gained with a full hand is now lost (gainCard). */
 export function drainOverflow(g: GameState, p: Player) {
   while (p.overflow?.length && p.hand.length < CONFIG.handSize) gainCard(g, p, p.overflow.shift()!);
 }
