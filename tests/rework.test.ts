@@ -70,6 +70,26 @@ describe('rework', () => {
     expect([skel.atk, demon.atk]).toEqual([2, 3]);
   });
 
+  it('Doomstrike: a defender killed in the exchange still Doomstrikes its attacker; it is used up, Poisonous is not', () => {
+    for (const kw of ['venomous', 'poisonous']) {
+      const { g, p, o } = setup();
+      const big = u(g, 'skel', 50, 100); big.kw = [];
+      const small = u(g, 'skel', 1, 1); small.kw = [kw];
+      const c = fight(g, p, o, [big], [small]);
+      expect(c.run()).toBe(-1); // both die: the 100-Health attacker to a 1-Attack hit
+    }
+    for (const [kw, kills] of [['venomous', 1], ['poisonous', 2]] as const) {
+      const { g, p, o } = setup();
+      const snake = u(g, 'skel', 1, 100); snake.kw = [kw];
+      const foes = [u(g, 'skel', 0, 50), u(g, 'skel', 0, 50)];
+      for (const x of foes) x.kw = [];
+      const c = fight(g, p, o, [snake], foes);
+      c.run();
+      // Doomstrike kills one and is gone (the other takes its 1s); Poisonous kills both
+      expect(c.frames.filter((f) => (f.fx ?? []).some((x) => x.k === 'venom')).length).toBe(kills);
+    }
+  });
+
   it("Gargoil's Deathrattle deals its 10 damage, not a Doomstrike kill", () => {
     const { g, p, o } = setup();
     const garg = u(g, 'gargoil', 0, 1);

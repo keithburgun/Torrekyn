@@ -2,6 +2,9 @@
 
 Newest first. The version shows on the title screen.
 
+## 0.16.115 — 2026-12-05
+- Doomstrike/Poisonous on a defender killed in the same exchange still strike back
+
 ## 0.16.114 — 2026-12-05
 - Bot player Xena (was MARKUS) is now KITT
 
