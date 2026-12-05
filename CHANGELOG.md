@@ -2,6 +2,9 @@
 
 Newest first. The version shows on the title screen.
 
+## 0.16.114 — 2026-12-05
+- Bot player Xena (was MARKUS) is now KITT
+
 ## 0.16.113 — 2026-12-05
 - Gargoil's Deathrattle deals 10 damage instead of Doomstrike-killing: Doomstrike and Poisonous only work while their unit is alive
 
