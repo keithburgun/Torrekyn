@@ -70,6 +70,19 @@ describe('rework', () => {
     expect([skel.atk, demon.atk]).toEqual([2, 3]);
   });
 
+  it("Gargoil's Deathrattle deals its 10 damage, not a Doomstrike kill", () => {
+    const { g, p, o } = setup();
+    const garg = u(g, 'gargoil', 0, 1);
+    expect(garg.kw).toContain('venomous');
+    const big = [u(g, 'skel', 99, 100), u(g, 'skel', 99, 100), u(g, 'skel', 99, 100)];
+    for (const b of big) b.kw = [];
+    const c = fight(g, p, o, [garg], big);
+    c.run();
+    const last = c.frames[c.frames.length - 1].sides[1];
+    expect(last.filter((x) => !x.dead).length).toBe(3);
+    expect(last.every((x) => x.hp === 90 || x.hp === 100)).toBe(true);
+  });
+
   it('Secret: your last unit dying summons a regular Beastoid, Golden or not', () => {
     for (const golden of [false, true]) {
       const { g, p, o } = setup();

@@ -2,6 +2,9 @@
 
 Newest first. The version shows on the title screen.
 
+## 0.16.113 — 2026-12-05
+- Gargoil's Deathrattle deals 10 damage instead of Doomstrike-killing: Doomstrike and Poisonous only work while their unit is alive
+
 ## 0.16.112 — 2026-12-05
 - Version shown faintly in the corner of the gameplay screen; GitHub builds no longer fail on a test-runner timeout
 

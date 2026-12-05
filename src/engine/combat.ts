@@ -331,7 +331,8 @@ export class Combat {
     t.taken = (t.taken ?? 0) + amount;
     this.tally(source, 'ltDealt', amount);
     this.tally(t, 'ltTaken', amount);
-    if (source && (has(source, 'venomous') || has(source, 'poisonous')) && t.hp > 0) {
+    // Doomstrike / Poisonous only work while their unit is alive: a Deathrattle's damage (Gargoil's 10s) is plain damage
+    if (source && source.hp > 0 && (has(source, 'venomous') || has(source, 'poisonous')) && t.hp > 0) {
       t.taken = (t.taken ?? 0) + t.hp;
       t.hp = 0;
       if (!has(source, 'poisonous')) removeKw(source, 'venomous'); // Poisonous is never used up
