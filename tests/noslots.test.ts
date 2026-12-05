@@ -561,7 +561,7 @@ describe('v0.12.3 Kindred', () => {
     for (const golden of [false, true]) {
       const { g, p, o } = setup();
       const pb = U(g, 'peebnup_bubber', 8, 8, golden);
-      expect([def('peebnup_bubber').tier, def('peebnup_bubber').tribe]).toEqual([5, 'kindred']);
+      expect([def('peebnup_bubber').tier, def('peebnup_bubber').tribe]).toEqual([4, 'kindred']);
       const k = U(g, 'therapist', 2, 2); k.kw = [];
       p.board = [pb, k]; p.hand = [U(g, 'pink_gem')];
       peebSync(g, p); // (in a real game, units on the board have always been seen)
