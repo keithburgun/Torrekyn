@@ -2,6 +2,9 @@
 
 Newest first. The version shows on the title screen.
 
+## 0.16.110 — 2026-12-05
+- Turtlepult is Tier 4, Barton is Tier 5
+
 ## 0.16.109 — 2026-12-04
 - Damage count uses pixel-art pink-red dots instead of stars; title Rating has no plate
 
