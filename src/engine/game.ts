@@ -833,8 +833,8 @@ export function reroll(g: GameState, p: Player): ActionResult {
 
 /**
  * The Tavern was just refreshed. Root (played this game) works on every refresh, the start-of-turn one included;
- * Tinker only when you Refresh it yourself. Everything lands on the same random Tavern unit, all at once, and is
- * already there when the new Tavern is dealt (no effects played one by one).
+ * Tinker only when you Refresh it yourself. Root's bonus lands on one random Shop unit; each Tinker picks its own
+ * random unit. All of it is already there when the new Shop is dealt (no effects played one by one).
  */
 function afterRefresh(g: GameState, p: Player, byYou: boolean) {
   const roots = p.rootRefresh ?? 0;

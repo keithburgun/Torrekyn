@@ -298,7 +298,7 @@ describe('Spells', () => {
     expect(p.shop.map((u) => [u.uid, u.atk])).toEqual(before);
   });
 
-  it('Root: every Root (and Tinker) lands on the same Tavern unit, all at once, with no effects played one by one', async () => {
+  it('Root: every Root lands on the same Shop unit (each Tinker picks its own), all at once, with no effects played one by one', async () => {
     const { reroll } = await import('../src/engine/game');
     const { g, p } = setup();
     p.tier = 3; p.board = [makeUnit(g, 'tinker')]; p.hand = [];
@@ -308,7 +308,7 @@ describe('Spells', () => {
     const buffed = p.shop.filter((u) => !isSpell(u) && u.atk > def(u.cardId).atk);
     expect(buffed.length).toBe(1);
     expect(buffed[0].atk - def(buffed[0].cardId).atk).toBe(36);
-    expect(buffed[0].kw.some((k) => ['venomous', 'divineShield', 'reborn'].includes(k) && !def(buffed[0].cardId).keywords.includes(k))).toBe(true);
+    expect(p.shop.some((x) => x.kw.some((k) => ['venomous', 'divineShield', 'reborn'].includes(k) && !def(x.cardId).keywords.includes(k)))).toBe(true);
     expect(p.fx.length).toBe(0);
   });
 

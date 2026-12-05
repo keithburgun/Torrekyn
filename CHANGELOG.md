@@ -2,6 +2,9 @@
 
 Newest first. The version shows on the title screen.
 
+## 0.16.120 — 2026-12-05
+- Hero portrait frame (holder) as crisp pixel art on your hero and hero select; each Tinker (and each Golden Tinker gift) picks its own random Shop unit
+
 ## 0.16.119 — 2026-12-05
 - Players' list: new box layout, a little smaller with more space between, NEXT/YOU in the bottom-right corner
 

@@ -41,6 +41,21 @@ describe('rework', () => {
     expect(kws.length).toBeGreaterThanOrEqual(1);
   });
 
+  it('Tinker: several Tinkers (and a Golden one\'s two gifts) each pick their own random Shop unit', () => {
+    const { g, p } = setup();
+    p.tier = 3;
+    const t = u(g, 'tinker'); t.golden = true;
+    p.board = [u(g, 'tinker'), u(g, 'tinker'), t];
+    let spread = false;
+    for (let i = 0; i < 20 && !spread; i++) {
+      p.gold = 10;
+      reroll(g, p);
+      const got = p.shop.filter((x) => x.kw.some((k) => ['venomous', 'divineShield', 'reborn'].includes(k) && !def(x.cardId).keywords.includes(k)));
+      if (got.length > 1) spread = true;
+    }
+    expect(spread).toBe(true);
+  });
+
   it('Left Twinbot: Rally gives all your Twinbots +1 Attack for the rest of the game', () => {
     const { g, p, o } = setup();
     const lt = u(g, 'left_twinbot', 2, 50);

@@ -952,7 +952,7 @@
    "atk": 1,
    "hp": 1,
    "text": "When you Refresh the Shop, give Doomstrike, Bubble or Reborn to a random unit in it.",
-   "goldenText": "When you Refresh the Shop, give Doomstrike, Bubble or Reborn to 2 random units in it.",
+   "goldenText": "When you Refresh the Shop, twice give Doomstrike, Bubble or Reborn to a random unit in it.",
    "keywords": []
   },
   {

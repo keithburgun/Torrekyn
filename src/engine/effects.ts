@@ -754,12 +754,12 @@ export const EFFECTS: Record<string, Effect> = {
     },
   },
   tinker: {
-    // while in play: each Refresh gives the Tavern unit that gets every Refresh effect (game.ts reroll) Doomstrike,
-    // Bubble or Reborn, one it doesn't have yet (Golden: two)
+    // while in play: each Refresh you make gives a random Shop unit Doomstrike, Bubble or Reborn, one it doesn't have
+    // yet (Golden: twice). Each Tinker, and each of a Golden Tinker's two gifts, picks its own unit (may repeat).
     onRefresh: (c) => {
-      const u = c.target;
-      if (!u) return;
       for (let i = 0; i < c.m; i++) {
+        const u = pick(c.g, c.p.shop.filter((x) => !isSpell(x)));
+        if (!u) return;
         const k = pick(c.g, (['venomous', 'divineShield', 'reborn'] as Keyword[]).filter((x) => !has(u, x)));
         if (k) { addKw(u, k); addEnch(u as Unit, 'Tinker', 0, 0, [k]); }
       }
