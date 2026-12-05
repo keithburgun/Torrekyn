@@ -755,3 +755,7 @@ html, body { background: #202125; }
 }
 /* the title screen's Rating: floating text, no plate behind it */
 #stage .rating-badge { border-image: none !important; background: none !important; border-color: transparent !important; box-shadow: none !important; }
+
+/* the version in the gameplay screen's bottom-right corner: small, a little lighter than the background */
+#stage .game-version { position: absolute; right: calc(3 * var(--u)); bottom: calc(2 * var(--u)); z-index: 1; pointer-events: none;
+  font-family: var(--text); font-size: var(--fs-text) !important; line-height: 1; color: #4f515a; text-shadow: none; }

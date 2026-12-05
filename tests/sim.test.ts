@@ -32,15 +32,20 @@ function playOut(seed: number) {
   return { g, rounds };
 }
 
+// the long loops hand control back between games: a test that holds the worker for a minute makes Vitest's
+// own messages time out ("Timeout calling onTaskUpdate"), which failed the GitHub builds though every test passed
+const breathe = () => new Promise((r) => setTimeout(r, 0));
+
 describe('Torrekin simulation', () => {
   it('every card has an effect entry or is vanilla', () => {
     const vanilla = CARDS.filter((c) => !EFFECTS[c.id] && c.text && !/^((Taunt|Bubble|Reborn|Doomstrike|Poisonous)[.,]?\s*)+$/.test(c.text));
     expect(vanilla.map((c) => c.id)).toEqual([]);
   });
 
-  it('plays 150 full games with bots without errors', () => {
+  it('plays 150 full games with bots without errors', async () => {
     let totalRounds = 0;
     for (let s = 1; s <= 150; s++) {
+      await breathe();
       const { g, rounds } = playOut(s * 7919);
       expect(g.phase).toBe('over');
       totalRounds += rounds;
@@ -62,6 +67,7 @@ describe('trinkets', () => {
   it('games where everyone holds every trinket run cleanly', async () => {
     const { TRINKETS } = await import('../src/engine/heroes');
     for (let s = 1; s <= 20; s++) {
+      await breathe();
       const g = newGame(s * 104729);
       selectHero(g, human(g).heroOffer![0]);
       for (const p of g.players) p.trinkets = TRINKETS.map((t) => t.id);

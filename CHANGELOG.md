@@ -2,6 +2,9 @@
 
 Newest first. The version shows on the title screen.
 
+## 0.16.112 — 2026-12-05
+- Version shown faintly in the corner of the gameplay screen; GitHub builds no longer fail on a test-runner timeout
+
 ## 0.16.111 — 2026-12-05
 - Soda Truck: Rally plays a Red Gem; Jeweler is Blacksmith (Arrive: improve Red Gems, new sprite); Farmer: Rally gains a Potato Gem; Drill Sgt.: Start of Combat gains a Tier 1 Spell
 

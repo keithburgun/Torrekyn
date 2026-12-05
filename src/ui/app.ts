@@ -209,6 +209,8 @@ export class App {
     else if (this.screen === 'shop') html = this.shopHtml();
     else if (this.screen === 'combat') html = this.battleHtml();
     else if (this.screen === 'over') { this.sel = null; this.hover = null; html = this.shopHtml() + this.overHtml(); } // no zoomed card behind the results
+    // the version, small and faint in the bottom-right corner while playing (for bug reports and screenshots)
+    if (this.screen === 'shop' || this.screen === 'combat') html += `<div class="game-version">${esc(versionLabel())}</div>`;
     if (this.options) html += this.optionsHtml();
     if (this.account) html += this.accountHtml();
     if (this.viewer) html += cardViewerHtml(this.viewer, this.g);
