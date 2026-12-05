@@ -760,6 +760,6 @@ html, body { background: #202125; }
 #stage .game-version { position: absolute; right: calc(3 * var(--u)); bottom: calc(2 * var(--u)); z-index: 1; pointer-events: none;
   font-family: var(--text); font-size: var(--fs-text) !important; line-height: 1; color: #4f515a; text-shadow: none; }
 
-/* gameplay backdrop: game_bg.png (192x108 pixel art) scaled to cover the stage like the rest of the UI art (gentle
-   bilinear), the clouds along the bottom */
+/* gameplay backdrop: game_bg.png is Keith's 192x108 pixel art (tools/art_local/game_bg_1x.png) doubled with hard
+   pixels, so the browser's gentle bilinear only softens the last step: firmer pixels, still smooth (option 2 of 6) */
 #stage.game-bg { background: var(--bg-flat) url('../assets/ui/game_bg.png') center bottom / cover no-repeat; }

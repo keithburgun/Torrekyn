@@ -2,6 +2,9 @@
 
 Newest first. The version shows on the title screen.
 
+## 0.16.118 — 2026-12-05
+- Backdrop a little crisper
+
 ## 0.16.117 — 2026-12-05
 - New gameplay backdrop: cliffs, moon and bats
 
