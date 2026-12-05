@@ -2,6 +2,9 @@
 
 Newest first. The version shows on the title screen.
 
+## 0.16.119 — 2026-12-05
+- Players' list: new box layout, a little smaller with more space between, NEXT/YOU in the bottom-right corner
+
 ## 0.16.118 — 2026-12-05
 - Backdrop a little crisper
 

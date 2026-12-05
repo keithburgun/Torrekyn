@@ -598,9 +598,9 @@ export class App {
           <div class="nm-elo">(${p.human ? Math.round(this.g!.rating ?? getRating().rating) : seatRating(this.g!, p.id)})</div>
           <div class="hero-nm">${esc(h?.name ?? '')}${p.human ? '' : ` · ${seatRating(this.g!, p.id)}`}</div>
           <div class="hpbar"><div style="width:${pct}%"></div></div>
-          <div class="nums"><span class="lhp"><i class="hp-dot"></i>${Math.max(0, p.health)}</span><span class="ltier"><i class="pip"></i>${p.tier}</span>${p.alive && (p.streak ?? 0) >= 2 ? `<span class="streak" title="${p.streak} wins in a row"><i class="flame"></i>${p.streak}</span>` : ''}</div>
         </div>
-        ${next ? '<div class="tag">NEXT</div>' : ''}
+        <div class="nums"><span class="lhp"><i class="hp-dot"></i>${Math.max(0, p.health)}</span><span class="ltier"><i class="pip"></i>${p.tier}</span>${p.alive && (p.streak ?? 0) >= 2 ? `<span class="streak" title="${p.streak} wins in a row"><i class="flame"></i>${p.streak}</span>` : ''}</div>
+        ${next ? '<div class="tag">NEXT</div>' : ''}${p.human ? '<div class="tag you">YOU</div>' : ''}
         <div class="lb-hist">${this.historyHtml(p)}</div>
         ${!p.alive ? `<div class="place">${ordinal(p.placement)}</div>` : ''}
       </div>`;
