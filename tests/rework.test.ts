@@ -1,3 +1,4 @@
+import type { Keyword } from '../src/engine/types';
 /** The November rework: Gems and the cards changed with them. */
 import { describe, it, expect } from 'vitest';
 import { newGame, play, reroll, sellValue, endTurn, sell, endTurnEffects } from '../src/engine/game';
@@ -74,13 +75,13 @@ describe('rework', () => {
     for (const kw of ['venomous', 'poisonous']) {
       const { g, p, o } = setup();
       const big = u(g, 'skel', 50, 100); big.kw = [];
-      const small = u(g, 'skel', 1, 1); small.kw = [kw];
+      const small = u(g, 'skel', 1, 1); small.kw = [kw as Keyword];
       const c = fight(g, p, o, [big], [small]);
       expect(c.run()).toBe(-1); // both die: the 100-Health attacker to a 1-Attack hit
     }
     for (const [kw, kills] of [['venomous', 1], ['poisonous', 2]] as const) {
       const { g, p, o } = setup();
-      const snake = u(g, 'skel', 1, 100); snake.kw = [kw];
+      const snake = u(g, 'skel', 1, 100); snake.kw = [kw as Keyword];
       const foes = [u(g, 'skel', 0, 50), u(g, 'skel', 0, 50)];
       for (const x of foes) x.kw = [];
       const c = fight(g, p, o, [snake], foes);

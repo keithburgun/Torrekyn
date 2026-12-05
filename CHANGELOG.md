@@ -2,6 +2,9 @@
 
 Newest first. The version shows on the title screen.
 
+## 0.16.116 — 2026-12-05
+- Gameplay backdrop: Keith's grey cloud pixel art behind the shop, battles and results
+
 ## 0.16.115 — 2026-12-05
 - Doomstrike/Poisonous on a defender killed in the same exchange still strike back
 

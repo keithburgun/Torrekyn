@@ -759,3 +759,7 @@ html, body { background: #202125; }
 /* the version in the gameplay screen's bottom-right corner: small, a little lighter than the background */
 #stage .game-version { position: absolute; right: calc(3 * var(--u)); bottom: calc(2 * var(--u)); z-index: 1; pointer-events: none;
   font-family: var(--text); font-size: var(--fs-text) !important; line-height: 1; color: #4f515a; text-shadow: none; }
+
+/* gameplay backdrop: game_bg.png (192x108 pixel art) scaled to cover the stage like the rest of the UI art (gentle
+   bilinear), the clouds along the bottom */
+#stage.game-bg { background: var(--bg-flat) url('../assets/ui/game_bg.png') center bottom / cover no-repeat; }
