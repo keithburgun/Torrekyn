@@ -596,8 +596,8 @@
    "tier": 1,
    "atk": 1,
    "hp": 1,
-   "text": "Avenge (3): Gain a Potato Gem.",
-   "goldenText": "Avenge (3): Gain 2 Potato Gems.",
+   "text": "Rally: Gain a Potato Gem.",
+   "goldenText": "Rally: Gain 2 Potato Gems.",
    "keywords": []
   },
   {
@@ -1099,8 +1099,8 @@
    "tier": 1,
    "atk": 1,
    "hp": 1,
-   "text": "Start of Combat: If your Shop is Tier 3 or lower, gain +5 Attack.",
-   "goldenText": "Start of Combat: If your Shop is Tier 3 or lower, gain +10 Attack.",
+   "text": "Start of Combat: Gain a Tier 1 Spell.",
+   "goldenText": "Start of Combat: Gain 2 Tier 1 Spells.",
    "keywords": []
   },
   {
@@ -1110,8 +1110,8 @@
    "tier": 1,
    "atk": 1,
    "hp": 2,
-   "text": "After you buy 3 units, gain a random Tier 2 unit.",
-   "goldenText": "After you buy 3 units, gain 2 random Tier 2 units.",
+   "text": "Rally: Play a Red Gem.",
+   "goldenText": "Rally: Play 2 Red Gems.",
    "keywords": []
   },
   {
@@ -1138,13 +1138,13 @@
   },
   {
    "id": "jeweler",
-   "name": "Jeweler",
+   "name": "Blacksmith",
    "tribe": "demons",
    "tier": 2,
    "atk": 5,
    "hp": 1,
-   "text": "Start of Turn: Improve your Red Gems.",
-   "goldenText": "Start of Turn: Improve your Red Gems twice.",
+   "text": "Arrive: Improve your Red Gems.",
+   "goldenText": "Arrive: Improve your Red Gems twice.",
    "keywords": []
   },
   {

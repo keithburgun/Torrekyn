@@ -587,8 +587,8 @@ export const EFFECTS: Record<string, Effect> = {
     battlecry: (c) => { if (!c.combat) c.p.goldNextTurn += c.m; },
   },
   farmer: {
-    avenge: [3, 3],
-    avengeFn: (c) => { for (let i = 0; i < c.m; i++) gain(c, 'ancient_name_brambor'); },
+    // Rally: gain a Potato Gem (Golden: 2)
+    rally: (c) => { for (let i = 0; i < c.m; i++) gain(c, 'ancient_name_brambor'); },
   },
   organizer: {
     // Planter: Start of Combat: plays a Potato Gem (Golden: 2): Tavern units have +1 Health for good (a real battle only)
@@ -873,16 +873,12 @@ export const EFFECTS: Record<string, Effect> = {
 
   // ===== Business Demons =====
   drill_sgt: {
-    soc: (c) => { if (c.side.tier <= 3) buff(c.self, 5 * c.m, 0); },
+    // Start of Combat: gain a random Tier 1 Spell (Golden: 2)
+    soc: (c) => { for (let i = 0; i < c.m; i++) gain(c, pick(c.g, SPELLS.filter((d) => d.tier === 1).map((d) => d.id))); },
   },
   shopkeep: {
-    // Soda Truck: after you buy 3 units, gain a random Tier 2 unit (Golden: 2). Once only.
-    onBuy: (c) => {
-      const u = c.self as Unit;
-      if (u.mem.done) return;
-      u.mem.buys = (u.mem.buys ?? 0) + 1;
-      if (u.mem.buys >= 3) { u.mem.done = 1; for (let i = 0; i < c.m; i++) gain(c, randomTier(c, 2)); }
-    },
+    // Soda Truck: Rally: play a Red Gem (Golden: 2), from this unit
+    rally: (c) => { const cc = cctx(c); for (let i = 0; i < c.m; i++) playGemOn(cc, 'red_gem', c.self); },
   },
   intern: {
     // Avenge (5): sells for 1 more gold (2 if Golden), for good
@@ -894,7 +890,8 @@ export const EFFECTS: Record<string, Effect> = {
   },
   pyro: {}, // see Combat.damage
   jeweler: {
-    startTurn: (c) => improveGem(c.p, 'red_gem', c.m),
+    // Blacksmith: Arrive: improve your Red Gems (Golden: twice)
+    battlecry: (c) => improveGem(c.p, 'red_gem', c.m),
   },
   treasure: {}, // sell value
   biker: {

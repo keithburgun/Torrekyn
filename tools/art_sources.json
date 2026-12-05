@@ -825,8 +825,14 @@
    }
   },
   "jeweler": {
-   "src": "X/ruby.png",
-   "px": true
+   "src": "S/Demons/demon-omni.png",
+   "px": true,
+   "retro": {
+    "src": "S/Demons/demon-omni.png",
+    "px": true,
+    "K": 10
+   },
+   "_note": "Blacksmith (was Jeweler: X/ruby.png)"
   },
   "treasure": {
    "src": "T/treasurechest.png",

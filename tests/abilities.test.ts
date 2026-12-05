@@ -5,7 +5,7 @@
 import { describe, it, expect } from 'vitest';
 import { newGame, buy, play, sell, validTargets } from '../src/engine/game';
 import { CARDS, makeUnit, def } from '../src/engine/core';
-import { EFFECTS } from '../src/engine/effects';
+import { EFFECTS, gemLevel } from '../src/engine/effects';
 import { Combat } from '../src/engine/combat';
 import { unitCounter } from '../src/engine/fx';
 import { arrange } from '../src/engine/ai';
@@ -184,15 +184,28 @@ describe('every ability changes something', () => {
     expect(b.atk).toBeGreaterThan(1);
   });
 
-  it('Soda Truck: after you buy 3 units, gain a random Tier 2 unit, once only (then Done!)', () => {
-    const { g, p } = setup(7);
-    const truck = U(g, 'shopkeep');
-    p.board = [truck]; p.gold = 99; p.hand = [];
-    for (let i = 0; i < 6; i++) { p.shop = [U(g, 'doctor')]; buy(g, p, 0); }
-    const extra = p.hand.filter((u) => u.cardId !== 'doctor');
-    expect(extra.length).toBe(1);
-    expect(def(extra[0].cardId).tier).toBe(2);
-    expect(unitCounter(truck)).toBeNull(); // no counter once done: the card text says (Done!)
+  it('Soda Truck: Rally plays a Red Gem; Farmer: Rally gains a Potato Gem; Drill Sgt.: Start of Combat gains a Tier 1 Spell', () => {
+    const { g, p, o } = setup(7);
+    p.hand = [];
+    const truck = U(g, 'shopkeep'), farmer = U(g, 'farmer'), sgt = U(g, 'drill_sgt'), pal = U(g, 'skel');
+    for (const x of [truck, farmer, sgt, pal]) { x.atk = 1; x.hp = 99; x.kw = []; }
+    const foe = U(g, 'skel'); foe.atk = 0; foe.hp = 999; foe.kw = [];
+    const c = new Combat(g, { p, board: [truck, farmer, sgt, pal], tier: 1, persistent: true }, { p: o, board: [foe], tier: 1, persistent: false });
+    c.run();
+    expect(c.frames.some((f) => f.note === 'Soda Truck: Red Gem')).toBe(true);
+    expect(p.hand.some((u) => u.cardId === 'ancient_name_brambor')).toBe(true);
+    const spells = p.hand.filter((u) => def(u.cardId).spell && def(u.cardId).tier === 1 && u.cardId !== 'ancient_name_brambor');
+    expect(spells.length).toBeGreaterThanOrEqual(1);
+  });
+
+  it('Blacksmith: Arrive improves your Red Gems (Golden: twice)', () => {
+    for (const golden of [false, true]) {
+      const { g, p } = setup(7);
+      p.board = []; p.hand = [makeUnit(g, 'jeweler', golden)];
+      const before = gemLevel(p, 'red_gem');
+      play(g, p, 0, 0);
+      expect(gemLevel(p, 'red_gem') - before).toBe(golden ? 2 : 1);
+    }
   });
 
   it('shop watchers: Shadow Place, Aerial Drone, Soda Truck, Patchwork, Devotion', () => {
@@ -208,10 +221,10 @@ describe('every ability changes something', () => {
     play(g, p, 0, 5); // an Arrive: Aerial Drone grows
     expect(drone.atk).toBeGreaterThan(before);
     p.discovers = [];
-    // Soda Truck: 3 buys gain a Tier 2 unit; Patchwork: a Kindred unit gained grows its slot
+    // Patchwork: a Kindred unit gained grows its slot
     p.gold = 99; p.hand = [];
     for (const id of ['doctor', 'architect', 'hug', 'command']) { p.shop = [U(g, id)]; buy(g, p, 0); }
-    expect(p.hand.length).toBeGreaterThanOrEqual(5);
+    expect(p.hand.length).toBeGreaterThanOrEqual(4);
     expect(patch.hp).toBeGreaterThan(def('patchwork').hp);
     // Devotion: buying 8 Kindred units offers a free Lesser Trinket
     p.board = []; p.hand = [U(g, 'devotion')];
