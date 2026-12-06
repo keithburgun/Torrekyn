@@ -2,6 +2,9 @@
 
 Newest first. The version shows on the title screen.
 
+## 0.16.133 — 2026-12-06
+- New Teacher art
+
 ## 0.16.132 — 2026-12-06
 - New Leafbug art; Fighter's shrunk sprite centred
 

@@ -1465,15 +1465,10 @@
    }
   },
   "teacher": {
-   "src": "S/Skelly/evewilliams.png",
+   "src": "L/teacher.png",
    "px": true,
    "retro": {
-    "src": "S/Skelly/evewilliams.png",
-    "px": true,
-    "K": 7,
-    "fw": 32,
-    "lift": 0.18,
-    "outline": true
+    "copy": "L/teacher.png"
    }
   },
   "trapdoor": {
