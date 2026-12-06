@@ -1673,7 +1673,8 @@
    "px": true,
    "retro": {
     "copy": "L/wanderer.png"
-   }
+   },
+   "clear": true
   },
   "oracle": {
    "src": "X/onyx.png",
