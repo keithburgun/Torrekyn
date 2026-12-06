@@ -700,7 +700,7 @@ export class CombatPlayer {
     for (const [id, { u, x, y }] of pos) {
       this.units.set(id, u);
       if (id === this.zoomId) queueMicrotask(() => this.showZoom(id)); // the zoomed card follows its unit's stats
-      const html = cardHtml(frameUnitView(u), { zone: 'combat', idx: 0, x, y, id, small: this.L.small, large: this.L.large });
+      const html = cardHtml(frameUnitView(u), { zone: 'combat', idx: 0, x, y, id, small: this.L.small, large: this.L.large, extraClass: y < this.L.combat.myY ? 'foe' : '' });
       const tmp = document.createElement('div');
       tmp.innerHTML = html;
       const fresh = tmp.firstElementChild as HTMLElement;

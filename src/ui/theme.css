@@ -817,3 +817,13 @@ html, body { background: #202125; }
 /* small cards: a stat of 100 or more (3+ digits, shown as 123 or 1.2k) switches to the body font, TinyComfortable */
 #stage .card .stat[data-big] {
   font-family: var(--text); font-size: var(--fs-text) !important; letter-spacing: 0 !important; }
+/* Bubble on small cards: the user's frame (tools/art_local/bubble_frame.png, 70x70 = the 60x60 card plus 5 px all round)
+   over the subtle blue wash */
+#stage .card.kw-divineShield::after { box-shadow: none;
+  background: url('../assets/ui/bubble_frame.png') 0 0 / 100% auto no-repeat, rgba(110, 215, 255, 0.12);
+  image-rendering: pixelated; }
+/* Taunt: no outline; Taunted units in your army stand forward, 15% of their height (toward the enemy in a battle) */
+#stage .card.kw-taunt .face { box-shadow: none; }
+#stage .card.kw-taunt[data-zone="board"], #stage .card.kw-taunt[data-zone="combat"]:not(.foe):not(.in-hand) { translate: 0 -15%; }
+#stage .card.kw-taunt[data-zone="combat"].foe { translate: 0 15%; }
+#stage .card.kw-divineShield .tribe-plate { z-index: 5; }

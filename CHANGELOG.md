@@ -2,6 +2,9 @@
 
 Newest first. The version shows on the title screen.
 
+## 0.16.140 — 2026-12-06
+- Bubble shows the new bubble frame over small cards; Taunt drops its outline and Taunted units stand forward 15%
+
 ## 0.16.139 — 2026-12-06
 - No Discover from a defeated opponent's army when that knockout wins the game
 
