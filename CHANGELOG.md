@@ -2,6 +2,9 @@
 
 Newest first. The version shows on the title screen.
 
+## 0.16.123 — 2026-12-06
+- Golden Robolo text says Golden Robos; CEO art lowered so his face shows; Gelf's hero face higher; new large Health orb sprite, number 1px lower
+
 ## 0.16.122 — 2026-12-06
 - New pixel Health orb sprites (large and small), drawn sharp
 
