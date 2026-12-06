@@ -1,4 +1,5 @@
 import { installTooltips } from './ui/tooltips';
+import { applyCursor } from './ui/cursor';
 import { buildChrome } from './ui/chrome';
 import './ui/styles.css';
 import './ui/theme.css';
@@ -22,6 +23,7 @@ installDebug();
 
 const stage = document.getElementById('stage')!;
 installTooltips(stage); // every hover tip in the game's own style (ui/tooltips.ts)
+applyCursor(); // the pixel hand cursor, unless Options says Normal
 // the pressed-hand cursor while the left mouse button is down (theme.css html.pressing)
 {
   const root = document.documentElement;

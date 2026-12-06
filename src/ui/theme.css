@@ -891,7 +891,7 @@ html, body { background: #202125; }
 #stage .tip.gtip { position: absolute; bottom: auto; transform: none; width: auto; max-width: 300px; white-space: normal; text-align: left;
   z-index: 200; pointer-events: none; color: var(--body); font-family: var(--text); font-size: var(--fs-text); line-height: var(--lh-text); }
 /* the mouse cursor: Keith's pointing hand (drawn 2x), and the pressed hand while the left button is down
-   (main.ts toggles .pressing); text fields keep the text caret */
-html, html *, html *::before, html *::after { cursor: url('../assets/ui/cursor_hand1.png') 0 0, auto !important; }
-html.pressing, html.pressing *, html.pressing *::before, html.pressing *::after { cursor: url('../assets/ui/cursor_hand2.png') 0 4, auto !important; }
-html input[type="text"], html input[type="search"], html textarea, html input:not([type]) { cursor: text !important; }
+   (main.ts toggles .pressing); text fields keep the text caret; Options can switch it off (ui/cursor.ts) */
+html.hand-cursor, html.hand-cursor *, html.hand-cursor *::before, html.hand-cursor *::after { cursor: url('../assets/ui/cursor_hand1.png') 0 0, auto !important; }
+html.hand-cursor.pressing, html.hand-cursor.pressing *, html.hand-cursor.pressing *::before, html.hand-cursor.pressing *::after { cursor: url('../assets/ui/cursor_hand2.png') 0 4, auto !important; }
+html.hand-cursor input[type="text"], html.hand-cursor input[type="search"], html.hand-cursor textarea, html.hand-cursor input:not([type]) { cursor: text !important; }

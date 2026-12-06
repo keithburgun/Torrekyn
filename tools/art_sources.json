@@ -1684,14 +1684,12 @@
    }
   },
   "assassin": {
-   "src": "L/enforcer.png",
+   "src": "L/assassin.png",
    "px": true,
    "retro": {
-    "src": "L/enforcer.png",
-    "px": true,
-    "K": 12
+    "copy": "L/assassin.png"
    },
-   "_note": "placeholder: Keith's old Enforcer sprite (unused since Vacummer got the spraymaster)"
+   "clear": true
   }
  }
 }

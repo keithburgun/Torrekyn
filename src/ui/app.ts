@@ -13,6 +13,7 @@ import { CombatPlayer, SPEEDS, speedSetting } from './combatView';
 import { art, bigCardHtml, cardArt, cardHtml, offeredUnit, setStat, statOf, esc, getArtStyle, heroArt, relatedCards, relatedCardHtml, setArtStyle, unitView, KEYWORD_HELP, KW_ICON, keywordPanelsHtml, enchRows, enchPanelHtml, type ArtStyle } from './view';
 import { clearSave, loadSave, save } from './save';
 import { debugOn, setDebug } from './debug';
+import { handCursor, setHandCursor } from './cursor';
 import { checkForUpdates, versionLabel } from './update';
 import { isMuted, setMuted, sfx, soundStatus } from './sfx';
 import { rollDie } from './dice';
@@ -1012,6 +1013,7 @@ export class App {
       <div class="hint sound-status" style="margin-top:-8px">Sound engine: ${esc(soundStatus())}</div>
       ${this.cloudRowHtml()}
       <div class="opt-row"><span>Battle speed</span>${seg('speed', SPEEDS.map((s) => [String(s.v), s.label]), String(speed), 'v')}</div>
+      <div class="opt-row"><span>Mouse cursor</span>${seg('cursor', [['hand', 'Hand'], ['normal', 'Normal']], handCursor() ? 'hand' : 'normal')}</div>
       <div class="opt-row"><span>Debug mode (errors on screen)</span>${seg('debug', [['on', 'On'], ['off', 'Off']], debugOn() ? 'on' : 'off')}</div>
       <div class="opt-row"><span>Your rating (debug)</span><div class="seg rating-adjust">
         ${[-100, -25].map((d) => `<button class="btn" data-act="rating-adj" data-d="${d}">${d}</button>`).join('')}
@@ -2098,6 +2100,7 @@ export class App {
         setTimeout(() => { const h = document.querySelector('.sound-status'); if (h) h.textContent = `Sound engine: ${soundStatus()}`; }, 900);
         break;
       case 'debug': setDebug(el.dataset.mode === 'on'); this.render(); break;
+      case 'cursor': setHandCursor(el.dataset.mode === 'hand'); this.render(); break;
       case 'rating-adj': setRatingDebug(getRating().rating + Number(el.dataset.d)); this.render(); break;
       case 'art-style': setArtStyle(el.dataset.mode as ArtStyle); this.render(); break;
       case 'ui-style': store.set('torrekin-ui2', el.dataset.mode!); this.render(); break;
