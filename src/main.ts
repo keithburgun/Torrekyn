@@ -1,3 +1,4 @@
+import { buildChrome } from './ui/chrome';
 import './ui/styles.css';
 import './ui/theme.css';
 import { installDebug } from './ui/debug';
@@ -83,6 +84,8 @@ function start(data: { g?: GameState; screen?: string } = {}) {
   const app = new App(stage);
   appRef = app;
   (window as unknown as { torrekin: App }).torrekin = app;
+  // card frames, Bubble and faction plates as one seamless picture per look (see ui/chrome.ts)
+  void buildChrome().then((ok) => { if (ok) { stage.classList.add('chrome-on'); app.render(); } });
   // when the page is updated while open in Claude, keep the game going
   if (data.g) app.resume(data.g);
   hot?.snapshot?.(() => ({ g: app.g, screen: app.screen }));

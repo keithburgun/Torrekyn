@@ -2,6 +2,9 @@
 
 Newest first. The version shows on the title screen.
 
+## 0.16.142 — 2026-12-06
+- Card frame, Bubble frame and faction plate are now painted as one seamless picture on the art's own pixel grid (no hairline gaps)
+
 ## 0.16.141 — 2026-12-06
 - Bubble frame flush with the card; tier stars drawn in front of it
 

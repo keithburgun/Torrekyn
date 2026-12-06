@@ -170,6 +170,7 @@ export function cardHtml(u: { cardId: string; golden: boolean; atk: number; hp: 
   return `<div class="${cls}" data-zone="${o.zone}" data-idx="${o.idx}" ${o.id !== undefined ? `data-id="${o.id}"` : ''} style="left:${o.x}px;top:${o.y}px">
   <div class="face"></div>
   <div class="art" style="background-image:url('${cardArt(u.cardId)}')"></div>
+  <div class="chrome"></div>
   <div class="tier">${'<i></i>'.repeat(d.tier)}</div>
   <div class="kws">${icons}</div>
   <div class="abil">${tags}</div>

@@ -1,0 +1,103 @@
+/**
+ * Card "chrome": the small card's frame ring, the Bubble frame (and its blue wash) and the faction plate, painted into
+ * ONE bitmap per look on a shared pixel grid, the card art's own grid (the frame is 66 px; Bubble 70 px; plate 54x13).
+ * Each piece used to be its own element, scaled on its own, so their edges met at fractional screen positions and left
+ * hairline gaps. One bitmap has no seams inside it: however it is scaled, the pieces stay pixel-exact together.
+ *
+ * The bitmaps are built once at start-up (a few dozen 70x78 images, at 4x so they scale as softly as the old frame) and
+ * handed out by a generated stylesheet keyed on the card's classes (t-<faction>, golden, kw-divineShield, spell, t-all),
+ * so a card that gains or loses Bubble mid-battle just changes class and picks the right picture.
+ */
+import cardSmallUrl from '../assets/ui/card_small.png';
+import cardGoldUrl from '../assets/ui/card_small_gold.png';
+import bubbleUrl from '../assets/ui/bubble_frame.png';
+import plateUrl from '../assets/ui/tribe_plate.png';
+import { ALL_TRIBES } from '../engine/core';
+
+/** art px -> bitmap px (the frames ship at 4x; Bubble and plate at 8x, read back down to 4x exactly) */
+const S = 4;
+/** the chrome canvas, in art px: Bubble's 70x70 box, plus the plate hanging below the card */
+const W = 70, H = 78;
+/** where the card's own 66x66 frame sits in it */
+const CX = 2, CY = 2, CARD = 66;
+/** the plate: 54x13, centred, its top 3 px over the card's bottom border; its colour window 48x10 at (3,1) */
+const PW = 54, PH = 13, PX = (W - PW) / 2, PY = CY + CARD - 3;
+const WIN = { x: 3, y: 1, w: 48, h: 10 };
+const WASH = 'rgba(110, 215, 255, 0.12)';
+
+const FACTION: Record<string, string> = {
+  neverending: '#8a4fd6', azure: '#2c4fb8', kindred: '#f07cc4', brambor: '#8b5a2b', cloister: '#2f7d4a', alcove: '#f2c419', demons: '#e0441c',
+  neutral: '#6b625a', spell: '#c4c6cf',
+};
+const RAINBOW = ['neverending', 'azure', 'kindred', 'brambor', 'cloister', 'alcove', 'demons'];
+
+function load(src: string) {
+  return new Promise<HTMLImageElement>((ok, no) => { const i = new Image(); i.onload = () => ok(i); i.onerror = no; i.src = src; });
+}
+function canvas(w: number, h: number) {
+  const c = document.createElement('canvas'); c.width = w * S; c.height = h * S;
+  const x = c.getContext('2d')!; x.imageSmoothingEnabled = false;
+  return { c, x };
+}
+
+/** the frame with its inside cut out (the dark that joins the centre goes see-through), so the art shows under it */
+function ring(img: HTMLImageElement) {
+  const { c, x } = canvas(CARD, CARD);
+  x.drawImage(img, 0, 0, CARD * S, CARD * S);
+  const d = x.getImageData(0, 0, c.width, c.height), p = d.data, w = c.width, h = c.height;
+  const at = (i: number) => [p[i * 4], p[i * 4 + 1], p[i * 4 + 2]];
+  const c0 = at((h >> 1) * w + (w >> 1)), same = (i: number) => { const q = at(i); return Math.abs(q[0] - c0[0]) + Math.abs(q[1] - c0[1]) + Math.abs(q[2] - c0[2]) < 6; };
+  const seen = new Uint8Array(w * h), stack = [(h >> 1) * w + (w >> 1)];
+  while (stack.length) {
+    const i = stack.pop()!;
+    if (seen[i] || !same(i)) continue;
+    seen[i] = 1; p[i * 4 + 3] = 0;
+    const X = i % w, Y = (i / w) | 0;
+    if (X > 0) stack.push(i - 1); if (X < w - 1) stack.push(i + 1); if (Y > 0) stack.push(i - w); if (Y < h - 1) stack.push(i + w);
+  }
+  x.putImageData(d, 0, 0);
+  return c;
+}
+
+/** the faction plate as one picture: colour window, then the frame (its shadow row tints the colour) */
+function plate(x: CanvasRenderingContext2D, ox: number, oy: number, tribe: string, plateImg: HTMLImageElement) {
+  const wx = (ox + WIN.x) * S, wy = (oy + WIN.y) * S, ww = WIN.w * S, wh = WIN.h * S;
+  if (tribe === 'all') {
+    const g = x.createLinearGradient(wx, 0, wx + ww, 0);
+    RAINBOW.forEach((t, i) => g.addColorStop(i / (RAINBOW.length - 1), FACTION[t]));
+    x.fillStyle = g;
+  } else x.fillStyle = FACTION[tribe] ?? FACTION.neutral;
+  x.fillRect(wx, wy, ww, wh);
+  x.drawImage(plateImg, ox * S, oy * S, PW * S, PH * S);
+}
+
+let css = '';
+export async function buildChrome() {
+  try {
+    const [small, gold, bubble, plateImg] = await Promise.all([load(cardSmallUrl), load(cardGoldUrl), load(bubbleUrl), load(plateUrl)]);
+    const rings = { plain: ring(small), gold: ring(gold) };
+    const rules: string[] = [];
+    const looks = [...ALL_TRIBES, 'neutral', 'spell', 'all'];
+    for (const tribe of looks) {
+      // the plate alone, for the large card
+      const p = canvas(PW, PH); plate(p.x, 0, 0, tribe, plateImg);
+      const sel = tribe === 'spell' ? '.spell' : tribe === 'all' ? '.t-all' : `.t-${tribe}:not(.t-all):not(.spell)`;
+      rules.push(`#stage.chrome-on .bigcard${sel} .tribe span { background-image: url(${p.c.toDataURL()}) !important; }`);
+      for (const golden of [false, true]) for (const bub of [false, true]) {
+        const { c, x } = canvas(W, H);
+        x.drawImage(golden ? rings.gold : rings.plain, CX * S, CY * S);
+        if (bub) {
+          x.fillStyle = WASH; x.fillRect(0, 0, W * S, W * S);
+          x.drawImage(bubble, 0, 0, W * S, W * S);
+        }
+        if (tribe !== 'neutral') plate(x, PX, PY, tribe, plateImg);
+        const s = `${sel}${golden ? '.golden' : ':not(.golden)'}${bub ? '.kw-divineShield' : ':not(.kw-divineShield)'}`;
+        rules.push(`#stage.chrome-on .card${s} > .chrome { background-image: url(${c.toDataURL()}); }`);
+      }
+    }
+    css = rules.join('\n');
+    const st = document.createElement('style'); st.id = 'card-chrome'; st.textContent = css;
+    document.head.appendChild(st);
+    return true;
+  } catch { return false; }
+}
