@@ -2,6 +2,9 @@
 
 Newest first. The version shows on the title screen.
 
+## 0.16.125 — 2026-12-06
+- New Wanderer art, on black
+
 ## 0.16.124 — 2026-12-06
 - Fix: during a battle the turn indicator showed the next turn's base damage
 

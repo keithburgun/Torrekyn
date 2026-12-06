@@ -1665,8 +1665,11 @@
    }
   },
   "wanderer": {
-   "src": "S/Generic/vampire.png",
-   "px": true
+   "src": "L/wanderer.png",
+   "px": true,
+   "retro": {
+    "copy": "L/wanderer.png"
+   }
   },
   "oracle": {
    "src": "X/onyx.png",
