@@ -2,6 +2,9 @@
 
 Newest first. The version shows on the title screen.
 
+## 0.16.128 — 2026-12-06
+- Updated faction plate art: exact aspect ratio, shaded top edge in a darker shade of the faction colour
+
 ## 0.16.127 — 2026-12-06
 - Faction plates use the new plate art, window filled with the faction colour
 
