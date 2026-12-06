@@ -867,3 +867,10 @@ html, body { background: #202125; }
 /* large card: the title and the art each sat a touch high */
 #stage .bigcard .name { top: calc(10.5 * var(--u)); }
 #stage .bigcard .art-wrap { top: calc(27 * var(--u)); }
+/* cost coins: Refresh and Upgrade show their price in the top-left corner, like a Spell's, and both sit a little
+   further out (up and left) */
+#stage .tavern-btn .tb-cost { top: calc(-7 * var(--u)) !important; left: calc(-7 * var(--u)) !important; right: auto !important; }
+#stage .card .spell-cost { top: calc(-5 * var(--u)); left: calc(-5 * var(--u)); }
+/* the number centred on the coin (the display font sits high in its line) */
+#stage .tb-cost, #stage .tavern-btn .tb-cost, #stage .my-hero .tb-cost { padding: calc(3.2 * var(--u)) 0 0 var(--u) !important; box-sizing: border-box; }
+#stage .spell-cost:not(.in-hp) { display: flex !important; align-items: center; justify-content: center; line-height: 1 !important; box-sizing: border-box; padding: calc(3.4 * var(--u)) 0 0 calc(0.8 * var(--u)) !important; }

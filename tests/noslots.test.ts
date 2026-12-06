@@ -131,13 +131,21 @@ describe('cards rewritten without slots', () => {
     expect([pw.atk, pw.hp]).toEqual([3, 6]);
   });
 
-  it('Builder: Avenge (3) gives a unit in your hand +10 Health', () => {
-    const { g, p, o } = setup();
-    const inHand = U(g, 'knight', 1, 1);
-    p.hand = [inHand];
-    p.board = [U(g, 'skel', 1, 1), U(g, 'skel', 1, 1), U(g, 'skel', 1, 1), U(g, 'builder', 1, 200)];
-    fight(g, p, o, p.board, [U(g, 'skel', 1, 500)]).run();
-    expect(inHand.hp).toBe(11);
+  it('Builder: End of Turn discards a random card from your hand for 2 random Gems (Golden: 4)', async () => {
+    const { endTurnEffects } = await import('../src/engine/game');
+    const { GEMS } = await import('../src/engine/effects');
+    const { g, p } = setup();
+    p.hand = [U(g, 'knight', 1, 1)];
+    p.board = [U(g, 'builder', 1, 1)];
+    endTurnEffects(g, p);
+    expect(p.hand.some((u) => u.cardId === 'knight')).toBe(false);
+    expect(p.hand.filter((u) => GEMS.includes(u.cardId)).length).toBe(2);
+    const gb = U(g, 'builder', 1, 1); gb.golden = true;
+    p.board = [gb]; p.hand = [U(g, 'knight', 1, 1)];
+    endTurnEffects(g, p);
+    expect(p.hand.filter((u) => GEMS.includes(u.cardId)).length).toBe(4);
+    p.hand = []; endTurnEffects(g, p);
+    expect(p.hand.length).toBe(0);
   });
 
   it('Devotion: buying 8 Kindred units offers a free Lesser Trinket', () => {

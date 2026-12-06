@@ -497,8 +497,8 @@
    "tier": 3,
    "atk": 7,
    "hp": 3,
-   "text": "Avenge (3): Give a unit in your hand +10 Health.",
-   "goldenText": "Avenge (3): Give a unit in your hand +20 Health.",
+   "text": "End of Turn: Discard a random card from your hand to gain 2 random Gems.",
+   "goldenText": "End of Turn: Discard a random card from your hand to gain 4 random Gems.",
    "keywords": []
   },
   {
@@ -1370,7 +1370,7 @@
   },
   {
    "id": "poison",
-   "name": "Poison",
+   "name": "Exploding Barrel",
    "tribe": "neutral",
    "tier": 3,
    "atk": 1,

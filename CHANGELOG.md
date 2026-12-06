@@ -2,6 +2,9 @@
 
 Newest first. The version shows on the title screen.
 
+## 0.16.147 — 2026-12-06
+- Poison renamed Exploding Barrel; Builder: End of Turn discard a random card for 2 random Gems (Golden 4); cost coins with dark-gold outlines, centred numbers, Refresh/Upgrade cost top-left
+
 ## 0.16.146 — 2026-12-06
 - Bubble frame without the strip across the plate
 

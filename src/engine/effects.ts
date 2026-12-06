@@ -540,12 +540,14 @@ export const EFFECTS: Record<string, Effect> = {
   },
   vulnerability: {}, // passive, see combat
   builder: {
-    // +10 Health (Golden +20) to a random unit in your hand, for good
-    avenge: [3, 3],
-    avengeFn: (c) => {
-      if (!c.side.persistent) return;
-      const u = pick(c.g, handUnits(c.p));
-      if (u) u.hp += 10 * c.m;
+    // End of Turn: discard a random card from your hand to gain 2 random Gems (Golden: 4)
+    endTurn: (c) => {
+      if (!c.p.hand.length) return;
+      const t = pick(c.g, c.p.hand)!;
+      c.p.hand.splice(c.p.hand.indexOf(t), 1);
+      if (!isSpell(t)) returnToPool(c.g, t);
+      log(c.p, `Builder discarded ${def(t.cardId).name}.`);
+      for (let i = 0; i < 2 * c.m; i++) gain(c, pick(c.g, GEMS));
     },
   },
   '1000_miles': {
