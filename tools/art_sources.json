@@ -1159,8 +1159,11 @@
    "px": true
   },
   "gunner": {
-   "src": "M/Effects/sproud-front.png",
-   "px": true
+   "src": "L/leafbug.png",
+   "px": true,
+   "retro": {
+    "copy": "L/leafbug.png"
+   }
   },
   "avenger": {
    "src": "X/demonbear.png",

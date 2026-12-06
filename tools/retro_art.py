@@ -397,9 +397,9 @@ def install():
         if not f.endswith('.png'): continue
         g = for_game(Image.open(os.path.join(src, f)))
         shrink = _specs().get(f[:-4], {}).get('shrink')
-        if shrink and g.mode == 'RGBA':  # drawn smaller in the frame: transparent room around it (Fighter: 0.5), standing at the bottom
+        if shrink and g.mode == 'RGBA':  # drawn smaller in the frame: transparent room around it (Fighter: 0.5), centred
             n = round(max(g.size) / shrink); c = Image.new('RGBA', (n, n), (0, 0, 0, 0))
-            c.paste(g, ((n - g.width) // 2, n - g.height)); g = c
+            c.paste(g, ((n - g.width) // 2, (n - g.height) // 2)); g = c
         g.save(os.path.join(dst, f))
         # 4x with hard edges: the browser scales that smoothly, so no pixel comes out doubled (see tools/upscale_ui.py)
         g = g.resize((g.width * 4, g.height * 4), Image.NEAREST)

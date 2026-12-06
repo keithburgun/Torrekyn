@@ -2,6 +2,9 @@
 
 Newest first. The version shows on the title screen.
 
+## 0.16.132 — 2026-12-06
+- New Leafbug art; Fighter's shrunk sprite centred
+
 ## 0.16.131 — 2026-12-06
 - Fighter's sprite drawn half as large in its frame
 
