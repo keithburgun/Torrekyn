@@ -883,3 +883,9 @@ html, body { background: #202125; }
 #stage:not(.portrait) .tavern-btn.upgrade { width: 88px; height: 88px; margin-left: 4px; }
 /* "Free x2": a plain lowercase x in the body font */
 #stage .tavern-btn .tb-label { font-family: var(--text); }
+/* Activate: a snug pill sitting a few px above the card's tier stars (its bottom edge placed by the --gap) */
+#stage .act-pill { transform: translate(-50%, calc(-100% - 8 * var(--u))); padding: 0 calc(3 * var(--u)); line-height: calc(10 * var(--u)); height: auto; }
+#stage .act-pill .coin { position: relative; top: var(--u); }
+/* the shared hover tip (ui/tooltips.ts): the same boxed panel as the Base Damage tip */
+#stage .tip.gtip { position: absolute; bottom: auto; transform: none; width: auto; max-width: 300px; white-space: normal; text-align: left;
+  z-index: 200; pointer-events: none; color: var(--body); font-family: var(--text); font-size: var(--fs-text); line-height: var(--lh-text); }

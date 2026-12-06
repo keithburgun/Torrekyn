@@ -1791,8 +1791,8 @@
    "tier": 3,
    "atk": 6,
    "hp": 6,
-   "text": "Arrive: Give your other units +2/+2. Repeat for every other Golden unit you have.",
-   "goldenText": "Arrive: Give your other units +4/+4. Repeat for every other Golden unit you have.",
+   "text": "Arrive: Give your other units +2/+2. Repeat for every Golden unit you have.",
+   "goldenText": "Arrive: Give your other units +4/+4. Repeat for every Golden unit you have.",
    "keywords": []
   },
   {

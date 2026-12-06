@@ -1,3 +1,4 @@
+import { installTooltips } from './ui/tooltips';
 import { buildChrome } from './ui/chrome';
 import './ui/styles.css';
 import './ui/theme.css';
@@ -20,6 +21,7 @@ const hot = (window as unknown as { claude?: { hot?: Hot } }).claude?.hot;
 installDebug();
 
 const stage = document.getElementById('stage')!;
+installTooltips(stage); // every hover tip in the game's own style (ui/tooltips.ts)
 
 let lastSize: string | null = null;
 /** the space inside the safe area (the viewport's padding keeps clear of notches and system bars) */

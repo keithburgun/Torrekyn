@@ -1,4 +1,4 @@
-import { CONFIG, def, isSpell, isTribe, TRIBE_NAMES } from '../engine/core';
+import { CONFIG, def, has, isSpell, isTribe, TRIBE_NAMES } from '../engine/core';
 import { store } from '../save/store';
 import { provider as cloudProvider, state as cloudState, statusText as cloudStatus, sync, syncNow, takeCombined } from '../save/sync';
 import { friendly, supabase } from '../save/providers/supabase';
@@ -666,11 +666,13 @@ export class App {
       const tg = targetUids?.has(u.uid) ? 'targetable' : '';
       const at = placing && i >= placing.pos ? i + 1 : i;
       h += cardHtml(unitView(p, u, 'board', i), { zone: 'board', idx: i, x: boardCardX(at), y: L.boardY, small: L.small, extraClass: `${sel} ${tg} ${tgt?.kind === 'act' && tgt.uid === u.uid ? 'activating' : ''}`, id: u.uid });
-      // Activate units: a button under the card (its cost; greyed once used this turn or when you can't pay)
+      // Activate units: a button just above the card's tier stars (its cost; greyed once used this turn or when you
+      // can't pay); it rides up with the card when Taunt stands it forward
       const act = activation(u.cardId);
       if (act && !placing) {
         const why = activateBlocked(this.g!, p, u);
-        h += `<button class="abs act-pill ${why ? 'off' : ''}" data-act="activate" data-idx="${i}" title="${esc(why ?? `Activate: pay ${act.cost} Gold`)}" style="left:${boardCardX(at) + L.cardW / 2}px;top:${L.boardY + L.cardH + 29}px">${L.portrait ? '' : 'Activate '}<span class="cost">${act.cost}<span class="coin"></span></span></button>`;
+        const lift = has(u, 'taunt') ? L.cardH * 0.15 : 0;
+        h += `<button class="abs act-pill ${why ? 'off' : ''}" data-act="activate" data-idx="${i}" title="${esc(why ?? `Activate: pay ${act.cost} Gold to use this unit's Activate ability (once a turn)`)}" style="left:${boardCardX(at) + L.cardW / 2}px;top:${L.boardY - lift}px">${L.portrait ? '' : 'Activate '}<span class="cost">${act.cost}<span class="coin"></span></span></button>`;
       }
     });
     if (placing) {

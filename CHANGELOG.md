@@ -2,6 +2,9 @@
 
 Newest first. The version shows on the title screen.
 
+## 0.16.153 — 2026-12-06
+- Tennor: every Golden unit; Activate button snug, coin level with the text, now above the card; all hover tips in the game's own style
+
 ## 0.16.152 — 2026-12-06
 - Cards gained during a battle stay in your hand afterwards (no re-draw at the start of the turn); Free x2 label; Bill Milton: Business Demon buys give 1 Gold next turn; Upgrade/Refresh/Freeze line up
 
