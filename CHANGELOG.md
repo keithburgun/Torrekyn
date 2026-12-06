@@ -2,6 +2,9 @@
 
 Newest first. The version shows on the title screen.
 
+## 0.16.141 — 2026-12-06
+- Bubble frame flush with the card; tier stars drawn in front of it
+
 ## 0.16.140 — 2026-12-06
 - Bubble shows the new bubble frame over small cards; Taunt drops its outline and Taunted units stand forward 15%
 

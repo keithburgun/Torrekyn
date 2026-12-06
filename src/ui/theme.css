@@ -827,3 +827,6 @@ html, body { background: #202125; }
 #stage .card.kw-taunt[data-zone="board"], #stage .card.kw-taunt[data-zone="combat"]:not(.foe):not(.in-hand) { translate: 0 -15%; }
 #stage .card.kw-taunt[data-zone="combat"].foe { translate: 0 15%; }
 #stage .card.kw-divineShield .tribe-plate { z-index: 5; }
+/* Bubble frame flush with the card: its 2 px blue rim sits just outside the card's edge (70/66 of the card's width) */
+#stage .card.kw-divineShield::after { top: -3.03%; left: -3.03%; right: -3.03%; }
+#stage .card.kw-divineShield .tier { z-index: 5; }
