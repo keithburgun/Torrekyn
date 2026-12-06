@@ -104,7 +104,7 @@ export class App {
   seenBoards = new Map<number, CombatResult['frames'][number]['sides'][number]>();
   combat: CombatPlayer | null = null;
   /** the battle being shown on the shop screen: who you're fighting, and everyone's Health before it */
-  battle: { r: CombatResult; meSide: 0 | 1; oppId: number; ghost: boolean; before: (id: number) => number } | null = null;
+  battle: { r: CombatResult; meSide: 0 | 1; oppId: number; ghost: boolean; before: (id: number) => number; round?: number } | null = null;
 
   constructor(stage: HTMLElement) {
     this.stage = stage;
@@ -947,8 +947,10 @@ export class App {
     const max = maxGoldFor(this.g!, p);
     const pips = Array.from({ length: Math.min(max, 12) }, (_, i) => `<span class="pip ${i < p.gold ? 'full' : ''}"></span>`).join('');
     const ph = L.phone;
+    // during a battle the game has already moved on to the next turn: show the turn being fought (its base damage)
+    const shownRound = this.battle?.round ?? this.g!.round;
     return `
-      <div class="turn-label" style="${ph ? `left:${ph.turnLabel.x}px;top:${ph.turnLabel.y}px;width:${ph.turnLabel.w}px` : `left:${L.endTurn.x + 6}px;top:${L.endTurn.y - 40}px`}">Turn ${this.g!.round}<br><span class="late-dmg${baseDamage(this.g!.round) > 1 ? ' on' : ''}" tabindex="0">Base Damage: ${baseDamage(this.g!.round)}<span class="tip">End of battle: take 1 damage per enemy remaining plus base damage. Base damage is 1, and increases by 1 every turn after turn ${LATE_DAMAGE_TURN}.</span></span></div>
+      <div class="turn-label" style="${ph ? `left:${ph.turnLabel.x}px;top:${ph.turnLabel.y}px;width:${ph.turnLabel.w}px` : `left:${L.endTurn.x + 6}px;top:${L.endTurn.y - 40}px`}">Turn ${shownRound}<br><span class="late-dmg${baseDamage(shownRound) > 1 ? ' on' : ''}" tabindex="0">Base Damage: ${baseDamage(shownRound)}<span class="tip">End of battle: take 1 damage per enemy remaining plus base damage. Base damage is 1, and increases by 1 every turn after turn ${LATE_DAMAGE_TURN}.</span></span></div>
       <button class="end-turn" data-act="end-turn" style="left:${L.endTurn.x}px;top:${L.endTurn.y}px${ph ? `;width:${ph.endTurnW}px` : ''}">Begin Battle</button>
       <div class="gold-bar" style="left:${L.gold.x}px;top:${L.gold.y}px">
         <div class="gold-display"><span class="coin"></span>${p.gold}<span class="gmax">/${max}</span></div>
@@ -1949,7 +1951,7 @@ export class App {
     const opp = g.players[oppId];
     // the battle plays right here on the shop screen: Health shown is from before this battle's damage
     const loserId = mine.winner === -1 ? -2 : mine.winner === 0 ? mine.b : mine.a;
-    this.battle = { r: mine, meSide, oppId, ghost: mine.b === -1, before: (id) => g.players[id].health + (id === loserId ? mine.damage : 0) };
+    this.battle = { r: mine, meSide, oppId, ghost: mine.b === -1, round, before: (id) => g.players[id].health + (id === loserId ? mine.damage : 0) };
     this.sel = null;
     this.hover = null;
     this.busy = true;

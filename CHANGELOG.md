@@ -2,6 +2,9 @@
 
 Newest first. The version shows on the title screen.
 
+## 0.16.124 — 2026-12-06
+- Fix: during a battle the turn indicator showed the next turn's base damage
+
 ## 0.16.123 — 2026-12-06
 - Golden Robolo text says Golden Robos; CEO art lowered so his face shows; Gelf's hero face higher; new large Health orb sprite, number 1px lower
 
