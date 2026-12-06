@@ -364,7 +364,8 @@
   },
   "doctor": {
    "src": "U/ui-bunnymerc.png",
-   "px": true
+   "px": true,
+   "shrink": 0.5
   },
   "librarian": {
    "src": "X/cottersprite.png",

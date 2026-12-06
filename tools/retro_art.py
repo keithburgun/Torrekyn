@@ -386,13 +386,21 @@ def for_game(im):
     bb = im.getbbox()
     return im.crop(bb) if bb else im
 
+def _specs():
+    return json.load(open(os.path.join(ROOT, 'tools/art_sources.json')))['cards']
+
 def install():
     """copy tools/art_retro/cards into public/art/retro/cards in the game's form, and write the manifest"""
     src = os.path.join(OUT, 'cards'); dst = os.path.join(OUT, 'game'); os.makedirs(dst, exist_ok=True)
     m = {}
     for f in sorted(os.listdir(src)):
         if not f.endswith('.png'): continue
-        g = for_game(Image.open(os.path.join(src, f))); g.save(os.path.join(dst, f))
+        g = for_game(Image.open(os.path.join(src, f)))
+        shrink = _specs().get(f[:-4], {}).get('shrink')
+        if shrink and g.mode == 'RGBA':  # drawn smaller in the frame: transparent room around it (Fighter: 0.5), standing at the bottom
+            n = round(max(g.size) / shrink); c = Image.new('RGBA', (n, n), (0, 0, 0, 0))
+            c.paste(g, ((n - g.width) // 2, n - g.height)); g = c
+        g.save(os.path.join(dst, f))
         # 4x with hard edges: the browser scales that smoothly, so no pixel comes out doubled (see tools/upscale_ui.py)
         g = g.resize((g.width * 4, g.height * 4), Image.NEAREST)
         # bundled into the game as data URIs (tiny files; the artifact host limits how many files a page may have)

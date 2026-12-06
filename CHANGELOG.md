@@ -2,6 +2,9 @@
 
 Newest first. The version shows on the title screen.
 
+## 0.16.131 — 2026-12-06
+- Fighter's sprite drawn half as large in its frame
+
 ## 0.16.130 — 2026-12-06
 - New Corn Snail art
 
