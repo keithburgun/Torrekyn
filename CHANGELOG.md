@@ -2,6 +2,9 @@
 
 Newest first. The version shows on the title screen.
 
+## 0.16.138 — 2026-12-06
+- Small-card stats of 100+ switch to the TinyComfortable font
+
 ## 0.16.137 — 2026-12-06
 - Party Guy uses the original Lurking Skel sprite from the card design mockup
 

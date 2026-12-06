@@ -198,7 +198,7 @@ export function fmtStat(n: number): string {
 /** the end of a stat badge's opening tag and its number; longer numbers (data-n) are drawn smaller to fit the badge */
 function statInner(v: number) {
   const t = fmtStat(v);
-  return `data-n="${t.length}"><span>${t}</span>`;
+  return `data-n="${t.length}"${Math.abs(v) >= 100 ? ' data-big="1"' : ''}><span>${t}</span>`;
 }
 
 /** change a card's shown stat (keeps the exact number in data-v for later arithmetic) */
@@ -206,6 +206,7 @@ export function setStat(el: Element, v: number) {
   const t = fmtStat(v);
   (el as HTMLElement).dataset.v = String(v);
   (el as HTMLElement).dataset.n = String(t.length);
+  if (Math.abs(v) >= 100) (el as HTMLElement).dataset.big = '1'; else delete (el as HTMLElement).dataset.big;
   el.innerHTML = `<span>${t}</span>`;
 }
 export const statOf = (el: Element) => Number((el as HTMLElement).dataset.v ?? el.textContent);

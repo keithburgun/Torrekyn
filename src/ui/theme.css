@@ -814,3 +814,6 @@ html, body { background: #202125; }
 #stage .card.t-all .tribe-plate, #stage .bigcard.t-all .tribe span {
   background: url('../assets/ui/tribe_plate.png') 0 0 / 100% 100% no-repeat,
     linear-gradient(90deg, var(--t-neverending), var(--t-azure), var(--t-kindred), var(--t-brambor), var(--t-cloister), var(--t-alcove), var(--t-demons)) 50% 33.333% / 88.889% 76.923% no-repeat !important; }
+/* small cards: a stat of 100 or more (3+ digits, shown as 123 or 1.2k) switches to the body font, TinyComfortable */
+#stage .card .stat[data-big] {
+  font-family: var(--text); font-size: var(--fs-text) !important; letter-spacing: 0 !important; }
