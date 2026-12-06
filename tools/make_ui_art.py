@@ -237,3 +237,6 @@ SNOW = ['.....#.#.....', '......#......', '.#....#....#.', '..#...#...#..', '...
         '#...#.#.#...#', '...#..#..#...', '..#...#...#..', '.#....#....#.', '......#......', '.....#.#.....']
 save(grid(SNOW, {'#': FRAME}), 'icon_snow')
 print('ok', sorted(os.listdir(OUT)))
+
+# NOTE: orb.png / orb_big.png / orb_hero.png / orb_small.png are now the user's sprites (tools/art_local/healthorb-*.png,
+# cropped and scaled 8x nearest). Re-running this script overwrites them with the old solid discs: restore them after.

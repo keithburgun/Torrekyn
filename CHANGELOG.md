@@ -2,6 +2,9 @@
 
 Newest first. The version shows on the title screen.
 
+## 0.16.122 — 2026-12-06
+- New pixel Health orb sprites (large and small), drawn sharp
+
 ## 0.16.121 — 2026-12-06
 - Hero select: margin above the portrait frame, name+subtitle and ability+description grouped; holder frame drawn whole (no seams)
 

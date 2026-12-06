@@ -790,3 +790,6 @@ html, body { background: #202125; }
 #stage .herocard .hgroup .htitle { margin: 0 !important; }
 #stage .herocard .pgroup { margin-top: calc(6 * var(--u)); }
 #stage .herocard .pgroup .pw, #stage .herocard .pgroup .pt { margin: 0; }
+/* Health orbs: the user's pixel sprites, kept sharp */
+#stage .coin.hp-cost, #stage .hp-dot, #stage .spell-cost.in-hp, #stage .hero-portrait .hp, #stage .combat-name .hpb,
+#stage .enemy-keeper .tk-portrait .hp, #stage .rb-heart, .scene-tx.battle .tx-hp { image-rendering: pixelated; }
