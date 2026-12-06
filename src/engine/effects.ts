@@ -101,7 +101,7 @@ function gemTarget(c: Ctx): Body | undefined {
 /** "Play a Gem on a unit": its Arrive, aimed at that unit, without the Gem itself */
 function playGemOn(c: Ctx, gemId: string, target: Body | undefined) {
   if (!target) return;
-  // Specialist: Red Gems an extra time (Golden: two), however they're played; Library: the first Gem in a turn
+  // Specialist: Red Gems an extra time (Golden: two), however they're played; Julia: the first Gem in a turn
   const times = gemTimes(c.g, c.p, gemId, c.board, !c.combat);
   // the Gem itself isn't on the board, so it can't be "this" (Red Gem skips "itself" when picking its 3 units)
   const gem: Body = { cardId: gemId, golden: false, atk: 0, hp: 0, kw: [], mem: {} } as unknown as Body;
@@ -401,7 +401,7 @@ export const EFFECTS: Record<string, Effect> = {
       if (!t) return;
       const n = (1 + gemLevel(c.p, 'purple_gem')) * c.m;
       buff(t, n, n);
-      // (a second Purple Gem, or one going off twice with Library / Specialist, must not turn the first one's
+      // (a second Purple Gem, or one going off twice with Julia / Specialist, must not turn the first one's
       // temporary Reborn into a permanent one: addKw would, so only add it when it isn't there)
       if (has(t, 'reborn')) return;
       t.kw.push('reborn');
@@ -1307,8 +1307,8 @@ export function hasDeathrattle(id: string) {
 
 /**
  * How many times a Gem goes off: Specialist (gem_wizard) gives Red Gems an extra time (Golden: two), and in the
- * Tavern, Library gives the first Gem you play each turn an extra time (Golden: two). Playing a Tavern Gem uses up
- * "the first Gem this turn" (even with no Library out).
+ * Tavern, Julia gives the first Gem you play each turn an extra time (Golden: two). Playing a Tavern Gem uses up
+ * "the first Gem this turn" (even with no Julia out).
  */
 export function gemTimes(g: GameState, p: Player, gemId: string, board: Body[], inTavern: boolean): number {
   let t = 1;

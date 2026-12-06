@@ -683,7 +683,7 @@ export function castSpell(g: GameState, p: Player, handIdx: number, targetUid?: 
     // Gem Wizard (Kindred): +5/+5 whenever you play a Gem (Golden +10/+10)
     for (const b of [...p.board]) if (b.cardId === 'gem_wizard_kindred') withFx(g, p, { unit: b }, 'Ability', () => { b.atk += 5 * mult(b); b.hp += 5 * mult(b); });
   }
-  const times = GEMS.includes(u.cardId) ? gemTimes(g, p, u.cardId, p.board, true) : 1; // Specialist, Library
+  const times = GEMS.includes(u.cardId) ? gemTimes(g, p, u.cardId, p.board, true) : 1; // Specialist, Julia
   const fn = e?.spell ?? e?.battlecry;
   for (let i = 0; i < times; i++) {
     withFx(g, p, { name: def(u.cardId).name }, i === 0 ? 'Spell' : 'Again!', () => {

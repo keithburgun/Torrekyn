@@ -369,7 +369,7 @@ describe('Caravan', () => {
 });
 
 describe('Purple Gem', () => {
-  it('Reborn only until your next turn, even from two Purple Gems or Library', async () => {
+  it('Reborn only until your next turn, even from two Purple Gems or Julia', async () => {
     const { startTurn, play } = await import('../src/engine/game');
     const { g, p } = setup();
     const t = u(g, 'skel', 1, 1); t.kw = [];

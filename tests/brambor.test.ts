@@ -94,7 +94,7 @@ describe('Item Shop, Mining Robot, five factions', () => {
       expect([units(), spells()]).toEqual([4, 1]);
     }
   });
-  it('Library: the first Gem you play each turn goes off an extra time (Golden: two); Specialist: Red Gems an extra time', () => {
+  it('Julia: the first Gem you play each turn goes off an extra time (Golden: two); Specialist: Red Gems an extra time', () => {
     for (const golden of [false, true]) {
       const { g, p } = setup();
       const t = U(g, 'skel', 1, 1);

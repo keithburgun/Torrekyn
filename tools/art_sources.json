@@ -1658,12 +1658,10 @@
    }
   },
   "library": {
-   "src": "X/gemfactory.png",
+   "src": "L/julia.png",
    "px": true,
    "retro": {
-    "src": "X/gemfactory.png",
-    "px": true,
-    "K": 7
+    "copy": "L/julia.png"
    }
   },
   "wanderer": {
