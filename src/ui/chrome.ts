@@ -15,13 +15,13 @@ import bubbleUrl from '../assets/ui/bubble_frame.png';
 import plateUrl from '../assets/ui/tribe_plate.png';
 import { ALL_TRIBES } from '../engine/core';
 
-/** art px -> bitmap px (the frames ship at 4x; Bubble and plate at 8x, read back down to 4x exactly) */
+/** art px -> bitmap px (the card frames ship at 4x, the plate at 8x read back down to 4x exactly, Bubble at 1x drawn up) */
 const S = 4;
 /** the chrome canvas, in art px: Bubble's 70x70 box (the card back's own 70x71 picture fills it, the card's 66x66 body
  *  2 px in, its two stat pockets hanging 3 px below), plus the plate under the pockets */
 const W = 70, BACK_H = 71;
-/** the plate: 54x13, centred, its top edge just under the stat pockets; its colour window 48x10 at (3,1) */
-const PW = 54, PH = 13, PX = (W - PW) / 2, PY = 70;
+/** the plate: 54x13, centred, its top 2 px tucked under the stat pockets; its colour window 48x10 at (3,1) */
+const PW = 54, PH = 13, PX = (W - PW) / 2, PY = 68;
 const H = Math.max(BACK_H, PY + PH);
 /** a length in art px as a percentage of the 66 px card (where the HTML on the card is placed) */
 const pct = (n: number) => `${((n / 66) * 100).toFixed(4)}%`;
@@ -93,8 +93,9 @@ export async function buildChrome() {
         if (tribe !== 'neutral') plate(x, PX, PY, tribe, plateImg);
         x.drawImage(tribe === 'spell' ? rings.spell : golden ? rings.gold : rings.plain, 0, 0);
         if (bub) {
-          x.fillStyle = WASH; x.fillRect(0, 0, W * S, W * S);
-          x.drawImage(bubble, 0, 0, W * S, W * S);
+          // (the Bubble frame is drawn on the card back's own 70x71 grid, round its stat pockets)
+          x.fillStyle = WASH; x.fillRect(2 * S, 2 * S, (W - 4) * S, (BACK_H - 5) * S);
+          x.drawImage(bubble, 0, 0, W * S, BACK_H * S);
         }
         const s = `${sel}${golden ? '.golden' : ':not(.golden)'}${bub ? '.kw-divineShield' : ':not(.kw-divineShield)'}`;
         rules.push(`#stage.chrome-on .card${s} > .chrome { background-image: url(${c.toDataURL()}); }`);
