@@ -727,8 +727,11 @@ export class CombatPlayer {
         this.els.set(id, el);
       } else {
         const keep = ['activate', 'reborn-in', 'summon-in'].filter((c) => el!.classList.contains(c));
+        const hadTaunt = el.classList.contains('kw-taunt');
         el.className = fresh.className;
         for (const c of keep) el.classList.add(c);
+        // gaining Taunt mid-battle: it slams forward (theme.css .taunt-slam)
+        if (!hadTaunt && el.classList.contains('kw-taunt') && !instant) { el.classList.add('taunt-slam'); sfx.slam(0.26); }
         el.innerHTML = fresh.innerHTML;
         const ox = parseFloat(el.style.left);
         const oy = parseFloat(el.style.top);
@@ -737,8 +740,8 @@ export class CombatPlayer {
         // units closing a gap (or making room) slide over instead of jumping; deaths start fading first
         if (!instant && (ox !== x || oy !== y)) {
           const deaths = f.kind === 'death' || f.kind === 'resolve';
-          el.animate([{ translate: `${ox - x}px ${oy - y}px` }, { translate: '0px 0px' }],
-            { duration: this.t(450), delay: deaths ? this.t(220) : 0, easing: 'cubic-bezier(.3, .8, .35, 1)', fill: 'backwards' });
+          el.animate([{ translate: `${ox - x}px ${oy - y}px` }, { translate: '0px 0px' }], // (added on top of a Taunt's forward offset)
+            { duration: this.t(450), delay: deaths ? this.t(220) : 0, easing: 'cubic-bezier(.3, .8, .35, 1)', fill: 'backwards', composite: 'add' });
         }
       }
       if (instant) continue;

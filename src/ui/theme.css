@@ -841,10 +841,10 @@ html, body { background: #202125; }
 #stage.chrome-on .card .tribe-plate, #stage.chrome-on .card.small .tribe-plate, #stage.chrome-on .card.large .tribe-plate, #stage.chrome-on .card .tribe-plate.long {
   background: none !important; left: 9.0909% !important; width: 81.8182%; top: 103.0303% !important; bottom: auto !important; height: 19.697% !important;
   aspect-ratio: auto; margin: 0 !important; padding: 0 0 7.5% !important; z-index: 5; }
-/* the stats sit in the card back's two pockets (19x13 art px, at 1,52 and 45,52 on the 66 px card): no boxes of their own */
+/* the stats sit in the card back's two pockets (inside: 19x15 art px, at 1,52 and 45,52 on the 66 px card): no boxes of their own */
 #stage.chrome-on .card .stat, #stage.chrome-on .card.small .stat, #stage.chrome-on .card.large .stat, #stage.chrome-on.portrait .card.large .stat {
   background: none !important; box-shadow: none !important; min-width: 0 !important; padding: 0 !important; border: 0 !important;
-  top: 78.7879% !important; bottom: auto !important; height: 19.697% !important; width: 28.7879% !important;
+  top: 78.7879% !important; bottom: auto !important; height: 22.7273% !important; width: 28.7879% !important;
   display: flex !important; align-items: center; justify-content: center; line-height: 1 !important; }
 #stage.chrome-on .card .stat.atk { left: 1.5152% !important; right: auto !important; }
 #stage.chrome-on .card .stat.hp { left: 68.1818% !important; right: auto !important; }
@@ -853,5 +853,17 @@ html, body { background: #202125; }
 /* the stat numbers scale with the card (cqh = 1% of the card's height), so they fill the pockets the same way on every
    card size (phones' small cards too) */
 #stage.chrome-on .card { container-type: size; }
-#stage.chrome-on .card .stat, #stage.chrome-on.portrait .card.small .stat, #stage.chrome-on .card.small .stat { font-size: 21.6667cqh !important; }
-#stage.chrome-on .card .stat[data-big] { font-size: 26.6667cqh !important; }
+#stage.chrome-on .card .stat, #stage.chrome-on.portrait .card.small .stat, #stage.chrome-on .card.small .stat { font-size: 17.5cqh !important; padding-top: 5.3% !important; }
+#stage.chrome-on .card .stat[data-big] { font-size: 21.5cqh !important; }
+/* gaining Taunt: the card slides forward, faster and faster, slams into place and shudders (see app/combatView) */
+@keyframes taunt-slam {
+  0% { translate: 0 0; animation-timing-function: cubic-bezier(0.6, 0, 1, 1); }
+  62% { translate: 0 var(--tz); animation-timing-function: linear; }
+  70% { translate: 2% var(--tz); } 78% { translate: -2% var(--tz); } 86% { translate: 1% var(--tz); } 93% { translate: -0.5% var(--tz); }
+  100% { translate: 0 var(--tz); }
+}
+#stage .card.taunt-slam { --tz: -15%; animation: taunt-slam 0.42s both; }
+#stage .card.taunt-slam.foe { --tz: 15%; }
+/* large card: the title and the art each sat a touch high */
+#stage .bigcard .name { top: calc(10.5 * var(--u)); }
+#stage .bigcard .art-wrap { top: calc(27 * var(--u)); }

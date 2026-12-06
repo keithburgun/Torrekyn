@@ -2,6 +2,9 @@
 
 Newest first. The version shows on the title screen.
 
+## 0.16.144 — 2026-12-06
+- Stat numbers centred in the pockets; Spells keep the plain frame; moon backdrop on This Match and Choose Your Hero; gaining Taunt slams forward with a sound and shake; large card title and art nudged down
+
 ## 0.16.143 — 2026-12-06
 - New small card back with stat pockets (numbers centred in them); faction plate below the pockets, its name centred
 

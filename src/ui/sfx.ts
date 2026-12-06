@@ -242,6 +242,13 @@ export const sfx = {
     [2093, 2637, 3136].forEach((f, i) => tone({ f, t: i * 0.025, d: 0.35, type: 'triangle', v: 0.16 }));
     noise({ d: 0.25, v: 0.25, lp: 9000, hp: 3000 });
   },
+  /** a unit gains Taunt: a shield slammed down (a deep thud, a short metal clank) */
+  slam(delay = 0) {
+    tone({ f: 120, f2: 42, t: delay, d: 0.26, type: 'sine', v: 0.75, a: 0.003 });
+    tone({ f: 240, f2: 90, t: delay, d: 0.12, type: 'square', v: 0.14, a: 0.002 });
+    noise({ t: delay, d: 0.14, v: 0.45, lp: 1600, hp: 60 });
+    [740, 1110, 1660].forEach((f, i) => tone({ f, t: delay + 0.005, d: 0.22 - i * 0.04, type: 'triangle', v: 0.07 }));
+  },
   reborn() {
     [392, 523, 659, 784, 1047].forEach((f, i) => tone({ f, t: i * 0.06, d: 0.4, type: 'sine', v: 0.18 }));
   },

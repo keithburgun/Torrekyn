@@ -10,6 +10,7 @@
  */
 import cardSmallUrl from '../assets/ui/card_back.png';
 import cardGoldUrl from '../assets/ui/card_back_gold.png';
+import spellBackUrl from '../assets/ui/card_small.png';
 import bubbleUrl from '../assets/ui/bubble_frame.png';
 import plateUrl from '../assets/ui/tribe_plate.png';
 import { ALL_TRIBES } from '../engine/core';
@@ -18,9 +19,12 @@ import { ALL_TRIBES } from '../engine/core';
 const S = 4;
 /** the chrome canvas, in art px: Bubble's 70x70 box (the card back's own 70x71 picture fills it, the card's 66x66 body
  *  2 px in, its two stat pockets hanging 3 px below), plus the plate under the pockets */
-const W = 70, BACK_H = 71, H = 83;
+const W = 70, BACK_H = 71;
 /** the plate: 54x13, centred, its top edge just under the stat pockets; its colour window 48x10 at (3,1) */
 const PW = 54, PH = 13, PX = (W - PW) / 2, PY = 70;
+const H = Math.max(BACK_H, PY + PH);
+/** a length in art px as a percentage of the 66 px card (where the HTML on the card is placed) */
+const pct = (n: number) => `${((n / 66) * 100).toFixed(4)}%`;
 const WIN = { x: 3, y: 1, w: 48, h: 10 };
 const WASH = 'rgba(110, 215, 255, 0.12)';
 
@@ -40,9 +44,10 @@ function canvas(w: number, h: number) {
 }
 
 /** the card back with its inside cut out (the dark that joins the centre goes see-through), so the art shows under it */
-function ring(img: HTMLImageElement) {
+function ring(img: HTMLImageElement, plain66 = false) {
   const { c, x } = canvas(W, BACK_H);
-  x.drawImage(img, 0, 0, W * S, BACK_H * S);
+  // (a Spell has no stats: it keeps the plain 66 px frame, no pockets, 2 px in)
+  if (plain66) x.drawImage(img, 2 * S, 2 * S, 66 * S, 66 * S); else x.drawImage(img, 0, 0, W * S, BACK_H * S);
   const d = x.getImageData(0, 0, c.width, c.height), p = d.data, w = c.width, h = c.height;
   const at = (i: number) => [p[i * 4], p[i * 4 + 1], p[i * 4 + 2]];
   const c0 = at((h >> 1) * w + (w >> 1)), same = (i: number) => { const q = at(i); return Math.abs(q[0] - c0[0]) + Math.abs(q[1] - c0[1]) + Math.abs(q[2] - c0[2]) < 6; };
@@ -73,8 +78,8 @@ function plate(x: CanvasRenderingContext2D, ox: number, oy: number, tribe: strin
 let css = '';
 export async function buildChrome() {
   try {
-    const [small, gold, bubble, plateImg] = await Promise.all([load(cardSmallUrl), load(cardGoldUrl), load(bubbleUrl), load(plateUrl)]);
-    const rings = { plain: ring(small), gold: ring(gold) };
+    const [small, gold, bubble, plateImg, spellBack] = await Promise.all([load(cardSmallUrl), load(cardGoldUrl), load(bubbleUrl), load(plateUrl), load(spellBackUrl)]);
+    const rings = { plain: ring(small), gold: ring(gold), spell: ring(spellBack, true) };
     const rules: string[] = [];
     const looks = [...ALL_TRIBES, 'neutral', 'spell', 'all'];
     for (const tribe of looks) {
@@ -86,7 +91,7 @@ export async function buildChrome() {
         const { c, x } = canvas(W, H);
         // the plate first: the pockets' bottom edge sits over its top edge
         if (tribe !== 'neutral') plate(x, PX, PY, tribe, plateImg);
-        x.drawImage(golden ? rings.gold : rings.plain, 0, 0);
+        x.drawImage(tribe === 'spell' ? rings.spell : golden ? rings.gold : rings.plain, 0, 0);
         if (bub) {
           x.fillStyle = WASH; x.fillRect(0, 0, W * S, W * S);
           x.drawImage(bubble, 0, 0, W * S, W * S);
@@ -95,6 +100,9 @@ export async function buildChrome() {
         rules.push(`#stage.chrome-on .card${s} > .chrome { background-image: url(${c.toDataURL()}); }`);
       }
     }
+    // the picture's box, and the faction name over the plate's window, follow from the same numbers
+    rules.push(`#stage.chrome-on .card > .chrome { height: ${pct(H)}; }`);
+    rules.push(`#stage.chrome-on .card .tribe-plate, #stage.chrome-on .card.small .tribe-plate, #stage.chrome-on .card.large .tribe-plate, #stage.chrome-on .card .tribe-plate.long { top: ${pct(PY - 2)} !important; }`);
     css = rules.join('\n');
     const st = document.createElement('style'); st.id = 'card-chrome'; st.textContent = css;
     document.head.appendChild(st);

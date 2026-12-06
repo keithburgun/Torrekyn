@@ -209,8 +209,8 @@ export class App {
     else if (this.screen === 'shop') html = this.shopHtml();
     else if (this.screen === 'combat') html = this.battleHtml();
     else if (this.screen === 'over') { this.sel = null; this.hover = null; html = this.shopHtml() + this.overHtml(); } // no zoomed card behind the results
-    // the gameplay screens (shop, battle, results) have Keith's pixel-art backdrop behind them
-    this.stage.classList.toggle('game-bg', this.screen === 'shop' || this.screen === 'combat' || this.screen === 'over');
+    // the gameplay screens (shop, battle, results), Choose Your Hero and This Match have Keith's pixel-art backdrop behind them
+    this.stage.classList.toggle('game-bg', this.screen === 'shop' || this.screen === 'combat' || this.screen === 'over' || this.screen === 'hero' || this.screen === 'tribes');
     // the version, small and faint in the bottom-right corner while playing (for bug reports and screenshots)
     if (this.screen === 'shop' || this.screen === 'combat') html += `<div class="game-version">${esc(versionLabel())}</div>`;
     if (this.options) html += this.optionsHtml();
@@ -237,8 +237,25 @@ export class App {
       if (dx || dy) el.animate([{ translate: `${dx}px ${dy}px` }, { translate: '0px 0px' }], { duration: 650, easing: 'cubic-bezier(.3, .8, .3, 1)' });
     }
     if (this.screen === 'shop') this.shopFeedback();
+    if (this.screen === 'shop') this.tauntSlams();
     if (this.screen === 'shop' && this.targeting) this.drawArrow();
     this.related();
+  }
+
+  /** your units in play, and which had Taunt, at the last redraw: a unit there before that has just gained Taunt slams forward */
+  private tauntSeen: { board: Set<string>; taunt: Set<string> } | null = null;
+  private tauntSlams() {
+    const cards = [...this.stage.querySelectorAll<HTMLElement>('.card[data-zone="board"][data-id]')];
+    const board = new Set(cards.map((el) => el.dataset.id!));
+    const taunt = new Set(cards.filter((el) => el.classList.contains('kw-taunt')).map((el) => el.dataset.id!));
+    const was = this.tauntSeen;
+    if (was) {
+      let n = 0;
+      for (const el of cards) if (taunt.has(el.dataset.id!) && was.board.has(el.dataset.id!) && !was.taunt.has(el.dataset.id!)) {
+        el.style.animationDelay = `${n * 90}ms`; el.classList.add('taunt-slam'); sfx.slam(n * 0.09 + 0.25); n++;
+      }
+    }
+    this.tauntSeen = { board, taunt };
   }
 
   // ---------------- targeting arrow ----------------
@@ -392,7 +409,7 @@ export class App {
       const dx = old.x - (parseFloat(el.style.left) + el.offsetWidth / 2);
       const dy = old.y - (parseFloat(el.style.top) + el.offsetHeight / 2);
       if (Math.abs(dx) < 1 && Math.abs(dy) < 1) continue;
-      el.animate([{ translate: `${dx}px ${dy}px` }, { translate: '0px 0px' }], { duration: 300, easing: 'cubic-bezier(.3, .85, .35, 1)' });
+      el.animate([{ translate: `${dx}px ${dy}px` }, { translate: '0px 0px' }], { duration: 300, easing: 'cubic-bezier(.3, .85, .35, 1)', composite: 'add' }); // (on top of a Taunt's forward offset)
     }
   }
 
