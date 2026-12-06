@@ -358,6 +358,19 @@ describe('Spells', () => {
     expect(got.uid).not.toBe(k.uid);
   });
 
+  it('defeating the last opponent wins the game: no Discover from their army', () => {
+    const { g, p } = setup();
+    for (const o of g.players.slice(2)) { o.alive = false; o.health = 0; }
+    const them = g.players[1];
+    them.health = 1; them.board = [U(g, 'knight', 1, 1)];
+    p.board = [U(g, 'knight', 200, 200)]; p.discovers = [];
+    p.nextOpponent = 1; them.nextOpponent = 0;
+    endTurn(g);
+    expect(them.alive).toBe(false);
+    expect(g.phase).toBe('over');
+    expect(p.discovers.length).toBe(0);
+  });
+
   it('Chosen Name is 5/5', () => { expect([def('chosen_name').atk, def('chosen_name').hp]).toEqual([5, 5]); });
 
   it('Igloo Tank (Tier 3 Azure 1/8 Taunt): each Azure unit appearing in the Tavern: it and the Igloo get +2 Attack', async () => {

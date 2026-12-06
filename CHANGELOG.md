@@ -2,6 +2,9 @@
 
 Newest first. The version shows on the title screen.
 
+## 0.16.139 — 2026-12-06
+- No Discover from a defeated opponent's army when that knockout wins the game
+
 ## 0.16.138 — 2026-12-06
 - Small-card stats of 100+ switch to the TinyComfortable font
 
