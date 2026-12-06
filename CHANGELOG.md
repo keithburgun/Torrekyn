@@ -2,6 +2,9 @@
 
 Newest first. The version shows on the title screen.
 
+## 0.16.150 — 2026-12-06
+- This Match: no BANNED stamps, plain ~ In play ~ / ~ Banned ~ headings
+
 ## 0.16.149 — 2026-12-06
 - Every hero portrait (battle opponent, battle intro, everywhere) uses the holder frame; the old octagon ring is removed
 

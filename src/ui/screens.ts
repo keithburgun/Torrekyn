@@ -25,11 +25,10 @@ export function tribesAnnounceHtml(g: GameState) {
     <div class="tribe-badge ${on ? 'in' : 'out'} t-${t}" style="animation-delay:${on ? 200 + i * 220 : 1000 + i * 260}ms">
       <div class="tb-face" style="background-image:url('${tribeFace(t)}');${faceSize(t)}"></div>
       <div class="tb-name">${esc(TRIBE_NAMES[t])}</div>
-      ${on ? '' : `<div class="tb-stamp" style="animation-delay:${1250 + i * 260}ms">BANNED</div>`}
     </div>`;
   return `<div class="announce">
     <h2 class="an-title">This Match</h2>
-    <div class="an-label in">In play</div>
+    <div class="an-label in">~ In play ~</div>
     <div class="an-row">${g.tribes.map((t, i) => badge(t, i, true)).join('')}</div>
     <div class="an-label out">~ Banned ~</div>
     <div class="an-row small">${banned.map((t, i) => badge(t, i, false)).join('')}</div>
