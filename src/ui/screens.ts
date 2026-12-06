@@ -112,10 +112,10 @@ export function viewerGridHtml(v: ViewerState, g: GameState | null): string {
     const list = viewerHeroes(v, g);
     return list.length ? list.map((h) => `<div class="herocard cv-hero">
       <div class="hero-portrait" style="background-image:url('${heroArt(h.id)}')"><div class="hp">${heroHealth(h.id)}</div></div>
-      <div class="hn">${esc(h.name)}</div>
-      <div class="pc htitle">${esc(h.title)}</div>
-      <div class="pw">${esc(h.power)} <span class="pc">(${h.passive ? 'Passive' : h.costFn ? 'cost varies' : `${h.cost} gold`})</span></div>
-      <div class="pt">${esc(h.text)}</div>${tribeNote(h.needsTribe)}
+      <div class="hgroup"><div class="hn">${esc(h.name)}</div>
+      <div class="pc htitle">${esc(h.title)}</div></div>
+      <div class="pgroup"><div class="pw">${esc(h.power)} <span class="pc">(${h.passive ? 'Passive' : h.costFn ? 'cost varies' : `${h.cost} gold`})</span></div>
+      <div class="pt">${esc(h.text)}</div></div>${tribeNote(h.needsTribe)}
     </div>`).join('') : '<div class="hint" style="padding:40px">No heroes match.</div>';
   }
   if (v.tab === 'trinkets') {

@@ -777,10 +777,16 @@ html, body { background: #202125; }
 #stage .leader:not(.horizontal) .row .nums { grid-row: 2; grid-column: 1 / span 2; }
 #stage .leader:not(.horizontal) .row .tag { top: auto; bottom: calc(2 * var(--u)); right: calc(2 * var(--u)); }
 #stage .leader .row .tag.you { background: var(--frame); color: var(--ink-dark); }
-/* holder.png frame for your hero (bottom of game screen) and the hero select cards: crisp pixel art,
-   9-sliced at a whole number of screen px per image px (--hpx), hanging 2 image px outside the portrait */
-#stage .my-hero .hero-portrait, #stage .herocard .hero-portrait { --hpx: 4px; overflow: visible; }
-#stage:not(.portrait) .my-hero .hero-portrait { --hpx: 3px; }
-#stage .my-hero .hero-portrait::before, #stage .herocard .hero-portrait::before { -webkit-mask-image: none; mask-image: none; inset: calc(2 * var(--hpx)); }
-#stage .my-hero .hero-portrait::after, #stage .herocard .hero-portrait::after { background: none; inset: calc(-2 * var(--hpx));
-  border: calc(8 * var(--hpx)) solid transparent; border-image: url('../assets/ui/holder.png') 8 / calc(8 * var(--hpx)) stretch; image-rendering: pixelated; }
+/* holder.png frame for your hero (bottom of game screen) and the hero select cards: the whole image scaled as one
+   piece (no 9-slice, so no seams), nearest-neighbour so it stays crisp pixel art */
+#stage .my-hero .hero-portrait::before, #stage .herocard .hero-portrait::before { -webkit-mask-image: none; mask-image: none; inset: 7.5%; }
+#stage .my-hero .hero-portrait::after, #stage .herocard .hero-portrait::after { inset: 0; border: 0; border-image: none;
+  background: url('../assets/ui/holder.png') center / 100% 100% no-repeat; image-rendering: pixelated; }
+/* hero select card: room above the frame; name + subtitle together, then ability name + description together */
+#stage .herocard { gap: 0 !important; padding-top: calc(12 * var(--u)) !important; }
+#stage .herocard .hero-portrait { flex: none; margin-bottom: calc(5 * var(--u)); }
+#stage .herocard .hgroup, #stage .herocard .pgroup { display: flex; flex-direction: column; align-items: center; gap: 0; text-align: center; }
+#stage .herocard .hgroup .hn { margin: 0; }
+#stage .herocard .hgroup .htitle { margin: 0 !important; }
+#stage .herocard .pgroup { margin-top: calc(6 * var(--u)); }
+#stage .herocard .pgroup .pw, #stage .herocard .pgroup .pt { margin: 0; }

@@ -554,10 +554,10 @@ export class App {
         const h = heroDef(id)!;
         return `<div class="choice herocard" data-act="hero-pick" data-id="${id}">
           <div class="hero-portrait" style="background-image:url('${heroArt(h.id)}')"><div class="hp">${heroHealth(h.id)}</div></div>
-          <div class="hn">${esc(h.name)}</div>
-          <div class="pc htitle" style="font-size:14px;margin-top:-8px;text-align:center">${esc(h.title)}</div>
-          <div class="pw">${esc(h.power)} ${h.passive ? '' : `<span class="pc">(${h.costFn ? `starts at ${h.costFn(this.g!, this.me!)} gold` : `${h.cost} gold`})</span>`}</div>
-          <div class="pt">${esc(h.text)}</div>
+          <div class="hgroup"><div class="hn">${esc(h.name)}</div>
+          <div class="pc htitle" style="font-size:14px;text-align:center">${esc(h.title)}</div></div>
+          <div class="pgroup"><div class="pw">${esc(h.power)} ${h.passive ? '' : `<span class="pc">(${h.costFn ? `starts at ${h.costFn(this.g!, this.me!)} gold` : `${h.cost} gold`})</span>`}</div>
+          <div class="pt">${esc(h.text)}</div></div>
         </div>`;
       }).join('')}</div>
     </div>`;
