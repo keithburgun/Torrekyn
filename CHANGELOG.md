@@ -2,6 +2,9 @@
 
 Newest first. The version shows on the title screen.
 
+## 0.16.130 — 2026-12-06
+- New Corn Snail art
+
 ## 0.16.129 — 2026-12-06
 - Small-card faction plate 1px higher; large-card text kept clear of the side filigree
 

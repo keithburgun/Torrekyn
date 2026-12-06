@@ -1304,8 +1304,11 @@
    ]
   },
   "corn_snail": {
-   "src": "X/old/superminion-enemy-right.png",
-   "px": true
+   "src": "L/corn_snail.png",
+   "px": true,
+   "retro": {
+    "copy": "L/corn_snail.png"
+   }
   },
   "medic": {
    "src": "M/Skills/rescue.png",
