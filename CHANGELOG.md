@@ -2,6 +2,9 @@
 
 Newest first. The version shows on the title screen.
 
+## 0.16.148 — 2026-12-06
+- Test bound: Gems held at game end can't exceed the hand size (Builder makes End of Turn Gems)
+
 ## 0.16.147 — 2026-12-06
 - Poison renamed Exploding Barrel; Builder: End of Turn discard a random card for 2 random Gems (Golden 4); cost coins with dark-gold outlines, centred numbers, Refresh/Upgrade cost top-left
 
