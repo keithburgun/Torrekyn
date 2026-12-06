@@ -2,6 +2,9 @@
 
 Newest first. The version shows on the title screen.
 
+## 0.16.135 — 2026-12-06
+- Leafbug, Corn Snail, Teacher and Julia: hard black background removed so the card's own dark shows
+
 ## 0.16.134 — 2026-12-06
 - Library renamed Julia, with new art
 

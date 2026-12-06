@@ -1163,7 +1163,8 @@
    "px": true,
    "retro": {
     "copy": "L/leafbug.png"
-   }
+   },
+   "clear": true
   },
   "avenger": {
    "src": "X/demonbear.png",
@@ -1312,7 +1313,8 @@
    "px": true,
    "retro": {
     "copy": "L/corn_snail.png"
-   }
+   },
+   "clear": true
   },
   "medic": {
    "src": "M/Skills/rescue.png",
@@ -1469,7 +1471,8 @@
    "px": true,
    "retro": {
     "copy": "L/teacher.png"
-   }
+   },
+   "clear": true
   },
   "trapdoor": {
    "src": "X/building-warp-on.png",
@@ -1662,7 +1665,8 @@
    "px": true,
    "retro": {
     "copy": "L/julia.png"
-   }
+   },
+   "clear": true
   },
   "wanderer": {
    "src": "L/wanderer.png",
