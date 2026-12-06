@@ -714,7 +714,7 @@ export class App {
     let h = `<div class="zone-plate" style="left:${left}px;top:${L.slotTop - pad}px;width:${right - left}px;height:${L.slotH + pad * 2}px"></div>`;
     if (hand) {
       const w = L.handWidth + pad * 2;
-      h += `<div class="zone-plate hand" style="left:${L.cx - w / 2}px;top:${L.handY - pad}px;width:${w}px;height:${L.handCardH + pad * 2}px"></div>`;
+      h += `<div class="zone-plate hand" style="left:${L.cx - w / 2}px;top:${L.handY - pad}px;width:${w}px;height:${Math.round(L.handCardH * 79 / 66) + pad + 4}px"></div>`; // (down past the cards' faction plates, which hang 13/66 of a card below)
     }
     return h;
   }

@@ -2,6 +2,9 @@
 
 Newest first. The version shows on the title screen.
 
+## 0.16.151 — 2026-12-06
+- Hand moved up so its faction plates fit with a margin above the bottom edge
+
 ## 0.16.150 — 2026-12-06
 - This Match: no BANNED stamps, plain ~ In play ~ / ~ Banned ~ headings
 
