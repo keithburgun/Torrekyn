@@ -38,7 +38,7 @@ const breathe = () => new Promise((r) => setTimeout(r, 0));
 
 describe('Torrekin simulation', () => {
   it('every card has an effect entry or is vanilla', () => {
-    const vanilla = CARDS.filter((c) => !EFFECTS[c.id] && c.text && !/^((Taunt|Bubble|Reborn|Doomstrike|Poisonous)[.,]?\s*)+$/.test(c.text));
+    const vanilla = CARDS.filter((c) => !EFFECTS[c.id] && c.text && !/^((Taunt|Bubble|Reborn|Doomstrike|Poisonous|Twinstrike|Bounty Hunter)[.,]?\s*)+$/.test(c.text));
     expect(vanilla.map((c) => c.id)).toEqual([]);
   });
 

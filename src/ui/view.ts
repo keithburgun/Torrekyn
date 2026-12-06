@@ -42,6 +42,7 @@ export const KW_ICON: Record<Keyword, [string, string]> = {
   venomous: ['☠', 'Doomstrike'],
   poisonous: ['☣', 'Poisonous'],
   windfury: ['〰', 'Twinstrike'],
+  bounty: ['⌖', 'Bounty Hunter'],
 };
 
 export const KEYWORD_HELP: Record<string, string> = {
@@ -51,6 +52,7 @@ export const KEYWORD_HELP: Record<string, string> = {
   Doomstrike: 'Destroys any unit it damages (once).',
   Poisonous: 'Destroys any unit it damages (every time).',
   Twinstrike: 'Attacks twice.',
+  'Bounty Hunter': 'The first time this kills another unit in a battle, gain a Coin.',
   Arrive: 'Happens when you play it from your hand.',
   Deathrattle: 'Happens when it dies.',
   Rally: 'Happens whenever this attacks.',
@@ -214,7 +216,7 @@ export const statOf = (el: Element) => Number((el as HTMLElement).dataset.v ?? e
 
 export function formatText(text: string): string {
   let t = esc(text);
-  t = t.replace(/(Arrive|Spells?\b|Deathrattle|Rally|Avenge ?\(\d+\)|Start of (Combat|Turn)|End of Turn|Bubble|Taunt|Reborn|Doomstrike|Poisonous|Discover|Quest|Twinstrike|Merge)/g, '<b>$1</b>');
+  t = t.replace(/(Arrive|Spells?\b|Deathrattle|Rally|Avenge ?\(\d+\)|Start of (Combat|Turn)|End of Turn|Bubble|Taunt|Reborn|Doomstrike|Poisonous|Discover|Quest|Twinstrike|Bounty Hunter|Merge)/g, '<b>$1</b>');
   return t;
 }
 
@@ -299,13 +301,6 @@ export function unitView(p: Player, u: Unit, zone: 'board' | 'hand' | 'shop', i:
 /** an improved Gem's ability text, with the numbers it gives now */
 export function gemText(p: Player, cardId: string, golden: boolean, text: string): string {
   // Banners: every Banner you've played adds +1 (Golden +2) to the ones after it
-  if ((cardId === 'silver_banner' || cardId === 'gold_banner') && p.bannerBonus) {
-    const n = 3 + p.bannerBonus;
-    return `${text.replace(/\+\d+ (Attack|Health)/, `+${n} $1`)} (Improved ${p.bannerBonus === 1 ? 'once' : `${p.bannerBonus} times`}.)`;
-  }
-  if (cardId === 'red_banner' && p.bannerBonus) {
-    return `${text.replace(/\+\d+\/\+\d+/, `+${1 + p.bannerBonus}/+${2 + p.bannerBonus}`)} (Improved ${p.bannerBonus === 1 ? 'once' : `${p.bannerBonus} times`}.)`;
-  }
   if (!GEMS.includes(cardId)) return text;
   const l = gemLevel(p, cardId);
   if (!l) return text;
@@ -318,7 +313,7 @@ export function gemText(p: Player, cardId: string, golden: boolean, text: string
     case 'green_gem': t = t.replace(/\+\d+ Attack/, `+${(3 + l) * m} Attack`); break;
     case 'white_gem': t = t.replace(/\+\d+\/\+\d+/, `+${(4 + l) * m}/+${(4 + l) * m}`); break;
     case 'red_gem': t = t.replace(/\+\d+ Attack/g, `+${(1 + l) * m} Attack`); break;
-    case 'ancient_name_brambor': t = t.replace(/\+\d+ Health/, `+${(1 + l) * m} Health`); break;
+    case 'ancient_name_brambor': t = t.replace(/\+\d+ Health/, `+${(2 + l) * m} Health`); break;
   }
   return `${t} (Improved ${l === 1 ? 'once' : `${l} times`}.)`;
 }
@@ -336,7 +331,7 @@ function gemNote(p: Player, u: Unit): string | undefined {
     case 'green_gem': return `+${(3 + l) * m} Attack`;
     case 'white_gem': return `+${(4 + l) * m}/+${(4 + l) * m}`;
     case 'red_gem': return `+${(1 + l) * m} Atk`;
-    case 'ancient_name_brambor': return `+${(1 + l) * m} Health`;
+    case 'ancient_name_brambor': return `+${(2 + l) * m} Health`;
   }
   return undefined;
 }

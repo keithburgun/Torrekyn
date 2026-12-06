@@ -2,6 +2,9 @@
 
 Newest first. The version shows on the title screen.
 
+## 0.16.154 — 2026-12-06
+- Bounty Hunter keyword; Gems reworked (single-target, temporary keywords, no faction bonuses); Red Gem targets one unit; Potato Gem +2; Soda Truck, Bulldozer, Invisible Hand reworked; Red Banner removed; Silver/Gold Banners get units of the chosen unit's faction; new T1 Assassin; hand cursors
+
 ## 0.16.153 — 2026-12-06
 - Tennor: every Golden unit; Activate button snug, coin level with the text, now above the card; all hover tips in the game's own style
 

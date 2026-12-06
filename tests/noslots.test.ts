@@ -233,7 +233,7 @@ describe('cards rewritten without slots', () => {
     }
   });
 
-  it('Potato Gem: units in the Tavern have +1 Health for the rest of the game (+1 per improvement); not your army', async () => {
+  it('Potato Gem: units in the Shop have +2 Health for the rest of the game (+1 per improvement); not your army', async () => {
     const { reroll } = await import('../src/engine/game');
     const { g, p } = setup();
     const b = U(g, 'skel', 1, 1);
@@ -243,10 +243,10 @@ describe('cards rewritten without slots', () => {
     p.gemBonus = { ancient_name_brambor: 1 };
     p.hand = [U(g, 'ancient_name_brambor')];
     play(g, p, 0, 1);
-    expect(p.shop.filter((u) => !def(u.cardId).spell).map((u) => u.hp)).toEqual(before.map((h) => h + 2)); // the ones there now
+    expect(p.shop.filter((u) => !def(u.cardId).spell).map((u) => u.hp)).toEqual(before.map((h) => h + 3)); // the ones there now
     expect(b.hp).toBe(1);
     p.gold = 10; reroll(g, p);
-    for (const u of p.shop.filter((x) => !def(x.cardId).spell)) expect(u.hp).toBe(def(u.cardId).hp + 2); // and every new one
+    for (const u of p.shop.filter((x) => !def(x.cardId).spell)) expect(u.hp).toBe(def(u.cardId).hp + 3); // and every new one
   });
 });
 
@@ -317,14 +317,14 @@ describe('Larva', () => {
 });
 
 describe('v0.10.4 changes', () => {
-  it('Planter (organizer, 2/2): Start of Combat plays a Potato Gem (Golden: 2): Tavern units +1 Health for good', () => {
+  it('Planter (organizer, 2/2): Start of Combat plays a Potato Gem (Golden: 2): Shop units +2 Health for good', () => {
     expect([def('organizer').name, def('organizer').atk, def('organizer').hp, def('organizer').keywords]).toEqual(['Planter', 2, 2, []]);
     for (const golden of [false, true]) {
       const { g, p, o } = setup();
       p.hand = []; p.shopBuff = [];
       fight(g, p, o, [U(g, 'organizer', 2, 2, golden)], [U(g, 'skel', 5, 999)]).run();
       const pot = p.shopBuff.find((e) => e.src === 'Potato Gem');
-      expect(pot?.h).toBe(golden ? 2 : 1);
+      expect(pot?.h).toBe(golden ? 4 : 2);
       expect(p.hand).toEqual([]);
     }
   });
@@ -520,7 +520,7 @@ it('Crystal Gem: End of Turn gains a Pink Gem to your hand (Golden: 2); Grief: U
 });
 
 describe('v0.12.3 Kindred', () => {
-  it('Blue Gem: +1/+1 for good and Bubble until next turn, twice over for an Azure unit', async () => {
+  it('Blue Gem: +1/+1 for good and Bubble until next turn (any faction alike)', async () => {
     const { startTurn } = await import('../src/engine/game');
     for (const golden of [false]) {
       const { g, p } = setup();
@@ -531,10 +531,10 @@ describe('v0.12.3 Kindred', () => {
       play(g, p, 0, 2, k.uid);
       play(g, p, 0, 3, n.uid);
       const m = golden ? 2 : 1;
-      expect([k.atk, k.hp, n.atk, n.hp]).toEqual([2 + 2 * m, 2 + 2 * m, 2 + m, 2 + m]);
+      expect([k.atk, k.hp, n.atk, n.hp]).toEqual([2 + m, 2 + m, 2 + m, 2 + m]);
       expect(k.kw).toContain('divineShield'); expect(n.kw).toContain('divineShield');
       startTurn(g, p);
-      expect([k.atk, k.hp, n.atk, n.hp]).toEqual([2 + 2 * m, 2 + 2 * m, 2 + m, 2 + m]); // stats are for good
+      expect([k.atk, k.hp, n.atk, n.hp]).toEqual([2 + m, 2 + m, 2 + m, 2 + m]); // stats are for good
       expect(k.kw).not.toContain('divineShield'); expect(n.kw).not.toContain('divineShield');
     }
     expect(def('honeysuckle_kindred').tier).toBe(4);
@@ -1218,7 +1218,7 @@ describe('summoning from hand', () => {
 });
 
 describe('Gems (v0.13.2)', () => {
-  it('Green Gem: +3 Attack and Twinstrike, twice for a Cloister unit', () => {
+  it('Green Gem: +3 Attack and Twinstrike until next turn (any faction alike)', () => {
     for (const golden of [false]) {
       const { g, p } = setup();
       const cl = U(g, 'disciple', 1, 1), nb = U(g, 'ash', 1, 1);
@@ -1226,12 +1226,13 @@ describe('Gems (v0.13.2)', () => {
       p.hand = [U(g, 'green_gem', undefined, undefined, golden), U(g, 'green_gem', undefined, undefined, golden)];
       play(g, p, 0, 2, cl.uid); play(g, p, 0, 3, nb.uid);
       const m = golden ? 2 : 1;
-      expect([cl.atk, nb.atk]).toEqual([1 + 6 * m, 1 + 3 * m]);
+      expect([cl.atk, nb.atk]).toEqual([1 + 3 * m, 1 + 3 * m]);
       expect(cl.kw).toContain('windfury'); expect(nb.kw).toContain('windfury');
     }
   });
 
-  it('Pink Gem: +3 Health and Taunt, twice for a Kindred unit', () => {
+  it('Pink Gem: +3 Health for good and Taunt until next turn (any faction alike)', async () => {
+    const { startTurn } = await import('../src/engine/game');
     for (const golden of [false]) {
       const { g, p } = setup();
       const az = U(g, 'therapist', 1, 1), nb = U(g, 'ash', 1, 1); az.kw = []; nb.kw = [];
@@ -1239,8 +1240,11 @@ describe('Gems (v0.13.2)', () => {
       p.hand = [U(g, 'pink_gem', undefined, undefined, golden), U(g, 'pink_gem', undefined, undefined, golden)];
       play(g, p, 0, 2, az.uid); play(g, p, 0, 3, nb.uid);
       const m = golden ? 2 : 1;
-      expect([az.hp, nb.hp]).toEqual([1 + 6 * m, 1 + 3 * m]);
+      expect([az.hp, nb.hp]).toEqual([1 + 3 * m, 1 + 3 * m]);
       expect(az.kw).toContain('taunt'); expect(nb.kw).toContain('taunt');
+      g.round++; startTurn(g, p);
+      expect([az.hp, nb.hp]).toEqual([1 + 3 * m, 1 + 3 * m]);
+      expect(az.kw).not.toContain('taunt'); expect(nb.kw).not.toContain('taunt');
     }
   });
 

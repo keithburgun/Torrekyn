@@ -22,6 +22,15 @@ installDebug();
 
 const stage = document.getElementById('stage')!;
 installTooltips(stage); // every hover tip in the game's own style (ui/tooltips.ts)
+// the pressed-hand cursor while the left mouse button is down (theme.css html.pressing)
+{
+  const root = document.documentElement;
+  const up = () => root.classList.remove('pressing');
+  window.addEventListener('pointerdown', (e) => { if (e.pointerType === 'mouse' && e.button === 0) root.classList.add('pressing'); }, true);
+  window.addEventListener('pointerup', up, true);
+  window.addEventListener('pointercancel', up, true);
+  window.addEventListener('blur', up);
+}
 
 let lastSize: string | null = null;
 /** the space inside the safe area (the viewport's padding keeps clear of notches and system bars) */

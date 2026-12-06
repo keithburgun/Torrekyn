@@ -46,8 +46,8 @@ describe('Kindred and Gems', () => {
     const { g, p } = setup();
     const w = U(g, 'gem_wizard_kindred');
     p.board = [w]; p.hand = [U(g, 'pink_gem'), U(g, 'coin')];
-    play(g, p, 0, 0, w.uid); // a Gem: +5/+5 (and the Pink Gem's +3 Health, twice: Kindred)
-    expect([w.atk, w.hp]).toEqual([6, 10 + 5 + 6]);
+    play(g, p, 0, 0, w.uid); // a Gem: +5/+5 (and the Pink Gem's +3 Health)
+    expect([w.atk, w.hp]).toEqual([6, 10 + 5 + 3]);
     play(g, p, 0, 0); // the Coin isn't a Gem
     expect(w.atk).toBe(6);
   });

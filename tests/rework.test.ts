@@ -77,13 +77,26 @@ describe('rework', () => {
     expect(p.hand.filter((x) => GEMS.includes(x.cardId)).length).toBe(2);
   });
 
-  it('Red Gem: all your units +1 Attack, then Business Demons +1 more (Golden +2 each)', () => {
+  it('Red Gem: a unit +1 Attack for good, and Bounty Hunter until next turn', async () => {
+    const { startTurn } = await import('../src/engine/game');
     const { g, p } = setup();
-    const skel = makeUnit(g, 'skel'), demon = makeUnit(g, 'shopkeep');
-    for (const x of [skel, demon]) { x.atk = 1; x.hp = 1; }
-    p.board = [skel, demon]; p.hand = [makeUnit(g, 'red_gem')];
-    play(g, p, 0, 0);
-    expect([skel.atk, demon.atk]).toEqual([2, 3]);
+    const a = makeUnit(g, 'skel'), b = makeUnit(g, 'skel');
+    for (const x of [a, b]) { x.atk = 1; x.hp = 1; x.kw = []; }
+    p.board = [a, b]; p.hand = [makeUnit(g, 'red_gem')];
+    play(g, p, 0, 0, a.uid);
+    expect([a.atk, b.atk, a.kw.includes('bounty'), b.kw.includes('bounty')]).toEqual([2, 1, true, false]);
+    g.round++; startTurn(g, p);
+    expect([a.atk, a.kw.includes('bounty')]).toEqual([2, false]);
+  });
+
+  it('Bounty Hunter: the first kill in a battle gets its owner a Coin (once)', () => {
+    const { g, p, o } = setup();
+    p.hand = [];
+    const hunter = u(g, 'assassin', 10, 100);
+    const c = fight(g, p, o, [hunter], [u(g, 'skel', 0, 1), u(g, 'skel', 0, 1), u(g, 'skel', 0, 1)]);
+    c.run();
+    expect(p.hand.filter((x) => x.cardId === 'coin').length).toBe(1);
+    expect([def('assassin').tier, def('assassin').atk, def('assassin').hp, def('assassin').keywords]).toEqual([1, 3, 1, ['bounty']]);
   });
 
   it('Doomstrike: a defender killed in the exchange still Doomstrikes its attacker; it is used up, Poisonous is not', () => {
@@ -191,7 +204,7 @@ describe('rework 2', () => {
     expect([b.atk, b.hp]).toEqual([before[0] + maxGoldFor(g, p), before[1] + maxGoldFor(g, p)]);
   });
 
-  it('Bulldozer: Rally gains a Red Gem and plays one (twice with Gem Wizard)', () => {
+  it('Bulldozer: Rally gets a Red Gem and plays one on itself (twice with Gem Wizard)', () => {
     const { g, p, o } = setup();
     p.hand = [];
     const dozer = u(g, 'miner', 1, 100);
@@ -202,8 +215,10 @@ describe('rework 2', () => {
     c.attackNow(c.sides[0].units[0]);
     expect(p.hand.filter((x) => x.cardId === 'red_gem').length).toBe(1);
     const after = c.sides[0].units.map((x) => x.atk + x.hp);
-    // one Red Gem played twice (Gem Wizard): +1, and +1 more for a Business Demon (Gem Wizard is one), twice
-    expect(after[1] - before[1]).toBe(4);
+    // one Red Gem, on the Bulldozer itself, played twice (Gem Wizard): +1 Attack twice, and Bounty Hunter
+    expect(after[0] - before[0]).toBe(2);
+    expect(c.sides[0].units[0].kw).toContain('bounty');
+    expect(after[1] - before[1]).toBe(0);
   });
 
   it('Fighter: Rally summons a random Tier 1 unit', () => {
@@ -333,19 +348,25 @@ describe('rework 2', () => {
     expect(p.freeRerolls).toBe(2);
   });
 
-  it('Invisible Hand: its Deathrattle plays 2 Red Gems on all your units, each shown as its own step', () => {
+  it('Invisible Hand: whenever you play a Gem, a random friendly unit +10/+10 (Golden +20/+20); no Reborn', () => {
+    for (const golden of [false, true]) {
+      const { g, p } = setup();
+      const h = u(g, 'invisible_hand', 1, 1); h.golden = golden;
+      p.board = [h]; p.hand = [makeUnit(g, 'pink_gem')];
+      play(g, p, 0, 0, h.uid);
+      const m = golden ? 2 : 1;
+      expect([h.atk, h.hp]).toEqual([1 + 10 * m, 1 + 10 * m + 3]);
+    }
+    expect(def('invisible_hand').keywords).toEqual([]);
+  });
+
+  it('Soda Truck: Start of Combat plays a Red Gem on the unit to its right', () => {
     const { g, p, o } = setup();
-    const a = u(g, 'skel', 1, 100), b = u(g, 'skel', 1, 100), d = u(g, 'skel', 1, 100), e = u(g, 'skel', 1, 100);
-    const hand = u(g, 'invisible_hand', 0, 1);
-    hand.kw = [];
-    const c = fight(g, p, o, [hand, a, b, d, e], [u(g, 'skel', 5, 1000)]);
+    const c = fight(g, p, o, [u(g, 'skel', 1, 50), u(g, 'shopkeep', 1, 50), u(g, 'skel', 1, 50)], [u(g, 'skel', 0, 1000)]);
     c.run();
-    const gemFrames = c.frames.filter((f) => /Invisible Hand: Red Gem/.test(f.note ?? ''));
-    expect(gemFrames.length).toBe(2);
-    // each Red Gem lands on every living unit
-    const targets = new Set(gemFrames[0].fx!.filter((x) => x.k === 'gem').map((x) => x.to));
-    const live = gemFrames[0].sides[0].filter((x) => !x.dead).map((x) => x.id);
-    expect(live.every((id) => targets.has(id))).toBe(true);
+    const f = c.frames[c.frames.findIndex((x) => x.kind === 'attack') - 1];
+    expect(f.sides[0].map((x) => x.atk)).toEqual([1, 1, 2]);
+    expect(f.sides[0][2].kw).toContain('bounty');
   });
 });
 

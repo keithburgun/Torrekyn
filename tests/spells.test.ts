@@ -33,7 +33,9 @@ describe('Spells', () => {
 
   it('the conversions: Gems are Tier 3 Spells for 2, Banners Tier 2, Shield Tier 1 for 1', () => {
     for (const id of ['tourmaline', 'pink_gem', 'ancient_name_brambor', 'green_gem', 'red_gem', 'purple_gem', 'white_gem']) expect([def(id).spell, def(id).tier, def(id).cost]).toEqual([true, 3, 2]);
-    for (const id of ['silver_banner', 'gold_banner', 'red_banner']) expect([def(id).spell, def(id).tier, def(id).cost]).toEqual([true, 2, 2]);
+    expect([def('silver_banner').spell, def('silver_banner').tier, def('silver_banner').cost]).toEqual([true, 2, 2]);
+    expect([def('gold_banner').spell, def('gold_banner').tier, def('gold_banner').cost]).toEqual([true, 4, 4]);
+    expect(CARDS.some((c) => c.id === 'red_banner')).toBe(false);
     expect([def('shield_neutral').spell, def('shield_neutral').tier, def('shield_neutral').cost]).toEqual([true, 1, 1]);
     expect([def('omni_gem').spell, def('omni_gem').tier, def('omni_gem').cost]).toEqual([true, 4, 5]);
   });
@@ -72,8 +74,8 @@ describe('Spells', () => {
     p.hand = [];
     const a = U(g, 'ash', 1, 1), h = U(g, 'ash', 1, 1);
     p.board = [a]; p.hand = [h, makeUnit(g, 'coin')];
-    cast(g, p, 'red_banner'); // three random friendly units: the army, not the hand
-    expect([a.hp, h.hp, p.hand[1].hp]).toEqual([3, 1, 0]);
+    expect(cast(g, p, 'pink_gem', a).ok).toBe(true);
+    expect([a.hp, h.hp]).toEqual([4, 1]);
   });
 
   it('Coin, Invest, Soda, Strike Oil, Heal Up! (to at most 10)', () => {
@@ -126,18 +128,20 @@ describe('Spells', () => {
     expect([b.atk, b.hp, p.gold]).toEqual([6, 8, 1]);
   });
 
-  it('Banners: 3 random friendly units each; each Banner improves the next', () => {
+  it('Banners: Silver gets a random unit of the chosen unit\'s faction; Gold gets 2 copies of one', () => {
     const { g, p } = setup();
-    const us = [1, 2, 3, 4, 5].map(() => U(g, 'ash', 1, 1));
-    p.board = [...us];
-    expect(cast(g, p, 'silver_banner').ok).toBe(true); // no target to choose
-    expect(us.map((u) => u.atk).sort()).toEqual([1, 1, 4, 4, 4]);
-    cast(g, p, 'gold_banner');
-    expect(us.map((u) => u.hp).sort((a, b) => a - b)).toEqual([1, 1, 5, 5, 5]);
-    p.bannerBonus = 0;
-    const before = us.map((u) => [u.atk, u.hp]);
-    cast(g, p, 'red_banner');
-    expect(us.filter((u, i) => u.atk === before[i][0] + 1 && u.hp === before[i][1] + 2).length).toBe(3);
+    p.tier = 3;
+    const t = U(g, 'ash', 1, 1); // (Ash: Brambor)
+    p.board = [t]; p.hand = [];
+    expect(cast(g, p, 'silver_banner', t).ok).toBe(true);
+    expect(p.hand.length).toBe(1);
+    expect(isTribe(p.hand[0], def('ash').tribe)).toBe(true);
+    expect(def(p.hand[0].cardId).tier).toBeLessThanOrEqual(3);
+    p.hand = [];
+    expect(cast(g, p, 'gold_banner', t).ok).toBe(true);
+    expect(p.hand.length).toBe(2);
+    expect(p.hand[0].cardId).toBe(p.hand[1].cardId);
+    expect(isTribe(p.hand[0], def('ash').tribe)).toBe(true);
   });
 
   it('Green Gem: +3 Attack for good, Twinstrike only until next turn', () => {
@@ -510,7 +514,7 @@ describe('Enchantments: where a unit\'s gains came from', () => {
     p.board = [a];
     p.hand = [makeUnit(g, 'red_gem')];
     play(g, p, 0, 0);
-    expect(a.ench).toEqual([{ s: 'Red Gem', a: 1, h: 0 }]);
+    expect(a.ench).toEqual([{ s: 'Red Gem', a: 1, h: 0, k: ['bounty'] }]);
     p.hand = [makeUnit(g, 'tourmaline')];
     play(g, p, 0, 0, a.uid);
     expect(a.ench?.find((e) => e.s === 'Blue Gem')).toMatchObject({ a: 1, h: 1, k: ['divineShield'] });
@@ -534,10 +538,10 @@ describe('Shotgun', () => {
       const s = makeUnit(g, 'shotgun', golden), a = U(g, 'skel', 1, 1), b = U(g, 'skel', 1, 1);
       p.board = [s, a, b];
       p.hand = [makeUnit(g, 'red_gem')];
-      play(g, p, 0, 0);
+      play(g, p, 0, 0, a.uid); // (the Red Gem: +1 Attack to a)
       const m = golden ? 2 : 1;
-      expect([a.atk, b.atk]).toEqual([1 + 1 + m, 1 + 1 + m]);
-      expect(s.atk).toBe(def('shotgun').atk * m + 1 + (def('shotgun').tribe === 'demons' ? 1 : 0));
+      expect([a.atk, b.atk]).toEqual([1 + 1 + m, 1 + m]);
+      expect(s.atk).toBe(def('shotgun').atk * m);
       expect(a.ench?.find((e) => e.s === 'Shotgun')).toMatchObject({ a: m });
     }
   });

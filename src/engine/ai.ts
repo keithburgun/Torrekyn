@@ -219,7 +219,6 @@ export function spellScore(g: GameState | undefined, p: Player, id: string): num
   const l = (gid: string) => gemLevel(p, gid);
   const have = (t: Tribe) => p.board.some((u) => isTribe(u, t));
   const round = g?.round ?? 5;
-  const b = p.bannerBonus;
   const maxAtk = Math.max(0, ...p.board.map((u) => effStats(p, u, 'board').atk));
   let v: number;
   switch (id) {
@@ -238,17 +237,16 @@ export function spellScore(g: GameState | undefined, p: Player, id: string): num
     case 'sword': v = W(4, 0) + 1; break;
     case 'swordfactory': v = 3 * (W(4, 0) + 1) - 3; break;
     case 'favor': v = round >= 13 ? 4 : 6 + Math.max(0, 14 - round); break;
-    case 'pink_gem': v = W(0, (3 + 2 * l(id)) * (have('kindred') ? 2 : 1)) + 2; break;
-    case 'tourmaline': { const k = (1 + l(id)) * (have('azure') ? 2 : 1); v = W(k, k) + 3; break; }
+    case 'pink_gem': v = W(0, 3 + 2 * l(id)) + 2; break;
+    case 'tourmaline': { const k = 1 + l(id); v = W(k, k) + 3; break; }
     case 'omni_gem': v = 36 + 4 * GEMS.length; break; // (+ every Gem improved)
     case 'purple_gem': v = W(1 + l(id), 1 + l(id)) + 4; break;
-    case 'green_gem': v = W((3 + l(id)) * (have('cloister') ? 2 : 1), 0) + maxAtk * 0.4; break;
-    case 'red_gem': v = W((1 + l(id)) * (n + p.board.filter((u) => isTribe(u, 'demons')).length), 0) * (p.board.some((u) => u.cardId === 'gem_wizard') ? 2 : 1); break;
-    case 'ancient_name_brambor': v = W(0, (1 + l(id)) * Math.max(4, 16 - round)); break; // (every unit bought from now on)
+    case 'green_gem': v = W(3 + l(id), 0) + maxAtk * 0.4; break;
+    case 'red_gem': v = (W(1 + l(id), 0) + 1.5) * (p.board.some((u) => u.cardId === 'gem_wizard') ? 2 : 1); break; // (+ a likely Coin)
+    case 'ancient_name_brambor': v = W(0, (2 + l(id)) * Math.max(4, 16 - round)); break; // (every unit bought from now on)
     case 'white_gem': v = W(4 + l(id), 4 + l(id)) * ALL_TRIBES.filter((t) => have(t)).length; break;
-    case 'silver_banner': v = W((3 + b) * Math.min(3, n), 0); break;
-    case 'gold_banner': v = W(0, (3 + b) * Math.min(3, n)); break;
-    case 'red_banner': v = W(1 + b, 2 + b) * Math.min(3, n); break;
+    case 'silver_banner': v = 3 + 3 * p.tier; break; // a unit of your Tier or lower
+    case 'gold_banner': v = 2 * (3 + 3 * p.tier) + (n ? 2 : 0); break; // two copies (a step toward a triple)
     case 'blessin': v = W(2, 2) * Math.max(0, ...p.board.map((t) => p.board.filter((u) => u === t || ALL_TRIBES.some((x) => isTribe(t, x) && isTribe(u, x))).length)); break;
     default: v = 3;
   }

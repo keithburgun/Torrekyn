@@ -1241,18 +1241,6 @@
     "K": 6
    }
   },
-  "red_banner": {
-   "src": "M/Skills/solidarity.png",
-   "px": true,
-   "center": true,
-   "tribe": "spell",
-   "retro": {
-    "src": "S/flag-red-animated.png",
-    "fw": 24,
-    "px": true,
-    "K": 4
-   }
-  },
   "strike_oil": {
    "src": "M/Skills/frack.png",
    "px": true,
@@ -1694,6 +1682,16 @@
     "px": true,
     "K": 7
    }
+  },
+  "assassin": {
+   "src": "L/enforcer.png",
+   "px": true,
+   "retro": {
+    "src": "L/enforcer.png",
+    "px": true,
+    "K": 12
+   },
+   "_note": "placeholder: Keith's old Enforcer sprite (unused since Vacummer got the spraymaster)"
   }
  }
 }

@@ -97,12 +97,21 @@ export function sample<T>(g: GameState, arr: T[], n: number): T[] {
 export function has(b: { kw: Keyword[] }, k: Keyword): boolean {
   return b.kw.includes(k);
 }
+/** the unit-memory flag that marks a keyword as "until your next turn" (from a Gem), per keyword */
+export const TMP_KW: Partial<Record<Keyword, string>> = {
+  divineShield: 'tmpShield', reborn: 'tmpReborn', windfury: 'tmpTwin', taunt: 'tmpTaunt', bounty: 'tmpBounty',
+};
 export function addKw(b: { kw: Keyword[]; mem?: Record<string, number | undefined> }, k: Keyword) {
   if (!b.kw.includes(k)) b.kw.push(k);
-  // a keyword given for good makes a temporary one (Pink Gem's Shield, Purple Gem's Reborn) permanent
-  else if (b.mem && k === 'divineShield' && b.mem.tmpShield) delete b.mem.tmpShield;
-  else if (b.mem && k === 'reborn' && b.mem.tmpReborn) delete b.mem.tmpReborn;
-  else if (b.mem && k === 'windfury' && b.mem.tmpTwin) delete b.mem.tmpTwin;
+  // a keyword given for good makes a temporary one (a Gem's "until next turn") permanent
+  else if (b.mem && TMP_KW[k] && b.mem[TMP_KW[k]!]) delete b.mem[TMP_KW[k]!];
+}
+/** a keyword "until your next turn": only marked temporary when the unit didn't already have it (a second Gem, or one
+ *  going off twice, mustn't make the first one's permanent); in a battle the unit is a copy, so it just has it */
+export function addTempKw(b: { kw: Keyword[]; mem?: Record<string, number | undefined> }, k: Keyword, inCombat = false) {
+  if (b.kw.includes(k)) return;
+  b.kw.push(k);
+  if (!inCombat && b.mem && TMP_KW[k]) b.mem[TMP_KW[k]!] = 1;
 }
 export function removeKw(b: { kw: Keyword[] }, k: Keyword) {
   const i = b.kw.indexOf(k);

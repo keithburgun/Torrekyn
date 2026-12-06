@@ -227,8 +227,8 @@
    "tier": 3,
    "atk": 0,
    "hp": 0,
-   "text": "Give a unit +1/+1. Also give it Bubble until next turn. If it's Azure, do it all again.",
-   "goldenText": "Give a unit +1/+1. Also give it Bubble until next turn. If it's Azure, do it all again.",
+   "text": "Give a unit +1/+1. Also give it Bubble until next turn.",
+   "goldenText": "Give a unit +1/+1. Also give it Bubble until next turn.",
    "keywords": [],
    "spell": true,
    "cost": 2
@@ -462,8 +462,8 @@
    "tier": 3,
    "atk": 0,
    "hp": 0,
-   "text": "Give a unit +3 Health and Taunt. If it's Kindred, do it again.",
-   "goldenText": "Give a unit +3 Health and Taunt. If it's Kindred, do it again.",
+   "text": "Give a unit +3 Health. Also give it Taunt until next turn.",
+   "goldenText": "Give a unit +3 Health. Also give it Taunt until next turn.",
    "keywords": [],
    "spell": true,
    "cost": 2
@@ -720,8 +720,8 @@
    "tier": 3,
    "atk": 0,
    "hp": 0,
-   "text": "All units in the Shop have +1 Health for the rest of the game.",
-   "goldenText": "All units in the Shop have +1 Health for the rest of the game.",
+   "text": "Units in the Shop have +2 Health for the rest of the game.",
+   "goldenText": "Units in the Shop have +2 Health for the rest of the game.",
    "keywords": [],
    "spell": true,
    "cost": 2
@@ -757,8 +757,8 @@
    "tier": 3,
    "atk": 0,
    "hp": 0,
-   "text": "Give a unit +3 Attack, and Twinstrike until next turn. Cloister units get the Attack twice.",
-   "goldenText": "Give a unit +3 Attack, and Twinstrike until next turn. Cloister units get the Attack twice.",
+   "text": "Give a unit +3 Attack. Also give it Twinstrike until next turn.",
+   "goldenText": "Give a unit +3 Attack. Also give it Twinstrike until next turn.",
    "keywords": [],
    "spell": true,
    "cost": 2
@@ -1110,8 +1110,8 @@
    "tier": 1,
    "atk": 1,
    "hp": 2,
-   "text": "Rally: Play a Red Gem.",
-   "goldenText": "Rally: Play 2 Red Gems.",
+   "text": "Start of Combat: Play a Red Gem on the unit to the right.",
+   "goldenText": "Start of Combat: Play 2 Red Gems on the unit to the right.",
    "keywords": []
   },
   {
@@ -1187,8 +1187,8 @@
    "tier": 3,
    "atk": 0,
    "hp": 0,
-   "text": "Give all your units +1 Attack. Then give your Business Demons +1 Attack.",
-   "goldenText": "Give all your units +2 Attack. Then give your Business Demons +2 Attack.",
+   "text": "Give a unit +1 Attack. Also give it Bounty Hunter until next turn.",
+   "goldenText": "Give a unit +1 Attack. Also give it Bounty Hunter until next turn.",
    "keywords": [],
    "spell": true,
    "cost": 2
@@ -1224,8 +1224,8 @@
    "tier": 4,
    "atk": 4,
    "hp": 15,
-   "text": "Rally: Gain a Red Gem and play a Red Gem.",
-   "goldenText": "Rally: Gain 2 Red Gems and play 2 Red Gems.",
+   "text": "Rally: Get a Red Gem, and play one on this.",
+   "goldenText": "Rally: Get 2 Red Gems, and play 2 on this.",
    "keywords": []
   },
   {
@@ -1349,8 +1349,8 @@
    "tier": 2,
    "atk": 0,
    "hp": 0,
-   "text": "Give 3 random friendly units +3 Attack. Improve your future Banners.",
-   "goldenText": "Give 3 random friendly units +3 Attack. Improve your future Banners.",
+   "text": "Choose a unit. Get a random unit of the same type.",
+   "goldenText": "Choose a unit. Get a random unit of the same type.",
    "keywords": [],
    "spell": true,
    "cost": 2
@@ -1359,14 +1359,14 @@
    "id": "gold_banner",
    "name": "Gold Banner",
    "tribe": "neutral",
-   "tier": 2,
+   "tier": 4,
    "atk": 0,
    "hp": 0,
-   "text": "Give 3 random friendly units +3 Health. Improve your future Banners.",
-   "goldenText": "Give 3 random friendly units +3 Health. Improve your future Banners.",
+   "text": "Choose a unit. Get 2 copies of a random unit of the same type.",
+   "goldenText": "Choose a unit. Get 2 copies of a random unit of the same type.",
    "keywords": [],
    "spell": true,
-   "cost": 2
+   "cost": 4
   },
   {
    "id": "poison",
@@ -1538,11 +1538,9 @@
    "tier": 6,
    "atk": 20,
    "hp": 16,
-   "text": "Reborn. Deathrattle: Play 2 Red Gems.",
-   "goldenText": "Reborn. Deathrattle: Play 4 Red Gems.",
-   "keywords": [
-    "reborn"
-   ]
+   "text": "Whenever you play a Gem, give a random friendly unit +10/+10.",
+   "goldenText": "Whenever you play a Gem, give a random friendly unit +20/+20.",
+   "keywords": []
   },
   {
    "id": "tank",
@@ -2185,19 +2183,6 @@
    "cost": 2
   },
   {
-   "id": "red_banner",
-   "name": "Red Banner",
-   "tribe": "neutral",
-   "tier": 2,
-   "atk": 0,
-   "hp": 0,
-   "text": "Give 3 random friendly units +1/+2. Improve your future Banners.",
-   "goldenText": "Give 3 random friendly units +1/+2. Improve your future Banners.",
-   "keywords": [],
-   "spell": true,
-   "cost": 2
-  },
-  {
    "id": "coin",
    "name": "Coin",
    "tribe": "neutral",
@@ -2392,6 +2377,19 @@
    "keywords": [],
    "spell": true,
    "cost": 6
+  },
+  {
+   "id": "assassin",
+   "name": "Assassin",
+   "tribe": "neutral",
+   "tier": 1,
+   "atk": 3,
+   "hp": 1,
+   "text": "Bounty Hunter.",
+   "goldenText": "Bounty Hunter.",
+   "keywords": [
+    "bounty"
+   ]
   }
  ]
 }

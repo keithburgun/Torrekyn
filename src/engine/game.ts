@@ -1,5 +1,5 @@
 import {
-  ALL_TRIBES, CARDS, CONFIG, SPELLS, addEnch, addKw, applyShopBuffs, tavernAura, cloneUnit, ownerBonus, def, displayName, effStats, handUnits, isSpell, isTribe, log, makeUnit, mult, pick, rand, randInt, sample, shuffle,
+  ALL_TRIBES, CARDS, CONFIG, SPELLS, TMP_KW, addEnch, addKw, applyShopBuffs, tavernAura, cloneUnit, ownerBonus, def, displayName, effStats, handUnits, isSpell, isTribe, log, makeUnit, mult, pick, rand, randInt, sample, shuffle,
 } from './core';
 import { EFFECTS, GEMS, battlecryTimes, gemTimes, hasBattlecry } from './effects';
 import { Combat, runCombat } from './combat';
@@ -7,7 +7,7 @@ import { aiTakeTurn, aiChooseDiscover, finalSort } from './ai';
 import { setFxPhase, withFx, heroPing, peebSync } from './fx';
 import { PERSONAS, matchPersonas, personaProfile } from './personas';
 import { TRINKETS, HEROES, freshPowers, heroHealth, buyCost, gainPower, heroDef, heroEndTurn, heroHooks, hasTrinket, trinketCount, offerTrinkets, shopBonus, GREATER_TRINKET_TURN, LESSER_TRINKET_TURN } from './heroes';
-import type { Discover, GameState, Player, Tribe, Unit } from './types';
+import type { Discover, GameState, Keyword, Player, Tribe, Unit } from './types';
 
 export const SAVE_VERSION = 6; // 6: Spells (Gems and Banners stopped being units); older games in progress are dropped
 
@@ -221,13 +221,15 @@ export function startTurn(g: GameState, p: Player) {
   drainOverflow(g, p);
   // "until your next turn" buffs wear off (Purple Gem, Pink Gem)
   for (const u of [...p.board, ...p.hand]) {
-    if (u.mem.tmpAtk || u.mem.tmpHp || u.mem.tmpReborn || u.mem.tmpShield || u.mem.tmpTwin) {
+    if (u.mem.tmpAtk || u.mem.tmpHp) {
       u.atk = Math.max(0, u.atk - (u.mem.tmpAtk ?? 0));
       u.hp = Math.max(1, u.hp - (u.mem.tmpHp ?? 0));
-      if (u.mem.tmpReborn) u.kw = u.kw.filter((k) => k !== 'reborn');
-      if (u.mem.tmpShield) u.kw = u.kw.filter((k) => k !== 'divineShield');
-      if (u.mem.tmpTwin) u.kw = u.kw.filter((k) => k !== 'windfury');
-      delete u.mem.tmpAtk; delete u.mem.tmpHp; delete u.mem.tmpReborn; delete u.mem.tmpShield; delete u.mem.tmpTwin;
+      delete u.mem.tmpAtk; delete u.mem.tmpHp;
+    }
+    for (const [k, flag] of Object.entries(TMP_KW) as [Keyword, string][]) {
+      if (!u.mem[flag]) continue;
+      u.kw = u.kw.filter((x) => x !== k);
+      delete u.mem[flag];
     }
   }
   for (const u of p.board) { u.mem.pv = u.hp; u.mem.pa = u.atk; } // stats lost as those wear off aren't a change Turtlepult tracks
@@ -384,8 +386,8 @@ export function checkTriples(g: GameState, p: Player) {
     const d = def(three[0].cardId);
     const gold = makeUnit(g, d.id, true);
     // keywords that are only until next turn (Purple Gem's Reborn, Pink Gem's Bubble) stay temporary on the Golden one
-    const temp = (u: Unit, k: string) => (k === 'reborn' && !!u.mem.tmpReborn) || (k === 'divineShield' && !!u.mem.tmpShield) || (k === 'windfury' && !!u.mem.tmpTwin);
-    const permanent = new Set<string>(gold.kw);
+    const temp = (u: Unit, k: Keyword) => !!(TMP_KW[k] && u.mem[TMP_KW[k]!]);
+    const permanent = new Set<Keyword>(gold.kw);
     for (const u of three) {
       gold.atk += u.atk - d.atk;
       gold.hp += u.hp - d.hp;
@@ -399,9 +401,7 @@ export function checkTriples(g: GameState, p: Player) {
       p.hand = p.hand.filter((x) => x !== u);
       p.board = p.board.filter((x) => x !== u);
     }
-    if (gold.kw.includes('reborn') && !permanent.has('reborn')) gold.mem.tmpReborn = 1;
-    if (gold.kw.includes('divineShield') && !permanent.has('divineShield')) gold.mem.tmpShield = 1;
-    if (gold.kw.includes('windfury') && !permanent.has('windfury')) gold.mem.tmpTwin = 1;
+    for (const k of gold.kw) if (TMP_KW[k] && !permanent.has(k)) gold.mem[TMP_KW[k]!] = 1;
     gold.mem.tripleReward = 1;
     p.hand.push(gold);
     if (p.human) (p.tripleEvents ??= []).push({ cardId: d.id, uids: three.map((u) => u.uid), goldenUid: gold.uid });
@@ -682,6 +682,8 @@ export function castSpell(g: GameState, p: Player, handIdx: number, targetUid?: 
     p.lastGem = u.cardId; // (Cori Harp)
     // Gem Wizard (Kindred): +5/+5 whenever you play a Gem (Golden +10/+10)
     for (const b of [...p.board]) if (b.cardId === 'gem_wizard_kindred') withFx(g, p, { unit: b }, 'Ability', () => { b.atk += 5 * mult(b); b.hp += 5 * mult(b); });
+    // Invisible Hand: a random friendly unit +10/+10 (Golden +20/+20)
+    for (const b of [...p.board]) if (b.cardId === 'invisible_hand') { const t = pick(g, p.board); if (t) withFx(g, p, { unit: b }, 'Ability', () => { t.atk += 10 * mult(b); t.hp += 10 * mult(b); }); }
   }
   const times = GEMS.includes(u.cardId) ? gemTimes(g, p, u.cardId, p.board, true) : 1; // Specialist, Julia
   const fn = e?.spell ?? e?.battlecry;

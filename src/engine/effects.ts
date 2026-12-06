@@ -7,7 +7,7 @@
  * m = 1 for normal, 2 for golden.
  */
 import type { Body, Keyword, Player, Tribe, Unit, GameState } from './types';
-import { ALL_TRIBES, SPELLS, TRIBE_NAMES, addEnch, addKw, addShopBuff, noteHave, CARDS, cloneUnit, def, effStats, handUnits, has, isSpell, isTribe, log, makeUnit, mult, pick, rand, removeKw, sample, tribeOf, CONFIG } from './core';
+import { ALL_TRIBES, SPELLS, TRIBE_NAMES, addEnch, addKw, addTempKw, addShopBuff, noteHave, CARDS, cloneUnit, def, effStats, handUnits, has, isSpell, isTribe, log, makeUnit, mult, pick, rand, removeKw, sample, tribeOf, CONFIG } from './core';
 import type { CUnit, Combat, Side } from './combat';
 import {
   destroyUnit, discoverOptions, gainNew, gainCard, inPlay, returnToPool, maxGoldFor, queueDiscover, randomCardOfTier, sellUnit, drawFromPool, runBattlecry, fitItemShop,
@@ -98,6 +98,16 @@ function gemTarget(c: Ctx): Body | undefined {
   return c.target ?? pick(c.g, c.board);
 }
 
+/** Banners: a random unit (not a Spell) of the chosen unit's faction, up to your Shop's Tier, from the pool (an
+ *  every-faction unit counts as one faction picked at random; `two`: a second copy of it is taken too) */
+function sameTypeUnit(c: Ctx, of: Body, two: boolean): string | undefined {
+  const d = def(of.cardId);
+  const tribe = d.allTribes ? pick(c.g, ALL_TRIBES)! : d.tribe;
+  const id = drawFromPool(c.g, (x) => { const e = def(x); return !e.spell && !e.token && e.tier <= c.p.tier && (tribe === 'neutral' ? e.tribe === 'neutral' : isTribe(x, tribe)); });
+  if (two && id && (c.g.pool[id] ?? 0) > 0) c.g.pool[id]--;
+  return id;
+}
+
 /** "Play a Gem on a unit": its Arrive, aimed at that unit, without the Gem itself */
 function playGemOn(c: Ctx, gemId: string, target: Body | undefined) {
   if (!target) return;
@@ -106,8 +116,10 @@ function playGemOn(c: Ctx, gemId: string, target: Body | undefined) {
   // the Gem itself isn't on the board, so it can't be "this" (Red Gem skips "itself" when picking its 3 units)
   const gem: Body = { cardId: gemId, golden: false, atk: 0, hp: 0, kw: [], mem: {} } as unknown as Body;
   const source = c.combat ? (c.self as CUnit) : undefined;
-  // Gem Wizard (Kindred): +5/+5 each time you play a Gem (for this battle, when it happens in one)
+  // Gem Wizard (Kindred): +5/+5 each time you play a Gem; Invisible Hand: a random friendly unit +10/+10 (for this
+  // battle, when it happens in one)
   for (const b of c.board) if (b.cardId === 'gem_wizard_kindred' && b.hp > 0) buff(b, 5 * mult(b), 5 * mult(b));
+  for (const b of [...c.board]) if (b.cardId === 'invisible_hand' && b.hp > 0) { const t = pick(c.g, c.board.filter((u) => u.hp > 0)); if (t) buff(t, 10 * mult(b), 10 * mult(b)); }
   for (let i = 0; i < times; i++) {
     const before = c.combat ? new Map(c.board.map((u) => [u, `${u.atk}/${u.hp}/${u.kw.join()}`])) : null;
     EFFECTS[gemId]?.battlecry?.({ ...c, self: gem, m: 1, target });
@@ -161,7 +173,7 @@ function withNeighbours(c: Ctx): Body[] {
 
 /** a Potato Gem's Health right now (2, +1 per improvement) */
 export function potatoHp(p: Player): number {
-  return 1 + gemLevel(p, 'ancient_name_brambor');
+  return 2 + gemLevel(p, 'ancient_name_brambor');
 }
 
 function discover(c: Ctx, filter: (id: string) => boolean, reason: string, times: number) {
@@ -394,31 +406,29 @@ export const EFFECTS: Record<string, Effect> = {
     },
   },
   purple_gem: {
-    // +1/+1 for good (+1/+1 per improvement; Golden doubles), and Reborn until your next turn
+    // +1/+1 for good (+1/+1 per improvement), and Reborn until your next turn
     target: 'friendly',
     battlecry: (c) => {
       const t = gemTarget(c);
       if (!t) return;
       const n = (1 + gemLevel(c.p, 'purple_gem')) * c.m;
       buff(t, n, n);
-      // (a second Purple Gem, or one going off twice with Julia / Specialist, must not turn the first one's
-      // temporary Reborn into a permanent one: addKw would, so only add it when it isn't there)
-      if (has(t, 'reborn')) return;
-      t.kw.push('reborn');
-      if (!c.combat) (t as Unit).mem.tmpReborn = 1;
+      addTempKw(t, 'reborn', !!c.combat);
     },
   },
+
   tourmaline: {
-    // Blue Gem: +1/+1 for good (+1/+1 more per improvement; Golden doubles; an Azure unit gets it twice), and Bubble until next turn
+    // Blue Gem: +1/+1 for good (+1/+1 more per improvement), and Bubble until next turn
     target: 'friendly',
     battlecry: (c) => {
       const t = gemTarget(c);
       if (!t) return;
-      const n = (1 + gemLevel(c.p, 'tourmaline')) * c.m * (isTribe(t, 'azure') ? 2 : 1);
+      const n = (1 + gemLevel(c.p, 'tourmaline')) * c.m;
       buff(t, n, n);
-      if (!t.kw.includes('divineShield')) { addKw(t, 'divineShield'); t.mem.tmpShield = 1; }
+      addTempKw(t, 'divineShield', !!c.combat);
     },
   },
+
   command: {
     battlecry: (c) => discover(c, (id) => def(id).tier === 1, 'Discover a Tier 1 unit', c.m),
   },
@@ -514,15 +524,16 @@ export const EFFECTS: Record<string, Effect> = {
     soc: (c) => { for (const u of c.side.units) if (u.hp > 0 && isTribe(u, 'kindred')) buff(u, 3 * c.m, 3 * c.m); },
   },
   pink_gem: {
-    // +3 Health (+2 per improvement; Golden doubles) and Taunt; a Kindred unit gets it twice
+    // +3 Health for good (+2 per improvement), and Taunt until next turn
     target: 'friendly',
     battlecry: (c) => {
       const t = gemTarget(c);
       if (!t) return;
-      buff(t, 0, (3 + gemLevel(c.p, 'pink_gem') * 2) * c.m * (isTribe(t, 'kindred') ? 2 : 1));
-      addKw(t, 'taunt');
+      buff(t, 0, (3 + gemLevel(c.p, 'pink_gem') * 2) * c.m);
+      addTempKw(t, 'taunt', !!c.combat);
     },
   },
+
   // Turtlepult (whenever another friendly unit gains stats: +2 Health) is handled by peebSync (fx.ts) in the shop and Combat.peebSync in battle
   peebnup_bubber: {},
   elemental: {
@@ -641,7 +652,7 @@ export const EFFECTS: Record<string, Effect> = {
     deathrattle: (c) => { for (let i = 0; i < 2 * c.m; i++) gain(c, pick(c.g, GEMS)); },
   },
   ancient_name_brambor: {
-    // Potato Gem (a Spell): Tavern units have +1 Health for the rest of the game (+1 per improvement)
+    // Potato Gem (a Spell): Shop units have +2 Health for the rest of the game (+1 per improvement)
     battlecry: (c) => { if (!c.combat || c.side?.persistent) addShopBuff(c.p, 'all', 0, potatoHp(c.p) * c.m, 'Potato Gem'); },
   },
   chosen_name: {}, // Chosen Name: just Doomstrike (a keyword)
@@ -651,18 +662,16 @@ export const EFFECTS: Record<string, Effect> = {
   },
   // ===== Cloister =====
   green_gem: {
+    // +3 Attack for good (+1 per improvement), and Twinstrike until next turn
     target: 'friendly',
     battlecry: (c) => {
       const t = gemTarget(c);
       if (!t) return;
-      // +3 Attack (+1 per improvement; Golden doubles) and Twinstrike; a Cloister unit gets it twice
-      buff(t, (3 + gemLevel(c.p, 'green_gem')) * c.m * (isTribe(t, 'cloister') ? 2 : 1), 0);
-      // Twinstrike until next turn (only marked temporary if it didn't have it already)
-      if (has(t, 'windfury')) return;
-      t.kw.push('windfury');
-      if (!c.combat) (t as Unit).mem.tmpTwin = 1;
+      buff(t, (3 + gemLevel(c.p, 'green_gem')) * c.m, 0);
+      addTempKw(t, 'windfury', !!c.combat);
     },
   },
+
 
   storyteller: {
     // a random Cloister unit up to your Tavern Tier (Golden: two)
@@ -879,9 +888,15 @@ export const EFFECTS: Record<string, Effect> = {
     soc: (c) => { for (let i = 0; i < c.m; i++) gain(c, pick(c.g, SPELLS.filter((d) => d.tier === 1).map((d) => d.id))); },
   },
   shopkeep: {
-    // Soda Truck: Rally: play a Red Gem (Golden: 2), from this unit
-    rally: (c) => { const cc = cctx(c); for (let i = 0; i < c.m; i++) playGemOn(cc, 'red_gem', c.self); },
+    // Soda Truck: Start of Combat: play a Red Gem (Golden: 2) on the unit to its right
+    soc: (c) => {
+      const i = c.side.units.indexOf(c.self as CUnit);
+      const right = c.side.units.slice(i + 1).find((u) => u.hp > 0);
+      const cc = cctx(c);
+      for (let k = 0; k < c.m; k++) playGemOn(cc, 'red_gem', right);
+    },
   },
+
   intern: {
     // Avenge (5): sells for 1 more gold (2 if Golden), for good
     avenge: [5, 5],
@@ -903,13 +918,16 @@ export const EFFECTS: Record<string, Effect> = {
     endTurn: (c) => { c.p.maxGoldBonus += c.m; },
   },
   red_gem: {
+    // +1 Attack for good (+1 per improvement), and Bounty Hunter until next turn
+    target: 'friendly',
     battlecry: (c) => {
-      // all your units +1 Attack, then your Business Demons +1 Attack more (both +1 per improvement; Golden double)
-      const amt = (1 + gemLevel(c.p, 'red_gem')) * c.m;
-      for (const u of c.board) buff(u, amt, 0);
-      for (const u of c.board) if (isTribe(u, 'demons')) buff(u, amt, 0);
+      const t = gemTarget(c);
+      if (!t) return;
+      buff(t, (1 + gemLevel(c.p, 'red_gem')) * c.m, 0);
+      addTempKw(t, 'bounty', !!c.combat);
     },
   },
+
   purveyor: {
     battlecry: (c) => { for (let i = 0; i < c.m; i++) gain(c, 'red_gem'); },
     endTurn: (c) => { for (let i = 0; i < c.m; i++) gain(c, 'red_gem'); },
@@ -920,10 +938,11 @@ export const EFFECTS: Record<string, Effect> = {
     },
   },
   miner: {
+    // Bulldozer: Rally: get a Red Gem, and play one on this
     rallyShop: (c) => { for (let i = 0; i < c.m; i++) { gain(c, 'red_gem'); playGemOn(c, 'red_gem', c.self); } },
-    // Bulldozer: gain a Red Gem and play one (on its own army)
     rally: (c) => { for (let i = 0; i < c.m; i++) { gain(c, 'red_gem'); playGemOn(cctx(c), 'red_gem', c.self); } },
   },
+
   bill_milton: {
     // +1/+1 per maximum Gold (Golden: +2/+2)
     endTurn: (c) => { const n = maxGoldFor(c.g, c.p) * c.m; buff(c.self, n, n); },
@@ -964,16 +983,24 @@ export const EFFECTS: Record<string, Effect> = {
       discover(c, (id) => def(id).tier === tier, `Scout: Discover a Tier ${tier} unit`, c.m);
     },
   },
-  // Banners (Spells): 3 random friendly units (+1 per Banner played before; see bannerBonus)
+  // Banners (Spells)
   silver_banner: {
-    spell: (c) => { for (const u of sample(c.g, c.board, 3)) buff(u, 3 + c.p.bannerBonus, 0); c.p.bannerBonus++; },
+    // Choose a unit: get a random unit of the same faction (up to your Shop's Tier)
+    target: 'friendly',
+    spell: (c) => { if (c.target) gain(c, sameTypeUnit(c, c.target, false)); },
   },
+
   gold_banner: {
-    spell: (c) => { for (const u of sample(c.g, c.board, 3)) buff(u, 0, 3 + c.p.bannerBonus); c.p.bannerBonus++; },
+    // Choose a unit: get 2 copies of a random unit of the same faction (up to your Shop's Tier)
+    target: 'friendly',
+    spell: (c) => {
+      if (!c.target) return;
+      const id = sameTypeUnit(c, c.target, true);
+      gain(c, id); gain(c, id);
+    },
   },
-  red_banner: {
-    spell: (c) => { for (const u of sample(c.g, c.board, 3)) buff(u, 1 + c.p.bannerBonus, 2 + c.p.bannerBonus); c.p.bannerBonus++; },
-  },
+
+
   poison: {
     deathrattle: (c) => {
       const k = c.self.killedBy;
@@ -1202,13 +1229,8 @@ export const EFFECTS: Record<string, Effect> = {
   different_power_time: {}, // see castSpell (game.ts): a Hero Power Discover
 
   // ===== Tier 6 =====
-  invisible_hand: {
-    // Reborn. Deathrattle: play 2 Red Gems (Golden: 4)
-    deathrattle: (c) => {
-      const cc = cctx(c);
-      for (let i = 0; i < 2 * c.m; i++) playGemOn(cc, 'red_gem', cc.board[0] ?? c.self);
-    },
-  },
+  invisible_hand: {}, // Whenever you play a Gem, give a random friendly unit +10/+10 (Golden +20/+20): castSpell and playGemOn
+
   tank: {
     // Rally: its Attack (Golden: double) to the units next to the target
     splash: true,

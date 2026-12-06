@@ -133,6 +133,7 @@ html, body { background: #202125; }
 #stage .kw-ico.kw-venomous { background-image: url('../assets/ui/kw_venomous.png') !important; }
 #stage .kw-ico.kw-poisonous { background-image: url('../assets/ui/kw_poisonous.png') !important; }
 #stage .kw-ico.kw-windfury { background-image: url('../assets/ui/kw_windfury.png') !important; }
+#stage .kw-ico.kw-bounty { background-image: url('../assets/ui/kw_bounty.png') !important; }
 #stage .card.kw-poisonous .art, #stage .card.kw-reborn .art { box-shadow: none; }
 /* stats: plain tan numbers on a dark tab in the bottom corners */
 #stage .card .stat, #stage .card.small .stat, #stage .card.large .stat, #stage.portrait .card.large .stat {
@@ -889,3 +890,8 @@ html, body { background: #202125; }
 /* the shared hover tip (ui/tooltips.ts): the same boxed panel as the Base Damage tip */
 #stage .tip.gtip { position: absolute; bottom: auto; transform: none; width: auto; max-width: 300px; white-space: normal; text-align: left;
   z-index: 200; pointer-events: none; color: var(--body); font-family: var(--text); font-size: var(--fs-text); line-height: var(--lh-text); }
+/* the mouse cursor: Keith's pointing hand (drawn 2x), and the pressed hand while the left button is down
+   (main.ts toggles .pressing); text fields keep the text caret */
+html, html *, html *::before, html *::after { cursor: url('../assets/ui/cursor_hand1.png') 0 0, auto !important; }
+html.pressing, html.pressing *, html.pressing *::before, html.pressing *::after { cursor: url('../assets/ui/cursor_hand2.png') 0 4, auto !important; }
+html input[type="text"], html input[type="search"], html textarea, html input:not([type]) { cursor: text !important; }

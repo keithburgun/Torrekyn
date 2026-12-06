@@ -20,6 +20,8 @@ export interface CUnit extends Body {
   /** damage taken this battle (Remember works out what a unit gained from it) */
   taken?: number;
   killedBy?: CUnit;
+  /** Bounty Hunter has paid out this battle */
+  bountied?: boolean;
   startAtk: number;
   startHp: number;
   startKw: Keyword[];
@@ -305,11 +307,21 @@ export class Combat {
     } finally { this.berryBusy = false; }
   }
 
+  /** Bounty Hunter: the first unit this one kills in a battle earns its owner a Coin (to hand, like any gain) */
+  bounty(source: CUnit) {
+    if (!has(source, 'bounty') || source.bountied) return;
+    source.bountied = true;
+    const s = this.sides[source.side];
+    if (!s.persistent) return;
+    gainNew(this.g, s.owner, 'coin');
+    if (!this.inExchange) this.snap('trigger', { source: source.id, note: 'Bounty Hunter' });
+  }
+
   kill(t: CUnit, source?: CUnit) {
     if (t.hp <= 0) return;
     t.taken = (t.taken ?? 0) + t.hp;
     t.hp = 0;
-    if (source && !t.killedBy) t.killedBy = source;
+    if (source && !t.killedBy) { t.killedBy = source; this.bounty(source); }
     this.addFx({ k: 'kill', to: t.id, from: source?.id });
   }
 
@@ -342,6 +354,7 @@ export class Combat {
     if (t.hp <= 0 && source && !t.killedBy) {
       t.killedBy = source;
       this.tally(source, 'ltKills');
+      this.bounty(source);
       const k = EFFECTS[source.cardId]?.onKill;
       if (k) { k(this.ctx(source), t); if (!this.inExchange) this.snap('trigger', { source: source.id, note: `${def(source.cardId).name}` }); }
     }
