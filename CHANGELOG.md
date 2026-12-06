@@ -2,6 +2,9 @@
 
 Newest first. The version shows on the title screen.
 
+## 0.16.146 — 2026-12-06
+- Bubble frame without the strip across the plate
+
 ## 0.16.145 — 2026-12-06
 - New Bubble frame around the stat pockets; faction plate 2px higher (option 2)
 
