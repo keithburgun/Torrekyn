@@ -2,6 +2,9 @@
 
 Newest first. The version shows on the title screen.
 
+## 0.16.137 — 2026-12-06
+- Party Guy uses the original Lurking Skel sprite from the card design mockup
+
 ## 0.16.136 — 2026-12-06
 - Wanderer: hard black background removed
 

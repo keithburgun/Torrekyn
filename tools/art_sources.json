@@ -166,12 +166,12 @@
  },
  "cards": {
   "skeleton": {
-   "src": "P/skel.png",
-   "crop": [
-    0.5,
-    0.45,
-    1.0
-   ]
+   "src": "L/party_guy.png",
+   "px": true,
+   "retro": {
+    "copy": "L/party_guy.png"
+   },
+   "clear": true
   },
   "skel": {
    "src": "S/Skelly/skeletonarcher.png",
