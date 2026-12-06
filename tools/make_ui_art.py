@@ -231,7 +231,7 @@ m = Image.new('RGBA', (N, N), CLEAR); r = Image.new('RGBA', (N, N), CLEAR)
 for p in outer:
     m.putpixel(p, (255, 255, 255, 255))
     if p not in inner: r.putpixel(p, OFFWHITE)
-save(m, 'octa_mask'); save(r, 'octa_ring')
+# (the octagon mask and ring are retired: every hero portrait uses the holder frame, holder.png)
 # Freeze: a snowflake
 SNOW = ['.....#.#.....', '......#......', '.#....#....#.', '..#...#...#..', '...#..#..#...', '#...#.#.#...#', '#############',
         '#...#.#.#...#', '...#..#..#...', '..#...#...#..', '.#....#....#.', '......#......', '.....#.#.....']

@@ -467,9 +467,12 @@ html, body { background: #202125; }
 #stage .rb-heart { width: calc(23 * var(--u)) !important; height: calc(23 * var(--u)) !important; background-image: url('../assets/ui/orb_big.png'); padding: 0; }
 .scene-tx.battle .tx-hp { width: calc(21 * var(--u)) !important; height: calc(21 * var(--u)) !important; background-image: url('../assets/ui/orb.png'); padding: 0; }
 /* heroes: an octagon with a 2-px off-white rim */
-#stage .hero-portrait::before, #stage .enemy-keeper .tk-portrait::before { -webkit-mask-image: url('../assets/ui/octa_mask.png'); mask-image: url('../assets/ui/octa_mask.png'); }
-#stage .hero-portrait::after, #stage .enemy-keeper .tk-portrait::after { background-image: url('../assets/ui/octa_ring.png'); }
-.scene-tx.battle .tx-portrait { border-radius: 0; box-shadow: none !important; -webkit-mask: url('../assets/ui/octa_mask.png') center / 100% 100% no-repeat; mask: url('../assets/ui/octa_mask.png') center / 100% 100% no-repeat; }
+/* every hero portrait uses the holder frame (holder.png), never the old octagon ring: the art square inside it */
+#stage .hero-portrait::before, #stage .enemy-keeper .tk-portrait::before { -webkit-mask: none; mask: none; inset: 7.5%; }
+#stage .hero-portrait::after, #stage .enemy-keeper .tk-portrait::after { inset: 0; border: 0; border-image: none; background: url('../assets/ui/holder.png') center / 100% 100% no-repeat; image-rendering: pixelated; }
+.scene-tx.battle .tx-portrait { border-radius: 0; box-shadow: none !important; -webkit-mask: none; mask: none; background-size: 85% 85%; background-position: center; background-repeat: no-repeat; }
+.scene-tx.battle .tx-portrait::before { content: ''; position: absolute; inset: 0; background: url('../assets/ui/holder.png') center / 100% 100% no-repeat; image-rendering: pixelated; pointer-events: none; }
+.scene-tx.battle .tx-portrait .tx-hp { z-index: 1; }
 /* Tier: no disc, just "Tier", the number and its stars, stacked */
 #stage .tk-portrait:not(.battle-av) { background: none; }
 #stage .tk-num { justify-content: center; padding: 0; }

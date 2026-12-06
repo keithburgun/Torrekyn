@@ -2,6 +2,9 @@
 
 Newest first. The version shows on the title screen.
 
+## 0.16.149 — 2026-12-06
+- Every hero portrait (battle opponent, battle intro, everywhere) uses the holder frame; the old octagon ring is removed
+
 ## 0.16.148 — 2026-12-06
 - Test bound: Gems held at game end can't exceed the hand size (Builder makes End of Turn Gems)
 
