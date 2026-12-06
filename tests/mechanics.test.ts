@@ -186,12 +186,13 @@ describe('heroes', () => {
     expect(heroHooks.battlecryExtra(p, true)).toBe(0);
   });
 
-  it('Bill Milton: buying a Business Demon gives 1 gold', () => {
+  it('Bill Milton: buying a Business Demon gives 1 gold next turn', () => {
     const { g, p } = withPower('bill_milton');
-    p.gold = 3;
+    p.gold = 3; p.goldNextTurn = 0;
     p.shop = [makeUnit(g, 'intern'), makeUnit(g, 'skel')];
     buy(g, p, 0);
-    expect(p.gold).toBe(1);
+    expect(p.gold).toBe(0);
+    expect(p.goldNextTurn).toBe(1);
   });
 
   it('Locas Clare steals the whole Tavern, then resets to 7', async () => {

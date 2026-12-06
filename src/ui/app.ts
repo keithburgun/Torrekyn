@@ -869,7 +869,7 @@ export class App {
         <div class="tk-label">Shop · Tier ${p.tier}</div>
       </div>
       <div class="tavern-btn refresh ${p.gold < CONFIG.rerollCost && !p.freeRerolls ? 'off' : ''}" data-act="reroll" style="${at(t?.refresh ?? 0, L.cx + 87)}" title="${p.freeRerolls ? `${p.freeRerolls} free Refresh${p.freeRerolls > 1 ? 'es' : ''} left` : 'Refresh the Shop'}">
-        <div class="tb-icon">${PIX_ICON.refresh}</div><div class="tb-cost">${p.freeRerolls ? 0 : CONFIG.rerollCost}</div><div class="tb-label">${p.freeRerolls ? `Free ×${p.freeRerolls}` : 'Refresh'}</div>
+        <div class="tb-icon">${PIX_ICON.refresh}</div><div class="tb-cost">${p.freeRerolls ? 0 : CONFIG.rerollCost}</div><div class="tb-label">${p.freeRerolls ? `Free x${p.freeRerolls}` : 'Refresh'}</div>
       </div>
       <div class="tavern-btn freeze ${p.frozen ? 'on' : ''}" data-act="freeze" style="${at(t?.freeze ?? 0, L.cx + 187)}" title="Freeze the Shop">
         <div class="tb-icon">${PIX_ICON.freeze}</div><div class="tb-label">${p.frozen ? 'Frozen' : 'Freeze'}</div>
@@ -2018,6 +2018,16 @@ export class App {
       }
       // cards that reached your hand during the battle were already shown there: they're not new in the shop (no
       // deal-in animation for them)
+      // ...and their "gained" effects aren't replayed in the shop either (that made the card vanish, then fly in as if
+      // drawn at the start of the turn)
+      {
+        const inBattle = new Set((last?.hand ?? []).map((h) => h.uid));
+        this.pendingFx = this.pendingFx.filter((e) => {
+          if (e.phase !== 'combat') return true;
+          e.gains = e.gains.filter((uid) => !inBattle.has(uid));
+          return e.gains.length + e.summons.length + e.buffs.length + e.counters.length > 0 || e.gold !== 0 || e.goldNext !== 0;
+        });
+      }
       if (this.seen) {
         const shown = new Map((last?.hand ?? []).map((h) => [h.uid, h]));
         this.me.hand.forEach((u, i) => {

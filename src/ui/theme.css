@@ -879,3 +879,7 @@ html, body { background: #202125; }
 #stage .spell-cost:not(.in-hp) { display: flex !important; align-items: center; justify-content: center; line-height: 1 !important; box-sizing: border-box; padding: calc(3.4 * var(--u)) 0 0 calc(0.8 * var(--u)) !important; }
 /* This Match: the "~ In play ~" / "~ Banned ~" headings are plain lettering, no coloured blocks behind them */
 #stage .an-label.in, #stage .an-label.out { background: none !important; box-shadow: none !important; text-shadow: 0 var(--u) 0 var(--ink-dark); }
+/* Upgrade, Refresh and Freeze: one size, so their frames and labels line up on the same row */
+#stage:not(.portrait) .tavern-btn.upgrade { width: 88px; height: 88px; margin-left: 4px; }
+/* "Free x2": a plain lowercase x in the body font */
+#stage .tavern-btn .tb-label { font-family: var(--text); }
