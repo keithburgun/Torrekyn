@@ -2,6 +2,9 @@
 
 Newest first. The version shows on the title screen.
 
+## 0.16.127 — 2026-12-06
+- Faction plates use the new plate art, window filled with the faction colour
+
 ## 0.16.126 — 2026-12-06
 - New large Health orb art
 

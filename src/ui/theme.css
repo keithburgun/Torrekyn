@@ -793,3 +793,23 @@ html, body { background: #202125; }
 /* Health orbs: the user's pixel sprites, kept sharp */
 #stage .coin.hp-cost, #stage .hp-dot, #stage .spell-cost.in-hp, #stage .hero-portrait .hp, #stage .combat-name .hpb,
 #stage .enemy-keeper .tk-portrait .hp, #stage .rb-heart, .scene-tx.battle .tx-hp { image-rendering: pixelated; }
+/* Faction plate art (tools/art_local/tribe_plate.png, 56x18 game px): its white window (48x9 at 4,5) is filled with
+   the faction colour (a colour layer under the frame); the top 4 rows sit over the card's bottom border. Sized by
+   width with a fixed aspect ratio, so the window and text padding are percentages of the width. */
+#stage .card .tribe-plate, #stage .card.small .tribe-plate, #stage .card.large .tribe-plate, #stage .card .tribe-plate.long,
+#stage .bigcard .tribe span {
+  --pc: var(--tc);
+  background: url('../assets/ui/tribe_plate.png') 0 0 / 100% 100% no-repeat,
+    linear-gradient(var(--pc), var(--pc)) 50% 55.556% / 85.714% 50% no-repeat !important;
+  image-rendering: pixelated; box-shadow: none !important; border: 0; box-sizing: border-box; overflow: visible;
+  width: calc(56 * var(--u)); height: auto !important; aspect-ratio: 56 / 18;
+  padding: 6.25% 7.143% 9.821% !important; line-height: 1 !important;
+  display: flex !important; align-items: center; justify-content: center; }
+#stage .card .tribe-plate, #stage .card.small .tribe-plate, #stage .card.large .tribe-plate, #stage .card .tribe-plate.long {
+  width: 93.333%; left: 3.333% !important; right: auto !important; margin: calc(-4 * var(--u)) 0 0 0 !important; }
+#stage .bigcard .tribe span { display: inline-flex !important; }
+#stage .card.spell .tribe-plate, #stage .bigcard.spell .tribe span { --pc: #c4c6cf; }
+#stage .card.t-neutral .tribe-plate, #stage .bigcard.t-neutral .tribe span { --pc: #6b625a; }
+#stage .card.t-all .tribe-plate, #stage .bigcard.t-all .tribe span {
+  background: url('../assets/ui/tribe_plate.png') 0 0 / 100% 100% no-repeat,
+    linear-gradient(90deg, var(--t-neverending), var(--t-azure), var(--t-kindred), var(--t-brambor), var(--t-cloister), var(--t-alcove), var(--t-demons)) 50% 55.556% / 85.714% 50% no-repeat !important; }
