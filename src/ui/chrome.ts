@@ -1,5 +1,5 @@
 /**
- * Card "chrome": the small card's frame ring, the Bubble frame (and its blue wash) and the faction plate, painted into
+ * Card "chrome": the small card's back (frame ring and stat pockets), the Bubble frame (and its blue wash) and the faction plate, painted into
  * ONE bitmap per look on a shared pixel grid, the card art's own grid (the frame is 66 px; Bubble 70 px; plate 54x13).
  * Each piece used to be its own element, scaled on its own, so their edges met at fractional screen positions and left
  * hairline gaps. One bitmap has no seams inside it: however it is scaled, the pieces stay pixel-exact together.
@@ -8,20 +8,19 @@
  * handed out by a generated stylesheet keyed on the card's classes (t-<faction>, golden, kw-divineShield, spell, t-all),
  * so a card that gains or loses Bubble mid-battle just changes class and picks the right picture.
  */
-import cardSmallUrl from '../assets/ui/card_small.png';
-import cardGoldUrl from '../assets/ui/card_small_gold.png';
+import cardSmallUrl from '../assets/ui/card_back.png';
+import cardGoldUrl from '../assets/ui/card_back_gold.png';
 import bubbleUrl from '../assets/ui/bubble_frame.png';
 import plateUrl from '../assets/ui/tribe_plate.png';
 import { ALL_TRIBES } from '../engine/core';
 
 /** art px -> bitmap px (the frames ship at 4x; Bubble and plate at 8x, read back down to 4x exactly) */
 const S = 4;
-/** the chrome canvas, in art px: Bubble's 70x70 box, plus the plate hanging below the card */
-const W = 70, H = 78;
-/** where the card's own 66x66 frame sits in it */
-const CX = 2, CY = 2, CARD = 66;
-/** the plate: 54x13, centred, its top 3 px over the card's bottom border; its colour window 48x10 at (3,1) */
-const PW = 54, PH = 13, PX = (W - PW) / 2, PY = CY + CARD - 3;
+/** the chrome canvas, in art px: Bubble's 70x70 box (the card back's own 70x71 picture fills it, the card's 66x66 body
+ *  2 px in, its two stat pockets hanging 3 px below), plus the plate under the pockets */
+const W = 70, BACK_H = 71, H = 83;
+/** the plate: 54x13, centred, its top edge just under the stat pockets; its colour window 48x10 at (3,1) */
+const PW = 54, PH = 13, PX = (W - PW) / 2, PY = 70;
 const WIN = { x: 3, y: 1, w: 48, h: 10 };
 const WASH = 'rgba(110, 215, 255, 0.12)';
 
@@ -40,10 +39,10 @@ function canvas(w: number, h: number) {
   return { c, x };
 }
 
-/** the frame with its inside cut out (the dark that joins the centre goes see-through), so the art shows under it */
+/** the card back with its inside cut out (the dark that joins the centre goes see-through), so the art shows under it */
 function ring(img: HTMLImageElement) {
-  const { c, x } = canvas(CARD, CARD);
-  x.drawImage(img, 0, 0, CARD * S, CARD * S);
+  const { c, x } = canvas(W, BACK_H);
+  x.drawImage(img, 0, 0, W * S, BACK_H * S);
   const d = x.getImageData(0, 0, c.width, c.height), p = d.data, w = c.width, h = c.height;
   const at = (i: number) => [p[i * 4], p[i * 4 + 1], p[i * 4 + 2]];
   const c0 = at((h >> 1) * w + (w >> 1)), same = (i: number) => { const q = at(i); return Math.abs(q[0] - c0[0]) + Math.abs(q[1] - c0[1]) + Math.abs(q[2] - c0[2]) < 6; };
@@ -85,12 +84,13 @@ export async function buildChrome() {
       rules.push(`#stage.chrome-on .bigcard${sel} .tribe span { background-image: url(${p.c.toDataURL()}) !important; }`);
       for (const golden of [false, true]) for (const bub of [false, true]) {
         const { c, x } = canvas(W, H);
-        x.drawImage(golden ? rings.gold : rings.plain, CX * S, CY * S);
+        // the plate first: the pockets' bottom edge sits over its top edge
+        if (tribe !== 'neutral') plate(x, PX, PY, tribe, plateImg);
+        x.drawImage(golden ? rings.gold : rings.plain, 0, 0);
         if (bub) {
           x.fillStyle = WASH; x.fillRect(0, 0, W * S, W * S);
           x.drawImage(bubble, 0, 0, W * S, W * S);
         }
-        if (tribe !== 'neutral') plate(x, PX, PY, tribe, plateImg);
         const s = `${sel}${golden ? '.golden' : ':not(.golden)'}${bub ? '.kw-divineShield' : ':not(.kw-divineShield)'}`;
         rules.push(`#stage.chrome-on .card${s} > .chrome { background-image: url(${c.toDataURL()}); }`);
       }

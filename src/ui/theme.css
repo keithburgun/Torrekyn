@@ -833,13 +833,25 @@ html, body { background: #202125; }
 /* ---- seamless card chrome (ui/chrome.ts): frame ring + Bubble + faction plate drawn as one picture on the art grid.
    The card's frame is 66 art px; the picture is 70x78 art px, starting 2 px up and left of the card. ---- */
 #stage .card > .chrome { display: none; }
-#stage.chrome-on .card > .chrome { display: block; position: absolute; left: -3.0303%; top: -3.0303%; width: 106.0606%; height: 118.1818%;
+#stage.chrome-on .card > .chrome { display: block; position: absolute; left: -3.0303%; top: -3.0303%; width: 106.0606%; height: 125.7576%;
   background: none 0 0 / 100% 100% no-repeat; pointer-events: none; image-rendering: auto; }
 #stage.chrome-on .card .face, #stage.chrome-on .card.golden .face, #stage.chrome-on .card.kw-taunt .face {
   border-image: none !important; border: 0 !important; background: #201f23 content-box !important; padding: 6.0606% !important; box-sizing: border-box; inset: 0 !important; -webkit-mask: none; mask: none; }
 #stage.chrome-on .card.kw-divineShield::after { display: none; }
 #stage.chrome-on .card .tribe-plate, #stage.chrome-on .card.small .tribe-plate, #stage.chrome-on .card.large .tribe-plate, #stage.chrome-on .card .tribe-plate.long {
-  background: none !important; left: 9.0909% !important; width: 81.8182%; top: 95.4545% !important; bottom: auto !important; height: 19.697% !important;
-  aspect-ratio: auto; margin: 0 !important; padding: 0 0 4.5% !important; z-index: 5; }
+  background: none !important; left: 9.0909% !important; width: 81.8182%; top: 103.0303% !important; bottom: auto !important; height: 19.697% !important;
+  aspect-ratio: auto; margin: 0 !important; padding: 0 0 7.5% !important; z-index: 5; }
+/* the stats sit in the card back's two pockets (19x13 art px, at 1,52 and 45,52 on the 66 px card): no boxes of their own */
+#stage.chrome-on .card .stat, #stage.chrome-on .card.small .stat, #stage.chrome-on .card.large .stat, #stage.chrome-on.portrait .card.large .stat {
+  background: none !important; box-shadow: none !important; min-width: 0 !important; padding: 0 !important; border: 0 !important;
+  top: 78.7879% !important; bottom: auto !important; height: 19.697% !important; width: 28.7879% !important;
+  display: flex !important; align-items: center; justify-content: center; line-height: 1 !important; }
+#stage.chrome-on .card .stat.atk { left: 1.5152% !important; right: auto !important; }
+#stage.chrome-on .card .stat.hp { left: 68.1818% !important; right: auto !important; }
 #stage.chrome-on .bigcard .tribe span { background-size: 100% 100% !important; background-position: 0 0 !important; background-repeat: no-repeat !important; }
 #stage.chrome-on .card .tribe-plate.long { letter-spacing: calc(-0.5 * var(--u)) !important; }
+/* the stat numbers scale with the card (cqh = 1% of the card's height), so they fill the pockets the same way on every
+   card size (phones' small cards too) */
+#stage.chrome-on .card { container-type: size; }
+#stage.chrome-on .card .stat, #stage.chrome-on.portrait .card.small .stat, #stage.chrome-on .card.small .stat { font-size: 21.6667cqh !important; }
+#stage.chrome-on .card .stat[data-big] { font-size: 26.6667cqh !important; }

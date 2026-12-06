@@ -2,6 +2,9 @@
 
 Newest first. The version shows on the title screen.
 
+## 0.16.143 — 2026-12-06
+- New small card back with stat pockets (numbers centred in them); faction plate below the pockets, its name centred
+
 ## 0.16.142 — 2026-12-06
 - Card frame, Bubble frame and faction plate are now painted as one seamless picture on the art's own pixel grid (no hairline gaps)
 
