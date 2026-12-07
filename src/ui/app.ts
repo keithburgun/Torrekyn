@@ -564,7 +564,7 @@ export class App {
 
   heroSelectHtml() {
     const offer = this.me.heroOffer ?? HEROES.slice(0, 4).map((h) => h.id);
-    const tribes = this.g!.tribes.map((t) => TRIBE_NAMES[t]).join(' · ') + `  (${7 - CONFIG.tribesPerGame} factions banned)`;
+    const tribes = this.g!.tribes.map((t) => TRIBE_NAMES[t]).join(' · ');
     return `<div class="modal" style="background:rgba(255,255,255,.08)">
       <h2>Choose Your Hero</h2>
       <div class="hint lead">Factions this game: ${esc(tribes)}</div>
