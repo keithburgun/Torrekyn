@@ -939,3 +939,6 @@ html.hand-cursor input[type="text"], html.hand-cursor input[type="search"], html
 #stage .bigcard .art-wrap { top: calc(32 * var(--u)) !important; }
 #stage .bigcard .text { top: calc(99 * var(--u)); height: calc(48 * var(--u)); }
 #stage .bigcard .text.xdense { line-height: calc(8.5 * var(--u)); top: calc(95 * var(--u)); height: calc(53 * var(--u)); }
+/* Locked (Mazrael): the lock at the card's left edge, half way down the card */
+#stage .card.locked .art::before { content: none !important; }
+#stage .card.locked::after { content: '🔒'; position: absolute; left: 8%; top: 50%; transform: translateY(-50%); font-size: var(--fs-head); line-height: 1; z-index: 6; pointer-events: none; }

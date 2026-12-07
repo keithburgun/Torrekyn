@@ -2,6 +2,9 @@
 
 Newest first. The version shows on the title screen.
 
+## 0.16.176 — 2026-12-07
+- Locked units (Mazrael): the lock sits half way down the card
+
 ## 0.16.175 — 2026-12-07
 - Assassin is now Garland (4/2): Arrive: Gain a random Arrive unit (Golden: 2)
 - Broken Land: End of Turn instead of Arrive
