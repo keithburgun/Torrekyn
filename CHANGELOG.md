@@ -2,6 +2,9 @@
 
 Newest first. The version shows on the title screen.
 
+## 0.16.169 — 2026-12-07
+- Gems: the card's text shows the same numbers as the label over it, Spell bonus included (one calculation for both)
+
 ## 0.16.168 — 2026-12-07
 - Hero ability costs written as (8g) on Choose your hero and in the Card Viewer
 

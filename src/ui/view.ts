@@ -297,41 +297,42 @@ export function unitView(p: Player, u: Unit, zone: 'board' | 'hand' | 'shop', i:
 }
 
 /** an improved Gem's ability text, with the numbers it gives now */
+/** what a Gem gives right now, [Attack, Health]: its improvements, Golden, and (not Brambor's shop buff) the Spell bonus
+ *  from Seance, Ghostmage, Academic. One source for the label over the card and the card's text, so they always agree. */
+function gemGives(p: Player, cardId: string, golden: boolean): [number, number] | undefined {
+  const l = gemLevel(p, cardId);
+  const m = golden ? 2 : 1;
+  const base: Record<string, [number, number]> = {
+    purple_gem: [(1 + l) * m, (1 + l) * m], tourmaline: [(1 + l) * m, (1 + l) * m], pink_gem: [0, (3 + 2 * l) * m],
+    green_gem: [(3 + l) * m, 0], white_gem: [(4 + l) * m, (4 + l) * m], red_gem: [(1 + l) * m, 0],
+    ancient_name_brambor: [0, (2 + l) * m],
+  };
+  const b = base[cardId];
+  if (!b) return undefined;
+  if (cardId === 'ancient_name_brambor') return b;
+  return [b[0] + (p.spellAtk ?? 0), b[1] + (p.spellHp ?? 0)];
+}
+const gemStr = ([a, h]: [number, number], words: boolean) => a && h ? `+${a}/+${h}` : a ? `+${a} ${words ? 'Attack' : 'Atk'}` : `+${h} Health`;
+
 export function gemText(p: Player, cardId: string, golden: boolean, text: string): string {
-  // Banners: every Banner you've played adds +1 (Golden +2) to the ones after it
   if (!GEMS.includes(cardId)) return text;
   const l = gemLevel(p, cardId);
-  if (!l) return text;
-  const m = golden ? 2 : 1;
-  let t = text;
-  switch (cardId) {
-    case 'purple_gem': t = t.replace(/\+\d+\/\+\d+/, `+${(1 + l) * m}/+${(1 + l) * m}`); break;
-    case 'pink_gem': t = t.replace(/\+\d+ Health/, `+${(3 + 2 * l) * m} Health`); break;
-    case 'tourmaline': t = t.replace(/\+\d+\/\+\d+/g, `+${(1 + l) * m}/+${(1 + l) * m}`); break;
-    case 'green_gem': t = t.replace(/\+\d+ Attack/, `+${(3 + l) * m} Attack`); break;
-    case 'white_gem': t = t.replace(/\+\d+\/\+\d+/, `+${(4 + l) * m}/+${(4 + l) * m}`); break;
-    case 'red_gem': t = t.replace(/\+\d+ Attack/g, `+${(1 + l) * m} Attack`); break;
-    case 'ancient_name_brambor': t = t.replace(/\+\d+ Health/, `+${(2 + l) * m} Health`); break;
-  }
-  return `${t} (Improved ${l === 1 ? 'once' : `${l} times`}.)`;
+  const bonus = cardId !== 'ancient_name_brambor' && ((p.spellAtk ?? 0) || (p.spellHp ?? 0));
+  const g = gemGives(p, cardId, golden);
+  if (!g || (!l && !bonus)) return text;
+  const t = text.replace(/\+\d+\/\+\d+|\+\d+ (?:Attack|Health)/, gemStr(g, true));
+  const why = [l ? `improved ${l === 1 ? 'once' : `${l} times`}` : '', bonus ? 'with your Spell bonus' : ''].filter(Boolean).join(', ');
+  return `${t} (${why[0].toUpperCase()}${why.slice(1)}.)`;
 }
 
 /** an improved Gem, or any Gem once your Spells give extra stats (Seance, Ghostmage, Academic), shows what it gives now */
 function gemNote(p: Player, u: Unit): string | undefined {
   if (!GEMS.includes(u.cardId)) return undefined;
   const l = gemLevel(p, u.cardId);
-  const ba = p.spellAtk ?? 0, bh = p.spellHp ?? 0;
-  if (!l && !ba && !bh) return undefined;
-  const m = u.golden ? 2 : 1;
-  const base: Record<string, [number, number]> = {
-    purple_gem: [(1 + l) * m, (1 + l) * m], tourmaline: [(1 + l) * m, (1 + l) * m], pink_gem: [0, (3 + 2 * l) * m],
-    green_gem: [(3 + l) * m, 0], white_gem: [(4 + l) * m, (4 + l) * m], red_gem: [(1 + l) * m, 0],
-  };
-  if (u.cardId === 'ancient_name_brambor') return l ? `+${(2 + l) * m} Health` : undefined; // (the Shop's units: no Spell bonus)
-  const b = base[u.cardId];
-  if (!b) return undefined;
-  const a = b[0] + ba, h = b[1] + bh;
-  return a && h ? `+${a}/+${h}` : a ? `+${a} Atk` : `+${h} Health`;
+  const bonus = u.cardId !== 'ancient_name_brambor' && ((p.spellAtk ?? 0) || (p.spellHp ?? 0));
+  if (!l && !bonus) return undefined;
+  const g = gemGives(p, u.cardId, u.golden);
+  return g ? (u.cardId === 'ancient_name_brambor' ? `+${g[1]} Health` : gemStr(g, false)) : undefined;
 }
 
 export function frameUnitView(u: CombatFrameUnit) {
