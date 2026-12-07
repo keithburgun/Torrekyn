@@ -2,6 +2,9 @@
 
 Newest first. The version shows on the title screen.
 
+## 0.16.187 — 2026-12-07
+- Choose your Hero: dark red title, the factions in two rows, hero names 2 px lower
+
 ## 0.16.186 — 2026-12-07
 - Every hero starts with 10 more Health (50-70, most 60); bot games run about a turn longer
 

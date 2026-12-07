@@ -942,3 +942,7 @@ html.hand-cursor input[type="text"], html.hand-cursor input[type="search"], html
 /* a card waiting in hand for your Tier (Mazrael): its "🔒 Tier N" badge centred on the card */
 #stage .card.hand-locked::before { top: 44%; }
 #stage .float-num.heal { color: #8dff9a; white-space: nowrap; }
+/* Choose your Hero: a dark red title; the factions in two rows; hero names 2 px lower */
+#stage .modal h2.hero-pick-title { color: #8e1424; }
+#stage .hero-factions { text-align: center; }
+#stage .herocard .hn { position: relative; top: 2px; }
