@@ -372,6 +372,11 @@ export const EFFECTS: Record<string, Effect> = {
       for (const u of c.board) buff(u, 3 * c.m, 3 * c.m);
       for (const u of handUnits(c.p)) buff(u, 3 * c.m, 3 * c.m);
     },
+    // Deathrattle: the same, to the army still fighting (for this combat) and the units in hand (for good)
+    deathrattle: (c) => {
+      for (const u of c.side.units) if (u.hp > 0 && u !== c.self) buff(u, 3 * c.m, 3 * c.m);
+      if (c.side.persistent) for (const u of handUnits(c.p)) buff(u, 3 * c.m, 3 * c.m);
+    },
   },
   returner: {
     deathrattle: (c) => {

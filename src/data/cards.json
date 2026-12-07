@@ -167,8 +167,8 @@
    "tier": 5,
    "atk": 15,
    "hp": 12,
-   "text": "Arrive: Give your units in hand and in your army +3/+3.",
-   "goldenText": "Arrive: Give your units in hand and in your army +6/+6.",
+   "text": "Arrive and Deathrattle: Give your units in hand and in your army +3/+3.",
+   "goldenText": "Arrive and Deathrattle: Give your units in hand and in your army +6/+6.",
    "keywords": []
   },
   {

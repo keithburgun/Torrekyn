@@ -2,6 +2,9 @@
 
 Newest first. The version shows on the title screen.
 
+## 0.16.173 — 2026-12-07
+- Ancient Name: Arrive and Deathrattle (the Deathrattle buffs the army still fighting for that combat, and the units in hand for good)
+
 ## 0.16.172 — 2026-12-07
 - Choose your hero: no "(2 factions banned)" note
 

@@ -3,7 +3,7 @@ import { describe, it, expect } from 'vitest';
 import { newGame, play, endTurnEffects, buy, sell, reroll } from '../src/engine/game';
 import { makeUnit, def, CARDS, isTribe } from '../src/engine/core';
 import { Combat } from '../src/engine/combat';
-import { gemLevel } from '../src/engine/effects';
+import { gemLevel, EFFECTS } from '../src/engine/effects';
 import { peebSync } from '../src/engine/fx';
 import { pickTrinket, TRINKETS } from '../src/engine/heroes';
 // a test-only Trinket: +3/+3 to your units at Start of Combat (what Bannerlord's Standard used to do)
@@ -1257,6 +1257,11 @@ describe('Gems (v0.13.2)', () => {
     expect(d.atk).toBe(5); // the Cloister unit
     expect(n.atk).toBe(1); // Neutral isn't a faction
     expect(def('white_gem').tier).toBe(3);
+  });
+
+  it('Ancient Name: Arrive and Deathrattle', () => {
+    expect(def('ancient_name_neverending').text).toMatch(/^Arrive and Deathrattle:/);
+    expect(typeof EFFECTS.ancient_name_neverending.deathrattle).toBe('function');
   });
 
   it('White Gem buffs a unit only once, even Googa (every faction)', () => {
