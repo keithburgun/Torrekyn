@@ -2,6 +2,9 @@
 
 Newest first. The version shows on the title screen.
 
+## 0.16.171 — 2026-12-07
+- White Gem: never buffs the same unit twice (Googa gets one share, not one per faction)
+
 ## 0.16.170 — 2026-12-07
 - Hero tooltip: no "Click your hero to use it"; the cost reads (8g) there too
 

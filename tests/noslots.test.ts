@@ -1259,6 +1259,14 @@ describe('Gems (v0.13.2)', () => {
     expect(def('white_gem').tier).toBe(3);
   });
 
+  it('White Gem buffs a unit only once, even Googa (every faction)', () => {
+    const { g, p } = setup();
+    const goo = U(g, 'amalgam', 1, 1);
+    p.board = [goo]; p.hand = [U(g, 'white_gem')];
+    play(g, p, 0, 1);
+    expect([goo.atk, goo.hp]).toEqual([5, 5]);
+  });
+
   it('Broken Land is 19/29', () => {
     expect([def('broken_land').atk, def('broken_land').hp]).toEqual([19, 29]);
   });

@@ -1194,14 +1194,13 @@ export const EFFECTS: Record<string, Effect> = {
     },
   },
   white_gem: {
-    // +4/+4 (+1/+1 per improvement; Golden doubles) to one unit of each faction: a different unit for each where it can
+    // +4/+4 (+1/+1 per improvement; Golden doubles) to one unit of each faction, never the same unit twice
     battlecry: (c) => {
       const n = (4 + gemLevel(c.p, 'white_gem')) * c.m;
       const done = new Set<Body>();
       for (const t of ALL_TRIBES) {
-        const of = c.board.filter((u) => isTribe(u, t));
-        const fresh = of.filter((u) => !done.has(u));
-        const u = pick(c.g, fresh.length ? fresh : of); // a unit of every faction (Googa) can be picked again
+        // each unit at most once (Googa counts for every faction, but is buffed only once)
+        const u = pick(c.g, c.board.filter((x) => isTribe(x, t) && !done.has(x)));
         if (!u) continue;
         buff(u, n, n);
         done.add(u);
