@@ -123,17 +123,29 @@ describe('Spells', () => {
     expect([b.atk, b.hp, p.gold]).toEqual([6, 8, 1]);
   });
 
-  it('Seance (T2, 4 Gold): your Spells give an additional +1/+1 for the rest of the game', () => {
+  it('Seance (T2, 4 Gold): every unit a Spell gives stats to gets an additional +1/+1, Gems however they are played', () => {
     const { g, p } = setup();
+    const o = g.players[1];
     expect([def('seance').spell, def('seance').tier, def('seance').cost]).toEqual([true, 2, 4]);
-    const t = U(g, 'skel', 1, 1);
-    p.board = [t];
+    const t = U(g, 'skel', 1, 1), other = U(g, 'skel', 1, 1);
+    p.board = [t, other];
     cast(g, p, 'seance');
-    cast(g, p, 'pink_gem', t); // +3 Health, +1/+1 more
-    expect([t.atk, t.hp]).toEqual([2, 5]);
+    cast(g, p, 'red_gem', t); // +1 Attack, and +1/+1 more: +2/+1
+    expect([t.atk, t.hp, other.atk, other.hp]).toEqual([3, 2, 1, 1]);
     cast(g, p, 'seance');
     cast(g, p, 'green_gem', t); // +3 Attack, +2/+2 more
-    expect([t.atk, t.hp]).toEqual([7, 7]);
+    expect([t.atk, t.hp]).toEqual([8, 4]);
+    // a Spell that gives no stats gets nothing extra
+    p.hand = [];
+    cast(g, p, 'silver_banner', other);
+    expect([other.atk, other.hp]).toEqual([1, 1]);
+    // a Gem played by a unit counts too (Soda Truck's Red Gem, in battle: +1 Attack, +2/+2 more)
+    p.board = [U(g, 'shopkeep', 1, 50), U(g, 'skel', 1, 50)];
+    o.board = [U(g, 'skel', 0, 1000)];
+    const c = new Combat(g, { p, board: p.board, tier: 5, persistent: true }, { p: o, board: o.board, tier: 1, persistent: false });
+    c.run();
+    const f = c.frames[c.frames.findIndex((x) => x.kind === 'attack') - 1];
+    expect([f.sides[0][1].atk, f.sides[0][1].hp]).toEqual([4, 52]);
   });
 
   it('Banners: Silver gets a random unit of the chosen unit\'s faction; Gold gets 2 copies of one', () => {

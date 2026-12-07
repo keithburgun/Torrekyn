@@ -109,6 +109,19 @@ function sameTypeUnit(c: Ctx, of: Body, two: boolean): string | undefined {
 }
 
 /** "Play a Gem on a unit": its Arrive, aimed at that unit, without the Gem itself */
+/**
+ * "Your Spells give more stats" (Seance, Ghostmage, Academic): run a Spell's effect, then every unit of yours it gave
+ * Attack or Health to gets the extra +A/+H on top (once per unit, each time the effect runs). Gems are Spells, however
+ * they're played. Units a Spell creates don't count; Spells that give no stats get nothing.
+ */
+export function withSpellBonus(p: Player, units: Body[], run: () => void) {
+  const a = p.spellAtk ?? 0, h = p.spellHp ?? 0;
+  if (!a && !h) { run(); return; }
+  const before = new Map(units.map((u) => [u, [u.atk, u.hp]]));
+  run();
+  for (const [u, [atk, hp]] of before) if (u.hp > 0 && (u.atk > atk || u.hp > hp)) buff(u, a, h);
+}
+
 function playGemOn(c: Ctx, gemId: string, target: Body | undefined) {
   if (!target) return;
   // Specialist: Red Gems an extra time (Golden: two), however they're played; Julia: the first Gem in a turn
@@ -122,7 +135,7 @@ function playGemOn(c: Ctx, gemId: string, target: Body | undefined) {
   for (const b of [...c.board]) if (b.cardId === 'invisible_hand' && b.hp > 0) { const t = pick(c.g, c.board.filter((u) => u.hp > 0)); if (t) buff(t, 10 * mult(b), 10 * mult(b)); }
   for (let i = 0; i < times; i++) {
     const before = c.combat ? new Map(c.board.map((u) => [u, `${u.atk}/${u.hp}/${u.kw.join()}`])) : null;
-    EFFECTS[gemId]?.battlecry?.({ ...c, self: gem, m: 1, target });
+    withSpellBonus(c.p, [...c.board], () => EFFECTS[gemId]?.battlecry?.({ ...c, self: gem, m: 1, target }));
     // in battle, show each Gem landing: a gem flies from the unit that played it to every unit it changed
     if (c.combat && before) {
       const changed = c.board.filter((u) => before.get(u) !== `${u.atk}/${u.hp}/${u.kw.join()}`) as CUnit[];

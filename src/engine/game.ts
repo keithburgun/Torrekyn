@@ -1,7 +1,7 @@
 import {
   ALL_TRIBES, CARDS, CONFIG, SPELLS, TMP_KW, addEnch, addKw, applyShopBuffs, tavernAura, cloneUnit, ownerBonus, def, displayName, effStats, handUnits, isSpell, isTribe, log, makeUnit, mult, pick, rand, randInt, sample, shuffle,
 } from './core';
-import { EFFECTS, GEMS, battlecryTimes, gemTimes, hasBattlecry } from './effects';
+import { EFFECTS, GEMS, battlecryTimes, gemTimes, hasBattlecry, withSpellBonus } from './effects';
 import { Combat, runCombat } from './combat';
 import { aiTakeTurn, aiChooseDiscover, finalSort } from './ai';
 import { setFxPhase, withFx, heroPing, peebSync } from './fx';
@@ -692,12 +692,10 @@ export function castSpell(g: GameState, p: Player, handIdx: number, targetUid?: 
       if (u.cardId === 'different_power_time') {
         const current = p.powers[0] ?? p.hero!;
         queuePowerDiscover(g, p, sample(g, freshPowers(g), 3).map((h) => h.id), 'Different Power Time: Choose a Hero Power to replace yours', current);
-      } else fn?.({ g, p, self: u, m: 1, board: p.board, target });
+      // (Ghostmage, Academic, Seance: every unit of yours this gives stats to gets the extra on top)
+      } else withSpellBonus(p, [...p.board, ...p.hand.filter((x) => !isSpell(x))], () => fn?.({ g, p, self: u, m: 1, board: p.board, target }));
     });
   }
-  // Ghostmage, Academic and Seance: Spells give extra Attack and Health to the unit they're cast on
-  const tgt = target && p.board.includes(target) ? target : undefined;
-  if (tgt && (p.spellAtk || p.spellHp)) withFx(g, p, { name: 'Spell bonus' }, 'Spell', () => { tgt.atk += p.spellAtk ?? 0; tgt.hp += p.spellHp ?? 0; });
   p.spellsCast = (p.spellsCast ?? 0) + 1;
   // Shotgun: whenever you play a Spell, your other units get +1 Attack (Golden +2)
   for (const b of [...p.board]) {

@@ -2,6 +2,9 @@
 
 Newest first. The version shows on the title screen.
 
+## 0.16.159 — 2026-12-07
+- Spell stat bonuses (Seance, Ghostmage, Academic) go on every unit a Spell gives stats to, Gems played by units included
+
 ## 0.16.158 — 2026-12-07
 - Seance art
 
