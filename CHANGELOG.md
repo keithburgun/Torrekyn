@@ -2,6 +2,9 @@
 
 Newest first. The version shows on the title screen.
 
+## 0.16.158 — 2026-12-07
+- Seance art
+
 ## 0.16.157 — 2026-12-07
 - New Spell: Seance (T2, 4 Gold): your Spells give an additional +1/+1 this game; Omni-Gem: gain 2 random Gems, improve all Gems, costs 4
 
