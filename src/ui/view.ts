@@ -164,7 +164,7 @@ export function cardHtml(u: { cardId: string; golden: boolean; atk: number; hp: 
   const cls = ['card', d.spell ? 't-spell spell' : `t-${d.tribe}`, d.allTribes ? 't-all' : '', u.golden ? 'golden' : '', o.small ? 'small' : '', o.large ? 'large' : '', ...kw.map((k) => `kw-${k}`), u.mem?.locked ? 'locked' : '', o.extraClass ?? ''].join(' ');
   const baseAtk = d.atk * (u.golden ? 2 : 1);
   const baseHp = d.hp * (u.golden ? 2 : 1);
-  const icons = kw.filter((k) => k !== 'taunt' && k !== 'divineShield').map((k) => `<span class="kw-ico kw-${k}" title="${KW_ICON[k][1]}"></span>`).join('');
+  const icons = kw.filter((k) => k !== 'taunt' && k !== 'divineShield' && KW_ICON[k]).map((k) => `<span class="kw-ico kw-${k}" title="${KW_ICON[k][1]}"></span>`).join(''); // (an unknown keyword, e.g. a retired one in an old save, is skipped)
   // Golden cards say so (a gold chip beside the first ability tag)
   const tags = (u.golden ? '<i class="gold">Golden</i>' : '') + abilityTags(u.cardId).slice(0, u.golden ? 1 : 2).map((t) => `<i>${t}</i>`).join('');
   return `<div class="${cls}" data-zone="${o.zone}" data-idx="${o.idx}" ${o.id !== undefined ? `data-id="${o.id}"` : ''} style="left:${o.x}px;top:${o.y}px">
@@ -276,7 +276,7 @@ export function bigCardHtml(u: { cardId: string; golden: boolean; atk: number; h
   if (u.cardId === 'scout' && (u.mem?.age ?? 0) > 0) text = text.replace(/Tier 1 unit/, `Tier ${scoutTier(u)} unit`);
   if (['larva', 'lake'].includes(u.cardId) && u.mem?.done) text += ' (Done!)';
   if (u.cardId === 'intern') text += ` (Sells for ${1 + (u.mem?.sellBonus ?? 0)} Gold)`;
-  const kwExtra = u.kw.filter((k) => !d.keywords.includes(k)).map((k) => KW_ICON[k][1]);
+  const kwExtra = u.kw.filter((k) => !d.keywords.includes(k) && KW_ICON[k]).map((k) => KW_ICON[k][1]);
   const bA = d.atk * (u.golden ? 2 : 1), bH = d.hp * (u.golden ? 2 : 1);
   return `<div class="bigcard ${d.spell ? 't-spell spell' : `t-${d.tribe}`} ${d.allTribes ? 't-all' : ''} ${u.golden ? 'golden' : ''} ${extra}">
   <div class="tier" title="Tier ${d.tier}">${'<i></i>'.repeat(d.tier)}</div>

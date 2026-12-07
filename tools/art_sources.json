@@ -1310,9 +1310,12 @@
    "center": true
   },
   "ballooneer": {
-   "src": "X/custom/ballooneer.png",
+   "src": "L/ballooneer.png",
    "px": true,
-   "_note": "drawn for Torrekin; a copy is kept in tools/art_custom/"
+   "retro": {
+    "copy": "L/ballooneer.png"
+   },
+   "clear": true
   },
   "deathberry_bush": {
    "src": "M/Effects/deathberries.png",
@@ -1671,7 +1674,8 @@
     "src": "X/onyx.png",
     "px": true,
     "K": 7
-   }
+   },
+   "shrink": 0.6666666666666666
   },
   "tripplyxth": {
    "src": "X/trophy_gold.png",

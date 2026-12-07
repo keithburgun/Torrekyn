@@ -1831,8 +1831,18 @@ export class App {
     for (let i = 0; i < 7 - inN; i++) setTimeout(() => this.screen === 'tribes' && sfx.ban(), 1300 + i * 260);
   }
 
+  /** a game saved before a keyword was retired (Bounty Hunter): drop keywords the game no longer has */
+  private tidySave(g: GameState) {
+    for (const pl of g.players) for (const u of [...pl.board, ...pl.hand, ...pl.shop]) {
+      if (!u?.kw) continue;
+      u.kw = u.kw.filter((k) => KW_ICON[k as keyof typeof KW_ICON]);
+      if (u.mem) delete (u.mem as Record<string, unknown>).tmpBounty;
+    }
+  }
+
   /** Pick up a game handed over by a live page update (Claude artifact). */
   resume(g: GameState) {
+    this.tidySave(g);
     this.g = g;
     this.undoStack = [];
     this.undoAt = null;
@@ -1844,6 +1854,7 @@ export class App {
   continueGame() {
     const g = loadSave();
     if (!g) return this.newGame();
+    this.tidySave(g);
     this.g = g;
     this.lbFrozen = null;
     this.screen = g.phase === 'hero' ? 'hero' : g.phase === 'over' ? 'over' : 'shop';

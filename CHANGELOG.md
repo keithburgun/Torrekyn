@@ -2,6 +2,9 @@
 
 Newest first. The version shows on the title screen.
 
+## 0.16.161 — 2026-12-07
+- Fix: a game saved with the retired Bounty Hunter keyword crashed card drawing; Oracle's sprite at 2/3 size; new Ballooneer sprite
+
 ## 0.16.160 — 2026-12-07
 - Gem labels include Spell stat bonuses (+16/+1); Red Gem: +1 Attack and 1 Gold next turn; Bounty Hunter removed; Assassin 4/2 Twinstrike
 
