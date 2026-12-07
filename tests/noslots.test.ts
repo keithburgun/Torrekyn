@@ -291,10 +291,10 @@ describe('v0.10.2 changes', () => {
     }
   });
 
-  it('every hero starts with 4 more Health than in v0.10.1', async () => {
+  it('hero Health (doubled in v0.16.183)', async () => {
     const { HEROES, heroHealth } = await import('../src/engine/heroes');
-    expect(heroHealth('derby_pocket')).toBe(25);
-    expect(Math.min(...HEROES.map((h) => heroHealth(h.id)))).toBe(20);
+    expect(heroHealth('derby_pocket')).toBe(50);
+    expect(Math.min(...HEROES.map((h) => heroHealth(h.id)))).toBe(40);
   });
 });
 
@@ -385,7 +385,7 @@ describe('v0.11.6 changes', () => {
     expect(r.kw).not.toContain('reborn');
   });
 
-  it('Another Chance: the first time Health runs out it goes back to 10 with 10 Gold next turn; the second time you are out', async () => {
+  it('Another Chance: the first time Health runs out it goes back to 20 with 10 Gold next turn; the second time you are out', async () => {
     const g = newGame(21);
     const { selectHero, human, endTurn } = await import('../src/engine/game');
     selectHero(g, human(g).heroOffer![0]);
@@ -396,7 +396,7 @@ describe('v0.11.6 changes', () => {
     endTurn(g); // an empty army loses (or ties a ghost with nothing)
     if (p.health === 1) return; // drew: nothing to check this seed
     expect(p.alive).toBe(true);
-    expect(p.health).toBe(10);
+    expect(p.health).toBe(20);
     expect(p.heroMem.anotherChanceUsed).toBe(1);
     expect(p.gold).toBeGreaterThanOrEqual(10);
     // the battle replay shows the Health it had (1) running out, then the rescue

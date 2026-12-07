@@ -418,8 +418,8 @@
    "tier": 4,
    "atk": 9,
    "hp": 9,
-   "text": "Arrive: Gain 2 Health for each Health your hero is missing.",
-   "goldenText": "Arrive: Gain 4 Health for each Health your hero is missing.",
+   "text": "Arrive: Gain 1 Health for each Health your hero is missing.",
+   "goldenText": "Arrive: Gain 2 Health for each Health your hero is missing.",
    "keywords": []
   },
   {
@@ -2271,7 +2271,7 @@
    "goldenText": "Gain 1 Gold. Costs Health instead of Gold.",
    "keywords": [],
    "spell": true,
-   "cost": 2,
+   "cost": 4,
    "healthCost": true
   },
   {
@@ -2359,8 +2359,8 @@
    "tier": 5,
    "atk": 0,
    "hp": 0,
-   "text": "Increase your Health by 5, to a maximum of 10.",
-   "goldenText": "Increase your Health by 5, to a maximum of 10.",
+   "text": "Increase your Health by 10, to a maximum of 20.",
+   "goldenText": "Increase your Health by 10, to a maximum of 20.",
    "keywords": [],
    "spell": true,
    "cost": 3

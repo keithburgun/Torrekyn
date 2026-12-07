@@ -1188,10 +1188,10 @@ export const EFFECTS: Record<string, Effect> = {
   shotgun: {}, // see castSpell (game.ts): other units +1 Attack per Spell
   corn_snail: {}, // see castSpell (game.ts): grows after 3 Spells, once
   medic: {
-    // Arrive: +2 Health (Golden +4) for each Health your hero is missing, for good
+    // Arrive: +1 Health (Golden +2) for each Health your hero is missing, for good (Health was doubled: 1 keeps it as strong)
     battlecry: (c) => {
       const miss = Math.max(0, (c.p.maxHealth ?? CONFIG.startHealth) - c.p.health);
-      if (miss) buff(c.self, 0, 2 * c.m * miss);
+      if (miss) buff(c.self, 0, c.m * miss);
     },
   },
 
@@ -1240,7 +1240,7 @@ export const EFFECTS: Record<string, Effect> = {
       for (const u of c.board) if (u === t || tribes.some((x) => isTribe(u, x))) buff(u, 2, 2);
     },
   },
-  heal_up: { spell: (c) => { c.p.health = Math.max(c.p.health, Math.min(10, c.p.health + 5)); } }, // (never lowers it)
+  heal_up: { spell: (c) => { c.p.health = Math.max(c.p.health, Math.min(20, c.p.health + 10)); } }, // (never lowers it)
   devour: {
     target: 'unlocked',
     spell: (c) => {

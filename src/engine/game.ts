@@ -982,16 +982,16 @@ export function endTurn(g: GameState): CombatResult[] {
       if (mp.human && r.frames[0]) (mp.seenBoards ??= {})[vs >= 0 ? vs : r.ghostOf ?? -1] = r.frames[0].sides[1 - side];
     }
   }
-  // Another Chance (Greater Trinket): the first time you run out of Health, back to 10 and 10 Gold next turn
+  // Another Chance (Greater Trinket): the first time you run out of Health, back to 20 and 10 Gold next turn
   for (const p of alivePlayers(g)) {
     // one save per copy (Double Thing can make a second)
     if (p.health > 0 || (p.heroMem.anotherChanceUsed ?? 0) >= trinketCount(p, 'another_chance')) continue;
     p.heroMem.anotherChanceUsed = (p.heroMem.anotherChanceUsed ?? 0) + 1;
     // (the battle replay shows the Health run out, then come back)
     for (const r of results) if (r.winner !== -1 && (r.winner === 0 ? r.b : r.a) === p.id) r.rescuedFrom = p.heroMem.hpBeforeBattle ?? r.damage;
-    p.health = 10;
+    p.health = 20;
     p.goldNextTurn += 10;
-    log(p, 'Another Chance! Back to 10 Health, and 10 Gold next turn.');
+    log(p, 'Another Chance! Back to 20 Health, and 10 Gold next turn.');
   }
   // eliminations
   const dying = alivePlayers(g).filter((p) => p.health <= 0).sort((a, b) => a.health - b.health);
@@ -1021,13 +1021,15 @@ export function endTurn(g: GameState): CombatResult[] {
   return results;
 }
 
-/** damage to the loser: the base (2, rising from Turn 8), plus 1 per surviving unit of the winner's, plus any bonus */
-export const BASE_DAMAGE = 2;
+/** damage to the loser: the base (5, rising from Turn 4), plus 1 per surviving unit of the winner's, plus any bonus */
+export const BASE_DAMAGE = 5;
 export const DAMAGE_PER_UNIT = 1;
-/** the first turn whose base damage is higher (so late games end) */
-export const LATE_DAMAGE_TURN = 8;
-/** 2 up to Turn 7, then 1 more each turn from Turn 8 (Turn 8: 3, Turn 9: 4...) */
+/** the first turn whose base damage is higher */
+export const LATE_DAMAGE_TURN = 4;
+/** 5 on Turns 1-3, then 1 more each turn from Turn 4 (Turn 4: 6, Turn 5: 7...) */
 export const baseDamage = (round: number) => BASE_DAMAGE + Math.max(0, round - LATE_DAMAGE_TURN + 1);
+/** the damage a loss could cost this turn: the winner keeps at least 1 unit, at most a full army (bonus damage aside) */
+export const damageRange = (round: number): [number, number] => [baseDamage(round) + DAMAGE_PER_UNIT, baseDamage(round) + DAMAGE_PER_UNIT * CONFIG.boardSize];
 /** `tier` no longer counts (it used to be the base); kept so callers needn't change */
 export function combatDamage(tier: number, survivors: number, bonus = 0, round = 0) {
   return baseDamage(round) + survivors * DAMAGE_PER_UNIT + bonus;

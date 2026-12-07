@@ -225,12 +225,12 @@ export function spellScore(g: GameState | undefined, p: Player, id: string): num
     case 'coin': v = 0.5; break;
     case 'scope': v = 5; break;
     case 'invest': v = round >= 14 ? 2 : 7; break;
-    case 'haste': v = p.health > 15 ? 4 : -Infinity; break;
+    case 'haste': v = p.health > 30 ? 4 : -Infinity; break;
     case 'strike_oil': v = 3 * Math.max(0, 15 - round); break;
     case 'growth_sprout': v = round <= 4 ? 10 : 4; break;
     case 'last_of_our_kind': v = 8 + 5 * p.tier; break;
     case 'potential': v = 6 + 5 * p.tier; break;
-    case 'heal_up': v = p.health >= 10 ? -Infinity : 4 * Math.min(5, 10 - p.health); break;
+    case 'heal_up': v = p.health >= 20 ? -Infinity : 2 * Math.min(10, 20 - p.health); break;
     case 'devour': v = n >= CONFIG.boardSize - 1 ? 10 : 0; break;
     case 'different_power_time': v = 8; break;
     case 'shield_neutral': v = W(0, 3) + 2; break;
@@ -316,7 +316,7 @@ function castSpells(g: GameState, p: Player): boolean {
 function wantsCast(p: Player, u: Unit): boolean {
   if (EFFECTS[u.cardId]?.target && !validTargets(p, u.cardId).length) return false;
   if (u.cardId === 'devour') return p.board.length >= 3;
-  if (u.cardId === 'heal_up') return p.health < 10;
+  if (u.cardId === 'heal_up') return p.health < 20;
   // a Discover with a full hand would be wasted
   if (['growth_sprout', 'last_of_our_kind', 'potential', 'omni_gem'].includes(u.cardId)) return p.hand.length < CONFIG.handSize;
   return true;

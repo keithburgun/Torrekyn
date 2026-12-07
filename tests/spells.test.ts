@@ -48,11 +48,11 @@ describe('Spells', () => {
     expect(p.gold).toBe(4);
     const hp = p.health;
     expect(buy(g, p, 0).ok).toBe(true);
-    expect([p.gold, p.health]).toEqual([4, hp - 2]);
+    expect([p.gold, p.health]).toEqual([4, hp - 4]);
     expect(play(g, p, 0, 0).ok).toBe(true); // Coin
     expect(play(g, p, 0, 0).ok).toBe(true); // Haste
     expect([p.gold, p.hand.length, p.board.length]).toEqual([6, 0, 0]);
-    p.health = 2; p.shop = [makeUnit(g, 'haste')];
+    p.health = 4; p.shop = [makeUnit(g, 'haste')];
     expect(buy(g, p, 0).ok).toBe(false); // not with your last Health
   });
 
@@ -78,7 +78,7 @@ describe('Spells', () => {
     expect([a.hp, h.hp]).toEqual([4, 1]);
   });
 
-  it('Coin, Invest, Soda, Strike Oil, Heal Up! (to at most 10)', () => {
+  it('Coin, Invest, Soda, Strike Oil, Heal Up! (+10, to at most 20)', () => {
     const { g, p } = setup();
     p.gold = 0; p.goldNextTurn = 0; p.freeRerolls = 0;
     cast(g, p, 'coin'); expect(p.gold).toBe(1);
@@ -86,9 +86,9 @@ describe('Spells', () => {
     cast(g, p, 'scope'); expect(p.freeRerolls).toBe(2);
     const max = maxGoldFor(g, p);
     cast(g, p, 'strike_oil'); expect(maxGoldFor(g, p)).toBe(max + 1);
-    p.health = 3; cast(g, p, 'heal_up'); expect(p.health).toBe(8);
-    cast(g, p, 'heal_up'); expect(p.health).toBe(10); // up to 10
-    p.health = 14; cast(g, p, 'heal_up'); expect(p.health).toBe(14); // never lowers it
+    p.health = 3; cast(g, p, 'heal_up'); expect(p.health).toBe(13);
+    cast(g, p, 'heal_up'); expect(p.health).toBe(20); // up to 20
+    p.health = 24; cast(g, p, 'heal_up'); expect(p.health).toBe(24); // never lowers it
     expect(def('scope').name).toBe('Soda');
   });
 
@@ -243,16 +243,16 @@ describe('Spells', () => {
     }
   });
 
-  it('Medic (Tier 4 Kindred 9/9): Arrive: +2 Health per Health your hero is missing (Golden +4), for good', () => {
+  it('Medic (Tier 4 Kindred 9/9): Arrive: +1 Health per Health your hero is missing (Golden +2), for good', () => {
     for (const golden of [false, true]) {
       const { g, p } = setup();
       p.maxHealth = 25; p.health = 15; p.board = [];
       const m = makeUnit(g, 'medic', golden);
       p.hand = [m];
       play(g, p, 0, 0);
-      expect(m.hp).toBe((golden ? 18 : 9) + 10 * 2 * (golden ? 2 : 1));
+      expect(m.hp).toBe((golden ? 18 : 9) + 10 * (golden ? 2 : 1));
       p.health = 25; // healing later doesn't take it away
-      expect(m.hp).toBe((golden ? 18 : 9) + 10 * 2 * (golden ? 2 : 1));
+      expect(m.hp).toBe((golden ? 18 : 9) + 10 * (golden ? 2 : 1));
     }
   });
 

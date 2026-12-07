@@ -2,6 +2,12 @@
 
 Newest first. The version shows on the title screen.
 
+## 0.16.183 — 2026-12-07
+- Hero Health doubled (40-60, most 50)
+- Damage: base 5 on Turns 1-3, then +1 every turn (Turn 4: 6, Turn 5: 7...), plus 1 per winner's unit standing
+- The Turn counter shows the damage a loss could cost, e.g. "(6-12 damage)", red when it could knock you out; hover for the rules
+- Kept in step with the doubled Health: Another Chance back to 20 Health; Heal Up! +10 to at most 20; Haste costs 4 Health; Medic +1 Health per missing Health (Golden +2); bots' Health thresholds doubled
+
 ## 0.16.182 — 2026-12-07
 - Another Chance: the battle now shows your Health running out to 0, then "Another Chance!" bringing it back to 10 (+10 Gold next turn); it used to start from a made-up higher number and count down to 10
 
