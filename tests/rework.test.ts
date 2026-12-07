@@ -77,26 +77,17 @@ describe('rework', () => {
     expect(p.hand.filter((x) => GEMS.includes(x.cardId)).length).toBe(2);
   });
 
-  it('Red Gem: a unit +1 Attack for good, and Bounty Hunter until next turn', async () => {
-    const { startTurn } = await import('../src/engine/game');
+  it('Red Gem: a unit +1 Attack for good, and 1 Gold next turn', () => {
     const { g, p } = setup();
     const a = makeUnit(g, 'skel'), b = makeUnit(g, 'skel');
     for (const x of [a, b]) { x.atk = 1; x.hp = 1; x.kw = []; }
-    p.board = [a, b]; p.hand = [makeUnit(g, 'red_gem')];
+    p.board = [a, b]; p.hand = [makeUnit(g, 'red_gem')]; p.goldNextTurn = 0;
     play(g, p, 0, 0, a.uid);
-    expect([a.atk, b.atk, a.kw.includes('bounty'), b.kw.includes('bounty')]).toEqual([2, 1, true, false]);
-    g.round++; startTurn(g, p);
-    expect([a.atk, a.kw.includes('bounty')]).toEqual([2, false]);
+    expect([a.atk, b.atk, p.goldNextTurn]).toEqual([2, 1, 1]);
   });
 
-  it('Bounty Hunter: the first kill in a battle gets its owner a Coin (once)', () => {
-    const { g, p, o } = setup();
-    p.hand = [];
-    const hunter = u(g, 'assassin', 10, 100);
-    const c = fight(g, p, o, [hunter], [u(g, 'skel', 0, 1), u(g, 'skel', 0, 1), u(g, 'skel', 0, 1)]);
-    c.run();
-    expect(p.hand.filter((x) => x.cardId === 'coin').length).toBe(1);
-    expect([def('assassin').tier, def('assassin').atk, def('assassin').hp, def('assassin').keywords]).toEqual([1, 3, 1, ['bounty']]);
+  it('Assassin: a Tier 1 Neutral 4/2 with Twinstrike', () => {
+    expect([def('assassin').tier, def('assassin').tribe, def('assassin').atk, def('assassin').hp, def('assassin').keywords]).toEqual([1, 'neutral', 4, 2, ['windfury']]);
   });
 
   it('Doomstrike: a defender killed in the exchange still Doomstrikes its attacker; it is used up, Poisonous is not', () => {
@@ -215,9 +206,8 @@ describe('rework 2', () => {
     c.attackNow(c.sides[0].units[0]);
     expect(p.hand.filter((x) => x.cardId === 'red_gem').length).toBe(1);
     const after = c.sides[0].units.map((x) => x.atk + x.hp);
-    // one Red Gem, on the Bulldozer itself, played twice (Gem Wizard): +1 Attack twice, and Bounty Hunter
+    // one Red Gem, on the Bulldozer itself, played twice (Gem Wizard): +1 Attack twice
     expect(after[0] - before[0]).toBe(2);
-    expect(c.sides[0].units[0].kw).toContain('bounty');
     expect(after[1] - before[1]).toBe(0);
   });
 
@@ -366,7 +356,6 @@ describe('rework 2', () => {
     c.run();
     const f = c.frames[c.frames.findIndex((x) => x.kind === 'attack') - 1];
     expect(f.sides[0].map((x) => x.atk)).toEqual([1, 1, 2]);
-    expect(f.sides[0][2].kw).toContain('bounty');
   });
 });
 

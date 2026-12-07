@@ -133,7 +133,6 @@ html, body { background: #202125; }
 #stage .kw-ico.kw-venomous { background-image: url('../assets/ui/kw_venomous.png') !important; }
 #stage .kw-ico.kw-poisonous { background-image: url('../assets/ui/kw_poisonous.png') !important; }
 #stage .kw-ico.kw-windfury { background-image: url('../assets/ui/kw_windfury.png') !important; }
-#stage .kw-ico.kw-bounty { background-image: url('../assets/ui/kw_bounty.png') !important; }
 #stage .card.kw-poisonous .art, #stage .card.kw-reborn .art { box-shadow: none; }
 /* stats: plain tan numbers on a dark tab in the bottom corners */
 #stage .card .stat, #stage .card.small .stat, #stage .card.large .stat, #stage.portrait .card.large .stat {

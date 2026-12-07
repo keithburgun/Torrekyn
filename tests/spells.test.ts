@@ -536,7 +536,7 @@ describe('Enchantments: where a unit\'s gains came from', () => {
     p.board = [a];
     p.hand = [makeUnit(g, 'red_gem')];
     play(g, p, 0, 0);
-    expect(a.ench).toEqual([{ s: 'Red Gem', a: 1, h: 0, k: ['bounty'] }]);
+    expect(a.ench).toEqual([{ s: 'Red Gem', a: 1, h: 0 }]);
     p.hand = [makeUnit(g, 'tourmaline')];
     play(g, p, 0, 0, a.uid);
     expect(a.ench?.find((e) => e.s === 'Blue Gem')).toMatchObject({ a: 1, h: 1, k: ['divineShield'] });

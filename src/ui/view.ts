@@ -42,7 +42,6 @@ export const KW_ICON: Record<Keyword, [string, string]> = {
   venomous: ['☠', 'Doomstrike'],
   poisonous: ['☣', 'Poisonous'],
   windfury: ['〰', 'Twinstrike'],
-  bounty: ['⌖', 'Bounty Hunter'],
 };
 
 export const KEYWORD_HELP: Record<string, string> = {
@@ -52,7 +51,6 @@ export const KEYWORD_HELP: Record<string, string> = {
   Doomstrike: 'Destroys any unit it damages (once).',
   Poisonous: 'Destroys any unit it damages (every time).',
   Twinstrike: 'Attacks twice.',
-  'Bounty Hunter': 'The first time this kills another unit in a battle, gain a Coin.',
   Arrive: 'Happens when you play it from your hand.',
   Deathrattle: 'Happens when it dies.',
   Rally: 'Happens whenever this attacks.',
@@ -216,7 +214,7 @@ export const statOf = (el: Element) => Number((el as HTMLElement).dataset.v ?? e
 
 export function formatText(text: string): string {
   let t = esc(text);
-  t = t.replace(/(Arrive|Spells?\b|Deathrattle|Rally|Avenge ?\(\d+\)|Start of (Combat|Turn)|End of Turn|Bubble|Taunt|Reborn|Doomstrike|Poisonous|Discover|Quest|Twinstrike|Bounty Hunter|Merge)/g, '<b>$1</b>');
+  t = t.replace(/(Arrive|Spells?\b|Deathrattle|Rally|Avenge ?\(\d+\)|Start of (Combat|Turn)|End of Turn|Bubble|Taunt|Reborn|Doomstrike|Poisonous|Discover|Quest|Twinstrike|Merge)/g, '<b>$1</b>');
   return t;
 }
 
@@ -318,22 +316,22 @@ export function gemText(p: Player, cardId: string, golden: boolean, text: string
   return `${t} (Improved ${l === 1 ? 'once' : `${l} times`}.)`;
 }
 
-/** an improved Gem shows what it gives now */
+/** an improved Gem, or any Gem once your Spells give extra stats (Seance, Ghostmage, Academic), shows what it gives now */
 function gemNote(p: Player, u: Unit): string | undefined {
   if (!GEMS.includes(u.cardId)) return undefined;
   const l = gemLevel(p, u.cardId);
-  if (!l) return undefined;
+  const ba = p.spellAtk ?? 0, bh = p.spellHp ?? 0;
+  if (!l && !ba && !bh) return undefined;
   const m = u.golden ? 2 : 1;
-  switch (u.cardId) {
-    case 'purple_gem': return `+${(1 + l) * m}/+${(1 + l) * m}`;
-    case 'pink_gem': return `+${(3 + 2 * l) * m} Health`;
-    case 'tourmaline': return `+${(1 + l) * m}/+${(1 + l) * m}`;
-    case 'green_gem': return `+${(3 + l) * m} Attack`;
-    case 'white_gem': return `+${(4 + l) * m}/+${(4 + l) * m}`;
-    case 'red_gem': return `+${(1 + l) * m} Atk`;
-    case 'ancient_name_brambor': return `+${(2 + l) * m} Health`;
-  }
-  return undefined;
+  const base: Record<string, [number, number]> = {
+    purple_gem: [(1 + l) * m, (1 + l) * m], tourmaline: [(1 + l) * m, (1 + l) * m], pink_gem: [0, (3 + 2 * l) * m],
+    green_gem: [(3 + l) * m, 0], white_gem: [(4 + l) * m, (4 + l) * m], red_gem: [(1 + l) * m, 0],
+  };
+  if (u.cardId === 'ancient_name_brambor') return l ? `+${(2 + l) * m} Health` : undefined; // (the Shop's units: no Spell bonus)
+  const b = base[u.cardId];
+  if (!b) return undefined;
+  const a = b[0] + ba, h = b[1] + bh;
+  return a && h ? `+${a}/+${h}` : a ? `+${a} Atk` : `+${h} Health`;
 }
 
 export function frameUnitView(u: CombatFrameUnit) {

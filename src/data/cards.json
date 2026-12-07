@@ -1187,8 +1187,8 @@
    "tier": 3,
    "atk": 0,
    "hp": 0,
-   "text": "Give a unit +1 Attack. Also give it Bounty Hunter until next turn.",
-   "goldenText": "Give a unit +1 Attack. Also give it Bounty Hunter until next turn.",
+   "text": "Give a unit +1 Attack. Gain 1 Gold next turn.",
+   "goldenText": "Give a unit +1 Attack. Gain 1 Gold next turn.",
    "keywords": [],
    "spell": true,
    "cost": 2
@@ -2396,12 +2396,12 @@
    "name": "Assassin",
    "tribe": "neutral",
    "tier": 1,
-   "atk": 3,
-   "hp": 1,
-   "text": "Bounty Hunter.",
-   "goldenText": "Bounty Hunter.",
+   "atk": 4,
+   "hp": 2,
+   "text": "Twinstrike.",
+   "goldenText": "Twinstrike.",
    "keywords": [
-    "bounty"
+    "windfury"
    ]
   }
  ]

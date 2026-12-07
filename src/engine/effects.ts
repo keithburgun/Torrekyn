@@ -931,13 +931,13 @@ export const EFFECTS: Record<string, Effect> = {
     endTurn: (c) => { c.p.maxGoldBonus += c.m; },
   },
   red_gem: {
-    // +1 Attack for good (+1 per improvement), and Bounty Hunter until next turn
+    // +1 Attack for good (+1 per improvement), and 1 Gold next turn
     target: 'friendly',
     battlecry: (c) => {
       const t = gemTarget(c);
       if (!t) return;
       buff(t, (1 + gemLevel(c.p, 'red_gem')) * c.m, 0);
-      addTempKw(t, 'bounty', !!c.combat);
+      c.p.goldNextTurn += 1;
     },
   },
 

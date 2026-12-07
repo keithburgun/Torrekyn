@@ -242,7 +242,7 @@ export function spellScore(g: GameState | undefined, p: Player, id: string): num
     case 'omni_gem': v = 16 + 4 * GEMS.length; break; // 2 Gems (+ every Gem improved)
     case 'purple_gem': v = W(1 + l(id), 1 + l(id)) + 4; break;
     case 'green_gem': v = W(3 + l(id), 0) + maxAtk * 0.4; break;
-    case 'red_gem': v = (W(1 + l(id), 0) + 1.5) * (p.board.some((u) => u.cardId === 'gem_wizard') ? 2 : 1); break; // (+ a likely Coin)
+    case 'red_gem': v = (W(1 + l(id), 0) + 2) * (p.board.some((u) => u.cardId === 'gem_wizard') ? 2 : 1); break; // (+ 1 Gold next turn)
     case 'ancient_name_brambor': v = W(0, (2 + l(id)) * Math.max(4, 16 - round)); break; // (every unit bought from now on)
     case 'white_gem': v = W(4 + l(id), 4 + l(id)) * ALL_TRIBES.filter((t) => have(t)).length; break;
     case 'seance': v = W(1, 1) * Math.max(2, 10 - round) * 0.6; break; // +1/+1 on every Spell to come

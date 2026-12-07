@@ -2,6 +2,9 @@
 
 Newest first. The version shows on the title screen.
 
+## 0.16.160 — 2026-12-07
+- Gem labels include Spell stat bonuses (+16/+1); Red Gem: +1 Attack and 1 Gold next turn; Bounty Hunter removed; Assassin 4/2 Twinstrike
+
 ## 0.16.159 — 2026-12-07
 - Spell stat bonuses (Seance, Ghostmage, Academic) go on every unit a Spell gives stats to, Gems played by units included
 
