@@ -140,13 +140,16 @@ export function cardGridHtml(v: ViewerState, g: GameState | null) {
   }).join('');
 }
 
+/** a faction's one-word name for the filter chips: Neverending, Azure, ... (Business Demons: Demons) */
+const shortTribe = (t: Tribe) => t === 'demons' ? 'Demons' : TRIBE_NAMES[t].split(' ')[0];
+
 export function cardViewerHtml(v: ViewerState, g: GameState | null) {
   const chip = (act: string, val: string, label: string, on: boolean, cls = '') => `<button class="chip ${on ? 'on' : ''} ${cls}" data-act="${act}" data-v="${val}">${label}</button>`;
   const tribes = [...ALL_TRIBES] as Tribe[]; // (Neutral isn't a faction)
   const tab = v.tab ?? 'cards';
   const filters = tab === 'cards' ? `
     <div class="cv-filters">
-      ${chip('cv-tribe', '', 'All tribes', !v.tribe)}${tribes.map((t) => chip('cv-tribe', t, `<span class="tdot t-${t}"></span>${esc(TRIBE_NAMES[t])}`, v.tribe === t, g && t !== 'neutral' && !g.tribes.includes(t) ? 'banned' : '')).join('')}${chip('cv-tribe', 'neutral', '<span class="tdot t-neutral"></span>Neutral', v.tribe === 'neutral')}${chip('cv-tribe', 'spell', '<span class="tdot t-spell"></span>Spells', v.tribe === 'spell')}
+      ${chip('cv-tribe', '', 'All tribes', !v.tribe)}${tribes.map((t) => chip('cv-tribe', t, `<span class="tdot t-${t}"></span>${esc(shortTribe(t))}`, v.tribe === t, g && t !== 'neutral' && !g.tribes.includes(t) ? 'banned' : '')).join('')}${chip('cv-tribe', 'neutral', '<span class="tdot t-neutral"></span>Neutral', v.tribe === 'neutral')}${chip('cv-tribe', 'spell', '<span class="tdot t-spell"></span>Spells', v.tribe === 'spell')}
     </div>
     <div class="cv-filters">
       ${chip('cv-tier', '0', 'All tiers', !v.tier)}${[1, 2, 3, 4, 5, 6].map((t) => chip('cv-tier', String(t), `Tier ${t}`, v.tier === t)).join('')}
@@ -162,8 +165,8 @@ export function cardViewerHtml(v: ViewerState, g: GameState | null) {
       ${tab === 'cards' ? `<label class="cv-check"><input type="checkbox" data-act="cv-golden" ${v.golden ? 'checked' : ''}> Golden</label>` : ''}
       ${v.fromGame && g ? `<label class="cv-check"><input type="checkbox" data-act="cv-match" ${v.onlyMatch ? 'checked' : ''}> Only ${tab === 'cards' ? 'cards' : tab} in this match</label>` : ''}
       <span class="cv-count" id="cv-count">${viewerCount(v, g)}</span>
-      <button class="btn" data-act="cv-close">Close</button>
     </div>${filters}
+    <button class="btn cv-x" data-act="cv-close" title="Close">✕</button>
     <div class="cv-grid ${tab !== 'cards' ? `cv-${tab}` : ''}" id="cv-grid">${viewerGridHtml(v, g)}</div>
   </div></div>`;
 }

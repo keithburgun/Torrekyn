@@ -2,6 +2,10 @@
 
 Newest first. The version shows on the title screen.
 
+## 0.16.162 — 2026-12-07
+- Card Viewer: one-word faction names on the filters, filter buttons about half as tall with the colour squares centred, Close is a corner ✕
+- Large cards: art lower (about 6% of the card), title 1.5 px lower
+
 ## 0.16.161 — 2026-12-07
 - Fix: a game saved with the retired Bounty Hunter keyword crashed card drawing; Oracle's sprite at 2/3 size; new Ballooneer sprite
 
