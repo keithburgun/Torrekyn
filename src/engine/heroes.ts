@@ -80,12 +80,12 @@ export function freshPowers(g: GameState): HeroDef[] {
 
 export const HEROES: HeroDef[] = [
   {
-    id: 'andromeda_robin', name: 'Andromeda Robin', title: 'Potato witch', power: 'Pumpkin Buddy', avatar: 0, health: 48, passive: true, startOnly: true,
+    id: 'andromeda_robin', name: 'Andromeda Robin', title: 'Potato witch', power: 'Pumpkin Buddy', avatar: 0, health: 58, passive: true, startOnly: true,
     text: 'Start the game with a 1/1 Brambor Pumpkin. It gains the Deathrattle of any other friendly unit that dies in combat.',
     onGain: (g, p) => { gainNew(g, p, 'pumpkin'); },
   },
   {
-    id: 'gelf_lanz', name: 'Gelf Lanz', title: 'Leader of the Azure Order', power: 'Inspire', avatar: 1, health: 50, cost: 3, needsTribe: 'azure',
+    id: 'gelf_lanz', name: 'Gelf Lanz', title: 'Leader of the Azure Order', power: 'Inspire', avatar: 1, health: 60, cost: 3, needsTribe: 'azure',
     text: 'Gain an Azure unit. This costs 1 less each time you buy an Azure unit.',
     costFn: (g, p) => Math.max(0, 3 - (p.heroMem.azureBought ?? 0)),
     onBuy: (g, p, u) => { if (isTribe(u, 'azure')) p.heroMem.azureBought = (p.heroMem.azureBought ?? 0) + 1; },
@@ -95,7 +95,7 @@ export const HEROES: HeroDef[] = [
     },
   },
   {
-    id: 'derby_pocket', name: 'Derby Pocket', title: 'Ex-Business Demon intern', power: 'Coffee Run', avatar: 2, health: 50, passive: true,
+    id: 'derby_pocket', name: 'Derby Pocket', title: 'Ex-Business Demon intern', power: 'Coffee Run', avatar: 2, health: 60, passive: true,
     text: `After you play ${BATTLECRIES_FOR_COFFEE} Arrive units, your first Arrive each turn happens an extra time.`,
     onPlay: (g, p, u) => {
       if (!hasBattlecry(u.cardId)) return;
@@ -106,18 +106,18 @@ export const HEROES: HeroDef[] = [
     progress: (g, p) => ((p.heroMem.coffee ?? 0) >= BATTLECRIES_FOR_COFFEE ? 'Active' : `${p.heroMem.coffee ?? 0}/${BATTLECRIES_FOR_COFFEE}`),
   },
   {
-    id: 'bunny_wizard', name: 'Bunny Wizard', title: 'A very soft healer', power: 'New Friends', avatar: 3, health: 54, cost: 1, needsTribe: 'kindred',
+    id: 'bunny_wizard', name: 'Bunny Wizard', title: 'A very soft healer', power: 'New Friends', avatar: 3, health: 64, cost: 1, needsTribe: 'kindred',
     text: 'Discover a Kindred unit. (Unlocks at Shop Tier 4.)',
     locked: (g, p) => (p.tier < 4 ? 'Unlocks at Shop Tier 4' : null),
     use: (g, p) => queueDiscover(g, p, discoverOptions(g, (id) => isTribe(id, 'kindred') && def(id).tier <= p.tier), 'New Friends: Discover a Kindred unit'),
   },
   {
-    id: 'croh_vosh', name: 'Croh Vosh', title: 'The drowned lich', power: 'Abyssal Sweep', avatar: 4, health: 52, passive: true,
+    id: 'croh_vosh', name: 'Croh Vosh', title: 'The drowned lich', power: 'Abyssal Sweep', avatar: 4, health: 62, passive: true,
     text: 'Units you summon during combat get Taunt and +1/+2.',
     onSummon: (c, s, u) => { u.atk += 1; u.hp += 2; if (!u.kw.includes('taunt')) u.kw.push('taunt'); },
   },
   {
-    id: 'may_danaris', name: 'May Danaris', title: 'Fugitive Hacker', power: 'Root Access', avatar: 5, health: 40, cost: 2,
+    id: 'may_danaris', name: 'May Danaris', title: 'Fugitive Hacker', power: 'Root Access', avatar: 5, health: 50, cost: 2,
     text: "Discover a unit from your last opponent's army.",
     locked: (g, p) => (p.lastOpponentBoard.length ? null : 'No opponent fought yet'),
     use: (g, p) => {
@@ -126,7 +126,7 @@ export const HEROES: HeroDef[] = [
     },
   },
   {
-    id: 'locas_clare', name: 'Locas Clare', title: 'Prankster and lockpick', power: 'Stealing A Boat', avatar: 6, health: 60,
+    id: 'locas_clare', name: 'Locas Clare', title: 'Prankster and lockpick', power: 'Stealing A Boat', avatar: 6, health: 70,
     text: 'Steal every card in the Shop (they go to your hand), then this resets to 7. Costs 1 less each turn.', // the Spell too
     costFn: (g, p) => Math.max(0, 7 - (g.round - (p.heroMem.locasFrom ?? 1))),
     locked: (g, p) => (!p.shop.length ? 'The Shop is empty' : p.hand.length >= CONFIG.handSize ? 'Your hand is full' : null),
@@ -141,7 +141,7 @@ export const HEROES: HeroDef[] = [
     },
   },
   {
-    id: 'venice_gorn', name: 'Venice Gorn', title: 'Potato farmer', power: 'Sow Seeds', avatar: 7, health: 46, cost: 2,
+    id: 'venice_gorn', name: 'Venice Gorn', title: 'Potato farmer', power: 'Sow Seeds', avatar: 7, health: 56, cost: 2,
     text: 'Plant a seed. In 2 turns it sprouts into a random unit from 1 Tier higher than your Shop.',
     use: (g, p) => { p.heroSeeds.push(2); },
     startTurn: (g, p) => {
@@ -155,7 +155,7 @@ export const HEROES: HeroDef[] = [
     progress: (g, p) => (p.heroSeeds.length ? `${p.heroSeeds.length} planted` : null),
   },
   {
-    id: 'omar_evans', name: 'Omar Evans', title: 'Bug ninja of the green', power: 'Leaf Cloak', avatar: 8, health: 52, passive: true, needsTribe: ZUZUNI,
+    id: 'omar_evans', name: 'Omar Evans', title: 'Bug ninja of the green', power: 'Leaf Cloak', avatar: 8, health: 62, passive: true, needsTribe: ZUZUNI,
     text: `After you sell ${SALES_FOR_LEAVES} units, Discover a Cloister unit. (Repeats.)`,
     onSell: (g, p) => {
       p.heroMem.leaves = (p.heroMem.leaves ?? 0) + 1;
@@ -167,7 +167,7 @@ export const HEROES: HeroDef[] = [
     progress: (g, p) => `${p.heroMem.leaves ?? 0}/${SALES_FOR_LEAVES}`,
   },
   {
-    id: 'eve_williams', name: 'Eve Williams', title: 'Revolutionary', power: 'Doom Bauble', avatar: 9, health: 52, cost: 1, targetShop: true,
+    id: 'eve_williams', name: 'Eve Williams', title: 'Revolutionary', power: 'Doom Bauble', avatar: 9, health: 62, cost: 1, targetShop: true,
     text: 'Select a unit in the Shop. When you have space in a battle, FIRE it at a random enemy.',
     locked: (g, p) => (!p.shop.some((u) => !isSpell(u)) ? 'The Shop is empty' : null),
     use: (g, p, t) => {
@@ -180,7 +180,7 @@ export const HEROES: HeroDef[] = [
     progress: (g, p) => (p.bauble?.length ? `${p.bauble.length} loaded` : null),
   },
   {
-    id: 'abragail', name: 'Abragail', title: 'Scholar of the Azura Academy', power: 'Well-Studied', avatar: 10, health: 40, passive: true,
+    id: 'abragail', name: 'Abragail', title: 'Scholar of the Azura Academy', power: 'Well-Studied', avatar: 10, health: 50, passive: true,
     text: 'At the start of turn 4, Discover two Hero Powers to replace this one.',
     startTurn: (g, p) => {
       if (g.round < 4 || p.heroMem.studied) return;
@@ -193,12 +193,12 @@ export const HEROES: HeroDef[] = [
     progress: (g, p) => (g.round < 4 ? `Turn ${g.round}/4` : null),
   },
   {
-    id: 'bill_milton', name: 'Bill Milton', title: 'CEO of the Business Demons', power: 'Golden Parachute', avatar: 11, health: 52, passive: true, needsTribe: 'demons',
+    id: 'bill_milton', name: 'Bill Milton', title: 'CEO of the Business Demons', power: 'Golden Parachute', avatar: 11, health: 62, passive: true, needsTribe: 'demons',
     text: 'Whenever you buy a Business Demon, gain 1 Gold next turn.',
     onBuy: (g, p, u) => { if (isTribe(u, 'demons')) p.goldNextTurn += 1; },
   },
   {
-    id: 'clover', name: 'Clover', title: 'Dragon of Dragon Bridge', power: 'Broodmother', avatar: 12, health: 40, passive: true,
+    id: 'clover', name: 'Clover', title: 'Dragon of Dragon Bridge', power: 'Broodmother', avatar: 12, health: 50, passive: true,
     text: 'Avenge (4): Summon a 1/1 Dragon and improve this (+1/+1 to future Dragons).',
     onFriendlyDeath: (c, s) => {
       if (!heroAvenge(s, 'clover', 4)) return;
@@ -227,7 +227,7 @@ export const HEROES: HeroDef[] = [
     },
   },
   {
-    id: 'trevor_l', name: 'Trevor L', title: 'Rock and roll skeleton', power: 'Party All Night', avatar: 13, health: 46, passive: true,
+    id: 'trevor_l', name: 'Trevor L', title: 'Rock and roll skeleton', power: 'Party All Night', avatar: 13, health: 56, passive: true,
     text: 'Avenge (5): Give a random friendly unit Reborn.',
     onFriendlyDeath: (c, s) => {
       if (!heroAvenge(s, 'trevor_l', 5)) return;
@@ -238,7 +238,7 @@ export const HEROES: HeroDef[] = [
     },
   },
   {
-    id: 'lori_ann_davis', name: 'Lori-Ann Davis', title: 'Zuzuni researcher', power: 'Deep Research', avatar: 15, health: 50, passive: true, needsTribe: ZUZUNI,
+    id: 'lori_ann_davis', name: 'Lori-Ann Davis', title: 'Zuzuni researcher', power: 'Deep Research', avatar: 15, health: 60, passive: true, needsTribe: ZUZUNI,
     text: `After you play ${ZUZUNI_FOR_RESEARCH} Cloister units, upgrading your Shop costs 3 less. (Repeats.)`,
     onPlay: (g, p, u) => {
       if (!isTribe(u, ZUZUNI)) return;
@@ -252,17 +252,17 @@ export const HEROES: HeroDef[] = [
     progress: (g, p) => `${p.heroMem.research ?? 0}/${ZUZUNI_FOR_RESEARCH}`,
   },
   {
-    id: 'robot_boy_hero', name: 'Robot Boy', title: 'A real-life robot boy', power: "I'm Robot Boy", avatar: 16, health: 50, passive: true, startOnly: true,
+    id: 'robot_boy_hero', name: 'Robot Boy', title: 'A real-life robot boy', power: "I'm Robot Boy", avatar: 16, health: 60, passive: true, startOnly: true,
     text: 'Start the game with a 1/1 Orbo Pet with Doomstrike and every faction.',
     onGain: (g, p) => { gainNew(g, p, 'orbo_pet'); },
   },
   {
-    id: 'zara', name: 'Zara', title: 'Student of healing magic', power: 'Read the Material', avatar: 17, health: 50, passive: true,
+    id: 'zara', name: 'Zara', title: 'Student of healing magic', power: 'Read the Material', avatar: 17, health: 60, passive: true,
     text: 'After you increase your Shop Tier, gain 2 Gold.',
     onTierUp: (g, p) => { p.gold += 2; },
   },
   {
-    id: 'marn_torf', name: 'Marn Torf', title: 'Magic chef', power: 'Into the Pot', avatar: 18, health: 50, cost: 0, targetShop: true,
+    id: 'marn_torf', name: 'Marn Torf', title: 'Magic chef', power: 'Into the Pot', avatar: 18, health: 60, cost: 0, targetShop: true,
     text: `Remove a unit from the Shop. After you've removed ${POT_SIZE}, Discover a unit from their factions.`,
     use: (g, p, t) => {
       if (!t) return;
@@ -283,7 +283,7 @@ export const HEROES: HeroDef[] = [
     progress: (g, p) => `${p.heroMem.pot ?? 0}/${POT_SIZE}`,
   },
   {
-    id: 'oren_bark', name: 'Oren Bark', title: 'Reckless chemist', power: 'D6 Potion', avatar: 19, health: 50, cost: 1,
+    id: 'oren_bark', name: 'Oren Bark', title: 'Reckless chemist', power: 'D6 Potion', avatar: 19, health: 60, cost: 1,
     text: 'Roll a D6. Gain that much Gold. You can use this again after that many turns.',
     use: (g, p) => {
       const roll = 1 + Math.floor(rand(g) * 6);
@@ -296,7 +296,7 @@ export const HEROES: HeroDef[] = [
     progress: (g, p) => ((p.heroMem.potionWait ?? 0) > 0 ? `${p.heroMem.potionWait} turn${p.heroMem.potionWait === 1 ? '' : 's'}` : 'Ready'),
   },
   {
-    id: 'tom_judith_hero', name: 'Tom Judith', title: 'Swordsman of Legend', power: 'Omni-Slash', avatar: 20, health: 50, passive: true,
+    id: 'tom_judith_hero', name: 'Tom Judith', title: 'Swordsman of Legend', power: 'Omni-Slash', avatar: 20, health: 60, passive: true,
     text: 'Before Start of Combat: Your left-most and right-most units gain +2/+1 and attack immediately.',
     // before any other Start of Combat (heroSoc runs before the units'); the left-most swings first
     soc: (c, s) => {

@@ -291,10 +291,10 @@ describe('v0.10.2 changes', () => {
     }
   });
 
-  it('hero Health (doubled in v0.16.183)', async () => {
+  it('hero Health (doubled in v0.16.183, +10 in v0.16.186)', async () => {
     const { HEROES, heroHealth } = await import('../src/engine/heroes');
-    expect(heroHealth('derby_pocket')).toBe(50);
-    expect(Math.min(...HEROES.map((h) => heroHealth(h.id)))).toBe(40);
+    expect(heroHealth('derby_pocket')).toBe(60);
+    expect(Math.min(...HEROES.map((h) => heroHealth(h.id)))).toBe(50);
   });
 });
 

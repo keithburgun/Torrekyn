@@ -2,6 +2,9 @@
 
 Newest first. The version shows on the title screen.
 
+## 0.16.186 — 2026-12-07
+- Every hero starts with 10 more Health (50-70, most 60); bot games run about a turn longer
+
 ## 0.16.185 — 2026-12-07
 - Computer: keywords its Deathrattle gives (Earthen Husk's Reborn) last only until that turn's battle is over; stats still stay. Saved games lose the Reborn it gave for good
 

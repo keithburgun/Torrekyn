@@ -94,7 +94,7 @@ describe('hero powers', () => {
 
   it('Derby Pocket: after 5 Arrive units, the first Arrive each turn happens an extra time', () => {
     const { g, p } = setup('derby_pocket');
-    expect(heroDef('derby_pocket')!.health).toBe(50);
+    expect(heroDef('derby_pocket')!.health).toBe(60);
     const dummy = unit(g, firstOf((id) => !EFFECTS[id]), 1, 1);
     // Gambler's Arrive gives a free Refresh each time it happens
     const playGem = () => { p.board = [dummy]; p.hand = [unit(g, 'pickaxe')]; expect(play(g, p, 0, 1).ok).toBe(true); };
