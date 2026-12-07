@@ -695,11 +695,9 @@ export function castSpell(g: GameState, p: Player, handIdx: number, targetUid?: 
       } else fn?.({ g, p, self: u, m: 1, board: p.board, target });
     });
   }
-  // Ghostmage: Spells give extra Attack to the unit they're cast on
+  // Ghostmage, Academic and Seance: Spells give extra Attack and Health to the unit they're cast on
   const tgt = target && p.board.includes(target) ? target : undefined;
-  if (tgt && p.spellAtk) withFx(g, p, { name: 'Ghostmage' }, 'Spell', () => { tgt.atk += p.spellAtk!; });
-  // Academic: and extra Health
-  if (tgt && p.spellHp) withFx(g, p, { name: 'Academic' }, 'Spell', () => { tgt.hp += p.spellHp!; });
+  if (tgt && (p.spellAtk || p.spellHp)) withFx(g, p, { name: 'Spell bonus' }, 'Spell', () => { tgt.atk += p.spellAtk ?? 0; tgt.hp += p.spellHp ?? 0; });
   p.spellsCast = (p.spellsCast ?? 0) + 1;
   // Shotgun: whenever you play a Spell, your other units get +1 Attack (Golden +2)
   for (const b of [...p.board]) {

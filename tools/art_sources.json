@@ -1690,6 +1690,15 @@
     "copy": "L/assassin.png"
    },
    "clear": true
+  },
+  "seance": {
+   "src": "L/seance.png",
+   "px": true,
+   "retro": {
+    "copy": "L/seance.png"
+   },
+   "clear": true,
+   "_note": "placeholder drawn by Claude"
   }
  }
 }

@@ -37,7 +37,7 @@ describe('Spells', () => {
     expect([def('gold_banner').spell, def('gold_banner').tier, def('gold_banner').cost]).toEqual([true, 4, 4]);
     expect(CARDS.some((c) => c.id === 'red_banner')).toBe(false);
     expect([def('shield_neutral').spell, def('shield_neutral').tier, def('shield_neutral').cost]).toEqual([true, 1, 1]);
-    expect([def('omni_gem').spell, def('omni_gem').tier, def('omni_gem').cost]).toEqual([true, 4, 5]);
+    expect([def('omni_gem').spell, def('omni_gem').tier, def('omni_gem').cost]).toEqual([true, 4, 4]);
   });
 
   it("buying costs the Spell's price (Haste: Health), and it goes to your hand; casting uses it up", () => {
@@ -101,11 +101,6 @@ describe('Spells', () => {
     cast(g, p, 'potential');
     expect(p.discovers[0].options.every((id) => def(id).tier === 4)).toBe(true);
     chooseDiscover(g, p, 0);
-    for (let i = 0; i < 10; i++) {
-      cast(g, p, 'omni_gem');
-      expect(p.discovers[0].options.every((id) => def(id).tier === 5 && !def(id).spell)).toBe(true);
-      p.discovers = [];
-    }
     p.board = [U(g, 'knight'), U(g, 'knight'), U(g, 'disciple')];
     cast(g, p, 'last_of_our_kind');
     expect(p.discovers[0].options.every((id) => isTribe(id, 'azure') && def(id).tier <= 4)).toBe(true);
@@ -126,6 +121,19 @@ describe('Spells', () => {
     cast(g, p, 'devour', a);
     expect(p.board).toEqual([b]);
     expect([b.atk, b.hp, p.gold]).toEqual([6, 8, 1]);
+  });
+
+  it('Seance (T2, 4 Gold): your Spells give an additional +1/+1 for the rest of the game', () => {
+    const { g, p } = setup();
+    expect([def('seance').spell, def('seance').tier, def('seance').cost]).toEqual([true, 2, 4]);
+    const t = U(g, 'skel', 1, 1);
+    p.board = [t];
+    cast(g, p, 'seance');
+    cast(g, p, 'pink_gem', t); // +3 Health, +1/+1 more
+    expect([t.atk, t.hp]).toEqual([2, 5]);
+    cast(g, p, 'seance');
+    cast(g, p, 'green_gem', t); // +3 Attack, +2/+2 more
+    expect([t.atk, t.hp]).toEqual([7, 7]);
   });
 
   it('Banners: Silver gets a random unit of the chosen unit\'s faction; Gold gets 2 copies of one', () => {
@@ -339,12 +347,14 @@ describe('Spells', () => {
     }
   });
 
-  it('Omni-Gem: Discover a Tier 5 unit, and every Gem is improved for the rest of the game', async () => {
+  it('Omni-Gem: gain 2 random Gems, and every Gem is improved for the rest of the game', async () => {
     const { gemLevel, GEMS } = await import('../src/engine/effects');
     const { g, p } = setup();
     p.board = []; p.hand = [makeUnit(g, 'omni_gem')]; p.discovers = [];
     play(g, p, 0, 0);
-    expect(p.discovers.length).toBe(1);
+    expect(p.discovers.length).toBe(0);
+    expect(p.hand.length).toBe(2);
+    expect(p.hand.every((u) => GEMS.includes(u.cardId))).toBe(true);
     for (const id of GEMS) expect(gemLevel(p, id)).toBe(1);
   });
 

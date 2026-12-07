@@ -990,6 +990,11 @@ export const EFFECTS: Record<string, Effect> = {
     spell: (c) => { if (c.target) gain(c, sameTypeUnit(c, c.target, false)); },
   },
 
+  seance: {
+    // Your Spells give an additional +1/+1 for the rest of the game (on the unit a Spell is cast on; game.ts, with
+    // Ghostmage and Academic)
+    spell: (c) => { c.p.spellAtk = (c.p.spellAtk ?? 0) + 1; c.p.spellHp = (c.p.spellHp ?? 0) + 1; },
+  },
   gold_banner: {
     // Choose a unit: get 2 copies of a random unit of the same faction (up to your Shop's Tier)
     target: 'friendly',
@@ -1169,11 +1174,10 @@ export const EFFECTS: Record<string, Effect> = {
   },
 
   omni_gem: {
-    // a Tier 4 Spell (5 Gold): Discover a Tier 5 unit (units only: never a Spell, so never another Omni-Gem), and
-    // every Gem is improved once for the rest of the game
+    // a Tier 4 Spell (4 Gold): gain 2 random Gems, and every Gem is improved once for the rest of the game
     spell: (c) => {
+      for (let i = 0; i < 2; i++) gain(c, pick(c.g, GEMS));
       for (const id of GEMS) improveGem(c.p, id, 1);
-      discover(c, (id) => def(id).tier === 5 && !def(id).spell, 'Omni-Gem: Discover a Tier 5 unit', 1);
     },
   },
   white_gem: {

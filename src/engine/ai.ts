@@ -239,12 +239,13 @@ export function spellScore(g: GameState | undefined, p: Player, id: string): num
     case 'favor': v = round >= 13 ? 4 : 6 + Math.max(0, 14 - round); break;
     case 'pink_gem': v = W(0, 3 + 2 * l(id)) + 2; break;
     case 'tourmaline': { const k = 1 + l(id); v = W(k, k) + 3; break; }
-    case 'omni_gem': v = 36 + 4 * GEMS.length; break; // (+ every Gem improved)
+    case 'omni_gem': v = 16 + 4 * GEMS.length; break; // 2 Gems (+ every Gem improved)
     case 'purple_gem': v = W(1 + l(id), 1 + l(id)) + 4; break;
     case 'green_gem': v = W(3 + l(id), 0) + maxAtk * 0.4; break;
     case 'red_gem': v = (W(1 + l(id), 0) + 1.5) * (p.board.some((u) => u.cardId === 'gem_wizard') ? 2 : 1); break; // (+ a likely Coin)
     case 'ancient_name_brambor': v = W(0, (2 + l(id)) * Math.max(4, 16 - round)); break; // (every unit bought from now on)
     case 'white_gem': v = W(4 + l(id), 4 + l(id)) * ALL_TRIBES.filter((t) => have(t)).length; break;
+    case 'seance': v = W(1, 1) * Math.max(2, 10 - round) * 0.6; break; // +1/+1 on every Spell to come
     case 'silver_banner': v = 3 + 3 * p.tier; break; // a unit of your Tier or lower
     case 'gold_banner': v = 2 * (3 + 3 * p.tier) + (n ? 2 : 0); break; // two copies (a step toward a triple)
     case 'blessin': v = W(2, 2) * Math.max(0, ...p.board.map((t) => p.board.filter((u) => u === t || ALL_TRIBES.some((x) => isTribe(t, x) && isTribe(u, x))).length)); break;

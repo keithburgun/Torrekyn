@@ -1369,6 +1369,19 @@
    "cost": 4
   },
   {
+   "id": "seance",
+   "name": "Seance",
+   "tribe": "neutral",
+   "tier": 2,
+   "atk": 0,
+   "hp": 0,
+   "text": "Your Spells give an additional +1/+1 this game.",
+   "goldenText": "Your Spells give an additional +1/+1 this game.",
+   "keywords": [],
+   "spell": true,
+   "cost": 4
+  },
+  {
    "id": "poison",
    "name": "Exploding Barrel",
    "tribe": "neutral",
@@ -1463,11 +1476,11 @@
    "tier": 4,
    "atk": 0,
    "hp": 0,
-   "text": "Discover a Tier 5 unit. Improve all Gems for the rest of the game.",
-   "goldenText": "Discover a Tier 5 unit. Improve all Gems for the rest of the game.",
+   "text": "Gain 2 random Gems. Improve all Gems.",
+   "goldenText": "Gain 2 random Gems. Improve all Gems.",
    "keywords": [],
    "spell": true,
-   "cost": 5
+   "cost": 4
   },
   {
    "id": "buzz_boink",
