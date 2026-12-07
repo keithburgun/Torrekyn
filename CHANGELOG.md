@@ -2,6 +2,10 @@
 
 Newest first. The version shows on the title screen.
 
+## 0.16.177 — 2026-12-07
+- Gem text no longer says "(With your Spell bonus.)"
+- Mazrael's "Tier N" lock badge centred on the card in hand (the 0.16.176 change to the other lock undone)
+
 ## 0.16.176 — 2026-12-07
 - Locked units (Mazrael): the lock sits half way down the card
 

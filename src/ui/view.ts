@@ -321,8 +321,7 @@ export function gemText(p: Player, cardId: string, golden: boolean, text: string
   const g = gemGives(p, cardId, golden);
   if (!g || (!l && !bonus)) return text;
   const t = text.replace(/\+\d+\/\+\d+|\+\d+ (?:Attack|Health)/, gemStr(g, true));
-  const why = [l ? `improved ${l === 1 ? 'once' : `${l} times`}` : '', bonus ? 'with your Spell bonus' : ''].filter(Boolean).join(', ');
-  return `${t} (${why[0].toUpperCase()}${why.slice(1)}.)`;
+  return l ? `${t} (Improved ${l === 1 ? 'once' : `${l} times`}.)` : t;
 }
 
 /** an improved Gem, or any Gem once your Spells give extra stats (Seance, Ghostmage, Academic), shows what it gives now */
