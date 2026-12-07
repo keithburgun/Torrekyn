@@ -2,6 +2,9 @@
 
 Newest first. The version shows on the title screen.
 
+## 0.16.178 — 2026-12-07
+- Garlands in games saved before 0.16.175 lose the old Assassin's Twinstrike (unless something gave it to them)
+
 ## 0.16.177 — 2026-12-07
 - Gem text no longer says "(With your Spell bonus.)"
 - Mazrael's "Tier N" lock badge centred on the card in hand (the 0.16.176 change to the other lock undone)
