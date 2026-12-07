@@ -902,3 +902,5 @@ html.hand-cursor input[type="text"], html.hand-cursor input[type="search"], html
 #stage .cv { position: relative; }
 #stage .cv .cv-x { position: absolute; top: calc(4 * var(--u)); right: calc(4 * var(--u)); padding: 0 calc(4 * var(--u)) var(--u); line-height: calc(10 * var(--u)); z-index: 2; }
 #stage .cv .cv-head { padding-right: calc(18 * var(--u)); }
+/* Card Viewer close: the large display font's own lowercase x */
+#stage .cv .cv-x { font-family: var(--display) !important; font-size: var(--fs-big) !important; line-height: calc(18 * var(--u)); padding: 0 calc(5 * var(--u)) calc(3 * var(--u)); }

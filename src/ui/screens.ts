@@ -166,7 +166,7 @@ export function cardViewerHtml(v: ViewerState, g: GameState | null) {
       ${v.fromGame && g ? `<label class="cv-check"><input type="checkbox" data-act="cv-match" ${v.onlyMatch ? 'checked' : ''}> Only ${tab === 'cards' ? 'cards' : tab} in this match</label>` : ''}
       <span class="cv-count" id="cv-count">${viewerCount(v, g)}</span>
     </div>${filters}
-    <button class="btn cv-x" data-act="cv-close" title="Close">✕</button>
+    <button class="btn cv-x" data-act="cv-close" title="Close">x</button>
     <div class="cv-grid ${tab !== 'cards' ? `cv-${tab}` : ''}" id="cv-grid">${viewerGridHtml(v, g)}</div>
   </div></div>`;
 }
