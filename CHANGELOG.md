@@ -2,6 +2,9 @@
 
 Newest first. The version shows on the title screen.
 
+## 0.16.168 — 2026-12-07
+- Hero ability costs written as (8g) on Choose your hero and in the Card Viewer
+
 ## 0.16.167 — 2026-12-07
 - Player damage: base damage is 2, and goes up by 1 on Turn 8 and every turn after (Turn 8: 3, Turn 9: 4...); the explanations say so
 

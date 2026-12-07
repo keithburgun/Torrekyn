@@ -574,7 +574,7 @@ export class App {
           <div class="hero-portrait" style="background-image:url('${heroArt(h.id)}')"><div class="hp">${heroHealth(h.id)}</div></div>
           <div class="hgroup"><div class="hn">${esc(h.name)}</div>
           <div class="pc htitle" style="font-size:14px;text-align:center">${esc(h.title)}</div></div>
-          <div class="pgroup"><div class="pw">${esc(h.power)} ${h.passive ? '' : `<span class="pc">(${h.costFn ? `starts at ${h.costFn(this.g!, this.me!)} gold` : `${h.cost} gold`})</span>`}</div>
+          <div class="pgroup"><div class="pw">${esc(h.power)} ${h.passive ? '' : `<span class="pc">(${h.costFn ? h.costFn(this.g!, this.me!) : h.cost}g)</span>`}</div>
           <div class="pt">${esc(h.text)}</div></div>
         </div>`;
       }).join('')}</div>
