@@ -849,12 +849,12 @@
    }
   },
   "investor": {
-   "src": "P/businessdemon.png",
-   "crop": [
-    0.5,
-    0.45,
-    1.0
-   ]
+   "src": "L/investor.png",
+   "px": true,
+   "retro": {
+    "copy": "L/investor.png"
+   },
+   "clear": true
   },
   "red_gem": {
    "src": "N/gemRedgem.png",

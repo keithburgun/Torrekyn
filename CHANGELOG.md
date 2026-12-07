@@ -2,6 +2,9 @@
 
 Newest first. The version shows on the title screen.
 
+## 0.16.165 — 2026-12-07
+- New Investor sprite
+
 ## 0.16.164 — 2026-12-07
 - "Tribes" is now "Factions" everywhere in the game
 - Card Viewer: a divider before Spells; All factions shows units only (a search still finds spells); "In this match"; smaller Close x, clear of the header
