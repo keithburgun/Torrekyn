@@ -306,9 +306,10 @@ describe('Gems', () => {
     p.hand = [makeUnit(g, 'pink_gem')];
     play(g, p, 0, 2, t.uid);
     expect(t.hp).toBe(def('skel').hp + 3 + 7);
-    // Broken Land improves every Gem twice, Red included
-    p.hand = [makeUnit(g, 'broken_land')];
-    play(g, p, 0, 0);
+    // Broken Land improves every Gem twice at End of Turn, Red included
+    const { endTurnEffects } = await import('../src/engine/game');
+    p.board = [makeUnit(g, 'broken_land')];
+    endTurnEffects(g, p);
     expect(gemLevel(p, 'red_gem')).toBe(2);
     expect(gemLevel(p, 'green_gem')).toBe(2);
   });

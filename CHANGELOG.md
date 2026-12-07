@@ -2,6 +2,15 @@
 
 Newest first. The version shows on the title screen.
 
+## 0.16.175 — 2026-12-07
+- Assassin is now Garland (4/2): Arrive: Gain a random Arrive unit (Golden: 2)
+- Broken Land: End of Turn instead of Arrive
+- Charlie: Deathrattle only
+- Scout is Neutral
+- Tinker can also give Twinstrike
+- Enchantress: Twinstrike; when it attacks and kills a unit, improve your Potato Gems (Golden: twice)
+- New: Researcher, Tier 5 Neutral 10/7: Arrive: Discover a Spell (Golden: 2)
+
 ## 0.16.174 — 2026-12-07
 - Silver and Gold Banner: "a random different unit of the same type", never the chosen unit's own card
 - Card Viewer: Units, Spells, Heroes, Trinkets tabs; Spells are only on their own tab (the Spells faction button is gone)

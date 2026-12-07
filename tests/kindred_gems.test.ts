@@ -33,13 +33,13 @@ describe('Kindred and Gems', () => {
     expect([def('mod').atk, def('mod').hp]).toEqual([1, 1]);
   });
 
-  it('Charlie: Arrive and Deathrattle improve your Pink Gems', () => {
+  it('Charlie: Deathrattle (only) improves your Pink Gems', () => {
     const { g, p, o } = setup();
     p.board = []; p.hand = [U(g, 'charlie')];
     play(g, p, 0, 0);
-    expect(gemLevel(p, 'pink_gem')).toBe(1);
+    expect(gemLevel(p, 'pink_gem')).toBe(0);
     fight(g, p, o, [U(g, 'charlie', 5, 1)], [U(g, 'skel', 5, 99)]).run();
-    expect(gemLevel(p, 'pink_gem')).toBe(2);
+    expect(gemLevel(p, 'pink_gem')).toBe(1);
   });
 
   it('Gem Wizard (Kindred): +5/+5 whenever you play a Gem', () => {

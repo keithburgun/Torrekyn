@@ -746,6 +746,19 @@
    "tier": 5,
    "atk": 30,
    "hp": 30,
+   "text": "Twinstrike. When this attacks and kills a unit, improve your Potato Gems.",
+   "goldenText": "Twinstrike. When this attacks and kills a unit, improve your Potato Gems twice.",
+   "keywords": [
+    "windfury"
+   ]
+  },
+  {
+   "id": "researcher",
+   "name": "Researcher",
+   "tribe": "neutral",
+   "tier": 5,
+   "atk": 10,
+   "hp": 7,
    "text": "Arrive: Discover a Spell.",
    "goldenText": "Arrive: Discover 2 Spells.",
    "keywords": []
@@ -951,8 +964,8 @@
    "tier": 1,
    "atk": 1,
    "hp": 1,
-   "text": "When you Refresh the Shop, give Doomstrike, Bubble or Reborn to a random unit in it.",
-   "goldenText": "When you Refresh the Shop, twice give Doomstrike, Bubble or Reborn to a random unit in it.",
+   "text": "When you Refresh the Shop, give Doomstrike, Bubble, Reborn or Twinstrike to a random unit in it.",
+   "goldenText": "When you Refresh the Shop, twice give Doomstrike, Bubble, Reborn or Twinstrike to a random unit in it.",
    "keywords": []
   },
   {
@@ -1301,7 +1314,7 @@
   {
    "id": "scout",
    "name": "Scout",
-   "tribe": "demons",
+   "tribe": "neutral",
    "tier": 2,
    "atk": 1,
    "hp": 1,
@@ -1454,8 +1467,8 @@
    "tier": 5,
    "atk": 19,
    "hp": 29,
-   "text": "Arrive: Improve ALL your Gems this game twice.",
-   "goldenText": "Arrive: Improve ALL your Gems this game four times.",
+   "text": "End of Turn: Improve ALL your Gems this game twice.",
+   "goldenText": "End of Turn: Improve ALL your Gems this game four times.",
    "keywords": []
   },
   {
@@ -1967,8 +1980,8 @@
    "tier": 2,
    "atk": 5,
    "hp": 3,
-   "text": "Arrive and Deathrattle: Improve your Pink Gems.",
-   "goldenText": "Arrive and Deathrattle: Improve your Pink Gems twice.",
+   "text": "Deathrattle: Improve your Pink Gems.",
+   "goldenText": "Deathrattle: Improve your Pink Gems twice.",
    "keywords": []
   },
   {
@@ -2393,16 +2406,14 @@
   },
   {
    "id": "assassin",
-   "name": "Assassin",
+   "name": "Garland",
    "tribe": "neutral",
    "tier": 1,
    "atk": 4,
    "hp": 2,
-   "text": "Twinstrike.",
-   "goldenText": "Twinstrike.",
-   "keywords": [
-    "windfury"
-   ]
+   "text": "Arrive: Gain a random Arrive unit.",
+   "goldenText": "Arrive: Gain 2 random Arrive units.",
+   "keywords": []
   }
  ]
 }

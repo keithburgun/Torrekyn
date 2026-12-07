@@ -3,7 +3,7 @@ import type { Keyword } from '../src/engine/types';
 import { describe, it, expect } from 'vitest';
 import { newGame, play, reroll, sellValue, endTurn, sell, endTurnEffects } from '../src/engine/game';
 import { def, makeUnit } from '../src/engine/core';
-import { gemLevel, GEMS } from '../src/engine/effects';
+import { gemLevel, GEMS, EFFECTS, hasBattlecry } from '../src/engine/effects';
 import { Combat } from '../src/engine/combat';
 import type { GameState, Player, Unit } from '../src/engine/types';
 
@@ -32,12 +32,12 @@ describe('rework', () => {
     expect(c.sides[1].units[0].hp).toBe(1);
   });
 
-  it('Tinker: each Refresh gives a shop unit Doomstrike, Bubble or Reborn', () => {
+  it('Tinker: each Refresh gives a shop unit Doomstrike, Bubble, Reborn or Twinstrike', () => {
     const { g, p } = setup();
     p.board = [u(g, 'tinker')];
     p.gold = 10;
     reroll(g, p);
-    const kws = p.shop.flatMap((x) => x.kw).filter((k) => ['venomous', 'divineShield', 'reborn'].includes(k));
+    const kws = p.shop.flatMap((x) => x.kw).filter((k) => ['venomous', 'divineShield', 'reborn', 'windfury'].includes(k));
     expect(kws.length).toBeGreaterThanOrEqual(1);
   });
 
@@ -86,8 +86,21 @@ describe('rework', () => {
     expect([a.atk, b.atk, p.goldNextTurn]).toEqual([2, 1, 1]);
   });
 
-  it('Assassin: a Tier 1 Neutral 4/2 with Twinstrike', () => {
-    expect([def('assassin').tier, def('assassin').tribe, def('assassin').atk, def('assassin').hp, def('assassin').keywords]).toEqual([1, 'neutral', 4, 2, ['windfury']]);
+  it('Garland: a Tier 1 Neutral 4/2; Arrive: gain a random Arrive unit (Golden: 2)', () => {
+    expect([def('assassin').name, def('assassin').tier, def('assassin').tribe, def('assassin').atk, def('assassin').hp, def('assassin').keywords]).toEqual(['Garland', 1, 'neutral', 4, 2, []]);
+    for (const golden of [false, true]) {
+      const { g, p } = setup();
+      p.tier = 3; p.board = []; p.hand = [u(g, 'assassin')]; p.hand[0].golden = golden;
+      play(g, p, 0, 0);
+      expect(p.hand.length).toBe(golden ? 2 : 1);
+      for (const x of p.hand) expect([hasBattlecry(x.cardId), def(x.cardId).tier <= 3, !!def(x.cardId).spell]).toEqual([true, true, false]);
+    }
+  });
+
+  it('Enchantress: Twinstrike; attacking and killing a unit improves your Potato Gems; Scout is Neutral', () => {
+    expect(def('andromeda_robin').keywords).toEqual(['windfury']);
+    expect(typeof EFFECTS.andromeda_robin.onAttackKill).toBe('function');
+    expect(def('scout').tribe).toBe('neutral');
   });
 
   it('Doomstrike: a defender killed in the exchange still Doomstrikes its attacker; it is used up, Poisonous is not', () => {

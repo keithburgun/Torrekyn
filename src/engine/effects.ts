@@ -598,8 +598,7 @@ export const EFFECTS: Record<string, Effect> = {
     avengeFn: (c) => { for (let i = 0; i < c.m; i++) gain(c, 'pink_gem'); if (c.side.persistent) improveGem(c.p, 'pink_gem', c.m); },
   },
   charlie: {
-    // Arrive and Deathrattle: your Pink Gems improve (Golden: twice)
-    battlecry: (c) => { if (!c.combat || c.side?.persistent) improveGem(c.p, 'pink_gem', c.m); },
+    // Deathrattle: your Pink Gems improve (Golden: twice)
     deathrattle: (c) => { if (c.side.persistent) improveGem(c.p, 'pink_gem', c.m); },
   },
   gem_wizard_kindred: {}, // Gem Wizard (Kindred): +5/+5 whenever you play a Gem (game.ts castSpell; playGemOn in battle)
@@ -675,8 +674,19 @@ export const EFFECTS: Record<string, Effect> = {
   },
   chosen_name: {}, // Chosen Name: just Doomstrike (a keyword)
   andromeda_robin: {
+    // Enchantress: Twinstrike (a keyword). When it attacks and kills a unit, your Potato Gems improve (Golden: twice)
+    onAttackKill: (c) => { if (c.side.persistent) improveGem(c.p, 'ancient_name_brambor', c.m); },
+  },
+  researcher: {
     // Arrive: Discover a Spell, any up to your Tier (Golden: 2)
-    battlecry: (c) => discoverFrom(c, SPELLS.filter((d) => d.tier <= c.p.tier).map((d) => d.id), 'Enchantress: Discover a Spell', c.m),
+    battlecry: (c) => discoverFrom(c, SPELLS.filter((d) => d.tier <= c.p.tier).map((d) => d.id), 'Researcher: Discover a Spell', c.m),
+  },
+  assassin: {
+    // Garland: Arrive: gain a random Arrive unit up to your Shop's Tier (Golden: 2)
+    battlecry: (c) => {
+      if (c.combat) return;
+      for (let i = 0; i < c.m; i++) gain(c, drawFromPool(c.g, (id) => { const d = def(id); return !d.spell && !d.token && d.tier <= c.p.tier && hasBattlecry(id); }));
+    },
   },
   // ===== Cloister =====
   green_gem: {
@@ -783,13 +793,13 @@ export const EFFECTS: Record<string, Effect> = {
     },
   },
   tinker: {
-    // while in play: each Refresh you make gives a random Shop unit Doomstrike, Bubble or Reborn, one it doesn't have
+    // while in play: each Refresh you make gives a random Shop unit Doomstrike, Bubble, Reborn or Twinstrike, one it doesn't have
     // yet (Golden: twice). Each Tinker, and each of a Golden Tinker's two gifts, picks its own unit (may repeat).
     onRefresh: (c) => {
       for (let i = 0; i < c.m; i++) {
         const u = pick(c.g, c.p.shop.filter((x) => !isSpell(x)));
         if (!u) return;
-        const k = pick(c.g, (['venomous', 'divineShield', 'reborn'] as Keyword[]).filter((x) => !has(u, x)));
+        const k = pick(c.g, (['venomous', 'divineShield', 'reborn', 'windfury'] as Keyword[]).filter((x) => !has(u, x)));
         if (k) { addKw(u, k); addEnch(u as Unit, 'Tinker', 0, 0, [k]); }
       }
     },
@@ -1063,8 +1073,8 @@ export const EFFECTS: Record<string, Effect> = {
   },
   sarinee: {}, // see endTurnEffects
   broken_land: {
-    // twice (Golden: four times)
-    battlecry: (c) => { for (const id of GEMS) improveGem(c.p, id, 2 * c.m); },
+    // End of Turn: improve every Gem twice (Golden: four times)
+    endTurn: (c) => { for (const id of GEMS) improveGem(c.p, id, 2 * c.m); },
   },
   tom_judith: {}, // Amp Cabinet: see combat deathrattle multiplier
   // ===== new units (v0.12.39) =====

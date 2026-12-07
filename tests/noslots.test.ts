@@ -204,10 +204,11 @@ describe('cards rewritten without slots', () => {
     expect(f.sides[0].find((u) => u.cardId === 'skel')!.atk).toBe(1);
   });
 
-  it('Andromeda Robin: Arrive: Discover a Spell (up to your Tier; Golden: 2)', () => {
+  it('Researcher: Arrive: Discover a Spell (up to your Tier; Golden: 2)', () => {
+    expect([def('researcher').tier, def('researcher').tribe, def('researcher').atk, def('researcher').hp]).toEqual([5, 'neutral', 10, 7]);
     for (const golden of [false, true]) {
       const { g, p } = setup();
-      p.tier = 2; p.board = []; p.hand = [U(g, 'andromeda_robin', undefined, undefined, golden)];
+      p.tier = 2; p.board = []; p.hand = [U(g, 'researcher', undefined, undefined, golden)];
       play(g, p, 0, 0);
       expect(p.discovers.length).toBe(golden ? 2 : 1);
       expect(p.discovers[0].options.every((id) => def(id).spell && def(id).tier <= 2)).toBe(true);
@@ -491,12 +492,12 @@ it('Intern: in battle its card shows the Gold it now sells for (1 + its bonus)',
   if (frameUnitView && bigCardHtml) expect(bigCardHtml(frameUnitView(last))).toContain('Sells for 2 Gold');
 });
 
-it('Broken Land improves every Gem twice (Golden: four times)', async () => {
+it('Broken Land: End of Turn improves every Gem twice (Golden: four times)', async () => {
   const { gemLevel, GEMS } = await import('../src/engine/effects');
   for (const golden of [false, true]) {
     const { g, p } = setup();
-    p.hand = [U(g, 'broken_land', undefined, undefined, golden)];
-    play(g, p, 0, 0);
+    p.board = [U(g, 'broken_land', undefined, undefined, golden)]; p.hand = [];
+    endTurnEffects(g, p);
     for (const id of GEMS) expect(gemLevel(p, id)).toBe(golden ? 4 : 2);
   }
 });
