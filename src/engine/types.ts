@@ -252,6 +252,8 @@ export interface CombatResult {
   dmgParts?: { tier: number; perUnit?: number; units: number[]; bonus: number[] };
   /** a draw with both armies still standing (time ran out): the damage each side takes [to a, to b] */
   stalemate?: [number, number];
+  /** Another Chance saved the loser of this battle: their Health before it (it went to 0, then back to 10) */
+  rescuedFrom?: number;
   frames: CombatFrame[];
 }
 

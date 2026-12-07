@@ -2,6 +2,9 @@
 
 Newest first. The version shows on the title screen.
 
+## 0.16.182 — 2026-12-07
+- Another Chance: the battle now shows your Health running out to 0, then "Another Chance!" bringing it back to 10 (+10 Gold next turn); it used to start from a made-up higher number and count down to 10
+
 ## 0.16.181 — 2026-12-07
 - New Researcher sprite
 

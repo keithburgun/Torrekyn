@@ -399,6 +399,9 @@ describe('v0.11.6 changes', () => {
     expect(p.health).toBe(10);
     expect(p.heroMem.anotherChanceUsed).toBe(1);
     expect(p.gold).toBeGreaterThanOrEqual(10);
+    // the battle replay shows the Health it had (1) running out, then the rescue
+    const r = g.lastCombats!.find((x) => x.a === p.id || x.b === p.id)!;
+    expect(r.rescuedFrom).toBe(1);
     // a second time: out
     p.health = 1; p.board = [];
     endTurn(g);

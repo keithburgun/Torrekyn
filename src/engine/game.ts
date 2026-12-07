@@ -961,7 +961,7 @@ export function endTurn(g: GameState): CombatResult[] {
     }
     const loserId = r.winner === 0 ? r.b : r.a;
     const winnerId = r.winner === 0 ? r.a : r.b;
-    if (loserId >= 0) { g.players[loserId].health -= r.damage; g.players[loserId].lostLast = true; g.players[loserId].streak = 0; }
+    if (loserId >= 0) { (g.players[loserId].heroMem as Record<string, number>).hpBeforeBattle = g.players[loserId].health; g.players[loserId].health -= r.damage; g.players[loserId].lostLast = true; g.players[loserId].streak = 0; }
     if (winnerId >= 0) g.players[winnerId].streak = (g.players[winnerId].streak ?? 0) + 1;
   }
   // battle history (shown when you hover a player)
@@ -987,6 +987,8 @@ export function endTurn(g: GameState): CombatResult[] {
     // one save per copy (Double Thing can make a second)
     if (p.health > 0 || (p.heroMem.anotherChanceUsed ?? 0) >= trinketCount(p, 'another_chance')) continue;
     p.heroMem.anotherChanceUsed = (p.heroMem.anotherChanceUsed ?? 0) + 1;
+    // (the battle replay shows the Health run out, then come back)
+    for (const r of results) if (r.winner !== -1 && (r.winner === 0 ? r.b : r.a) === p.id) r.rescuedFrom = p.heroMem.hpBeforeBattle ?? r.damage;
     p.health = 10;
     p.goldNextTurn += 10;
     log(p, 'Another Chance! Back to 10 Health, and 10 Gold next turn.');

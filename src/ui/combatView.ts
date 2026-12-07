@@ -102,7 +102,7 @@ export class CombatPlayer {
     const opp = g.players[oppId];
     // health shown at the start: the damage from this fight has already been applied, so add it back
     const loserId = r.winner === -1 ? -2 : r.winner === 0 ? r.b : r.a;
-    this.hpBefore = (id: number) => g.players[id].health + (id === loserId ? r.damage : 0);
+    this.hpBefore = (id: number) => (id === loserId && r.rescuedFrom !== undefined ? r.rescuedFrom : g.players[id].health + (id === loserId ? r.damage : 0));
     this.ghost = r.b === -1;
     this.oppId = oppId;
     const controls = (x: number, y: number, col: boolean) => `<div class="abs combat-ctl ${col ? 'col' : ''}" style="left:${x}px;top:${y}px">
@@ -366,7 +366,8 @@ export class CombatPlayer {
     const loserId = loserIsMe ? 0 : this.oppId;
     const loser = this.g.players[loserId];
     const from = this.hpBefore(loserId);
-    const to = loser.health;
+    // Another Chance: the Health still runs out here, then comes back below
+    const to = r.rescuedFrom !== undefined ? 0 : loser.health;
     const av = this.stage.querySelector(loserIsMe ? '#avatar-me' : '#avatar-enemy') as HTMLElement | null;
     const hpb = av?.querySelector('.hpb') as HTMLElement | null;
     const target = this.heroCenter(loserSide);
@@ -395,6 +396,26 @@ export class CombatPlayer {
     if (hpb) hpb.textContent = String(Math.max(0, to));
     av?.classList.remove('hit');
     await sleep(ms(500));
+    if (r.rescuedFrom !== undefined && av) {
+      // Another Chance: back to 10 Health, and 10 Gold next turn
+      sfx.slam?.(0);
+      const fl2 = document.createElement('div');
+      fl2.className = 'float-num heal hero-dmg';
+      fl2.textContent = 'Another Chance! +10 Health, +10 Gold';
+      fl2.style.left = `${target.x}px`;
+      fl2.style.top = `${target.y + (loserIsMe ? -150 : 40)}px`;
+      this.fxLayer.appendChild(fl2);
+      setTimeout(() => fl2.remove(), ms(2200));
+      for (let i = 1; i <= 10; i++) {
+        if (hpb) { hpb.textContent = String(i); hpb.classList.remove('tick'); void hpb.offsetWidth; hpb.classList.add('tick'); }
+        sfx.click();
+        await sleep(ms(70));
+      }
+      if (hpb) hpb.textContent = String(loser.health);
+      await sleep(ms(900));
+      av.classList.remove('hp-focus');
+      return;
+    }
     if (to > 0 || !av) { av?.classList.remove('hp-focus'); return; }
     // eliminated: the portrait shatters
     sfx.shieldBreak();
