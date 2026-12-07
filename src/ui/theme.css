@@ -869,7 +869,7 @@ html, body { background: #202125; }
 #stage .card.taunt-slam.foe { --tz: 15%; }
 /* large card: the title and the art each sat a touch high */
 #stage .bigcard .name { top: calc(12 * var(--u)); }
-#stage .bigcard .art-wrap { top: calc(38 * var(--u)); }
+#stage .bigcard .art-wrap { top: calc(27 * var(--u)); }
 /* cost coins: Refresh and Upgrade show their price in the top-left corner, like a Spell's, and both sit a little
    further out (up and left) */
 #stage .tavern-btn .tb-cost { top: calc(-7 * var(--u)) !important; left: calc(-7 * var(--u)) !important; right: auto !important; }
@@ -924,3 +924,18 @@ html.hand-cursor input[type="text"], html.hand-cursor input[type="search"], html
 #stage .cv-full .kw-panel { animation: related-in 0.2s ease-out 0.1s both; }
 #stage.portrait .cv .cv-titleblock h2 { order: 0; }
 #stage.portrait .cv .cv-titleblock .cv-tabs { order: 1; }
+/* Card Viewer header: search, checkboxes and count on the headline's own line, centred on it */
+#stage .cv .cv-head { align-items: flex-start; }
+#stage .cv .cv-tools { display: flex; align-items: center; gap: calc(6 * var(--u)); flex: 1; min-width: 0; height: calc(26 * var(--u)); }
+#stage.portrait .cv .cv-tools { display: contents; }
+#stage.portrait .cv .cv-head { align-items: center; }
+/* the close x: the glyph centred in its box */
+#stage .cv .cv-x { display: flex; align-items: center; justify-content: center; width: calc(19 * var(--u)); height: calc(17 * var(--u)); padding: 0 0 calc(2 * var(--u)) !important; line-height: 1 !important; }
+#stage .cv-full .cvf-card { cursor: pointer; }
+/* Big card: three spaces, each element centred in its own: title (top), art (between the title and the body text), body text */
+#stage .bigcard .art-wrap { top: calc(27 * var(--u)) !important; }
+#stage .bigcard .art { background-position: center center; }
+/* (the spaces: title 9-26 · art 26-100, its 62 px box centred at 63 · body text 100-147, centred in it) */
+#stage .bigcard .art-wrap { top: calc(32 * var(--u)) !important; }
+#stage .bigcard .text { top: calc(99 * var(--u)); height: calc(48 * var(--u)); }
+#stage .bigcard .text.xdense { line-height: calc(8.5 * var(--u)); top: calc(95 * var(--u)); height: calc(53 * var(--u)); }

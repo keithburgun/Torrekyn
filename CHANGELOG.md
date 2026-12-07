@@ -2,6 +2,10 @@
 
 Newest first. The version shows on the title screen.
 
+## 0.16.166 — 2026-12-07
+- Large cards: title, art and body text each centred in their own space; every sprite centred on its canvas (no more hand-placing); long texts set tighter
+- Card Viewer: search, Golden, In this match and the count line up with the headline; the x centred in its box; a click anywhere, the card too, closes the full-screen card
+
 ## 0.16.165 — 2026-12-07
 - New Investor sprite
 

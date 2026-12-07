@@ -2286,7 +2286,7 @@ export class App {
 
   /** the enlarged card beside a hovered Card Viewer card (null: hide it) */
   /** Card Viewer: one card full screen on the moon backdrop, its keyword panels beside it (below it on a phone); a click
-   *  anywhere but the card closes it */
+   *  anywhere (the card too) closes it */
   private cvFull(cell: HTMLElement) {
     this.cvZoom(null);
     this.stage.querySelector('.cv-full')?.remove();
@@ -2305,7 +2305,6 @@ export class App {
       ${kws ? `<div class="cvf-kw ${L.portrait ? 'below' : 'right'}">${kws}</div>` : ''}</div>`;
     const close = (ev: Event) => {
       ev.stopPropagation();
-      if ((ev.target as HTMLElement).closest('.cvf-scale')) return;
       el.remove();
       window.removeEventListener('keydown', esc);
     };

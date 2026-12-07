@@ -400,6 +400,20 @@ def clear_black(im):
         stack += [(x + 1, y), (x - 1, y), (x, y + 1), (x, y - 1)]
     return im
 
+def centre_on_canvas(g):
+    """the sprite's drawn pixels moved to the middle of its canvas (same canvas size), so every sprite has equal
+    room on either side and above and below, and the card just centres the canvas in its art space"""
+    if g.mode != 'RGBA': return g
+    a = g.getchannel('A').point(lambda v: 255 if v > 16 else 0)
+    box = a.getbbox()
+    if not box: return g
+    l, t, r, b = box
+    nx, ny = (g.width - (r - l)) // 2, (g.height - (b - t)) // 2
+    if (nx, ny) == (l, t): return g
+    c = Image.new('RGBA', g.size, (0, 0, 0, 0))
+    c.paste(g.crop(box), (nx, ny))
+    return c
+
 def _specs():
     return json.load(open(os.path.join(ROOT, 'tools/art_sources.json')))['cards']
 
@@ -416,6 +430,7 @@ def install():
         if shrink and g.mode == 'RGBA':  # drawn smaller in the frame: transparent room around it (Fighter: 0.5), centred
             n = round(max(g.size) / shrink); c = Image.new('RGBA', (n, n), (0, 0, 0, 0))
             c.paste(g, ((n - g.width) // 2, (n - g.height) // 2)); g = c
+        g = centre_on_canvas(g)
         g.save(os.path.join(dst, f))
         # 4x with hard edges: the browser scales that smoothly, so no pixel comes out doubled (see tools/upscale_ui.py)
         g = g.resize((g.width * 4, g.height * 4), Image.NEAREST)

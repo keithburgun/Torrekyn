@@ -162,10 +162,10 @@ export function cardViewerHtml(v: ViewerState, g: GameState | null) {
     <div class="cv-head">
       <div class="cv-titleblock"><h2>Card Viewer</h2>
         <div class="cv-tabs">${chip('cv-tab', 'cards', 'Cards', tab === 'cards')}${chip('cv-tab', 'heroes', 'Heroes', tab === 'heroes')}${chip('cv-tab', 'trinkets', 'Trinkets', tab === 'trinkets')}</div></div>
-      <input id="cv-search" type="search" placeholder="Search names and text" value="${esc(v.q)}" autocomplete="off">
+      <div class="cv-tools"><input id="cv-search" type="search" placeholder="Search names and text" value="${esc(v.q)}" autocomplete="off">
       ${tab === 'cards' ? `<label class="cv-check"><input type="checkbox" data-act="cv-golden" ${v.golden ? 'checked' : ''}> Golden</label>` : ''}
       ${v.fromGame && g ? `<label class="cv-check"><input type="checkbox" data-act="cv-match" ${v.onlyMatch ? 'checked' : ''}> In this match</label>` : ''}
-      <span class="cv-count" id="cv-count">${viewerCount(v, g)}</span>
+      <span class="cv-count" id="cv-count">${viewerCount(v, g)}</span></div>
     </div>${filters}
     <button class="btn cv-x" data-act="cv-close" title="Close">x</button>
     <div class="cv-grid ${tab !== 'cards' ? `cv-${tab}` : ''}" id="cv-grid">${viewerGridHtml(v, g)}</div>
