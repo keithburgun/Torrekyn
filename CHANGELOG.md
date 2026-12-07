@@ -2,6 +2,10 @@
 
 Newest first. The version shows on the title screen.
 
+## 0.16.188 — 2026-12-07
+- Anomalies: about one game in three starts with one, a rule for the whole game for every player. Announced after the factions (a white flash, lightning, "Anomaly!"); shown top right during the game (hover for the rule); listed in the Card Viewer (Anomalies tab); can be turned off in Options
+- The 16 Anomalies: Two for One, Revolving Door, Identity Crisis, Full House, Penny Market, Echoes, Bookends, Common Ground, Head Start, Glass Heroes, Escalator, Takeover (one per faction), First One's Free, Low Ceiling, Specialists, Alchemy
+
 ## 0.16.187 — 2026-12-07
 - Choose your Hero: dark red title, the factions in two rows, hero names 2 px lower
 

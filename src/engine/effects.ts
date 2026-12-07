@@ -9,6 +9,7 @@
 import type { Body, Keyword, Player, Tribe, Unit, GameState } from './types';
 import { ALL_TRIBES, SPELLS, TRIBE_NAMES, addEnch, addKw, addTempKw, addShopBuff, noteHave, CARDS, cloneUnit, def, effStats, handUnits, has, isSpell, isTribe, log, makeUnit, mult, pick, rand, removeKw, sample, tribeOf, CONFIG } from './core';
 import type { CUnit, Combat, Side } from './combat';
+import { anom } from './anomalies';
 import {
   destroyUnit, discoverOptions, gainNew, gainCard, inPlay, returnToPool, maxGoldFor, queueDiscover, randomCardOfTier, sellUnit, drawFromPool, runBattlecry, fitItemShop,
 } from './game';
@@ -36,7 +37,7 @@ export interface CCtx {
 
 export interface Effect {
   /** a targeted play: any friendly unit, an unlocked one, or (Merge-o) an Alcove unit to Merge with */
-  target?: 'friendly' | 'unlocked' | 'alcove' | 'other' | 'faction' | 'pair';
+  target?: 'friendly' | 'unlocked' | 'alcove' | 'other' | 'faction' | 'pair' | 'notgolden';
   battlecry?(c: Ctx): void;
   /** a Spell cast from hand (`self` is the Spell card, which is on no board). Gems use their `battlecry` instead,
    * since cards also "play a Gem on" units in battle */
@@ -1219,6 +1220,17 @@ export const EFFECTS: Record<string, Effect> = {
 
   // ===== Spells (v0.14) =====
   coin: { spell: (c) => { c.p.gold += 1; } },
+  alchemy: {
+    // (Alchemy, an Anomaly's Spell) the chosen unit becomes Golden: its card's stats again on top of what it has
+    target: 'notgolden',
+    spell: (c) => {
+      const t = c.target as Unit | undefined;
+      if (!t || t.golden) return;
+      const d = def(t.cardId);
+      t.golden = true;
+      t.atk += d.atk; t.hp += d.hp;
+    },
+  },
   growth_sprout: { spell: (c) => discover(c, (id) => def(id).tier === 1, 'Growth Sprout: Discover a Tier 1 unit', 1) },
   scope: { spell: (c) => { c.p.freeRerolls = (c.p.freeRerolls ?? 0) + 2; } },
   invest: { spell: (c) => { c.p.goldNextTurn += 2; } },
@@ -1371,10 +1383,11 @@ export function gemTimes(g: GameState, p: Player, gemId: string, board: Body[], 
 
 /** How many times this unit's battlecry fires (Gem Wizard doubles/triples Red Gems). */
 export function battlecryTimes(p: Player, u: Body): number {
-  if (u.cardId !== 'red_gem') return 1;
+  const echo = anom(p, 'echo') && !isSpell(u.cardId) ? 1 : 0; // (Echoes, an Anomaly: every unit's Arrive once more)
+  if (u.cardId !== 'red_gem') return 1 + echo;
   let t = 1;
   for (const b of p.board) if (b.cardId === 'gem_wizard') t = Math.max(t, b.golden ? 3 : 2);
-  return t;
+  return t + echo;
 }
 
 export { makeUnit };

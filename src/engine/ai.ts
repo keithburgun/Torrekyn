@@ -9,7 +9,7 @@
 import { ALL_TRIBES, CONFIG, def, effStats, handUnits, isSpell, isTribe, rand, shuffle, tribeOf } from './core';
 import { Combat } from './combat';
 import { EFFECTS, GEMS, gemLevel, hasBattlecry, scoutTier } from './effects';
-import { buy, play, reroll, sell, upgrade, chooseDiscover, validTargets, move, toggleFreeze, handLocked, maxGoldFor, startTurn, endTurnEffects, activate, activateBlocked, activateTargets, activation } from './game';
+import { buy, play, reroll, sell, upgrade, chooseDiscover, validTargets, move, toggleFreeze, handLocked, maxGoldFor, startTurn, endTurnEffects, activate, activateBlocked, activateTargets, activation, canReroll, canUpgrade, maxTierOf } from './game';
 import { getFxPhase, setFxPhase } from './fx';
 import { buyCost, canUseHeroPower, pickTrinket, powerCost, powersOf, trinketDef, useHeroPower } from './heroes';
 import type { BotProfile, Discover, GameState, Player, Unit, Tribe } from './types';
@@ -137,7 +137,7 @@ function targetTier(round: number) {
 
 /** Level up the Tavern this turn? */
 function wantsLevel(g: GameState, p: Player): boolean {
-  if (p.tier >= CONFIG.maxTier || p.gold < p.upgradeCost) return false;
+  if (!canUpgrade(p) || p.tier >= maxTierOf(p) || p.gold < p.upgradeCost) return false;
   if (!on(p, 'level')) return p.tier < targetTier(g.round) || p.upgradeCost <= 1;
   // a curve (round to reach each tier), level when it's cheap, and hold off when low on Health with a thin army
   const curve = [0, 1, 2, knob(p, 'lvl3'), knob(p, 'lvl4'), knob(p, 'lvl5')];
@@ -161,6 +161,7 @@ function bestTarget(g: GameState, p: Player, u: Unit): number | undefined {
     if (c && cands.includes(c)) return c.uid;
   }
   const best = (xs: Unit[], f: (b: Unit) => number) => xs.reduce((a, b) => (f(b) > f(a) ? b : a));
+  if (u.cardId === 'alchemy') return best(cands, (b) => def(b.cardId).tier * 10 + b.atk + b.hp).uid;
   if (u.cardId === 'exploit') {
     const worst = cands.reduce((a, b) => (unitScore(p, a) < unitScore(p, b) ? a : b));
     return unitScore(p, worst) < 25 ? worst.uid : undefined;
@@ -608,7 +609,7 @@ export function aiTakeTurn(g: GameState, p: Player) {
         continue;
       }
     }
-    if (p.freeRerolls || p.gold >= CONFIG.rerollCost + (p.gold >= 4 ? 0 : 99)) {
+    if (canReroll(p) && (p.freeRerolls || p.gold >= CONFIG.rerollCost + (p.gold >= 4 ? 0 : 99))) {
       reroll(g, p);
       continue;
     }

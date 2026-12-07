@@ -10,6 +10,7 @@ import { EFFECTS, balloonRally, hasBattlecry, battlecryTimes, type CCtx } from '
 import { gainNew, combatDamage, drawFromPool, baseDamage, DAMAGE_PER_UNIT, onBattlecryTriggered } from './game';
 import { heroHooks, heroSoc, trinketCount } from './heroes';
 import { withFx } from './fx';
+import { anom } from './anomalies';
 import type { Body, CombatFrame, CombatFrameUnit, CombatFx, CombatResult, GameState, Keyword, Player, Tribe, Unit } from './types';
 
 export interface CUnit extends Body {
@@ -420,6 +421,7 @@ export class Combat {
         let times = 1;
         for (const f of s.units) if (f.cardId === 'tom_judith' && f.hp > 0) times = Math.max(times, f.golden ? 3 : 2);
         times += trinketCount(s.owner, 'gravebell');
+        if (anom(s.owner, 'echo')) times++; // (Echoes, an Anomaly)
         // Rattler (trinket): "Deathrattle: Summon a random Tier 1 unit", given at Start of Combat
         if (u.mem.rattle) {
           let at = Math.min(pos, s.units.length);
@@ -747,6 +749,7 @@ export function triggerDeathrattleInShop(g: GameState, p: Player, u: Unit) {
   let times = 1;
   for (const f of s.units) if (f.cardId === 'tom_judith') times = Math.max(times, f.golden ? 3 : 2);
   times += trinketCount(p, 'gravebell');
+  if (anom(p, 'echo')) times++;
   for (let i = 0; i < times; i++) {
     (c as unknown as { drDepth: number }).drDepth++;
     try { dr(c.ctx(cu, s.units.indexOf(cu) + 1)); } finally { (c as unknown as { drDepth: number }).drDepth--; }

@@ -2414,6 +2414,20 @@
    "text": "Arrive: Gain a random Arrive unit.",
    "goldenText": "Arrive: Gain 2 random Arrive units.",
    "keywords": []
+  },
+  {
+   "id": "alchemy",
+   "name": "Alchemy",
+   "tribe": "neutral",
+   "tier": 1,
+   "atk": 0,
+   "hp": 0,
+   "text": "Make a friendly unit Golden.",
+   "goldenText": "Make a friendly unit Golden.",
+   "keywords": [],
+   "spell": true,
+   "cost": 0,
+   "token": true
   }
  ]
 }

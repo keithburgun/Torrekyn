@@ -249,6 +249,14 @@ export const sfx = {
     noise({ t: delay, d: 0.14, v: 0.45, lp: 1600, hp: 60 });
     [740, 1110, 1660].forEach((f, i) => tone({ f, t: delay + 0.005, d: 0.22 - i * 0.04, type: 'triangle', v: 0.07 }));
   },
+  /** an Anomaly: a crack of lightning, then rolling thunder */
+  lightning() {
+    noise({ d: 0.18, v: 0.9, lp: 12000, hp: 1500 });
+    noise({ t: 0.05, d: 0.12, v: 0.6, lp: 9000, hp: 800 });
+    tone({ f: 1800, f2: 200, d: 0.15, type: 'sawtooth', v: 0.12, a: 0.002 });
+    noise({ t: 0.12, d: 1.6, v: 0.55, lp: 400, hp: 20 });
+    tone({ f: 70, f2: 38, t: 0.12, d: 1.4, type: 'sine', v: 0.5, a: 0.04 });
+  },
   reborn() {
     [392, 523, 659, 784, 1047].forEach((f, i) => tone({ f, t: i * 0.06, d: 0.4, type: 'sine', v: 0.18 }));
   },

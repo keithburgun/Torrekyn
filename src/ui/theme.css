@@ -946,3 +946,20 @@ html.hand-cursor input[type="text"], html.hand-cursor input[type="search"], html
 #stage .modal h2.hero-pick-title { color: #8e1424; }
 #stage .hero-factions { text-align: center; }
 #stage .herocard .hn { position: relative; top: 2px; }
+/* Anomaly: the announcement (a white flash over the moon backdrop), the in-game chip, the Card Viewer list */
+#stage .anomaly-announce .an-flash { position: absolute; inset: -100vmax; background: #fff; pointer-events: none; animation: anomaly-flash 0.9s ease-out both; z-index: 5; }
+@keyframes anomaly-flash { 0% { opacity: 0; } 6% { opacity: 1; } 14% { opacity: 0.35; } 20% { opacity: 0.95; } 100% { opacity: 0; } }
+#stage .anomaly-announce .anomaly-title { color: #8e1424; animation: anomaly-pop 0.5s 0.15s cubic-bezier(.2,1.6,.4,1) both; }
+@keyframes anomaly-pop { from { transform: scale(1.6); opacity: 0; } to { transform: none; opacity: 1; } }
+#stage .anomaly-announce .anomaly-name { font-family: var(--display); color: var(--gold, #e8c56a); font-size: calc(22 * var(--u)); margin-top: calc(6 * var(--u)); text-align: center; animation: fade-in 0.4s 0.5s both; }
+#stage .anomaly-announce .anomaly-text { color: var(--body); font-size: calc(13 * var(--u)); line-height: 1.5; max-width: 560px; text-align: center; margin: calc(6 * var(--u)) auto 0; animation: fade-in 0.4s 0.7s both; }
+#stage .anomaly-announce .anomaly-note { margin-top: calc(6 * var(--u)); animation: fade-in 0.4s 0.9s both; }
+#stage .anomaly-announce .an-go { animation: fade-in 0.4s 1s both; }
+#stage .tribes-chip.anomaly-chip { left: auto; right: 16px; top: 66px; width: auto; cursor: help; white-space: nowrap; color: #ffd9de; }
+#stage.portrait .tribes-chip.anomaly-chip { top: 76px; }
+#stage .cv-grid .anomaly-row { grid-column: 1 / -1; display: flex; gap: calc(8 * var(--u)); align-items: baseline; padding: calc(4 * var(--u)) calc(6 * var(--u)); border-bottom: 1px solid rgba(255,255,255,0.08); color: var(--body); }
+#stage .cv-grid .anomaly-row b { color: var(--title); min-width: 200px; flex: none; }
+#stage .cv-grid .anomaly-row.now { background: rgba(208, 38, 57, 0.15); }
+#stage .cv-grid.cv-anomalies { display: block; }
+#stage .cv-grid.cv-anomalies .anomaly-row { width: 100%; box-sizing: border-box; }
+#stage .cv-grid .anomaly-row span { flex: 1; }

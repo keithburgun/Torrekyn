@@ -38,7 +38,7 @@ export const CARDS: CardDef[] = [...(cardData.cards as CardDef[]), ...HERO_TOKEN
 const BY_ID = new Map(CARDS.map((c) => [c.id, c]));
 
 /** Spells: in the Tavern (one slot each Refresh), never in the unit pool */
-export const SPELLS: CardDef[] = CARDS.filter((c) => c.spell);
+export const SPELLS: CardDef[] = CARDS.filter((c) => c.spell && !c.token); // (Alchemy, an Anomaly's: never in the Shop)
 export function isSpell(b: { cardId: string } | string): boolean {
   return !!BY_ID.get(typeof b === 'string' ? b : b.cardId)?.spell;
 }

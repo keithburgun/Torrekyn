@@ -5,6 +5,7 @@ import { EFFECTS, GEMS, battlecryTimes, gemTimes, hasBattlecry, withSpellBonus }
 import { Combat, runCombat, triggerDeathrattleInShop } from './combat';
 import { aiTakeTurn, aiChooseDiscover, finalSort } from './ai';
 import { setFxPhase, withFx, heroPing, peebSync } from './fx';
+import { ANOMALIES, ANOMALY_CHANCE, anom, onlyFaction } from './anomalies';
 import { PERSONAS, matchPersonas, personaProfile } from './personas';
 import { TRINKETS, HEROES, freshPowers, heroHealth, buyCost, gainPower, heroDef, heroEndTurn, heroHooks, hasTrinket, trinketCount, offerTrinkets, shopBonus, GREATER_TRINKET_TURN, LESSER_TRINKET_TURN } from './heroes';
 import type { Discover, GameState, Keyword, Player, Tribe, Unit } from './types';
@@ -25,17 +26,31 @@ export function newPlayer(id: number, name: string, human: boolean, avatar: numb
   };
 }
 
-export function newGame(seed: number, humanName = 'You', tribes?: Tribe[], opts: { rating?: number } = {}): GameState {
+export function newGame(seed: number, humanName = 'You', tribes?: Tribe[], opts: { rating?: number; anomalies?: boolean; anomaly?: string } = {}): GameState {
   const g: GameState = {
     version: SAVE_VERSION, seed, rng: seed | 0, round: 0, phase: 'shop', players: [], pool: {},
     tribes: [], nextUid: 1, lastCombats: [], deadOrder: [], rating: opts.rating,
   };
   g.tribes = tribes ?? sample(g, ALL_TRIBES, CONFIG.tribesPerGame);
+  // an Anomaly (about one game in three, when they're on): a rule for the whole game
+  if (opts.anomaly) g.anomaly = opts.anomaly;
+  else if (opts.anomalies && rand(g) < ANOMALY_CHANCE) {
+    const a = pick(g, ANOMALIES)!;
+    g.anomaly = a.id === 'only_faction' ? `only_${pick(g, g.tribes)}` : a.id;
+  }
+  if (anom(g, 'all_factions')) g.tribes = [...ALL_TRIBES];
+  const only = onlyFaction(g);
+  if (only) g.tribes = [only];
   g.players.push(newPlayer(0, humanName, true, 0));
   for (let i = 1; i < CONFIG.players; i++) g.players.push(newPlayer(i, `Rival ${i}`, false, i));
+  for (const p of g.players) {
+    p.anomaly = g.anomaly;
+    if (anom(p, 'penny_market')) p.upgradeCost = Math.max(0, p.upgradeCost - 2);
+  }
   for (const c of CARDS) {
     if (c.token || c.spell) continue; // (Spells aren't drawn from the pool: see rollShop)
     if (c.tribe !== 'neutral' && !g.tribes.includes(c.tribe)) continue;
+    if (only && c.tribe !== only) continue; // (Takeover: that faction's units only, no Neutrals)
     g.pool[c.id] = CONFIG.copiesPerTier[c.tier];
   }
   // heroes: the human is offered a choice, bots take random others
@@ -64,7 +79,11 @@ export function selectHero(g: GameState, heroId: string) {
   p.hero = heroId;
   p.avatar = heroDef(heroId)?.avatar ?? 0;
   p.heroOffer = undefined;
-  for (const pl of g.players) if (pl.hero) { pl.health = pl.maxHealth = heroHealth(pl.hero); gainPower(g, pl, pl.hero); }
+  for (const pl of g.players) if (pl.hero) {
+    pl.health = pl.maxHealth = anom(g, 'half_health') ? Math.ceil(heroHealth(pl.hero) / 2) : heroHealth(pl.hero);
+    gainPower(g, pl, pl.hero);
+    if (anom(g, 'alchemy')) gainNew(g, pl, 'alchemy');
+  }
   startRound(g);
 }
 
@@ -175,7 +194,9 @@ function pairOpponents(g: GameState) {
 
 /** a player's maximum Gold this turn (round-based, plus bonuses, up to the cap) */
 export function maxGoldFor(g: GameState, p: Player): number {
-  return Math.min(CONFIG.maxGoldCap, Math.min(CONFIG.maxGold, 2 + g.round) + p.maxGoldBonus);
+  // Anomalies: Penny Market starts at 1, Head Start at 10 (and keeps growing past it)
+  const base = anom(p, 'penny_market') ? Math.min(CONFIG.maxGold, g.round) : anom(p, 'rich_start') ? Math.min(CONFIG.maxGoldCap, 9 + g.round) : Math.min(CONFIG.maxGold, 2 + g.round);
+  return Math.min(CONFIG.maxGoldCap, base + p.maxGoldBonus);
 }
 
 export function startTurn(g: GameState, p: Player) {
@@ -187,8 +208,20 @@ export function startTurn(g: GameState, p: Player) {
   p.battlecriesThisTurn = 0;
   p.battlecryUnitsThisTurn = 0;
   p.usedPowers = [];
+  p.heroMem.anomBuys = 0;
   setFxPhase('start');
   peebSync(g, p); // Health your units kept from the battle (Turtlepult)
+  // Anomalies at the start of a turn
+  if (anom(p, 'escalator') && g.round > 1 && g.round % 2 === 1 && p.tier < maxTierOf(p)) { techUp(p); heroHooks.onTierUp(g, p); log(p, `Escalator: your Shop is now Tier ${p.tier}.`); }
+  if (anom(p, 'power_shuffle') && g.round > 1) {
+    const opts = sample(g, freshPowers(g), 3).map((h) => h.id);
+    queuePowerDiscover(g, p, opts, 'Identity Crisis: Discover a Hero Power to replace yours', p.powers[0] ?? p.hero);
+  }
+  if (anom(p, 'shared_t5') && g.round === 1) {
+    // the same three for everyone
+    g.sharedT5 ??= discoverOptions(g, (id) => def(id).tier === 5 && !def(id).spell);
+    queueDiscover(g, p, [...g.sharedT5], 'Common Ground: Discover a Tier 5 unit');
+  }
   heroHooks.startTurn(g, p);
   if (g.round === LESSER_TRINKET_TURN) offerTrinkets(g, p, false);
   if (g.round === GREATER_TRINKET_TURN) offerTrinkets(g, p, true);
@@ -259,10 +292,12 @@ function itemShopExtra(p: Player): { units: number; spells: number } {
 }
 
 /** one new unit for the Tavern, with everything that touches a unit as it appears there */
-function newShopUnit(g: GameState, p: Player): Unit | null {
+function newShopUnit(g: GameState, p: Player, tribe?: Tribe): Unit | null {
   // Techin' (healing_draught): no Tier 1 or 2 (a Tier 1-2 tavern still sees Tier 3)
   const teched = hasTrinket(p, 'healing_draught');
-  const id = drawFromPool(g, (cid) => (teched ? def(cid).tier >= 3 && def(cid).tier <= Math.max(3, p.tier) : def(cid).tier <= p.tier));
+  const tierOk = (cid: string) => (teched ? def(cid).tier >= 3 && def(cid).tier <= Math.max(3, p.tier) : def(cid).tier <= p.tier);
+  // (Specialists: units of one faction, when there are any left)
+  const id = (tribe && drawFromPool(g, (cid) => tierOk(cid) && isTribe(cid, tribe))) || drawFromPool(g, tierOk);
   if (!id) return null;
   const u = makeUnit(g, id);
   if (p.stuffieBonus && isTribe(u, 'kindred')) { u.atk += p.stuffieBonus; u.hp += p.stuffieBonus; } // Stuffie Magic
@@ -274,13 +309,13 @@ function placedInShop(g: GameState, p: Player, u: Unit) {
   if (isTribe(u, 'azure')) for (const b of p.board) if (b.cardId === 'igloo_tank') withFx(g, p, { unit: b }, 'Ability', () => { u.atk += 2 * mult(b); b.atk += 2 * mult(b); });
 }
 
-export function rollShop(g: GameState, p: Player) {
+export function rollShop(g: GameState, p: Player, tribe?: Tribe) {
   for (const u of p.shop) returnToPool(g, u);
   p.shop = [];
   const extra = itemShopExtra(p);
-  const base = CONFIG.shopSize[p.tier] + shopBonus(p);
+  const base = (anom(p, 'all_factions') ? 6 : CONFIG.shopSize[p.tier]) + shopBonus(p);
   for (let i = 0; i < base + extra.units; i++) {
-    const u = newShopUnit(g, p);
+    const u = newShopUnit(g, p, tribe);
     if (!u) continue;
     if (i >= base) u.mem.tavernExtra = 1; // there because of Item Shop
     p.shop.push(u);
@@ -512,11 +547,20 @@ export function buy(g: GameState, p: Player, shopIdx: number): ActionResult {
     u.atk += p.tinkerThisTier;
     u.hp += p.tinkerThisTier;
   }
+  const first = !p.heroMem.anomBuys;
+  p.heroMem.anomBuys = (p.heroMem.anomBuys ?? 0) + 1;
   gainCard(g, p, u, 'buy');
   for (const b of [...p.board]) {
     const e = EFFECTS[b.cardId]?.onBuy;
     if (e) withFx(g, p, { unit: b }, 'Ability', () => e({ g, p, self: b, m: mult(b), board: p.board }, u));
   }
+  // Anomalies: Two for One (an extra copy of the first unit you buy each turn), Revolving Door (the Shop refreshes)
+  if (first && anom(p, 'double_first_buy')) {
+    if ((g.pool[u.cardId] ?? 0) > 0) g.pool[u.cardId]--;
+    gainNew(g, p, u.cardId);
+    log(p, `Two for One: another ${def(u.cardId).name}.`);
+  }
+  if (anom(p, 'shop_churn')) { rollShop(g, p); afterRefresh(g, p, false); }
   return OK;
 }
 
@@ -534,6 +578,7 @@ function buySpell(g: GameState, p: Player, shopIdx: number): ActionResult {
 }
 
 export function sellValue(u: Unit, p?: Player) {
+  if (anom(p, 'penny_market')) return 0; // (Anomaly: units sell for nothing)
   if (u.cardId === 'treasure' && p?.lostLast) return 5 * mult(u); // only after losing your last battle
   return CONFIG.sellValue + (u.mem.sellBonus ?? 0); // Intern's growth
 }
@@ -593,6 +638,7 @@ export function tavernDeathrattle(g: GameState, p: Player, dead: Unit, at: numbe
   let times = 1;
   for (const f of s.units) if (f.cardId === 'tom_judith') times = Math.max(times, f.golden ? 3 : 2);
   times += trinketCount(p, 'gravebell');
+  if (anom(p, 'echo')) times++;
   withFx(g, p, { name: def(dead.cardId).name }, 'Deathrattle', () => {
     for (let k = 0; k < times; k++) dr(c.ctx(cu, Math.min(at, s.units.length)));
     for (const fn of s.afterFns) fn();
@@ -633,6 +679,7 @@ export function validTargets(p: Player, cardId: string, self?: Unit): Unit[] {
     // ('faction': "units that share its faction" needs one: Neutral units have none)
     && !(t === 'faction' && !ALL_TRIBES.some((x) => isTribe(u, x)))
     // ('pair': a unit you have exactly 2 copies of, counting your hand (Tripplyxth))
+    && !(t === 'notgolden' && u.golden)
     && !(t === 'pair' && (u.golden || [...p.board, ...p.hand].filter((x) => x.cardId === u.cardId && !x.golden).length !== 2)));
 }
 
@@ -824,8 +871,12 @@ export function move(p: Player, from: number, to: number): ActionResult {
   return OK;
 }
 
+/** can this player Refresh the Shop? (Revolving Door: no) */
+export const canReroll = (p: Player) => !anom(p, 'shop_churn');
+
 export function reroll(g: GameState, p: Player): ActionResult {
   if (busy(p)) return fail('Choose a card first');
+  if (!canReroll(p)) return fail("The Shop can't be Refreshed this game");
   if (p.freeRerolls) p.freeRerolls--; // Gambler's free Refreshes are used first
   else {
     if (p.gold < CONFIG.rerollCost) return fail('Not enough gold');
@@ -861,20 +912,35 @@ export function toggleFreeze(p: Player): ActionResult {
   return OK;
 }
 
+/** can this player upgrade the Shop themselves? (Escalator: no, it does it on its own) */
+export const canUpgrade = (p: Player) => !anom(p, 'escalator');
+/** the top Shop Tier for this player (Low Ceiling: 4) */
+export const maxTierOf = (p: Player) => (anom(p, 'low_tiers') ? 4 : CONFIG.maxTier);
+
 export function upgrade(g: GameState, p: Player): ActionResult {
   if (busy(p)) return fail('Choose a card first');
-  if (p.tier >= CONFIG.maxTier) return fail('Already at max tier');
+  if (!canUpgrade(p)) return fail('The Shop upgrades itself this game');
+  if (p.tier >= maxTierOf(p)) return fail('Already at max tier');
   if (p.gold < p.upgradeCost) return fail('Not enough gold');
   p.gold -= p.upgradeCost;
   techUp(p);
   heroHooks.onTierUp(g, p);
+  // Specialists (Anomaly): the Shop refreshes with units of your most common faction
+  if (anom(p, 'specialists')) {
+    const n = ALL_TRIBES.map((t) => [t, p.board.filter((u) => isTribe(u, t)).length] as const).filter(([, k]) => k > 0);
+    const most = Math.max(0, ...n.map(([, k]) => k));
+    const t = pick(g, n.filter(([, k]) => k === most).map(([t]) => t));
+    p.frozen = false;
+    rollShop(g, p, t);
+    afterRefresh(g, p, false);
+  }
   return OK;
 }
 
 export function techUp(p: Player) {
-  if (p.tier >= CONFIG.maxTier) return;
+  if (p.tier >= maxTierOf(p)) return;
   p.tier++;
-  p.upgradeCost = CONFIG.upgradeCost[p.tier + 1] ?? 0;
+  p.upgradeCost = Math.max(0, (CONFIG.upgradeCost[p.tier + 1] ?? 0) - (anom(p, 'penny_market') ? 2 : 0));
   // Tinker's and Scientist's bonuses last for the rest of the game (they used to reset here, per "tower level")
 }
 
@@ -889,6 +955,12 @@ export function endTurnEffects(g: GameState, p: Player) {
       if (!p.board.includes(u)) break;
       withFx(g, p, { unit: u }, 'End of turn', () => e({ g, p, self: u, m: mult(u), board: p.board }));
     }
+  }
+  // Bookends (Anomaly): the left-most and right-most units' Attack becomes the higher of the two
+  if (anom(p, 'bookends') && p.board.length >= 2) {
+    const a = p.board[0], b = p.board[p.board.length - 1];
+    const hi = Math.max(a.atk, b.atk);
+    withFx(g, p, { name: 'Bookends' }, 'Anomaly', () => { a.atk = hi; b.atk = hi; });
   }
   heroEndTurn(g, p);
   botBonus(g, p);

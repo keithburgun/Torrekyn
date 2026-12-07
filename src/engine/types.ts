@@ -97,6 +97,8 @@ export interface Player {
   human: boolean;
   avatar: number;
   health: number;
+  /** this game's Anomaly (a copy of GameState.anomaly; see anomalies.ts) */
+  anomaly?: string;
   /** your hero's starting Health (Medic counts what's missing from it) */
   maxHealth?: number;
   alive: boolean;
@@ -270,6 +272,10 @@ export interface GameState {
   players: Player[];
   pool: Record<string, number>;
   tribes: Tribe[];
+  /** this game's Anomaly, if it has one (anomalies.ts) */
+  anomaly?: string;
+  /** Common Ground (Anomaly): the Tier 5 units everyone Discovers from */
+  sharedT5?: string[];
   nextUid: number;
   lastCombats: CombatResult[];
   deadOrder: number[];

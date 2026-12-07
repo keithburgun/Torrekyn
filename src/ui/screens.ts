@@ -7,6 +7,7 @@ import { getRating } from './rating';
 import { historyBody, type MatchMeta } from './replays';
 import { abilityTags, bigCardHtml, cardArt, esc, heroArt } from './view';
 import { HEROES, TRINKETS, heroHealth } from '../engine/heroes';
+import { anomalyDef, anomalyList } from '../engine/anomalies';
 
 /** a sprite for each tribe on the announcement screen (no backdrop: the tribe's colour is on its name) */
 const TRIBE_FACE = import.meta.glob('../assets/tribes/*.png', { eager: true, import: 'default' }) as Record<string, string>;
@@ -36,10 +37,23 @@ export function tribesAnnounceHtml(g: GameState) {
   </div>`;
 }
 
+/** this game's Anomaly, announced after the factions: a white flash, "Anomaly!", what it does */
+export function anomalyAnnounceHtml(g: GameState) {
+  const a = anomalyDef(g.anomaly);
+  return `<div class="announce anomaly-announce">
+    <div class="an-flash"></div>
+    <h2 class="an-title anomaly-title">Anomaly!</h2>
+    <div class="anomaly-name">${esc(a?.name ?? '')}</div>
+    <div class="anomaly-text">${esc(a?.text ?? '')}</div>
+    <div class="hint anomaly-note">This rule holds for the whole game, for every player.</div>
+    <button class="btn big primary an-go" data-act="to-hero">Choose Your Hero</button>
+  </div>`;
+}
+
 // ---------------- card viewer ----------------
 export interface ViewerState {
   /** what's shown: units, Spells, heroes, or trinkets ('cards': an older name for units) */
-  tab?: 'units' | 'spells' | 'cards' | 'heroes' | 'trinkets';
+  tab?: 'units' | 'spells' | 'cards' | 'heroes' | 'trinkets' | 'anomalies';
   /** trinkets: '' = all, 'lesser' or 'greater' */
   kind?: string;
   fromGame: boolean;
@@ -110,6 +124,12 @@ export function viewerTrinkets(v: ViewerState, g: GameState | null) {
     && (!v.kind || (v.kind === 'greater') === !!t.greater) && matches(q, t.name, t.text)).sort((a, b) => Number(!!a.greater) - Number(!!b.greater) || a.cost - b.cost || a.name.localeCompare(b.name));
 }
 
+/** Anomalies (not cards: a list of the rules, this game's first) */
+export function viewerAnomalies(v: ViewerState, g: GameState | null) {
+  const q = v.q.trim().toLowerCase();
+  return anomalyList().filter((a) => matches(q, a.name, a.text)).sort((a, b) => Number(b.id === g?.anomaly) - Number(a.id === g?.anomaly));
+}
+
 /** what the viewer's grid shows right now, and how many */
 export function viewerGridHtml(v: ViewerState, g: GameState | null): string {
   if (v.tab === 'heroes') {
@@ -122,6 +142,10 @@ export function viewerGridHtml(v: ViewerState, g: GameState | null): string {
       <div class="pt">${esc(h.text)}</div></div>${tribeNote(h.needsTribe)}
     </div>`).join('') : '<div class="hint" style="padding:40px">No heroes match.</div>';
   }
+  if (v.tab === 'anomalies') {
+    const list = viewerAnomalies(v, g);
+    return list.length ? list.map((a) => `<div class="anomaly-row ${a.id === g?.anomaly ? 'now' : ''}"><b>${esc(a.name)}</b>${a.id === g?.anomaly ? ' <i>(this game)</i>' : ''}<span>${esc(a.text)}</span></div>`).join('') : '<div class="hint" style="padding:40px">No anomalies match.</div>';
+  }
   if (v.tab === 'trinkets') {
     const list = viewerTrinkets(v, g);
     return list.length ? list.map((t) => `<div class="trinketcard cv-trinket ${t.greater ? 'greater' : ''}">
@@ -133,6 +157,7 @@ export function viewerGridHtml(v: ViewerState, g: GameState | null): string {
 export function viewerCount(v: ViewerState, g: GameState | null): string {
   if (v.tab === 'heroes') { const n = viewerHeroes(v, g).length; return `${n} hero${n === 1 ? '' : 'es'}`; }
   if (v.tab === 'trinkets') { const n = viewerTrinkets(v, g).length; return `${n} trinket${n === 1 ? '' : 's'}`; }
+  if (v.tab === 'anomalies') { const n = viewerAnomalies(v, g).length; return `${n} anomal${n === 1 ? 'y' : 'ies'}`; }
   const n = filteredCards(v, g).length;
   return viewerTab(v) === 'spells' ? `${n} spell${n === 1 ? '' : 's'}` : `${n} unit${n === 1 ? '' : 's'}`;
 }
@@ -168,7 +193,7 @@ export function cardViewerHtml(v: ViewerState, g: GameState | null) {
   return `<div class="modal" style="z-index:85"><div class="panel cv">
     <div class="cv-head">
       <div class="cv-titleblock"><h2>Card Viewer</h2>
-        <div class="cv-tabs">${chip('cv-tab', 'units', 'Units', tab === 'units')}${chip('cv-tab', 'spells', 'Spells', tab === 'spells')}${chip('cv-tab', 'heroes', 'Heroes', tab === 'heroes')}${chip('cv-tab', 'trinkets', 'Trinkets', tab === 'trinkets')}</div></div>
+        <div class="cv-tabs">${chip('cv-tab', 'units', 'Units', tab === 'units')}${chip('cv-tab', 'spells', 'Spells', tab === 'spells')}${chip('cv-tab', 'heroes', 'Heroes', tab === 'heroes')}${chip('cv-tab', 'trinkets', 'Trinkets', tab === 'trinkets')}${chip('cv-tab', 'anomalies', 'Anomalies', tab === 'anomalies')}</div></div>
       <div class="cv-tools"><input id="cv-search" type="search" placeholder="Search names and text" value="${esc(v.q)}" autocomplete="off">
       ${tab === 'units' ? `<label class="cv-check"><input type="checkbox" data-act="cv-golden" ${v.golden ? 'checked' : ''}> Golden</label>` : ''}
       ${v.fromGame && g ? `<label class="cv-check"><input type="checkbox" data-act="cv-match" ${v.onlyMatch ? 'checked' : ''}> In this match</label>` : ''}

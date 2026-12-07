@@ -5,7 +5,7 @@ import { friendly, supabase } from '../save/providers/supabase';
 import { reloadAchievements } from './achievements';
 import { reloadArtStyle } from './view';
 import {
-  LATE_DAMAGE_TURN, BASE_DAMAGE, baseDamage, damageRange, activate, activateBlocked, activateTargets, activation, buy, chooseDiscover, endTurn, maxGoldFor, move, needsTarget, newGame, play, reroll, selectHero, sell, sellValue, toggleFreeze, upgrade, validTargets, handLocked,
+  LATE_DAMAGE_TURN, BASE_DAMAGE, baseDamage, damageRange, canReroll, canUpgrade, maxTierOf, activate, activateBlocked, activateTargets, activation, buy, chooseDiscover, endTurn, maxGoldFor, move, needsTarget, newGame, play, reroll, selectHero, sell, sellValue, toggleFreeze, upgrade, validTargets, handLocked,
 } from '../engine/game';
 import { HEROES, buyCost, canUseHeroPower, heroDef, heroHealth, mainActive, pickTrinket, powerCost, powersOf, trinketDef, useHeroPower, type HeroDef } from '../engine/heroes';
 import type { CombatResult, GameState, Player, Unit } from '../engine/types';
@@ -17,7 +17,7 @@ import { handCursor, setHandCursor } from './cursor';
 import { checkForUpdates, versionLabel } from './update';
 import { isMuted, setMuted, sfx, soundStatus } from './sfx';
 import { rollDie } from './dice';
-import { statsPanelHtml, type StatsTab, cardViewerHtml, tribesAnnounceHtml, viewerCount, viewerGridHtml, type ViewerState } from './screens';
+import { statsPanelHtml, type StatsTab, cardViewerHtml, tribesAnnounceHtml, anomalyAnnounceHtml, viewerCount, viewerGridHtml, type ViewerState } from './screens';
 import { playTriple } from './ceremony';
 import { placeBoardBg, placeHud } from './hud';
 import { dust } from './fx';
@@ -28,6 +28,9 @@ import { EXPERT_ELO, PERSONAS, personaById, personaElo } from '../engine/persona
 import { bump, evaluate, newGameStarted, noteGame, onUnlock, recordCombat, recordGameEnd, type AchievementDef } from './achievements';
 import { currentLayout, getMode, LANDSCAPE, setMode, type Layout, type LayoutMode } from './layout';
 import { ALL_TRIBES } from '../engine/core';
+import { anomalyDef } from '../engine/anomalies';
+/** Anomalies on (Options; on unless turned off) */
+const anomaliesOn = () => store.get('torrekin-anomalies') !== 'off';
 import { deleteMatch, exportJson, exportName, finalBattleHtml, getMatch, importJson, listMatches, liveMatch, recordBattle, recordEnd, replayGame, replayHtml, saveFile, type MatchMeta, type MatchRecord } from './replays';
 
 declare const __NO_UPDATES__: boolean;
@@ -77,7 +80,7 @@ const PIX_ICON = {
 export class App {
   stage: HTMLElement;
   g: GameState | null = null;
-  screen: 'title' | 'rules' | 'tribes' | 'hero' | 'shop' | 'combat' | 'over' | 'replay' = 'title';
+  screen: 'title' | 'rules' | 'tribes' | 'anomaly' | 'hero' | 'shop' | 'combat' | 'over' | 'replay' = 'title';
   sel: Sel | null = null;
   hover: Sel | null = null;
   press: Press | null = null;
@@ -187,7 +190,7 @@ export class App {
     L = currentLayout();
     this.stage.classList.toggle('portrait', L.portrait);
     this.stage.classList.toggle('tall', !!L.tall);
-    this.stage.classList.toggle('menu-bg', this.screen === 'title' || this.screen === 'rules' || this.screen === 'hero' || this.screen === 'tribes');
+    this.stage.classList.toggle('menu-bg', this.screen === 'title' || this.screen === 'rules' || this.screen === 'hero' || this.screen === 'tribes' || this.screen === 'anomaly');
     this.stage.classList.toggle('title-bg', this.screen === 'title');
     // one night-sky backdrop for every screen, drawn once, very large and blurred (styles.css #stage::before)
     // made absolute: a url() inside a CSS variable is read relative to the stylesheet that uses it (assets/), not the page
@@ -207,11 +210,12 @@ export class App {
     else if (this.screen === 'rules') html = this.rulesHtml();
     else if (this.screen === 'hero') html = this.heroSelectHtml();
     else if (this.screen === 'tribes') html = tribesAnnounceHtml(this.g!);
+    else if (this.screen === 'anomaly') html = anomalyAnnounceHtml(this.g!);
     else if (this.screen === 'shop') html = this.shopHtml();
     else if (this.screen === 'combat') html = this.battleHtml();
     else if (this.screen === 'over') { this.sel = null; this.hover = null; html = this.shopHtml() + this.overHtml(); } // no zoomed card behind the results
     // the gameplay screens (shop, battle, results), Choose Your Hero and This Match have Keith's pixel-art backdrop behind them
-    this.stage.classList.toggle('game-bg', this.screen === 'shop' || this.screen === 'combat' || this.screen === 'over' || this.screen === 'hero' || this.screen === 'tribes');
+    this.stage.classList.toggle('game-bg', this.screen === 'shop' || this.screen === 'combat' || this.screen === 'over' || this.screen === 'hero' || this.screen === 'tribes' || this.screen === 'anomaly');
     // the version, small and faint in the bottom-right corner while playing (for bug reports and screenshots)
     if (this.screen === 'shop' || this.screen === 'combat') html += `<div class="game-version">${esc(versionLabel())}</div>`;
     if (this.options) html += this.optionsHtml();
@@ -860,13 +864,13 @@ export class App {
   /** Top of the screen, as in Battlegrounds: Upgrade — Tavern — Refresh, Freeze. */
   tavernBarHtml() {
     const p = this.me;
-    const upCost = p.tier >= CONFIG.maxTier ? null : p.upgradeCost;
+    const upCost = p.tier >= maxTierOf(p) || !canUpgrade(p) ? null : p.upgradeCost;
     const t = L.phone?.tavern;
     const at = (cx: number, landX: number) => (t ? `left:${cx - t.btn / 2}px;top:${t.btnTop}px` : `left:${landX}px;top:${L.tavernY + 14}px`);
     return `
       <div class="tavern-btn upgrade ${upCost === null || p.gold < upCost ? 'off' : ''}" data-act="upgrade" style="${at(t?.up ?? 0, L.cx - 175)}" title="Upgrade the Shop">
         <div class="tb-icon">${PIX_ICON.up}</div>${upCost === null ? '' : `<div class="tb-cost">${upCost}</div>`}
-        <div class="tb-label">${upCost === null ? 'Max Tier' : 'Upgrade'}</div>
+        <div class="tb-label">${!canUpgrade(p) ? 'Auto' : upCost === null ? 'Max Tier' : 'Upgrade'}</div>
       </div>
       <div class="tavern-keeper" style="left:${t ? L.cx - t.kp / 2 : L.cx - 66}px;top:${L.tavernY}px">
         <div class="tk-portrait"></div>
@@ -874,7 +878,7 @@ export class App {
         <div class="tk-tier">${'<i class="pip"></i>'.repeat(p.tier)}</div>
         <div class="tk-label">Shop · Tier ${p.tier}</div>
       </div>
-      <div class="tavern-btn refresh ${p.gold < CONFIG.rerollCost && !p.freeRerolls ? 'off' : ''}" data-act="reroll" style="${at(t?.refresh ?? 0, L.cx + 87)}" title="${p.freeRerolls ? `${p.freeRerolls} free Refresh${p.freeRerolls > 1 ? 'es' : ''} left` : 'Refresh the Shop'}">
+      <div class="tavern-btn refresh ${!canReroll(p) || (p.gold < CONFIG.rerollCost && !p.freeRerolls) ? 'off' : ''}" data-act="reroll" style="${at(t?.refresh ?? 0, L.cx + 87)}" title="${p.freeRerolls ? `${p.freeRerolls} free Refresh${p.freeRerolls > 1 ? 'es' : ''} left` : 'Refresh the Shop'}">
         <div class="tb-icon">${PIX_ICON.refresh}</div><div class="tb-cost">${p.freeRerolls ? 0 : CONFIG.rerollCost}</div><div class="tb-label">${p.freeRerolls ? `Free x${p.freeRerolls}` : 'Refresh'}</div>
       </div>
       <div class="tavern-btn freeze ${p.frozen ? 'on' : ''}" data-act="freeze" style="${at(t?.freeze ?? 0, L.cx + 187)}" title="Freeze the Shop">
@@ -997,7 +1001,9 @@ export class App {
       const on = g.tribes.includes(t);
       return `<div class="trow ${on ? 'on' : 'off'}"><span class="tdot t-${t}"></span>${esc(TRIBE_NAMES[t])}<span class="tstate">${on ? 'In' : 'Out'}</span></div>`;
     }).join('');
-    return `<div class="tribes-chip ${this.showTribes ? 'open' : ''}" data-act="tribes" style="left:${b.x}px;top:${b.y}px;width:${b.w}px">
+    const an = anomalyDef(g.anomaly);
+    const anChip = an ? `<div class="tribes-chip anomaly-chip" title="${esc(an.name)}: ${esc(an.text)}"><span class="tlabel">Anomaly:</span> ${esc(an.name)}</div>` : '';
+    return `${anChip}<div class="tribes-chip ${this.showTribes ? 'open' : ''}" data-act="tribes" style="left:${b.x}px;top:${b.y}px;width:${b.w}px">
       <span class="tlabel">Factions</span><span class="tdots">${dots}</span>
       <div class="tribes-tip"><b>Factions this game</b>${rows}</div>
     </div>`;
@@ -1016,6 +1022,7 @@ export class App {
       <div class="hint sound-status" style="margin-top:-8px">Sound engine: ${esc(soundStatus())}</div>
       ${this.cloudRowHtml()}
       <div class="opt-row"><span>Battle speed</span>${seg('speed', SPEEDS.map((s) => [String(s.v), s.label]), String(speed), 'v')}</div>
+      <div class="opt-row"><span>Anomalies (new games)</span>${seg('anomalies', [['on', 'On'], ['off', 'Off']], anomaliesOn() ? 'on' : 'off')}</div>
       <div class="opt-row"><span>Mouse cursor</span>${seg('cursor', [['hand', 'Hand'], ['normal', 'Normal']], handCursor() ? 'hand' : 'normal')}</div>
       <div class="opt-row"><span>Debug mode (errors on screen)</span>${seg('debug', [['on', 'On'], ['off', 'Off']], debugOn() ? 'on' : 'off')}</div>
       <div class="opt-row"><span>Your rating (debug)</span><div class="seg rating-adjust">
@@ -1821,7 +1828,7 @@ export class App {
     this.seen = null;
     this.lbFrozen = null;
     this.lastRating = null;
-    this.g = newGame((Math.random() * 2 ** 31) | 0, 'You', undefined, { rating: getRating().rating });
+    this.g = newGame((Math.random() * 2 ** 31) | 0, 'You', undefined, { rating: getRating().rating, anomalies: anomaliesOn() });
     this.sel = null;
     this.targeting = null;
     this.seenBoards.clear();
@@ -2125,12 +2132,18 @@ export class App {
         break;
       case 'debug': setDebug(el.dataset.mode === 'on'); this.render(); break;
       case 'cursor': setHandCursor(el.dataset.mode === 'hand'); this.render(); break;
+      case 'anomalies': store.set('torrekin-anomalies', el.dataset.mode!); this.render(); break;
       case 'rating-adj': setRatingDebug(getRating().rating + Number(el.dataset.d)); this.render(); break;
       case 'art-style': setArtStyle(el.dataset.mode as ArtStyle); this.render(); break;
       case 'ui-style': store.set('torrekin-ui2', el.dataset.mode!); this.render(); break;
       case 'speed': store.set('torrekin-speed', el.dataset.v!); this.render(); break;
       case 'tribes': this.showTribes = !this.showTribes; this.render(); break;
-      case 'to-hero': sfx.click(); this.screen = 'hero'; this.render(); break;
+      case 'to-hero':
+        sfx.click();
+        // an Anomaly: announced first (a white flash and a crack of lightning)
+        if (this.screen === 'tribes' && this.g?.anomaly) { this.screen = 'anomaly'; this.render(); sfx.lightning(); }
+        else { this.screen = 'hero'; this.render(); }
+        break;
       case 'cards': this.options = false; this.viewer = { fromGame: this.screen === 'shop' && !!this.g, onlyMatch: this.screen === 'shop', tribe: '', tier: 0, ability: '', golden: false, q: '' }; this.render(); break;
       case 'cv-close': this.viewer = null; this.render(); break;
       case 'cv-tab': if (this.viewer) {

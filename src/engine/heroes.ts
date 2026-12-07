@@ -3,6 +3,7 @@
  * Heroes are the Torrekin champions. Trinkets are still PLACEHOLDERS.
  * Each hook is called from game.ts / combat.ts.
  */
+import { anom } from './anomalies';
 import { addKw, def, effStats, handUnits, isSpell, isTribe, log, makeUnit, pick, rand, sample, CONFIG } from './core';
 import type { GameState, Player, Tribe, Unit } from './types';
 import type { CUnit, Side, Combat } from './combat';
@@ -584,7 +585,10 @@ export function pickTrinket(g: GameState, p: Player, id: string | null): boolean
 export function buyCost(p: Player, cardId?: string): number {
   // a Spell: its own price (Haste costs Health instead: no Gold)
   if (cardId && isSpell(cardId)) { const d = def(cardId); return d.healthCost ? 0 : d.cost ?? 0; }
-  return Math.max(0, CONFIG.buyCost - (cardId ? heroHooks.discount(p, cardId) : 0));
+  // Anomalies: First One's Free (the first unit each turn), Revolving Door (2), Penny Market (1)
+  if (anom(p, 'free_first') && !p.heroMem?.anomBuys) return 0;
+  const base = anom(p, 'shop_churn') ? 2 : anom(p, 'penny_market') ? 1 : CONFIG.buyCost;
+  return Math.max(0, base - (cardId ? heroHooks.discount(p, cardId) : 0));
 }
 
 export function heroEndTurn(g: GameState, p: Player) {
