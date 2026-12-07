@@ -41,7 +41,7 @@ export const KW_ICON: Record<Keyword, [string, string]> = {
   reborn: ['☥', 'Reborn'],
   venomous: ['☠', 'Doomstrike'],
   poisonous: ['☣', 'Poisonous'],
-  windfury: ['〰', 'Twinstrike'],
+  windfury: ['〰', 'Flurry'],
 };
 
 export const KEYWORD_HELP: Record<string, string> = {
@@ -50,7 +50,7 @@ export const KEYWORD_HELP: Record<string, string> = {
   Reborn: 'Comes back with 1 Health the first time it dies.',
   Doomstrike: 'Destroys any unit it damages (once).',
   Poisonous: 'Destroys any unit it damages (every time).',
-  Twinstrike: 'Attacks twice.',
+  Flurry: 'Attacks twice.',
   Arrive: 'Happens when you play it from your hand.',
   Deathrattle: 'Happens when it dies.',
   Rally: 'Happens whenever this attacks.',
@@ -214,7 +214,7 @@ export const statOf = (el: Element) => Number((el as HTMLElement).dataset.v ?? e
 
 export function formatText(text: string): string {
   let t = esc(text);
-  t = t.replace(/(Arrive|Spells?\b|Deathrattle|Rally|Avenge ?\(\d+\)|Start of (Combat|Turn)|End of Turn|Bubble|Taunt|Reborn|Doomstrike|Poisonous|Discover|Quest|Twinstrike|Merge)/g, '<b>$1</b>');
+  t = t.replace(/(Arrive|Spells?\b|Deathrattle|Rally|Avenge ?\(\d+\)|Start of (Combat|Turn)|End of Turn|Bubble|Taunt|Reborn|Doomstrike|Poisonous|Discover|Quest|Flurry|Merge)/g, '<b>$1</b>');
   return t;
 }
 

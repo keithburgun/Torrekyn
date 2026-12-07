@@ -1219,7 +1219,7 @@ describe('summoning from hand', () => {
 });
 
 describe('Gems (v0.13.2)', () => {
-  it('Green Gem: +3 Attack and Twinstrike until next turn (any faction alike)', () => {
+  it('Green Gem: +3 Attack and Flurry until next turn (any faction alike)', () => {
     for (const golden of [false]) {
       const { g, p } = setup();
       const cl = U(g, 'disciple', 1, 1), nb = U(g, 'ash', 1, 1);

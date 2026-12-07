@@ -32,7 +32,7 @@ describe('rework', () => {
     expect(c.sides[1].units[0].hp).toBe(1);
   });
 
-  it('Tinker: each Refresh gives a shop unit Doomstrike, Bubble, Reborn or Twinstrike', () => {
+  it('Tinker: each Refresh gives a shop unit Doomstrike, Bubble, Reborn or Flurry', () => {
     const { g, p } = setup();
     p.board = [u(g, 'tinker')];
     p.gold = 10;
@@ -97,7 +97,7 @@ describe('rework', () => {
     }
   });
 
-  it('Enchantress: Twinstrike; attacking and killing a unit improves your Potato Gems; Scout is Neutral', () => {
+  it('Enchantress: Flurry; attacking and killing a unit improves your Potato Gems; Scout is Neutral', () => {
     expect(def('andromeda_robin').keywords).toEqual(['windfury']);
     expect(typeof EFFECTS.andromeda_robin.onAttackKill).toBe('function');
     expect(def('scout').tribe).toBe('neutral');
@@ -174,7 +174,7 @@ describe('rework', () => {
     c.spawn = (...a: Parameters<typeof c.spawn>) => { const r = orig(...a); if (r?.cardId === 'phoenix') ph = r; return r; };
     c.run();
     expect(ph).toBeTruthy();
-    // the Gem changed it somehow (stats, Reborn, Bubble or Twinstrike), or a Red/Potato Gem buffed a slot/neighbours
+    // the Gem changed it somehow (stats, Reborn, Bubble or Flurry), or a Red/Potato Gem buffed a slot/neighbours
     expect(def('phoenix').atk).toBe(20);
   });
 

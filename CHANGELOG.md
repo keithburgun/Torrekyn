@@ -2,6 +2,9 @@
 
 Newest first. The version shows on the title screen.
 
+## 0.16.179 — 2026-12-07
+- Twinstrike is now called Flurry
+
 ## 0.16.178 — 2026-12-07
 - Garlands in games saved before 0.16.175 lose the old Assassin's Twinstrike (unless something gave it to them)
 

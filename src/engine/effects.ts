@@ -674,7 +674,7 @@ export const EFFECTS: Record<string, Effect> = {
   },
   chosen_name: {}, // Chosen Name: just Doomstrike (a keyword)
   andromeda_robin: {
-    // Enchantress: Twinstrike (a keyword). When it attacks and kills a unit, your Potato Gems improve (Golden: twice)
+    // Enchantress: Flurry (a keyword). When it attacks and kills a unit, your Potato Gems improve (Golden: twice)
     onAttackKill: (c) => { if (c.side.persistent) improveGem(c.p, 'ancient_name_brambor', c.m); },
   },
   researcher: {
@@ -690,7 +690,7 @@ export const EFFECTS: Record<string, Effect> = {
   },
   // ===== Cloister =====
   green_gem: {
-    // +3 Attack for good (+1 per improvement), and Twinstrike until next turn
+    // +3 Attack for good (+1 per improvement), and Flurry until next turn
     target: 'friendly',
     battlecry: (c) => {
       const t = gemTarget(c);
@@ -793,7 +793,7 @@ export const EFFECTS: Record<string, Effect> = {
     },
   },
   tinker: {
-    // while in play: each Refresh you make gives a random Shop unit Doomstrike, Bubble, Reborn or Twinstrike, one it doesn't have
+    // while in play: each Refresh you make gives a random Shop unit Doomstrike, Bubble, Reborn or Flurry, one it doesn't have
     // yet (Golden: twice). Each Tinker, and each of a Golden Tinker's two gifts, picks its own unit (may repeat).
     onRefresh: (c) => {
       for (let i = 0; i < c.m; i++) {

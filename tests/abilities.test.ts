@@ -122,14 +122,14 @@ describe('every ability changes something', () => {
     expect(validTargets(p, 'tourmaline', gem)).not.toContain(gem);
   });
 
-  it('bots line up big, Rally and Twinstrike units on the left, Avenge units on the right', () => {
+  it('bots line up big, Rally and Flurry units on the left, Avenge units on the right', () => {
     const { g, p } = setup(32);
     const green = makeUnit(g, 'ash'); green.kw.push('windfury');
     p.board = [makeUnit(g, 'sapling'), makeUnit(g, 'ash'), makeUnit(g, 'doctor'), green, makeUnit(g, 'splashmaster')];
     arrange(p);
     const ids = p.board.map((u) => (u === green ? 'double' : u.cardId));
     expect(ids[ids.length - 1]).toBe('sapling'); // Avenge waits on the right
-    expect(ids.slice(0, 3).sort()).toEqual(['doctor', 'double', 'splashmaster'].sort()); // the big one, Rally and Twinstrike lead
+    expect(ids.slice(0, 3).sort()).toEqual(['doctor', 'double', 'splashmaster'].sort()); // the big one, Rally and Flurry lead
   });
 
   it('a bot gets its bonus stats at the end of its turn, then lines up: highest Attack and Bubble left, Avenge right', async () => {

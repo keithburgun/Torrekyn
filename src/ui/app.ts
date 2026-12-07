@@ -1837,7 +1837,7 @@ export class App {
       if (!u?.kw) continue;
       u.kw = u.kw.filter((k) => KW_ICON[k as keyof typeof KW_ICON]);
       if (u.mem) delete (u.mem as Record<string, unknown>).tmpBounty;
-      // a Garland from before it lost Twinstrike (the old Assassin): keeps it only if something gave it (Tinker, a Gem)
+      // a Garland from before it lost Flurry (the old Assassin): keeps it only if something gave it (Tinker, a Gem)
       if (u.cardId === 'assassin' && u.kw.includes('windfury') && !u.mem?.tmpTwin && !(u.ench ?? []).some((e) => e.k?.includes('windfury'))) u.kw = u.kw.filter((k) => k !== 'windfury');
     }
   }

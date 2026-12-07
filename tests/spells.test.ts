@@ -175,7 +175,7 @@ describe('Spells', () => {
     }
   });
 
-  it('Green Gem: +3 Attack for good, Twinstrike only until next turn', () => {
+  it('Green Gem: +3 Attack for good, Flurry only until next turn', () => {
     const { g, p } = setup();
     const t = U(g, 'ash', 1, 1);
     p.board = [t];

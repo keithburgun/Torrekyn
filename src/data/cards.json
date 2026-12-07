@@ -746,8 +746,8 @@
    "tier": 5,
    "atk": 30,
    "hp": 30,
-   "text": "Twinstrike. When this attacks and kills a unit, improve your Potato Gems.",
-   "goldenText": "Twinstrike. When this attacks and kills a unit, improve your Potato Gems twice.",
+   "text": "Flurry. When this attacks and kills a unit, improve your Potato Gems.",
+   "goldenText": "Flurry. When this attacks and kills a unit, improve your Potato Gems twice.",
    "keywords": [
     "windfury"
    ]
@@ -770,8 +770,8 @@
    "tier": 3,
    "atk": 0,
    "hp": 0,
-   "text": "Give a unit +3 Attack. Also give it Twinstrike until next turn.",
-   "goldenText": "Give a unit +3 Attack. Also give it Twinstrike until next turn.",
+   "text": "Give a unit +3 Attack. Also give it Flurry until next turn.",
+   "goldenText": "Give a unit +3 Attack. Also give it Flurry until next turn.",
    "keywords": [],
    "spell": true,
    "cost": 2
@@ -964,8 +964,8 @@
    "tier": 1,
    "atk": 1,
    "hp": 1,
-   "text": "When you Refresh the Shop, give Doomstrike, Bubble, Reborn or Twinstrike to a random unit in it.",
-   "goldenText": "When you Refresh the Shop, twice give Doomstrike, Bubble, Reborn or Twinstrike to a random unit in it.",
+   "text": "When you Refresh the Shop, give Doomstrike, Bubble, Reborn or Flurry to a random unit in it.",
+   "goldenText": "When you Refresh the Shop, twice give Doomstrike, Bubble, Reborn or Flurry to a random unit in it.",
    "keywords": []
   },
   {
