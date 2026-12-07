@@ -1702,6 +1702,14 @@
     "copy": "L/seance.png"
    },
    "clear": true
+  },
+  "researcher": {
+   "src": "L/researcher.png",
+   "px": true,
+   "retro": {
+    "copy": "L/researcher.png"
+   },
+   "clear": true
   }
  }
 }
