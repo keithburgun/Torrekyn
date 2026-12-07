@@ -2,6 +2,9 @@
 
 Newest first. The version shows on the title screen.
 
+## 0.16.184 — 2026-12-07
+- Shorter damage tooltip
+
 ## 0.16.183 — 2026-12-07
 - Hero Health doubled (40-60, most 50)
 - Damage: base 5 on Turns 1-3, then +1 every turn (Turn 4: 6, Turn 5: 7...), plus 1 per winner's unit standing
