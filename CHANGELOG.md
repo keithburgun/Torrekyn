@@ -2,6 +2,10 @@
 
 Newest first. The version shows on the title screen.
 
+## 0.16.180 — 2026-12-07
+- Computer: Taunt. Start of Turn: Trigger your left-most Deathrattle (Golden: twice). It plays out for good: summons join your army, gains stay
+- Secret is Tier 4
+
 ## 0.16.179 — 2026-12-07
 - Twinstrike is now called Flurry
 

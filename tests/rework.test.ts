@@ -1,7 +1,7 @@
 import type { Keyword } from '../src/engine/types';
 /** The November rework: Gems and the cards changed with them. */
 import { describe, it, expect } from 'vitest';
-import { newGame, play, reroll, sellValue, endTurn, sell, endTurnEffects } from '../src/engine/game';
+import { newGame, play, reroll, sellValue, endTurn, sell, endTurnEffects, startTurn } from '../src/engine/game';
 import { def, makeUnit } from '../src/engine/core';
 import { gemLevel, GEMS, EFFECTS, hasBattlecry } from '../src/engine/effects';
 import { Combat } from '../src/engine/combat';
@@ -95,6 +95,26 @@ describe('rework', () => {
       expect(p.hand.length).toBe(golden ? 2 : 1);
       for (const x of p.hand) expect([hasBattlecry(x.cardId), def(x.cardId).tier <= 3, !!def(x.cardId).spell]).toEqual([true, true, false]);
     }
+  });
+
+  it('Computer: Start of Turn triggers your left-most Deathrattle, kept for good (Golden: twice)', () => {
+    for (const golden of [false, true]) {
+      const { g, p } = setup();
+      const comp = u(g, 'computer'); comp.golden = golden;
+      const bz = u(g, 'buzz_boink');
+      p.board = [comp, u(g, 'skel'), bz, u(g, 'charlie')];
+      startTurn(g, p);
+      // Bzbznq is the left-most Deathrattle: a Robo next to it each time (not Charlie)
+      expect(p.board.map((x) => x.cardId)).toEqual(golden ? ['computer', 'skel', 'buzz_boink', 'robo', 'robo', 'charlie'] : ['computer', 'skel', 'buzz_boink', 'robo', 'charlie']);
+      expect(gemLevel(p, 'pink_gem')).toBe(0);
+      expect(p.board.includes(bz)).toBe(true);
+    }
+    // a Deathrattle that improves something (Charlie) works too
+    const { g, p } = setup();
+    p.board = [u(g, 'charlie'), u(g, 'computer')];
+    startTurn(g, p);
+    expect(gemLevel(p, 'pink_gem')).toBe(1);
+    expect(def('secret').tier).toBe(4);
   });
 
   it('Enchantress: Flurry; attacking and killing a unit improves your Potato Gems; Scout is Neutral', () => {

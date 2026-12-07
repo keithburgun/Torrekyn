@@ -2,7 +2,7 @@ import {
   ALL_TRIBES, CARDS, CONFIG, SPELLS, TMP_KW, addEnch, addKw, applyShopBuffs, tavernAura, cloneUnit, ownerBonus, def, displayName, effStats, handUnits, isSpell, isTribe, log, makeUnit, mult, pick, rand, randInt, sample, shuffle,
 } from './core';
 import { EFFECTS, GEMS, battlecryTimes, gemTimes, hasBattlecry, withSpellBonus } from './effects';
-import { Combat, runCombat } from './combat';
+import { Combat, runCombat, triggerDeathrattleInShop } from './combat';
 import { aiTakeTurn, aiChooseDiscover, finalSort } from './ai';
 import { setFxPhase, withFx, heroPing, peebSync } from './fx';
 import { PERSONAS, matchPersonas, personaProfile } from './personas';
@@ -197,6 +197,13 @@ export function startTurn(g: GameState, p: Player) {
     const e = EFFECTS[u.cardId]?.startTurn;
     if (e) withFx(g, p, { unit: u }, 'Start of turn', () => e({ g, p, self: u, m: mult(u), board: p.board }));
   }
+  // Computer: Start of Turn: trigger your left-most Deathrattle (Golden: twice)
+  for (const u of [...p.board]) if (u.cardId === 'computer') withFx(g, p, { unit: u }, 'Start of turn', () => {
+    for (let i = 0; i < mult(u); i++) {
+      const t = p.board.find((x) => EFFECTS[x.cardId]?.deathrattle);
+      if (t) triggerDeathrattleInShop(g, p, t);
+    }
+  });
   for (const u of [...p.hand, ...p.board]) if (u.cardId === 'scout') withFx(g, p, { unit: u }, 'Growing up', () => { u.mem.age = (u.mem.age ?? 0) + 1; });
   for (const u of [...p.hand]) {
     // Slime (larva): after 3 turns in hand (Golden: 2) it becomes a random Golden Tier 5 unit, in the same spot

@@ -835,7 +835,7 @@
    "id": "secret",
    "name": "Secret",
    "tribe": "cloister",
-   "tier": 3,
+   "tier": 4,
    "atk": 3,
    "hp": 3,
    "text": "Start of Combat: When your last unit dies, summon a Beastoid.",
@@ -1019,8 +1019,8 @@
    "tier": 3,
    "atk": 10,
    "hp": 10,
-   "text": "Taunt. Deathrattle: Upgrading your Shop costs 1 less Gold.",
-   "goldenText": "Taunt. Deathrattle: Upgrading your Shop costs 2 less Gold.",
+   "text": "Taunt. Start of Turn: Trigger your left-most Deathrattle.",
+   "goldenText": "Taunt. Start of Turn: Trigger your left-most Deathrattle twice.",
    "keywords": [
     "taunt"
    ]

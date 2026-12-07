@@ -5,7 +5,7 @@
  *  - Bubble absorbs one hit; Doomstrike kills on damage (one use), Poisonous always does; Reborn returns at 1 Health;
  *  - Flurry attacks twice; deaths resolve left-to-right, attacking side first.
  */
-import { addEnch, addKw, cloneUnit, def, effStats, has, isTribe, mult, ownerBonus, pick, rand, removeKw, sample, tribeOf, CONFIG } from './core';
+import { addEnch, addKw, cloneUnit, def, effStats, has, isTribe, makeUnit, mult, ownerBonus, pick, rand, removeKw, sample, tribeOf, CONFIG } from './core';
 import { EFFECTS, balloonRally, hasBattlecry, battlecryTimes, type CCtx } from './effects';
 import { gainNew, combatDamage, drawFromPool, baseDamage, DAMAGE_PER_UNIT, onBattlecryTriggered } from './game';
 import { heroHooks, heroSoc, trinketCount } from './heroes';
@@ -728,3 +728,54 @@ function pickTribe(g: GameState, p: Player, tribe: string) {
 }
 
 export { tribeOf, hasBattlecry, addKw };
+
+/**
+ * Trigger a unit's Deathrattle outside battle (Computer, at the Start of your Turn). It runs in a throwaway battle of
+ * your army against nobody, so every Deathrattle works as written, and then what happened is kept for good: summoned
+ * units join your army (in their places; room permitting), stat and keyword gains stay on the units, cards gained
+ * go to your hand. Amp Cabinet and Gravebell make it trigger more times, as in battle.
+ */
+export function triggerDeathrattleInShop(g: GameState, p: Player, u: Unit) {
+  const dr = EFFECTS[u.cardId]?.deathrattle;
+  if (!dr || !p.board.includes(u)) return;
+  const before = new Map(p.board.map((x) => [x.uid, { atk: x.atk, hp: x.hp, kw: [...x.kw] }]));
+  const nobody = { ...p, board: [], hand: [], human: false } as Player;
+  const c = new Combat(g, { p, board: p.board, tier: p.tier, persistent: true }, { p: nobody, board: [], tier: p.tier, persistent: false });
+  const s = c.sides[0];
+  const cu = s.units.find((x) => x.src === u.uid);
+  if (!cu) return;
+  let times = 1;
+  for (const f of s.units) if (f.cardId === 'tom_judith') times = Math.max(times, f.golden ? 3 : 2);
+  times += trinketCount(p, 'gravebell');
+  for (let i = 0; i < times; i++) {
+    (c as unknown as { drDepth: number }).drDepth++;
+    try { dr(c.ctx(cu, s.units.indexOf(cu) + 1)); } finally { (c as unknown as { drDepth: number }).drDepth--; }
+  }
+  p.deathrattlesGame = (p.deathrattlesGame ?? 0) + times;
+  for (const fn of s.afterFns) fn();
+  const name = def(u.cardId).name;
+  const board: Unit[] = [];
+  for (const x of s.units) {
+    if (x.hp <= 0) continue;
+    if (x.src !== null) {
+      const real = p.board.find((r) => r.uid === x.src);
+      if (!real) continue;
+      // what the battle copy gained, less what was already written onto the real unit (permanent effects)
+      const b = before.get(real.uid)!;
+      const a = Math.max(0, x.atk - x.startAtk - (real.atk - b.atk));
+      const h = Math.max(0, x.hp - x.startHp - (real.hp - b.hp));
+      const nk = x.kw.filter((k) => !x.startKw.includes(k) && !real.kw.includes(k));
+      real.atk += a; real.hp += h; real.kw.push(...nk);
+      addEnch(real, name, a, h, nk);
+      board.push(real);
+    } else if (board.length < CONFIG.boardSize) {
+      const nu = makeUnit(g, x.cardId, x.golden);
+      nu.atk += Math.max(0, x.atk - x.startAtk); nu.hp += Math.max(0, x.hp - x.startHp);
+      nu.kw = [...new Set([...nu.kw, ...x.kw])];
+      board.push(nu);
+    }
+  }
+  // (anything the battle copy lost track of stays where it was)
+  for (const r of p.board) if (!board.includes(r)) board.push(r);
+  p.board.splice(0, p.board.length, ...board.slice(0, Math.max(CONFIG.boardSize, p.board.length)));
+}

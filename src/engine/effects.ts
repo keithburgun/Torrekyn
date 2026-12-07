@@ -828,13 +828,7 @@ export const EFFECTS: Record<string, Effect> = {
   aerial_drone: {
     onBattlecry: (c) => buff(c.self, 2 * c.m, 4 * c.m),
   },
-  computer: {
-    deathrattle: (c) => {
-      if (!c.side.persistent) return;
-      // upgrading the shop costs less (1, or 2 if Golden); never below 0
-      c.c.after(c.side, () => { c.p.upgradeCost = Math.max(0, c.p.upgradeCost - c.m); });
-    },
-  },
+  computer: {}, // Taunt. Start of Turn: trigger your left-most Deathrattle (game.ts startTurn; combat.ts triggerDeathrattleInShop)
   virus: {
     soc: (c) => {
       for (const t of sample(c.g, c.c.enemy(c.side).units.filter((u) => u.hp > 0), c.m)) t.hp = 1;
