@@ -941,9 +941,9 @@ export class App {
     const act = powers.length > 1 ? 'data-act="hero-info"' : main ? `data-act="hero-power" data-id="${main.id}"` : '';
     const tipRows = powers.map((h) => {
       const st = this.powerStatus(h);
-      return `<div class="tip-power"><b>${esc(h.power)}</b> ${h.passive ? '(Passive)' : `(${powerCost(g, p, h)} gold)`}${st.note ? ` · <i>${esc(st.note)}</i>` : ''}<br>${esc(h.text)}</div>`;
+      return `<div class="tip-power"><b>${esc(h.power)}</b> ${h.passive ? '(Passive)' : `(${powerCost(g, p, h)}g)`}${st.note ? ` · <i>${esc(st.note)}</i>` : ''}<br>${esc(h.text)}</div>`;
     }).join('');
-    const hint = powers.length > 1 ? 'Click your hero to choose a power.' : main ? (p.usedPowers.includes(main.id) ? 'Used this turn.' : 'Click your hero to use it.') : '';
+    const hint = powers.length > 1 ? 'Click your hero to choose a power.' : main ? (p.usedPowers.includes(main.id) ? 'Used this turn.' : '') : '';
     let h = `<div class="my-hero ${state}" ${act} style="left:${L.cx - 35}px;top:${L.heroY - 35}px">
       <div class="hero-portrait" style="background-image:url('${heroArt(p.hero)}')"><div class="hp">${p.health}</div></div>
       ${costBadge}${this.heroCountHtml()}

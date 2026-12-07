@@ -2,6 +2,9 @@
 
 Newest first. The version shows on the title screen.
 
+## 0.16.170 — 2026-12-07
+- Hero tooltip: no "Click your hero to use it"; the cost reads (8g) there too
+
 ## 0.16.169 — 2026-12-07
 - Gems: the card's text shows the same numbers as the label over it, Spell bonus included (one calculation for both)
 
