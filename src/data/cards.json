@@ -1349,8 +1349,8 @@
    "tier": 2,
    "atk": 0,
    "hp": 0,
-   "text": "Choose a unit. Get a random unit of the same type.",
-   "goldenText": "Choose a unit. Get a random unit of the same type.",
+   "text": "Choose a unit. Get a random different unit of the same type.",
+   "goldenText": "Choose a unit. Get a random different unit of the same type.",
    "keywords": [],
    "spell": true,
    "cost": 2
@@ -1362,8 +1362,8 @@
    "tier": 4,
    "atk": 0,
    "hp": 0,
-   "text": "Choose a unit. Get 2 copies of a random unit of the same type.",
-   "goldenText": "Choose a unit. Get 2 copies of a random unit of the same type.",
+   "text": "Choose a unit. Get 2 copies of a random different unit of the same type.",
+   "goldenText": "Choose a unit. Get 2 copies of a random different unit of the same type.",
    "keywords": [],
    "spell": true,
    "cost": 4

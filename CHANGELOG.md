@@ -2,6 +2,10 @@
 
 Newest first. The version shows on the title screen.
 
+## 0.16.174 — 2026-12-07
+- Silver and Gold Banner: "a random different unit of the same type", never the chosen unit's own card
+- Card Viewer: Units, Spells, Heroes, Trinkets tabs; Spells are only on their own tab (the Spells faction button is gone)
+
 ## 0.16.173 — 2026-12-07
 - Ancient Name: Arrive and Deathrattle (the Deathrattle buffs the army still fighting for that combat, and the units in hand for good)
 

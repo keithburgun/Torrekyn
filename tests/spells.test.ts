@@ -164,6 +164,17 @@ describe('Spells', () => {
     expect(isTribe(p.hand[0], def('ash').tribe)).toBe(true);
   });
 
+  it('Banners never give the chosen unit\'s own card', () => {
+    for (let i = 0; i < 40; i++) {
+      const { g, p } = setup();
+      p.tier = 1;
+      const t = U(g, 'ash', 1, 1);
+      p.board = [t]; p.hand = [];
+      cast(g, p, i % 2 ? 'gold_banner' : 'silver_banner', t);
+      for (const u of p.hand) expect(u.cardId).not.toBe('ash');
+    }
+  });
+
   it('Green Gem: +3 Attack for good, Twinstrike only until next turn', () => {
     const { g, p } = setup();
     const t = U(g, 'ash', 1, 1);

@@ -2123,7 +2123,12 @@ export class App {
       case 'to-hero': sfx.click(); this.screen = 'hero'; this.render(); break;
       case 'cards': this.options = false; this.viewer = { fromGame: this.screen === 'shop' && !!this.g, onlyMatch: this.screen === 'shop', tribe: '', tier: 0, ability: '', golden: false, q: '' }; this.render(); break;
       case 'cv-close': this.viewer = null; this.render(); break;
-      case 'cv-tab': if (this.viewer) { this.viewer.tab = el.dataset.v as ViewerState['tab']; this.render(); } break;
+      case 'cv-tab': if (this.viewer) {
+        this.viewer.tab = el.dataset.v as ViewerState['tab'];
+        if (this.viewer.tribe === 'spell') this.viewer.tribe = '';
+        if (this.viewer.tab === 'spells' && this.viewer.ability && this.viewer.ability !== 'Discover') this.viewer.ability = '';
+        this.render();
+      } break;
       case 'cv-kind': if (this.viewer) { this.viewer.kind = el.dataset.v!; this.render(); } break;
       case 'cv-tribe': if (this.viewer) { this.viewer.tribe = el.dataset.v!; if (this.viewer.tribe === 'spell' && this.viewer.ability !== 'Discover') this.viewer.ability = ''; this.render(); } break;
       case 'cv-tier': if (this.viewer) { this.viewer.tier = Number(el.dataset.v); this.render(); } break;

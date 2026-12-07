@@ -38,8 +38,8 @@ export function tribesAnnounceHtml(g: GameState) {
 
 // ---------------- card viewer ----------------
 export interface ViewerState {
-  /** what's shown: units and Spells, heroes, or trinkets */
-  tab?: 'cards' | 'heroes' | 'trinkets';
+  /** what's shown: units, Spells, heroes, or trinkets ('cards': an older name for units) */
+  tab?: 'units' | 'spells' | 'cards' | 'heroes' | 'trinkets';
   /** trinkets: '' = all, 'lesser' or 'greater' */
   kind?: string;
   fromGame: boolean;
@@ -74,16 +74,20 @@ const ABILITIES: [string, (c: CardDef) => boolean][] = [
 /** the ability filters that can match a Spell (Gems use the Arrive hook for their effect, but Spells have
  *  no Arrive, Deathrattle, keywords or the like): every other one shows units only */
 const SPELL_ABILITIES = new Set(['Discover']);
-const abilitiesFor = (v: ViewerState) => (v.tribe === 'spell' ? ABILITIES.filter(([n]) => SPELL_ABILITIES.has(n)) : ABILITIES);
+/** the tab, with older saved names mapped: 'cards' (and the old Spells faction filter) */
+export const viewerTab = (v: ViewerState) => (v.tab === 'cards' || !v.tab ? (v.tribe === 'spell' ? 'spells' : 'units') : v.tab);
+const abilitiesFor = (v: ViewerState) => (viewerTab(v) === 'spells' ? ABILITIES.filter(([n]) => SPELL_ABILITIES.has(n)) : ABILITIES);
 
 export function filteredCards(v: ViewerState, g: GameState | null): CardDef[] {
   const q = v.q.trim().toLowerCase();
   const ab = abilitiesFor(v).find(([n]) => n === v.ability)?.[1];
+  const spells = viewerTab(v) === 'spells';
+  const tribe = spells || v.tribe === 'spell' ? '' : v.tribe;
   return CARDS.filter((c) => {
     if (c.hidden) return false;
+    if (!!c.spell !== spells) return false; // the Units tab has no Spells, the Spells tab only Spells
     if (v.onlyMatch && g && c.tribe !== 'neutral' && !g.tribes.includes(c.tribe)) return false;
-    if (v.tribe === 'spell' ? !c.spell : v.tribe && (c.tribe !== v.tribe || c.spell)) return false;
-    if (!v.tribe && c.spell && !q) return false; // All factions: units only (Spells has its own filter; a search still finds them)
+    if (tribe && c.tribe !== tribe) return false;
     if (v.tier && c.tier !== v.tier) return false;
     if (ab && !ab(c)) return false;
     if (ab && c.spell && !SPELL_ABILITIES.has(v.ability)) return false;
@@ -129,7 +133,8 @@ export function viewerGridHtml(v: ViewerState, g: GameState | null): string {
 export function viewerCount(v: ViewerState, g: GameState | null): string {
   if (v.tab === 'heroes') { const n = viewerHeroes(v, g).length; return `${n} hero${n === 1 ? '' : 'es'}`; }
   if (v.tab === 'trinkets') { const n = viewerTrinkets(v, g).length; return `${n} trinket${n === 1 ? '' : 's'}`; }
-  return `${filteredCards(v, g).length} cards`;
+  const n = filteredCards(v, g).length;
+  return viewerTab(v) === 'spells' ? `${n} spell${n === 1 ? '' : 's'}` : `${n} unit${n === 1 ? '' : 's'}`;
 }
 
 export function cardGridHtml(v: ViewerState, g: GameState | null) {
@@ -147,11 +152,13 @@ const shortTribe = (t: Tribe) => t === 'demons' ? 'Demons' : TRIBE_NAMES[t].spli
 export function cardViewerHtml(v: ViewerState, g: GameState | null) {
   const chip = (act: string, val: string, label: string, on: boolean, cls = '') => `<button class="chip ${on ? 'on' : ''} ${cls}" data-act="${act}" data-v="${val}">${label}</button>`;
   const tribes = [...ALL_TRIBES] as Tribe[]; // (Neutral isn't a faction)
-  const tab = v.tab ?? 'cards';
-  const filters = tab === 'cards' ? `
+  const tab = viewerTab(v);
+  const cards = tab === 'units' || tab === 'spells';
+  const factions = tab === 'units' ? `
     <div class="cv-filters">
-      ${chip('cv-tribe', '', 'All factions', !v.tribe)}${tribes.map((t) => chip('cv-tribe', t, `<span class="tdot t-${t}"></span>${esc(shortTribe(t))}`, v.tribe === t, g && t !== 'neutral' && !g.tribes.includes(t) ? 'banned' : '')).join('')}${chip('cv-tribe', 'neutral', '<span class="tdot t-neutral"></span>Neutral', v.tribe === 'neutral')}<span class="cv-sep"></span>${chip('cv-tribe', 'spell', '<span class="tdot t-spell"></span>Spells', v.tribe === 'spell')}
-    </div>
+      ${chip('cv-tribe', '', 'All factions', !v.tribe || v.tribe === 'spell')}${tribes.map((t) => chip('cv-tribe', t, `<span class="tdot t-${t}"></span>${esc(shortTribe(t))}`, v.tribe === t, g && t !== 'neutral' && !g.tribes.includes(t) ? 'banned' : '')).join('')}${chip('cv-tribe', 'neutral', '<span class="tdot t-neutral"></span>Neutral', v.tribe === 'neutral')}
+    </div>` : '';
+  const filters = cards ? `${factions}
     <div class="cv-filters">
       ${chip('cv-tier', '0', 'All tiers', !v.tier)}${[1, 2, 3, 4, 5, 6].map((t) => chip('cv-tier', String(t), `Tier ${t}`, v.tier === t)).join('')}
       <span class="cv-sep"></span>
@@ -161,14 +168,14 @@ export function cardViewerHtml(v: ViewerState, g: GameState | null) {
   return `<div class="modal" style="z-index:85"><div class="panel cv">
     <div class="cv-head">
       <div class="cv-titleblock"><h2>Card Viewer</h2>
-        <div class="cv-tabs">${chip('cv-tab', 'cards', 'Cards', tab === 'cards')}${chip('cv-tab', 'heroes', 'Heroes', tab === 'heroes')}${chip('cv-tab', 'trinkets', 'Trinkets', tab === 'trinkets')}</div></div>
+        <div class="cv-tabs">${chip('cv-tab', 'units', 'Units', tab === 'units')}${chip('cv-tab', 'spells', 'Spells', tab === 'spells')}${chip('cv-tab', 'heroes', 'Heroes', tab === 'heroes')}${chip('cv-tab', 'trinkets', 'Trinkets', tab === 'trinkets')}</div></div>
       <div class="cv-tools"><input id="cv-search" type="search" placeholder="Search names and text" value="${esc(v.q)}" autocomplete="off">
-      ${tab === 'cards' ? `<label class="cv-check"><input type="checkbox" data-act="cv-golden" ${v.golden ? 'checked' : ''}> Golden</label>` : ''}
+      ${tab === 'units' ? `<label class="cv-check"><input type="checkbox" data-act="cv-golden" ${v.golden ? 'checked' : ''}> Golden</label>` : ''}
       ${v.fromGame && g ? `<label class="cv-check"><input type="checkbox" data-act="cv-match" ${v.onlyMatch ? 'checked' : ''}> In this match</label>` : ''}
       <span class="cv-count" id="cv-count">${viewerCount(v, g)}</span></div>
     </div>${filters}
     <button class="btn cv-x" data-act="cv-close" title="Close">x</button>
-    <div class="cv-grid ${tab !== 'cards' ? `cv-${tab}` : ''}" id="cv-grid">${viewerGridHtml(v, g)}</div>
+    <div class="cv-grid ${cards ? '' : `cv-${tab}`}" id="cv-grid">${viewerGridHtml(v, g)}</div>
   </div></div>`;
 }
 

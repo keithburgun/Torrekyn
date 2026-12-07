@@ -98,12 +98,12 @@ function gemTarget(c: Ctx): Body | undefined {
   return c.target ?? pick(c.g, c.board);
 }
 
-/** Banners: a random unit (not a Spell) of the chosen unit's faction, up to your Shop's Tier, from the pool (an
+/** Banners: a random different unit (never the chosen one's own card; not a Spell) of the chosen unit's faction, up to your Shop's Tier, from the pool (an
  *  every-faction unit counts as one faction picked at random; `two`: a second copy of it is taken too) */
 function sameTypeUnit(c: Ctx, of: Body, two: boolean): string | undefined {
   const d = def(of.cardId);
   const tribe = d.allTribes ? pick(c.g, ALL_TRIBES)! : d.tribe;
-  const id = drawFromPool(c.g, (x) => { const e = def(x); return !e.spell && !e.token && e.tier <= c.p.tier && (tribe === 'neutral' ? e.tribe === 'neutral' : isTribe(x, tribe)); });
+  const id = drawFromPool(c.g, (x) => { const e = def(x); return x !== of.cardId && !e.spell && !e.token && e.tier <= c.p.tier && (tribe === 'neutral' ? e.tribe === 'neutral' : isTribe(x, tribe)); });
   if (two && id && (c.g.pool[id] ?? 0) > 0) c.g.pool[id]--;
   return id;
 }
