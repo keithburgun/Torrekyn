@@ -89,8 +89,8 @@ for (const h of HEROES) {
 // ---- Tribes (14) ----
 const countTribe = (p: Player, t: Tribe) => p.board.filter((u) => def(u.cardId).tribe === t).length;
 for (const t of ALL_TRIBES) {
-  counter(`tw_${t}`, `${TRIBE_NAMES[t]} Victory`, `Finish 1st with 4 or more ${TRIBE_NAMES[t]} units in your army.`, 'Tribes', `tribeWin:${t}`, 1);
-  feat(`t7_${t}`, `Pure ${TRIBE_NAMES[t]}`, `Have 7 ${TRIBE_NAMES[t]} units in your army at once.`, 'Tribes', (c) => !!c.p && countTribe(c.p, t) >= 7);
+  counter(`tw_${t}`, `${TRIBE_NAMES[t]} Victory`, `Finish 1st with 4 or more ${TRIBE_NAMES[t]} units in your army.`, 'Factions', `tribeWin:${t}`, 1);
+  feat(`t7_${t}`, `Pure ${TRIBE_NAMES[t]}`, `Have 7 ${TRIBE_NAMES[t]} units in your army at once.`, 'Factions', (c) => !!c.p && countTribe(c.p, t) >= 7);
 }
 
 // ---- Feats in a single game ----
@@ -131,7 +131,7 @@ feat('quick', 'Blitz', 'Finish 1st by turn 12.', 'Feats', (c) => place(c) === 1 
 feat('long', 'War of Attrition', 'Play a game that lasts 20 turns.', 'Feats', (c) => !!c.end && c.g!.round >= 20);
 feat('second', 'So Close', 'Finish 2nd.', 'Career', (c) => place(c) === 2);
 feat('sixth', 'Everyone Starts Somewhere', 'Finish 6th.', 'Career', (c) => place(c) === 6);
-feat('neutral', 'No Allegiance', 'Finish 1st with no tribe having 3 or more units in your army.', 'Tribes',
+feat('neutral', 'No Allegiance', 'Finish 1st with no faction having 3 or more units in your army.', 'Factions',
   (c) => place(c) === 1 && ALL_TRIBES.every((t) => countTribe(c.p!, t) < 3));
 feat('treasure', 'Treasure Hunter', 'Finish 1st with a Treasure in your army.', 'Feats', (c) => place(c) === 1 && c.p!.board.some((u) => u.cardId === 'treasure'));
 

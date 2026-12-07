@@ -133,7 +133,7 @@ export class App {
     // Match History: a replay file picked to import
     // Card Viewer: hovering a card (with a mouse) shows it enlarged beside it, with its keyword panels, as in a game
     stage.addEventListener('pointerover', (e) => {
-      if (!this.viewer || e.pointerType !== 'mouse') return;
+      if (!this.viewer || e.pointerType !== 'mouse' || stage.querySelector('.cv-full')) return;
       this.cvZoom((e.target as HTMLElement).closest('.cv-cell') as HTMLElement | null);
     });
     stage.addEventListener('pointerleave', () => this.cvZoom(null));
@@ -564,10 +564,10 @@ export class App {
 
   heroSelectHtml() {
     const offer = this.me.heroOffer ?? HEROES.slice(0, 4).map((h) => h.id);
-    const tribes = this.g!.tribes.map((t) => TRIBE_NAMES[t]).join(' · ') + `  (${7 - CONFIG.tribesPerGame} tribes banned)`;
+    const tribes = this.g!.tribes.map((t) => TRIBE_NAMES[t]).join(' · ') + `  (${7 - CONFIG.tribesPerGame} factions banned)`;
     return `<div class="modal" style="background:rgba(255,255,255,.08)">
       <h2>Choose Your Hero</h2>
-      <div class="hint lead">Tribes this game: ${esc(tribes)}</div>
+      <div class="hint lead">Factions this game: ${esc(tribes)}</div>
       <div class="choices pairs">${offer.map((id) => {
         const h = heroDef(id)!;
         return `<div class="choice herocard" data-act="hero-pick" data-id="${id}">
@@ -995,8 +995,8 @@ export class App {
       return `<div class="trow ${on ? 'on' : 'off'}"><span class="tdot t-${t}"></span>${esc(TRIBE_NAMES[t])}<span class="tstate">${on ? 'In' : 'Out'}</span></div>`;
     }).join('');
     return `<div class="tribes-chip ${this.showTribes ? 'open' : ''}" data-act="tribes" style="left:${b.x}px;top:${b.y}px;width:${b.w}px">
-      <span class="tlabel">Tribes</span><span class="tdots">${dots}</span>
-      <div class="tribes-tip"><b>Tribes this game</b>${rows}</div>
+      <span class="tlabel">Factions</span><span class="tdots">${dots}</span>
+      <div class="tribes-tip"><b>Factions this game</b>${rows}</div>
     </div>`;
   }
 
@@ -2062,6 +2062,9 @@ export class App {
   onClick(e: MouseEvent) {
     if (this.busy) return;
     const el = (e.target as HTMLElement).closest('[data-act]') as HTMLElement | null;
+    // Card Viewer: clicking a card opens it full screen
+    const cvCell = this.viewer && e.button === 0 ? (e.target as HTMLElement).closest<HTMLElement>('.cv-cell') : null;
+    if (cvCell) { this.cvFull(cvCell); return; }
     if (!el) {
       // clicking anywhere else closes the enlarged card
       const t = e.target as HTMLElement;
@@ -2282,6 +2285,36 @@ export class App {
   }
 
   /** the enlarged card beside a hovered Card Viewer card (null: hide it) */
+  /** Card Viewer: one card full screen on the moon backdrop, its keyword panels beside it (below it on a phone); a click
+   *  anywhere but the card closes it */
+  private cvFull(cell: HTMLElement) {
+    this.cvZoom(null);
+    this.stage.querySelector('.cv-full')?.remove();
+    const id = cell.dataset.card!;
+    const golden = cell.dataset.golden === '1';
+    const d = def(id);
+    const m = golden ? 2 : 1;
+    const u = { cardId: id, golden, atk: d.atk * m, hp: d.hp * m, kw: [...d.keywords] };
+    const CW = 236, CH = 300;
+    const kws = keywordPanelsHtml(u);
+    const s = L.portrait ? Math.min((L.W * 0.8) / CW, (L.H * (kws ? 0.5 : 0.7)) / CH) : (L.H * 0.78) / CH;
+    const el = document.createElement('div');
+    el.className = 'cv-full';
+    el.innerHTML = `<div class="cvf-card" style="width:${CW * s}px;height:${CH * s}px">
+      <div class="cvf-scale" style="transform:scale(${s})">${bigCardHtml(u, '', this.g ? this.me : undefined)}</div>
+      ${kws ? `<div class="cvf-kw ${L.portrait ? 'below' : 'right'}">${kws}</div>` : ''}</div>`;
+    const close = (ev: Event) => {
+      ev.stopPropagation();
+      if ((ev.target as HTMLElement).closest('.cvf-scale')) return;
+      el.remove();
+      window.removeEventListener('keydown', esc);
+    };
+    const esc = (ev: KeyboardEvent) => { if (ev.key === 'Escape') { el.remove(); window.removeEventListener('keydown', esc); } };
+    el.addEventListener('click', close);
+    window.addEventListener('keydown', esc);
+    this.stage.appendChild(el);
+  }
+
   private cvZoomCell: HTMLElement | null = null;
   private cvZoom(cell: HTMLElement | null) {
     if (cell === this.cvZoomCell) return;

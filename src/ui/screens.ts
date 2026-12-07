@@ -83,6 +83,7 @@ export function filteredCards(v: ViewerState, g: GameState | null): CardDef[] {
     if (c.hidden) return false;
     if (v.onlyMatch && g && c.tribe !== 'neutral' && !g.tribes.includes(c.tribe)) return false;
     if (v.tribe === 'spell' ? !c.spell : v.tribe && (c.tribe !== v.tribe || c.spell)) return false;
+    if (!v.tribe && c.spell && !q) return false; // All factions: units only (Spells has its own filter; a search still finds them)
     if (v.tier && c.tier !== v.tier) return false;
     if (ab && !ab(c)) return false;
     if (ab && c.spell && !SPELL_ABILITIES.has(v.ability)) return false;
@@ -149,7 +150,7 @@ export function cardViewerHtml(v: ViewerState, g: GameState | null) {
   const tab = v.tab ?? 'cards';
   const filters = tab === 'cards' ? `
     <div class="cv-filters">
-      ${chip('cv-tribe', '', 'All tribes', !v.tribe)}${tribes.map((t) => chip('cv-tribe', t, `<span class="tdot t-${t}"></span>${esc(shortTribe(t))}`, v.tribe === t, g && t !== 'neutral' && !g.tribes.includes(t) ? 'banned' : '')).join('')}${chip('cv-tribe', 'neutral', '<span class="tdot t-neutral"></span>Neutral', v.tribe === 'neutral')}${chip('cv-tribe', 'spell', '<span class="tdot t-spell"></span>Spells', v.tribe === 'spell')}
+      ${chip('cv-tribe', '', 'All factions', !v.tribe)}${tribes.map((t) => chip('cv-tribe', t, `<span class="tdot t-${t}"></span>${esc(shortTribe(t))}`, v.tribe === t, g && t !== 'neutral' && !g.tribes.includes(t) ? 'banned' : '')).join('')}${chip('cv-tribe', 'neutral', '<span class="tdot t-neutral"></span>Neutral', v.tribe === 'neutral')}<span class="cv-sep"></span>${chip('cv-tribe', 'spell', '<span class="tdot t-spell"></span>Spells', v.tribe === 'spell')}
     </div>
     <div class="cv-filters">
       ${chip('cv-tier', '0', 'All tiers', !v.tier)}${[1, 2, 3, 4, 5, 6].map((t) => chip('cv-tier', String(t), `Tier ${t}`, v.tier === t)).join('')}
@@ -159,11 +160,11 @@ export function cardViewerHtml(v: ViewerState, g: GameState | null) {
     <div class="cv-filters">${chip('cv-kind', '', 'All trinkets', !v.kind)}${chip('cv-kind', 'lesser', 'Lesser (turn 6)', v.kind === 'lesser')}${chip('cv-kind', 'greater', 'Greater (turn 9)', v.kind === 'greater')}</div>` : '';
   return `<div class="modal" style="z-index:85"><div class="panel cv">
     <div class="cv-head">
-      <h2>Card Viewer</h2>
-      <div class="cv-tabs">${chip('cv-tab', 'cards', 'Cards', tab === 'cards')}${chip('cv-tab', 'heroes', 'Heroes', tab === 'heroes')}${chip('cv-tab', 'trinkets', 'Trinkets', tab === 'trinkets')}</div>
+      <div class="cv-titleblock"><h2>Card Viewer</h2>
+        <div class="cv-tabs">${chip('cv-tab', 'cards', 'Cards', tab === 'cards')}${chip('cv-tab', 'heroes', 'Heroes', tab === 'heroes')}${chip('cv-tab', 'trinkets', 'Trinkets', tab === 'trinkets')}</div></div>
       <input id="cv-search" type="search" placeholder="Search names and text" value="${esc(v.q)}" autocomplete="off">
       ${tab === 'cards' ? `<label class="cv-check"><input type="checkbox" data-act="cv-golden" ${v.golden ? 'checked' : ''}> Golden</label>` : ''}
-      ${v.fromGame && g ? `<label class="cv-check"><input type="checkbox" data-act="cv-match" ${v.onlyMatch ? 'checked' : ''}> Only ${tab === 'cards' ? 'cards' : tab} in this match</label>` : ''}
+      ${v.fromGame && g ? `<label class="cv-check"><input type="checkbox" data-act="cv-match" ${v.onlyMatch ? 'checked' : ''}> In this match</label>` : ''}
       <span class="cv-count" id="cv-count">${viewerCount(v, g)}</span>
     </div>${filters}
     <button class="btn cv-x" data-act="cv-close" title="Close">x</button>

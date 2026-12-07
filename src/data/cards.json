@@ -1617,8 +1617,8 @@
    "tier": 6,
    "atk": 25,
    "hp": 25,
-   "text": "Rally: Give one friendly unit of each tribe +3/+3 permanently.",
-   "goldenText": "Rally: Give one friendly unit of each tribe +6/+6 permanently.",
+   "text": "Rally: Give one friendly unit of each faction +3/+3 permanently.",
+   "goldenText": "Rally: Give one friendly unit of each faction +6/+6 permanently.",
    "keywords": []
   },
   {

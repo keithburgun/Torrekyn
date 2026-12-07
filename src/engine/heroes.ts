@@ -253,7 +253,7 @@ export const HEROES: HeroDef[] = [
   },
   {
     id: 'robot_boy_hero', name: 'Robot Boy', title: 'A real-life robot boy', power: "I'm Robot Boy", avatar: 16, health: 25, passive: true, startOnly: true,
-    text: 'Start the game with a 1/1 Orbo Pet with Doomstrike and every tribe.',
+    text: 'Start the game with a 1/1 Orbo Pet with Doomstrike and every faction.',
     onGain: (g, p) => { gainNew(g, p, 'orbo_pet'); },
   },
   {
@@ -263,7 +263,7 @@ export const HEROES: HeroDef[] = [
   },
   {
     id: 'marn_torf', name: 'Marn Torf', title: 'Magic chef', power: 'Into the Pot', avatar: 18, health: 25, cost: 0, targetShop: true,
-    text: `Remove a unit from the Shop. After you've removed ${POT_SIZE}, Discover a unit from their tribes.`,
+    text: `Remove a unit from the Shop. After you've removed ${POT_SIZE}, Discover a unit from their factions.`,
     use: (g, p, t) => {
       if (!t) return;
       const i = p.shop.indexOf(t);

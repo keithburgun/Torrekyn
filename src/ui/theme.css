@@ -904,3 +904,23 @@ html.hand-cursor input[type="text"], html.hand-cursor input[type="search"], html
 #stage .cv .cv-head { padding-right: calc(18 * var(--u)); }
 /* Card Viewer close: the large display font's own lowercase x */
 #stage .cv .cv-x { font-family: var(--display) !important; font-size: var(--fs-big) !important; line-height: calc(18 * var(--u)); padding: 0 calc(5 * var(--u)) calc(3 * var(--u)); }
+/* Card Viewer: a small gap and rule before the Spells filter; Close half the size, clear of the header */
+#stage .cv .cv-sep { display: inline-block; width: 1px; align-self: stretch; margin: calc(1 * var(--u)) calc(4 * var(--u)); background: var(--gold, #c9a86a); opacity: 0.5; }
+#stage .cv .cv-x { font-size: calc(13 * var(--u)) !important; line-height: calc(9 * var(--u)); padding: 0 calc(3 * var(--u)) calc(2 * var(--u)); top: calc(5 * var(--u)); right: calc(5 * var(--u)); }
+/* Card Viewer: title with its Cards / Heroes / Trinkets tabs beneath it, so the search and checkboxes have the row */
+#stage .cv .cv-titleblock { display: flex; flex-direction: column; align-items: flex-start; gap: calc(2 * var(--u)); margin-right: calc(4 * var(--u)); }
+#stage .cv .cv-titleblock h2 { margin: 0; }
+#stage.portrait .cv .cv-titleblock { order: 1; }
+/* Card Viewer: a card full screen on the moon backdrop; its keyword panels near it, not touching */
+#stage .cv-full { position: absolute; inset: 0; z-index: 300; display: flex; align-items: center; justify-content: center;
+  background: var(--bg-flat) url('../assets/ui/game_bg.png') center bottom / cover no-repeat; animation: fade-in 0.15s ease-out; cursor: pointer; }
+#stage .cv-full .cvf-card { position: relative; flex: none; cursor: default; }
+#stage .cv-full .cvf-scale { position: absolute; left: 0; top: 0; width: 236px; height: 300px; transform-origin: top left; }
+#stage .cv-full .cvf-scale .bigcard { transform: none; }
+#stage .cv-full .cvf-kw { position: absolute; display: flex; flex-direction: column; gap: calc(4 * var(--u)); width: 300px; pointer-events: none; }
+#stage .cv-full .cvf-kw.right { left: calc(100% + 44px); top: 50%; transform: translateY(-50%); }
+#stage .cv-full .cvf-kw.below { top: calc(100% + 36px); left: 50%; transform: translateX(-50%); width: 720px; flex-direction: row; flex-wrap: wrap; justify-content: center; }
+#stage .cv-full .cvf-kw.below .kw-panel { width: 340px; }
+#stage .cv-full .kw-panel { animation: related-in 0.2s ease-out 0.1s both; }
+#stage.portrait .cv .cv-titleblock h2 { order: 0; }
+#stage.portrait .cv .cv-titleblock .cv-tabs { order: 1; }
