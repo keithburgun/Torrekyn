@@ -2,6 +2,9 @@
 
 Newest first. The version shows on the title screen.
 
+## 0.16.167 — 2026-12-07
+- Player damage: base damage is 2, and goes up by 1 on Turn 8 and every turn after (Turn 8: 3, Turn 9: 4...); the explanations say so
+
 ## 0.16.166 — 2026-12-07
 - Large cards: title, art and body text each centred in their own space; every sprite centred on its canvas (no more hand-placing); long texts set tighter
 - Card Viewer: search, Golden, In this match and the count line up with the headline; the x centred in its box; a click anywhere, the card too, closes the full-screen card

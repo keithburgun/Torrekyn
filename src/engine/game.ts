@@ -1012,13 +1012,13 @@ export function endTurn(g: GameState): CombatResult[] {
   return results;
 }
 
-/** damage to the loser: the base (1; 3 from Turn 12 on), plus 1 per surviving unit of the winner's, plus any bonus */
-export const BASE_DAMAGE = 1;
+/** damage to the loser: the base (2, rising from Turn 8), plus 1 per surviving unit of the winner's, plus any bonus */
+export const BASE_DAMAGE = 2;
 export const DAMAGE_PER_UNIT = 1;
-/** from this turn on, the base damage is 2 higher (so late games end) */
-export const LATE_DAMAGE_TURN = 10;
-/** 1 up to Turn 10, then 1 more every turn after (Turn 11: 2, Turn 12: 3...) */
-export const baseDamage = (round: number) => BASE_DAMAGE + Math.max(0, round - LATE_DAMAGE_TURN);
+/** the first turn whose base damage is higher (so late games end) */
+export const LATE_DAMAGE_TURN = 8;
+/** 2 up to Turn 7, then 1 more each turn from Turn 8 (Turn 8: 3, Turn 9: 4...) */
+export const baseDamage = (round: number) => BASE_DAMAGE + Math.max(0, round - LATE_DAMAGE_TURN + 1);
 /** `tier` no longer counts (it used to be the base); kept so callers needn't change */
 export function combatDamage(tier: number, survivors: number, bonus = 0, round = 0) {
   return baseDamage(round) + survivors * DAMAGE_PER_UNIT + bonus;

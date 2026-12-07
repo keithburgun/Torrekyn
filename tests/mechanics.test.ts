@@ -58,14 +58,15 @@ describe('mechanics', () => {
     }
   });
 
-  it('damage is 1 + 1 per surviving unit (Tier doesn\'t count)', () => {
-    expect(combatDamage(5, 7)).toBe(8); // the most there can be (without bonuses)
-    expect(combatDamage(1, 3)).toBe(4);
-    expect(combatDamage(6, 0)).toBe(1);
-    // the base is 1 through Turn 10, then 1 more every turn after
-    expect(combatDamage(1, 3, 0, 10)).toBe(4);
-    expect(combatDamage(1, 3, 0, 11)).toBe(5);
-    expect(combatDamage(1, 3, 0, 14)).toBe(8);
+  it('damage is 2 + 1 per surviving unit (Tier doesn\'t count)', () => {
+    expect(combatDamage(5, 7)).toBe(9); // the most there can be early (without bonuses)
+    expect(combatDamage(1, 3)).toBe(5);
+    expect(combatDamage(6, 0)).toBe(2);
+    // the base is 2 through Turn 7, then 1 more on Turn 8 and every turn after
+    expect(combatDamage(1, 3, 0, 7)).toBe(5);
+    expect(combatDamage(1, 3, 0, 8)).toBe(6);
+    expect(combatDamage(1, 3, 0, 9)).toBe(7);
+    expect(combatDamage(1, 3, 0, 12)).toBe(10);
   });
 
   it('buying 3 copies makes a golden with combined buffs', () => {
