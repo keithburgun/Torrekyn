@@ -117,6 +117,15 @@ describe('rework', () => {
     expect(def('secret').tier).toBe(4);
   });
 
+  it('Computer: keywords its Deathrattle gives last only until the battle is over (Earthen Husk\'s Reborn)', () => {
+    const { g, p } = setup();
+    p.board = [u(g, 'computer'), u(g, 'thicket')];
+    startTurn(g, p);
+    const got = p.board.filter((x) => x.kw.includes('reborn'));
+    expect(got.length).toBe(1);
+    expect(got[0].mem.tmpReborn).toBe(1);
+  });
+
   it('Enchantress: Flurry; attacking and killing a unit improves your Potato Gems; Scout is Neutral', () => {
     expect(def('andromeda_robin').keywords).toEqual(['windfury']);
     expect(typeof EFFECTS.andromeda_robin.onAttackKill).toBe('function');

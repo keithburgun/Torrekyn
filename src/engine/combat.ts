@@ -5,7 +5,7 @@
  *  - Bubble absorbs one hit; Doomstrike kills on damage (one use), Poisonous always does; Reborn returns at 1 Health;
  *  - Flurry attacks twice; deaths resolve left-to-right, attacking side first.
  */
-import { addEnch, addKw, cloneUnit, def, effStats, has, isTribe, makeUnit, mult, ownerBonus, pick, rand, removeKw, sample, tribeOf, CONFIG } from './core';
+import { addEnch, addKw, addTempKw, cloneUnit, def, effStats, has, isTribe, makeUnit, mult, ownerBonus, pick, rand, removeKw, sample, tribeOf, CONFIG } from './core';
 import { EFFECTS, balloonRally, hasBattlecry, battlecryTimes, type CCtx } from './effects';
 import { gainNew, combatDamage, drawFromPool, baseDamage, DAMAGE_PER_UNIT, onBattlecryTriggered } from './game';
 import { heroHooks, heroSoc, trinketCount } from './heroes';
@@ -732,8 +732,8 @@ export { tribeOf, hasBattlecry, addKw };
 /**
  * Trigger a unit's Deathrattle outside battle (Computer, at the Start of your Turn). It runs in a throwaway battle of
  * your army against nobody, so every Deathrattle works as written, and then what happened is kept for good: summoned
- * units join your army (in their places; room permitting), stat and keyword gains stay on the units, cards gained
- * go to your hand. Amp Cabinet and Gravebell make it trigger more times, as in battle.
+ * units join your army (in their places; room permitting), stat gains stay on the units, keywords gained last until
+ * the end of this turn's battle, cards gained go to your hand. Amp Cabinet and Gravebell make it trigger more times, as in battle.
  */
 export function triggerDeathrattleInShop(g: GameState, p: Player, u: Unit) {
   const dr = EFFECTS[u.cardId]?.deathrattle;
@@ -760,18 +760,20 @@ export function triggerDeathrattleInShop(g: GameState, p: Player, u: Unit) {
     if (x.src !== null) {
       const real = p.board.find((r) => r.uid === x.src);
       if (!real) continue;
-      // what the battle copy gained, less what was already written onto the real unit (permanent effects)
+      // what the battle copy gained, less what was already written onto the real unit (permanent effects); stats stay
       const b = before.get(real.uid)!;
       const a = Math.max(0, x.atk - x.startAtk - (real.atk - b.atk));
       const h = Math.max(0, x.hp - x.startHp - (real.hp - b.hp));
       const nk = x.kw.filter((k) => !x.startKw.includes(k) && !real.kw.includes(k));
-      real.atk += a; real.hp += h; real.kw.push(...nk);
-      addEnch(real, name, a, h, nk);
+      // keywords last only until the battle is over, as any gained in battle (Earthen Husk's Reborn)
+      real.atk += a; real.hp += h;
+      for (const k of nk) addTempKw(real, k);
+      addEnch(real, name, a, h);
       board.push(real);
     } else if (board.length < CONFIG.boardSize) {
       const nu = makeUnit(g, x.cardId, x.golden);
       nu.atk += Math.max(0, x.atk - x.startAtk); nu.hp += Math.max(0, x.hp - x.startHp);
-      nu.kw = [...new Set([...nu.kw, ...x.kw])];
+      for (const k of x.kw) if (!nu.kw.includes(k)) addTempKw(nu, k);
       board.push(nu);
     }
   }

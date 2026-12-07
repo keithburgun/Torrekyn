@@ -1837,6 +1837,11 @@ export class App {
       if (!u?.kw) continue;
       u.kw = u.kw.filter((k) => KW_ICON[k as keyof typeof KW_ICON]);
       if (u.mem) delete (u.mem as Record<string, unknown>).tmpBounty;
+      // Reborn that Computer's Earthen Husk gave for good before 0.16.185 (it should have lasted only the battle)
+      for (const e of u.ench ?? []) if (e.s === 'Earthen Husk' && e.k?.includes('reborn')) {
+        e.k = e.k.filter((k) => k !== 'reborn');
+        if (!def(u.cardId).keywords.includes('reborn') && !u.mem?.tmpReborn) u.kw = u.kw.filter((k) => k !== 'reborn');
+      }
       // a Garland from before it lost Flurry (the old Assassin): keeps it only if something gave it (Tinker, a Gem)
       if (u.cardId === 'assassin' && u.kw.includes('windfury') && !u.mem?.tmpTwin && !(u.ench ?? []).some((e) => e.k?.includes('windfury'))) u.kw = u.kw.filter((k) => k !== 'windfury');
     }
