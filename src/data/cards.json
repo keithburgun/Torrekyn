@@ -2411,8 +2411,8 @@
    "tier": 1,
    "atk": 4,
    "hp": 2,
-   "text": "Arrive: Gain a random Arrive unit.",
-   "goldenText": "Arrive: Gain 2 random Arrive units.",
+   "text": "When you play a Spell on this, it gains +1/+1.",
+   "goldenText": "When you play a Spell on this, it gains +2/+2.",
    "keywords": []
   },
   {

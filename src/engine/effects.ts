@@ -134,6 +134,8 @@ function playGemOn(c: Ctx, gemId: string, target: Body | undefined) {
   // battle, when it happens in one)
   for (const b of c.board) if (b.cardId === 'gem_wizard_kindred' && b.hp > 0) buff(b, 5 * mult(b), 5 * mult(b));
   for (const b of [...c.board]) if (b.cardId === 'invisible_hand' && b.hp > 0) { const t = pick(c.g, c.board.filter((u) => u.hp > 0)); if (t) buff(t, 10 * mult(b), 10 * mult(b)); }
+  // Garland: a Gem played on it is a Spell played on it: +1/+1 (Golden +2/+2; for this battle, in one)
+  if (target.cardId === 'assassin' && target.hp > 0) buff(target, mult(target), mult(target));
   for (let i = 0; i < times; i++) {
     const before = c.combat ? new Map(c.board.map((u) => [u, `${u.atk}/${u.hp}/${u.kw.join()}`])) : null;
     withSpellBonus(c.p, [...c.board], () => EFFECTS[gemId]?.battlecry?.({ ...c, self: gem, m: 1, target }));
@@ -682,13 +684,7 @@ export const EFFECTS: Record<string, Effect> = {
     // Arrive: Discover a Spell, any up to your Tier (Golden: 2)
     battlecry: (c) => discoverFrom(c, SPELLS.filter((d) => d.tier <= c.p.tier).map((d) => d.id), 'Researcher: Discover a Spell', c.m),
   },
-  assassin: {
-    // Garland: Arrive: gain a random Arrive unit up to your Shop's Tier (Golden: 2)
-    battlecry: (c) => {
-      if (c.combat) return;
-      for (let i = 0; i < c.m; i++) gain(c, drawFromPool(c.g, (id) => { const d = def(id); return !d.spell && !d.token && d.tier <= c.p.tier && hasBattlecry(id); }));
-    },
-  },
+  assassin: {}, // Garland: a Spell played on it gives it +1/+1 (game.ts castSpell; playGemOn here)
   // ===== Cloister =====
   green_gem: {
     // +3 Attack for good (+1 per improvement), and Flurry until next turn

@@ -2,6 +2,9 @@
 
 Newest first. The version shows on the title screen.
 
+## 0.16.189 — 2026-12-08
+- Garland: "When you play a Spell on this, it gains +1/+1" (Golden +2/+2); Gems count, also when a unit plays one on it
+
 ## 0.16.188 — 2026-12-07
 - Anomalies: about one game in three starts with one, a rule for the whole game for every player. Announced after the factions (a white flash, lightning, "Anomaly!"); shown top right during the game (hover for the rule); listed in the Card Viewer (Anomalies tab); can be turned off in Options
 - The 16 Anomalies: Two for One, Revolving Door, Identity Crisis, Full House, Penny Market, Echoes, Bookends, Common Ground, Head Start, Glass Heroes, Escalator, Takeover (one per faction), First One's Free, Low Ceiling, Specialists, Alchemy

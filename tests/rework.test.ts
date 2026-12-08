@@ -86,14 +86,19 @@ describe('rework', () => {
     expect([a.atk, b.atk, p.goldNextTurn]).toEqual([2, 1, 1]);
   });
 
-  it('Garland: a Tier 1 Neutral 4/2; Arrive: gain a random Arrive unit (Golden: 2)', () => {
-    expect([def('assassin').name, def('assassin').tier, def('assassin').tribe, def('assassin').atk, def('assassin').hp, def('assassin').keywords]).toEqual(['Garland', 1, 'neutral', 4, 2, []]);
+  it('Garland: a Tier 1 Neutral 4/2; a Spell played on it gives it +1/+1 (Golden +2/+2)', () => {
+    expect([def('assassin').name, def('assassin').tier, def('assassin').tribe, def('assassin').atk, def('assassin').hp]).toEqual(['Garland', 1, 'neutral', 4, 2]);
     for (const golden of [false, true]) {
       const { g, p } = setup();
-      p.tier = 3; p.board = []; p.hand = [u(g, 'assassin')]; p.hand[0].golden = golden;
-      play(g, p, 0, 0);
-      expect(p.hand.length).toBe(golden ? 2 : 1);
-      for (const x of p.hand) expect([hasBattlecry(x.cardId), def(x.cardId).tier <= 3, !!def(x.cardId).spell]).toEqual([true, true, false]);
+      const gar = u(g, 'assassin'); gar.golden = golden;
+      const other = u(g, 'skel');
+      p.board = [gar, other]; p.hand = [u(g, 'pink_gem'), u(g, 'pink_gem')];
+      const [a0, h0] = [gar.atk, gar.hp];
+      play(g, p, 0, 0, gar.uid);
+      expect([gar.atk - a0, gar.hp - h0]).toEqual(golden ? [2, 2 + 3] : [1, 1 + 3]); // (+ the Pink Gem's own 3 Health)
+      const [a1, h1] = [gar.atk, gar.hp];
+      play(g, p, 0, 0, other.uid);
+      expect([gar.atk, gar.hp]).toEqual([a1, h1]); // (not when it's on another unit)
     }
   });
 

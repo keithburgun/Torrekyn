@@ -752,6 +752,8 @@ export function castSpell(g: GameState, p: Player, handIdx: number, targetUid?: 
     });
   }
   p.spellsCast = (p.spellsCast ?? 0) + 1;
+  // Garland: a Spell played on it gives it +1/+1 (Golden +2/+2)
+  if (target?.cardId === 'assassin' && p.board.includes(target)) withFx(g, p, { unit: target }, 'Ability', () => { target.atk += mult(target); target.hp += mult(target); });
   // Shotgun: whenever you play a Spell, your other units get +1 Attack (Golden +2)
   for (const b of [...p.board]) {
     if (b.cardId !== 'shotgun') continue;
