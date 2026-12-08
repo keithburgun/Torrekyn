@@ -734,8 +734,8 @@ export { tribeOf, hasBattlecry, addKw };
 /**
  * Trigger a unit's Deathrattle outside battle (Computer, at the Start of your Turn). It runs in a throwaway battle of
  * your army against nobody, so every Deathrattle works as written, and then what happened is kept for good: summoned
- * units join your army (in their places; room permitting), stat gains stay on the units, keywords gained last until
- * the end of this turn's battle, cards gained go to your hand. Amp Cabinet and Gravebell make it trigger more times, as in battle.
+ * units join your army (in their places; room permitting), stats and keywords gained last until the end of this
+ * turn's battle, cards gained go to your hand. Amp Cabinet and Gravebell make it trigger more times, as in battle.
  */
 export function triggerDeathrattleInShop(g: GameState, p: Player, u: Unit) {
   const dr = EFFECTS[u.cardId]?.deathrattle;
@@ -758,24 +758,26 @@ export function triggerDeathrattleInShop(g: GameState, p: Player, u: Unit) {
   for (const fn of s.afterFns) fn();
   const name = def(u.cardId).name;
   const board: Unit[] = [];
+  // stats and keywords it gives last only until this turn's battle is over, as anything gained in battle does
+  // (Shine Like a Knife / Beetle Buster's Attack, Earthen Husk's Reborn): they wear off at the start of your next turn
+  const temp = (u: Unit, a: number, h: number) => {
+    if (a <= 0 && h <= 0) return;
+    u.atk += a; u.hp += h;
+    u.mem.tmpAtk = (u.mem.tmpAtk ?? 0) + a; u.mem.tmpHp = (u.mem.tmpHp ?? 0) + h;
+  };
   for (const x of s.units) {
-    if (x.hp <= 0) continue;
     if (x.src !== null) {
       const real = p.board.find((r) => r.uid === x.src);
       if (!real) continue;
-      // what the battle copy gained, less what was already written onto the real unit (permanent effects); stats stay
+      board.push(real); // (in its place, even if the throwaway battle "killed" it)
+      if (x.hp <= 0) continue;
+      // what the battle copy gained, less what was already written onto the real unit (effects that say "for good")
       const b = before.get(real.uid)!;
-      const a = Math.max(0, x.atk - x.startAtk - (real.atk - b.atk));
-      const h = Math.max(0, x.hp - x.startHp - (real.hp - b.hp));
-      const nk = x.kw.filter((k) => !x.startKw.includes(k) && !real.kw.includes(k));
-      // keywords last only until the battle is over, as any gained in battle (Earthen Husk's Reborn)
-      real.atk += a; real.hp += h;
-      for (const k of nk) addTempKw(real, k);
-      addEnch(real, name, a, h);
-      board.push(real);
-    } else if (board.length < CONFIG.boardSize) {
+      temp(real, Math.max(0, x.atk - x.startAtk - (real.atk - b.atk)), Math.max(0, x.hp - x.startHp - (real.hp - b.hp)));
+      for (const k of x.kw.filter((k) => !x.startKw.includes(k) && !real.kw.includes(k))) addTempKw(real, k);
+    } else if (x.hp > 0 && board.length < CONFIG.boardSize) {
       const nu = makeUnit(g, x.cardId, x.golden);
-      nu.atk += Math.max(0, x.atk - x.startAtk); nu.hp += Math.max(0, x.hp - x.startHp);
+      temp(nu, Math.max(0, x.atk - x.startAtk), Math.max(0, x.hp - x.startHp));
       for (const k of x.kw) if (!nu.kw.includes(k)) addTempKw(nu, k);
       board.push(nu);
     }

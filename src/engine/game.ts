@@ -373,6 +373,15 @@ export function gainCard(g: GameState, p: Player, u: Unit, how: 'buy' | 'gain' =
     if (b.cardId !== 'consumer') continue;
     withFx(g, p, { unit: b }, 'Ability', () => { for (const x of p.board) { x.atk += mult(b); x.hp += mult(b); } });
   }
+  // Starchmage: each Potato Gem you gain brings another (Golden: 2); the extra ones don't bring more
+  if (u.cardId === 'ancient_name_brambor' && !u.mem.starch) {
+    for (const b of [...p.board]) {
+      if (b.cardId !== 'starchmage') continue;
+      withFx(g, p, { unit: b }, 'Ability', () => {
+        for (let i = 0; i < mult(b); i++) { const x = makeUnit(g, 'ancient_name_brambor'); x.mem.starch = 1; gainCard(g, p, x); }
+      });
+    }
+  }
   if (isSpell(u)) return true; // (a Spell isn't a unit: "whenever you gain a unit" effects and Quests ignore it)
   for (const b of [...p.board]) {
     const e = EFFECTS[b.cardId]?.onGain;

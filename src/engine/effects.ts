@@ -676,6 +676,7 @@ export const EFFECTS: Record<string, Effect> = {
     battlecry: (c) => { if (!c.combat || c.side?.persistent) addShopBuff(c.p, 'all', 0, potatoHp(c.p) * c.m, 'Potato Gem'); },
   },
   chosen_name: {}, // Chosen Name: just Doomstrike (a keyword)
+  starchmage: {}, // a Potato Gem you gain brings another (game.ts gainCard)
   andromeda_robin: {
     // Enchantress: Flurry (a keyword). When it attacks and kills a unit, your Potato Gems improve (Golden: twice)
     onAttackKill: (c) => { if (c.side.persistent) improveGem(c.p, 'ancient_name_brambor', c.m); },
@@ -765,9 +766,9 @@ export const EFFECTS: Record<string, Effect> = {
     },
   },
   shine_like_a_knife: {
-    // its Attack to two friendly units (Golden: double its Attack)
+    // Beetle Buster: its Attack to two other friendly units (Golden: double its Attack), for this battle
     deathrattle: (c) => {
-      for (const u of sample(c.g, c.side.units.filter((x) => x.hp > 0), 2)) u.atk += c.self.atk * c.m;
+      for (const u of sample(c.g, c.side.units.filter((x) => x.hp > 0 && x !== c.self), 2)) u.atk += c.self.atk * c.m;
     },
   },
 

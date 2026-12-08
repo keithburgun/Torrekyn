@@ -2,6 +2,11 @@
 
 Newest first. The version shows on the title screen.
 
+## 0.16.190 — 2026-12-08
+- New: Starchmage, Tier 3 Brambor 3/7: when you gain a Potato Gem, gain an additional one (Golden: 2)
+- Computer: no Taunt; "Start of Turn: Trigger your left-most Deathrattle." The stats it gives now last only until that turn's battle is over (like its keywords), and a unit stays in its place
+- Shine Like a Knife is now Beetle Buster: it gives its Attack to two *other* friendly units
+
 ## 0.16.189 — 2026-12-08
 - Garland: "When you play a Spell on this, it gains +1/+1" (Golden +2/+2); Gems count, also when a unit plays one on it
 

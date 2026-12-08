@@ -1,7 +1,7 @@
 import type { Keyword } from '../src/engine/types';
 /** The November rework: Gems and the cards changed with them. */
 import { describe, it, expect } from 'vitest';
-import { newGame, play, reroll, sellValue, endTurn, sell, endTurnEffects, startTurn } from '../src/engine/game';
+import { newGame, play, reroll, sellValue, endTurn, sell, endTurnEffects, startTurn, gainNew } from '../src/engine/game';
 import { def, makeUnit } from '../src/engine/core';
 import { gemLevel, GEMS, EFFECTS, hasBattlecry } from '../src/engine/effects';
 import { Combat } from '../src/engine/combat';
@@ -84,6 +84,29 @@ describe('rework', () => {
     p.board = [a, b]; p.hand = [makeUnit(g, 'red_gem')]; p.goldNextTurn = 0;
     play(g, p, 0, 0, a.uid);
     expect([a.atk, b.atk, p.goldNextTurn]).toEqual([2, 1, 1]);
+  });
+
+  it('Starchmage: gaining a Potato Gem gains another (Golden: 2); Beetle Buster gives its Attack to two others, for that battle only', () => {
+    expect([def('starchmage').tier, def('starchmage').tribe, def('starchmage').atk, def('starchmage').hp]).toEqual([3, 'brambor', 3, 7]);
+    for (const golden of [false, true]) {
+      const { g, p } = setup();
+      const s = u(g, 'starchmage'); s.golden = golden;
+      p.board = [s]; p.hand = [];
+      gainNew(g, p, 'ancient_name_brambor');
+      expect(p.hand.filter((x) => x.cardId === 'ancient_name_brambor').length).toBe(golden ? 3 : 2);
+    }
+    expect(def('shine_like_a_knife').name).toBe('Beetle Buster');
+    // Computer firing it at the Start of Turn: two other units get its Attack until the next turn; not itself
+    const { g, p } = setup();
+    const bb = u(g, 'shine_like_a_knife'), a = u(g, 'computer'), b = u(g, 'skel');
+    p.board = [a, bb, b];
+    const atk0 = [bb.atk, a.atk, b.atk];
+    startTurn(g, p);
+    expect([bb.atk, a.atk, b.atk]).toEqual([atk0[0], atk0[1] + bb.atk, atk0[2] + bb.atk]);
+    expect(p.board).toEqual([a, bb, b]);
+    p.board = [bb, b];
+    startTurn(g, p);
+    expect([bb.atk, b.atk]).toEqual([atk0[0], atk0[2]]);
   });
 
   it('Garland: a Tier 1 Neutral 4/2; a Spell played on it gives it +1/+1 (Golden +2/+2)', () => {

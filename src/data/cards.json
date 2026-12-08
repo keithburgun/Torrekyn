@@ -601,6 +601,17 @@
    "keywords": []
   },
   {
+   "id": "starchmage",
+   "name": "Starchmage",
+   "tribe": "brambor",
+   "tier": 3,
+   "atk": 3,
+   "hp": 7,
+   "text": "When you gain a Potato Gem, gain an additional Potato Gem.",
+   "goldenText": "When you gain a Potato Gem, gain 2 additional Potato Gems.",
+   "keywords": []
+  },
+  {
    "id": "organizer",
    "name": "Planter",
    "tribe": "brambor",
@@ -926,13 +937,13 @@
   },
   {
    "id": "shine_like_a_knife",
-   "name": "Shine Like a Knife",
+   "name": "Beetle Buster",
    "tribe": "cloister",
    "tier": 5,
    "atk": 25,
    "hp": 5,
-   "text": "Deathrattle: Give this unit's Attack to two friendly units.",
-   "goldenText": "Deathrattle: Give double this unit's Attack to two friendly units.",
+   "text": "Deathrattle: Give this unit's Attack to two other friendly units.",
+   "goldenText": "Deathrattle: Give double this unit's Attack to two other friendly units.",
    "keywords": []
   },
   {
@@ -1019,11 +1030,9 @@
    "tier": 3,
    "atk": 10,
    "hp": 10,
-   "text": "Taunt. Start of Turn: Trigger your left-most Deathrattle.",
-   "goldenText": "Taunt. Start of Turn: Trigger your left-most Deathrattle twice.",
-   "keywords": [
-    "taunt"
-   ]
+   "text": "Start of Turn: Trigger your left-most Deathrattle.",
+   "goldenText": "Start of Turn: Trigger your left-most Deathrattle twice.",
+   "keywords": []
   },
   {
    "id": "virus",
