@@ -1539,7 +1539,8 @@
    "text": "",
    "goldenText": "",
    "keywords": [],
-   "token": true
+   "token": true,
+   "hidden": true
   },
   {
    "id": "phoenix",
@@ -2329,8 +2330,8 @@
    "tier": 4,
    "atk": 0,
    "hp": 0,
-   "text": "Choose a unit. Give all your units that share a faction with it +2/+2.",
-   "goldenText": "Choose a unit. Give all your units that share a faction with it +2/+2.",
+   "text": "Give a unit +2/+2. Give all units that share a faction with it +2/+2.",
+   "goldenText": "Give a unit +2/+2. Give all units that share a faction with it +2/+2.",
    "keywords": [],
    "spell": true,
    "cost": 2

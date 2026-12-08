@@ -66,14 +66,15 @@ export interface ViewerState {
 }
 
 const ABILITIES: [string, (c: CardDef) => boolean][] = [
-  ['Arrive', (c) => !!EFFECTS[c.id]?.battlecry],
-  ['Deathrattle', (c) => !!EFFECTS[c.id]?.deathrattle],
-  ['Rally', (c) => !!EFFECTS[c.id]?.rally],
-  ['Activate', (c) => !!EFFECTS[c.id]?.activate],
-  ['Avenge', (c) => !!EFFECTS[c.id]?.avenge],
-  ['Start of Combat', (c) => !!EFFECTS[c.id]?.soc],
-  ['End of Turn', (c) => !!EFFECTS[c.id]?.endTurn],
-  ['Sell', (c) => !!EFFECTS[c.id]?.onSell],
+  // (a card that has the ability, or whose text is about it: Amp Cabinet "Your Deathrattles trigger twice", Sarinee)
+  ['Arrive', (c) => !!EFFECTS[c.id]?.battlecry || /\barrives?\b/i.test(c.text)],
+  ['Deathrattle', (c) => !!EFFECTS[c.id]?.deathrattle || /deathrattle/i.test(c.text)],
+  ['Rally', (c) => !!EFFECTS[c.id]?.rally || /\brall(y|ies)\b/i.test(c.text)],
+  ['Activate', (c) => !!EFFECTS[c.id]?.activate || /\bactivat/i.test(c.text)],
+  ['Avenge', (c) => !!EFFECTS[c.id]?.avenge || /\bavenge/i.test(c.text)],
+  ['Start of Combat', (c) => !!EFFECTS[c.id]?.soc || /start of combat/i.test(c.text)],
+  ['End of Turn', (c) => !!EFFECTS[c.id]?.endTurn || /end of turn/i.test(c.text)],
+  ['Sell', (c) => !!EFFECTS[c.id]?.onSell || /\bsell/i.test(c.text)],
   ['Discover', (c) => /discover/i.test(c.text)],
   ['Taunt', (c) => c.keywords.includes('taunt') || /taunt/i.test(c.text)],
   ['Bubble', (c) => c.keywords.includes('divineShield') || /bubble/i.test(c.text)],

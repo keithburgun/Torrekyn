@@ -963,3 +963,7 @@ html.hand-cursor input[type="text"], html.hand-cursor input[type="search"], html
 #stage .cv-grid.cv-anomalies { display: block; }
 #stage .cv-grid.cv-anomalies .anomaly-row { width: 100%; box-sizing: border-box; }
 #stage .cv-grid .anomaly-row span { flex: 1; }
+/* the hero's ability counter (e.g. 2/4): beside the portrait on its right, past the Health orb (trinkets are on the left), so it never sits under or over the hand */
+#stage .my-hero .hero-count, #stage.portrait .my-hero .hero-count { right: auto; left: calc(100% + 52px); bottom: auto; top: 50%; transform: translateY(-50%); }
+#stage .my-hero .hero-count.count-pop { animation: count-pop-side 0.6s ease-out; }
+@keyframes count-pop-side { 40% { transform: translateY(-50%) scale(1.35); } }

@@ -112,6 +112,11 @@ describe('Spells', () => {
     p.board = [k1, k2, d];
     cast(g, p, 'blessin', k1);
     expect([k1.atk, k2.atk, d.atk]).toEqual([3, 3, 1]);
+    // a Neutral unit can take it too (+2/+2 for it alone)
+    const n = U(g, 'scout', 1, 1);
+    p.board = [n, k1];
+    cast(g, p, 'blessin', n);
+    expect([n.atk, k1.atk]).toEqual([3, 3]);
   });
 
   it('Devour!: sells the chosen unit (you get its Gold) and gives its stats to a random friendly unit', () => {

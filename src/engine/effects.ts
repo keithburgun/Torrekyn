@@ -1241,7 +1241,8 @@ export const EFFECTS: Record<string, Effect> = {
   },
   potential: { spell: (c) => discover(c, (id) => def(id).tier === c.p.tier, `Potential: Discover a Tier ${c.p.tier} unit`, 1) },
   blessin: {
-    target: 'faction', // (not a Neutral unit: it has no faction to share)
+    // a unit +2/+2 (a Neutral one too), and every other unit that shares a faction with it +2/+2
+    target: 'friendly',
     spell: (c) => {
       const t = gemTarget(c);
       if (!t) return;

@@ -874,8 +874,12 @@
    }
   },
   "gargoil": {
-   "src": "U/ui-gargoil.png",
-   "px": true
+   "src": "L/gargoil.png",
+   "px": true,
+   "retro": {
+    "copy": "L/gargoil.png"
+   },
+   "clear": true
   },
   "miner": {
    "src": "S/Demons/demon_bulldozer.png",
