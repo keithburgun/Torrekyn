@@ -2,6 +2,9 @@
 
 Newest first. The version shows on the title screen.
 
+## 0.16.199 — 2026-12-09
+- Bulldozer: "Rally: Get and play a Red Gem" (Golden: 2): played at once on a random friendly unit; none goes to your hand
+
 ## 0.16.198 — 2026-12-09
 - Planter is Tier 2
 - New Root sprite

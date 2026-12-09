@@ -958,9 +958,10 @@ export const EFFECTS: Record<string, Effect> = {
     },
   },
   miner: {
-    // Bulldozer: Rally: get a Red Gem, and play one on this
-    rallyShop: (c) => { for (let i = 0; i < c.m; i++) { gain(c, 'red_gem'); playGemOn(c, 'red_gem', c.self); } },
-    rally: (c) => { for (let i = 0; i < c.m; i++) { gain(c, 'red_gem'); playGemOn(cctx(c), 'red_gem', c.self); } },
+    // Bulldozer: Rally: get and play a Red Gem (Golden: 2): played at once, on a random friendly unit as Red Gems are;
+    // none is kept in hand
+    rallyShop: (c) => { for (let i = 0; i < c.m; i++) playGemOn(c, 'red_gem', pick(c.g, c.board)); },
+    rally: (c) => { for (let i = 0; i < c.m; i++) playGemOn(cctx(c), 'red_gem', pick(c.g, c.side.units.filter((u) => u.hp > 0))); },
   },
 
   bill_milton: {
