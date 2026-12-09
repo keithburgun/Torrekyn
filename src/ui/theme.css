@@ -998,3 +998,11 @@ html.hand-cursor input[type="text"], html.hand-cursor input[type="search"], html
     linear-gradient(var(--bx-fill), var(--bx-fill)) calc(3 * var(--u)) var(--u) / calc(100% - 6 * var(--u)) calc(100% - 2 * var(--u)) no-repeat border-box;
   animation: pop 0.35s cubic-bezier(.3, 1.6, .5, 1); }
 #stage .result-holder .result-banner { position: relative; left: auto; top: auto; transform: none; animation: none; margin: 0; }
+/* Merge slots: a low-res pixel bar (3 colours, notched ends) instead of the smooth glowing one; brighter when it's the one */
+#stage .merge-gap { width: 20px; margin-left: -10px; border-radius: 0; box-shadow: none; background: none; box-sizing: border-box;
+  border-style: solid; border-width: 12px 0; border-color: transparent;
+  border-image: url('../assets/ui/merge_bar.png') 3 0 3 0 fill / 12px 0 stretch; image-rendering: pixelated;
+  opacity: 1; transition: none; animation: merge-blink 0.9s steps(1) infinite; }
+#stage .merge-gap.on { border-image-source: url('../assets/ui/merge_bar_on.png'); transform: none; box-shadow: none; opacity: 1; animation: none;
+  width: 28px; margin-left: -14px; border-image-width: 12px 0; }
+@keyframes merge-blink { 0% { opacity: 1; } 50% { opacity: 0.6; } }

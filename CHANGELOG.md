@@ -2,6 +2,9 @@
 
 Newest first. The version shows on the title screen.
 
+## 0.16.195 — 2026-12-09
+- Merge slots: a low-res, 3-colour pixel bar with notched ends (blinks in steps; brighter and wider over the one you'll Merge into) instead of the smooth glowing one
+
 ## 0.16.194 — 2026-12-09
 - The battle result box ("You dealt 10 damage") sits in a holder framed with the broken-corner box art; the box itself is unchanged
 
