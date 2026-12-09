@@ -2,6 +2,10 @@
 
 Newest first. The version shows on the title screen.
 
+## 0.16.196 — 2026-12-09
+- Doomstrike is used up by any damage it deals to a unit; it used to stay when the damage alone was enough to kill
+- Card Viewer from the title screen: no factions crossed out (there's no current game)
+
 ## 0.16.195 — 2026-12-09
 - Merge slots: a low-res, 3-colour pixel bar with notched ends (blinks in steps; brighter and wider over the one you'll Merge into) instead of the smooth glowing one
 

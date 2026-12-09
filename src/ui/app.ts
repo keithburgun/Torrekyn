@@ -151,9 +151,9 @@ export class App {
       if (t.id !== 'cv-search' || !this.viewer) return;
       this.viewer.q = t.value;
       const grid = stage.querySelector('#cv-grid');
-      if (grid) grid.innerHTML = viewerGridHtml(this.viewer, this.g);
+      if (grid) grid.innerHTML = viewerGridHtml(this.viewer, this.viewer.fromGame ? this.g : null);
       const c = stage.querySelector('#cv-count');
-      if (c) c.textContent = viewerCount(this.viewer, this.g);
+      if (c) c.textContent = viewerCount(this.viewer, this.viewer.fromGame ? this.g : null);
     });
     onUnlock((a) => this.achievementToast(a));
     // cloud saves: don't swap the game being played underneath you; redraw when progress arrives from elsewhere

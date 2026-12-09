@@ -126,6 +126,15 @@ describe('mechanics', () => {
     const { winner } = fight(g, [makeUnit(g, 'white_ninja')], [makeUnit(g, 'honeysuckle_kindred')]);
     expect(winner).not.toBe(1);
   });
+
+  it('Doomstrike is used up by any damage it deals, even damage that kills on its own', () => {
+    const g = newGame(6);
+    const a = makeUnit(g, 'skel'); a.atk = 10; a.hp = 50; a.kw = ['venomous'];
+    const c = new Combat(g, { p: g.players[0], board: [a], tier: 1, persistent: false },
+      { p: g.players[1], board: [Object.assign(makeUnit(g, 'skel'), { atk: 1, hp: 2 }), Object.assign(makeUnit(g, 'skel'), { atk: 1, hp: 2 })], tier: 1, persistent: false });
+    c.run();
+    expect(c.sides[0].units[0].kw.includes('venomous')).toBe(false);
+  });
 });
 
 describe('heroes', () => {

@@ -176,6 +176,9 @@ export function cardGridHtml(v: ViewerState, g: GameState | null) {
 const shortTribe = (t: Tribe) => t === 'demons' ? 'Demons' : TRIBE_NAMES[t].split(' ')[0];
 
 export function cardViewerHtml(v: ViewerState, g: GameState | null) {
+  // opened from the title screen: no current game, so nothing is crossed out or limited to a match (a finished or
+  // abandoned game may still be in memory)
+  if (!v.fromGame) g = null;
   const chip = (act: string, val: string, label: string, on: boolean, cls = '') => `<button class="chip ${on ? 'on' : ''} ${cls}" data-act="${act}" data-v="${val}">${label}</button>`;
   const tribes = [...ALL_TRIBES] as Tribe[]; // (Neutral isn't a faction)
   const tab = viewerTab(v);

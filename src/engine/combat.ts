@@ -334,11 +334,14 @@ export class Combat {
     this.tally(t, 'ltTaken', amount);
     // Doomstrike / Poisonous only work while their unit is alive: a Deathrattle's damage (Gargoil's 10s) is plain
     // damage. In an attack both hits land together, so a defender killed by the attacker still strikes back with it.
-    if (source && (source.hp > 0 || this.inExchange) && (has(source, 'venomous') || has(source, 'poisonous')) && t.hp > 0) {
-      t.taken = (t.taken ?? 0) + t.hp;
-      t.hp = 0;
+    // Doomstrike is used up by any damage it deals to a unit, even when that damage alone was enough to kill it
+    if (source && (source.hp > 0 || this.inExchange) && (has(source, 'venomous') || has(source, 'poisonous'))) {
+      if (t.hp > 0) {
+        t.taken = (t.taken ?? 0) + t.hp;
+        t.hp = 0;
+        this.addFx({ k: 'venom', to: t.id });
+      }
       if (!has(source, 'poisonous')) removeKw(source, 'venomous'); // Poisonous is never used up
-      this.addFx({ k: 'venom', to: t.id });
     }
     if (t.hp <= 0 && source && !t.killedBy) {
       t.killedBy = source;
