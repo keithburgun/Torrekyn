@@ -967,3 +967,20 @@ html.hand-cursor input[type="text"], html.hand-cursor input[type="search"], html
 #stage .my-hero .hero-count, #stage.portrait .my-hero .hero-count { right: auto; left: calc(100% + 52px); bottom: auto; top: 50%; transform: translateY(-50%); }
 #stage .my-hero .hero-count.count-pop { animation: count-pop-side 0.6s ease-out; }
 @keyframes count-pop-side { 40% { transform: translateY(-50%) scale(1.35); } }
+/* phones (portrait) */
+/* the backdrop: the right side of the picture, with the moon (the middle was mostly plain grey) */
+#stage.portrait.game-bg { background-position: 83% bottom; }
+/* the factions panel: just the colours, no "Factions" word */
+#stage.portrait .tribes-chip:not(.anomaly-chip) .tlabel { display: none; }
+/* the Turn / damage lines: 2 px lower, closer together */
+#stage.portrait .turn-label { line-height: 0.62; translate: 0 calc(0.19em + 2px); }
+#stage.portrait .turn-label .late-dmg { line-height: 0.62; }
+/* the hero's counter: on the portrait's left (the Health orb and Begin Battle are on its right) */
+#stage.portrait .my-hero .hero-count { left: auto; right: calc(100% + 10px); }
+/* the "1/2" of a zoomed card's related cards: framed like the game's other boxes */
+#stage .btn.rel-count { pointer-events: none; padding: 4px 14px 6px !important; min-height: 0; min-width: 0; height: auto; width: auto; line-height: 1.1; font-size: 18px; top: -40px; }
+/* a hero power still to be switched on (Derby's Coffee Run): a lock over the portrait, no glow once it's on */
+#stage .my-hero .hero-lock { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; z-index: 2; pointer-events: none;
+  font-size: 34px; line-height: 1; background: rgba(20, 16, 26, 0.45); }
+#stage.portrait .my-hero .hero-lock { font-size: 60px; }
+#stage .my-hero.powered .hero-portrait { box-shadow: none; animation: none; }

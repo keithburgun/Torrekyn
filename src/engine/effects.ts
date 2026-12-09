@@ -7,7 +7,7 @@
  * m = 1 for normal, 2 for golden.
  */
 import type { Body, Keyword, Player, Tribe, Unit, GameState } from './types';
-import { ALL_TRIBES, SPELLS, TRIBE_NAMES, addEnch, addKw, addTempKw, addShopBuff, noteHave, CARDS, cloneUnit, def, effStats, handUnits, has, isSpell, isTribe, log, makeUnit, mult, pick, rand, removeKw, sample, tribeOf, CONFIG } from './core';
+import { ALL_TRIBES, SPELLS, TRIBE_NAMES, addEnch, addKw, addTempKw, TMP_KW, addShopBuff, noteHave, CARDS, cloneUnit, def, effStats, handUnits, has, isSpell, isTribe, log, makeUnit, mult, pick, rand, removeKw, sample, tribeOf, CONFIG } from './core';
 import type { CUnit, Combat, Side } from './combat';
 import { anom } from './anomalies';
 import {
@@ -1240,6 +1240,35 @@ export const EFFECTS: Record<string, Effect> = {
     },
   },
   potential: { spell: (c) => discover(c, (id) => def(id).tier === c.p.tier, `Potential: Discover a Tier ${c.p.tier} unit`, 1) },
+  gem_siphon: {
+    // the Gems played on the units next to it move onto it: their stats and keywords (which those units lose)
+    target: 'friendly',
+    spell: (c) => {
+      const t = c.target as Unit | undefined;
+      if (!t) return;
+      const names = new Set(GEMS.map((id) => def(id).name));
+      const i = c.board.indexOf(t);
+      for (const n of [c.board[i - 1], c.board[i + 1]] as (Unit | undefined)[]) {
+        if (!n) continue;
+        for (const e of [...(n.ench ?? [])]) {
+          if (!names.has(e.s)) continue;
+          const own = def(n.cardId).keywords;
+          const ks = (e.k ?? []).filter((k) => !own.includes(k as Keyword) && n.kw.includes(k as Keyword)) as Keyword[];
+          n.atk = Math.max(0, n.atk - e.a); n.hp = Math.max(1, n.hp - e.h);
+          for (const k of ks) {
+            n.kw = n.kw.filter((x) => x !== k);
+            const flag = TMP_KW[k];
+            const temp = flag && n.mem[flag];
+            if (flag) delete n.mem[flag];
+            if (temp) addTempKw(t, k); else addKw(t, k);
+          }
+          t.atk += e.a; t.hp += e.h;
+          n.ench = n.ench!.filter((x) => x !== e);
+          addEnch(t, e.s, e.a, e.h, ks);
+        }
+      }
+    },
+  },
   blessin: {
     // a unit +2/+2 (a Neutral one too), and every other unit that shares a faction with it +2/+2
     target: 'friendly',

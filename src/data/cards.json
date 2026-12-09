@@ -2337,6 +2337,19 @@
    "cost": 2
   },
   {
+   "id": "gem_siphon",
+   "name": "Gem Siphon",
+   "tribe": "neutral",
+   "tier": 4,
+   "atk": 0,
+   "hp": 0,
+   "text": "Choose a unit. Move all Gems played on adjacent units to it.",
+   "goldenText": "Choose a unit. Move all Gems played on adjacent units to it.",
+   "keywords": [],
+   "spell": true,
+   "cost": 2
+  },
+  {
    "id": "favor",
    "name": "Favor",
    "tribe": "neutral",

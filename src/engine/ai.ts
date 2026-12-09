@@ -161,6 +161,7 @@ function bestTarget(g: GameState, p: Player, u: Unit): number | undefined {
     if (c && cands.includes(c)) return c.uid;
   }
   const best = (xs: Unit[], f: (b: Unit) => number) => xs.reduce((a, b) => (f(b) > f(a) ? b : a));
+  if (u.cardId === 'gem_siphon') return best(cands, (b) => siphonGain(p, p.board.indexOf(b))).uid;
   if (u.cardId === 'alchemy') return best(cands, (b) => def(b.cardId).tier * 10 + b.atk + b.hp).uid;
   if (u.cardId === 'exploit') {
     const worst = cands.reduce((a, b) => (unitScore(p, a) < unitScore(p, b) ? a : b));
@@ -250,6 +251,7 @@ export function spellScore(g: GameState | undefined, p: Player, id: string): num
     case 'silver_banner': v = 3 + 3 * p.tier; break; // a unit of your Tier or lower
     case 'gold_banner': v = 2 * (3 + 3 * p.tier) + (n ? 2 : 0); break; // two copies (a step toward a triple)
     case 'blessin': v = W(2, 2) * Math.max(0, ...p.board.map((t) => p.board.filter((u) => u === t || ALL_TRIBES.some((x) => isTribe(t, x) && isTribe(u, x))).length)); break;
+    case 'gem_siphon': v = Math.max(0, ...p.board.map((_, i) => siphonGain(p, i))) > 6 ? 4 : -Infinity; break; // (moving stats around gains little)
     default: v = 3;
   }
   // buffs want an army to land on
@@ -984,4 +986,10 @@ function trinketGain(p: Player, id: string): number {
   if (id === 'gravebell') v += 0.08 * p.board.filter((u) => EFFECTS[u.cardId]?.deathrattle).length;
   if (id === 'crown_of_echoes') v += 0.06 * [...p.board, ...p.hand].filter((u) => EFFECTS[u.cardId]?.battlecry).length;
   return v;
+}
+
+/** Gem Siphon: the Gem stats on the units either side of this army slot */
+function siphonGain(p: Player, i: number) {
+  const names = new Set(GEMS.map((id) => def(id).name));
+  return [p.board[i - 1], p.board[i + 1]].reduce((t, n) => t + (n?.ench ?? []).filter((e) => names.has(e.s)).reduce((a, e) => a + e.a + e.h, 0), 0);
 }

@@ -17,6 +17,8 @@ export interface HeroDef {
   title: string; // one-line identity shown on hero select
   power: string;
   text: string;
+  /** a power that has to be switched on first (Derby's Coffee Run, once its progress reads 'Active'): locked until then */
+  unlocks?: boolean;
   /** a power about the start of the game (Mazrael's skipped first turn, a starting Pumpkin): never offered later (Abragail, New Power, Different Power Time) */
   startOnly?: boolean;
   avatar: number;
@@ -105,6 +107,7 @@ export const HEROES: HeroDef[] = [
     // once it's going: the first Arrive unit you play each turn (in the Tavern) Arrives twice
     battlecryTimes: (p, inShop) => (inShop && (p.heroMem.coffee ?? 0) >= BATTLECRIES_FOR_COFFEE && p.battlecryUnitsThisTurn === 1 ? 2 : 1),
     progress: (g, p) => ((p.heroMem.coffee ?? 0) >= BATTLECRIES_FOR_COFFEE ? 'Active' : `${p.heroMem.coffee ?? 0}/${BATTLECRIES_FOR_COFFEE}`),
+    unlocks: true,
   },
   {
     id: 'bunny_wizard', name: 'Bunny Wizard', title: 'A very soft healer', power: 'New Friends', avatar: 3, health: 64, cost: 1, needsTribe: 'kindred',

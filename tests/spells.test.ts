@@ -119,6 +119,20 @@ describe('Spells', () => {
     expect([n.atk, k1.atk]).toEqual([3, 3]);
   });
 
+  it('Gem Siphon (Tier 4, 2 Gold): the Gems played on the units either side move onto the chosen one', () => {
+    expect([def('gem_siphon').tier, def('gem_siphon').cost]).toEqual([4, 2]);
+    const { g, p } = setup();
+    const a = U(g, 'skel', 1, 1), t = U(g, 'skel', 1, 1), b = U(g, 'skel', 1, 1), far = U(g, 'skel', 1, 1);
+    p.board = [a, t, b, far];
+    cast(g, p, 'pink_gem', a); // +3 Health
+    cast(g, p, 'tourmaline', b); // +1/+1 and Bubble until next turn
+    cast(g, p, 'tourmaline', far);
+    cast(g, p, 'gem_siphon', t);
+    expect([a.atk, a.hp, b.atk, b.hp, b.kw.includes('divineShield')]).toEqual([1, 1, 1, 1, false]);
+    expect([t.atk, t.hp, t.kw.includes('divineShield'), !!t.mem.tmpShield]).toEqual([2, 5, true, true]);
+    expect([far.atk, far.hp]).toEqual([2, 2]); // (not next to it)
+  });
+
   it('Devour!: sells the chosen unit (you get its Gold) and gives its stats to a random friendly unit', () => {
     const { g, p } = setup();
     const a = U(g, 'ash', 5, 7), b = U(g, 'ash', 1, 1);

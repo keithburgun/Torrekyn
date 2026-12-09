@@ -890,7 +890,9 @@ export class App {
   powerStatus(h: HeroDef): { ready: boolean; note: string } {
     const g = this.g!;
     const p = this.me;
-    const prog = h.progress?.(g, p) ?? null;
+    const raw = h.progress?.(g, p) ?? null;
+    // (a power still to be switched on says so: "Not active yet (2/3)"; then "Active")
+    const prog = h.unlocks && raw && raw !== 'Active' ? `Not active yet (${raw})` : raw;
     if (h.passive) return { ready: false, note: prog ?? '' };
     if (p.usedPowers.includes(h.id)) return { ready: false, note: 'Used' };
     const lock = h.locked?.(g, p);
@@ -899,15 +901,15 @@ export class App {
     return { ready: canUseHeroPower(g, p, h.id), note: prog ?? '' };
   }
 
-  /** a counter badge on your hero (e.g. "2/5"); turns gold once the power is switched on */
+  /** a counter badge on your hero (e.g. "2/5"); a power still to be switched on (Derby's) also shows a lock over the
+   *  portrait. Once it's on, neither shows: the hero's tooltip / sheet says it's Active */
   heroCountHtml() {
     const g = this.g!;
     const p = this.me;
     for (const h of powersOf(p)) {
       const t = h.progress?.(g, p);
-      if (!t) continue;
-      const on = t === 'Active';
-      return `<div class="hero-count ${on ? 'on' : ''}" title="${esc(h.power)}">${on ? 'Active' : esc(t)}</div>`;
+      if (!t || t === 'Active') continue;
+      return `${h.unlocks ? '<div class="hero-lock" aria-hidden="true">🔒</div>' : ''}<div class="hero-count" title="${esc(h.power)}">${esc(t)}</div>`;
     }
     return '';
   }
@@ -919,8 +921,7 @@ export class App {
     const powers = powersOf(p);
     const main = mainActive(p);
     const canPower = powers.some((h) => !h.passive && canUseHeroPower(g, p, h.id));
-    const powered = powers.some((h) => h.progress?.(g, p) === 'Active');
-    const state = `${!powers.length ? '' : !main ? 'passive' : canPower ? 'ready' : 'spent'}${powered ? ' powered' : ''}`;
+    const state = `${!powers.length ? '' : !main ? 'passive' : canPower ? 'ready' : 'spent'}`;
     const costBadge = main ? `<div class="tb-cost">${powerCost(g, p, main)}</div>` : '';
     const ph = L.phone;
     if (ph) {
@@ -933,7 +934,7 @@ export class App {
       if (powers.length) {
         const one = powers[0];
         const st = this.powerStatus(one);
-        const label = powers.length > 1 ? `${powers.length} Hero Powers${canPower ? ' · Tap' : ''}` : `${one.power}${st.ready ? ' · Tap' : st.note ? ` · ${st.note}` : ''}`;
+        const label = powers.length > 1 ? `${powers.length} Hero Powers${canPower ? ' · Tap' : ''}` : `${one.power}${st.ready ? ' · Tap' : st.note && st.note !== 'Active' && !one.unlocks ? ` · ${st.note}` : ''}`;
         out += `<button class="power-pill ${state}" data-act="hero-info" style="left:${L.cx - 170}px;top:${ph.pillY}px;width:340px">${esc(label)}</button>`;
       }
       p.trinkets.forEach((tid, i) => {
@@ -1154,7 +1155,7 @@ export class App {
         : bigCardHtml(v, '', this.me);
     const shownId = tab ? rel[tab - 1] : v.cardId;
     // (◀ ▶ sit on the card's edges, with a count on top: no extra height)
-    const tabs = rel.length ? `<button class="btn rel-arrow prev" data-act="rel-prev" aria-label="Previous">◀</button><button class="btn rel-arrow next" data-act="rel-next" aria-label="Next">▶</button><div class="rel-count">${tab ? 'Related · ' : ''}${tab + 1}/${rel.length + 1}</div>` : '';
+    const tabs = rel.length ? `<button class="btn rel-arrow prev" data-act="rel-prev" aria-label="Previous">◀</button><button class="btn rel-arrow next" data-act="rel-next" aria-label="Next">▶</button><div class="btn rel-count">${tab ? 'Related · ' : ''}${tab + 1}/${rel.length + 1}</div>` : '';
     // where its gains came from: under the card (on a phone, at the top of the side column)
     const enchN = tab ? 0 : enchRows(p, u, s.zone).length;
     const ench = enchN ? enchPanelHtml(p, u, s.zone) : '';
@@ -1755,7 +1756,7 @@ export class App {
       this.stage.querySelectorAll<HTMLElement>('.hero-count, .power-pill').forEach((e) => els.push(e));
       if (stale) {
         const short = text.split(' · ')[0].replace(/^.*? (?=\S+$)/, '');
-        this.stage.querySelectorAll<HTMLElement>('.hero-count').forEach((e) => { e.textContent = short; e.classList.toggle('on', short === 'Active'); });
+        this.stage.querySelectorAll<HTMLElement>('.hero-count').forEach((e) => { if (short === 'Active') { e.previousElementSibling?.classList.contains('hero-lock') && e.previousElementSibling.remove(); e.remove(); } else e.textContent = short; });
       }
     } else if (key === 'quest') {
       this.stage.querySelectorAll<HTMLElement>('.quest-chip').forEach((e) => els.push(e));

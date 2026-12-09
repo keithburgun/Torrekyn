@@ -211,5 +211,6 @@
  "assassin": "art/cards/assassin.svg",
  "researcher": "art/cards/researcher.svg",
  "alchemy": "art/cards/alchemy.svg",
- "starchmage": "art/cards/starchmage.svg"
+ "starchmage": "art/cards/starchmage.svg",
+ "gem_siphon": "art/cards/gem_siphon.svg"
 }

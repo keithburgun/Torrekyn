@@ -2,6 +2,12 @@
 
 Newest first. The version shows on the title screen.
 
+## 0.16.192 — 2026-12-09
+- New Tier 4 Spell: Gem Siphon (2 Gold): choose a unit; the Gems played on the units next to it move onto it (stats and keywords; they lose them)
+- Phones: the backdrop shows its right side, with the moon; the factions panel without the word "Factions"; Turn / damage lines 2 px lower and closer together; the hero counter on the portrait's left
+- Hero powers that switch on (Derby's Coffee Run): a lock over the portrait until then, no "Active" badge or glow after; the hero's tooltip / sheet says "Not active yet (2/3)" or "Active"
+- A zoomed card's "Related · 1/2" box framed like the game's other boxes
+
 ## 0.16.191 — 2026-12-08
 - The hero's ability counter sits beside the portrait (right of the Health orb), never under or over the hand
 - Card Viewer: ability filters also list cards whose text is about that ability (Sarinee under End of Turn, Amp Cabinet under Deathrattle...); Rootling hidden (nothing makes it any more)
