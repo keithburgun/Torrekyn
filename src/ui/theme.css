@@ -984,3 +984,17 @@ html.hand-cursor input[type="text"], html.hand-cursor input[type="search"], html
   font-size: 34px; line-height: 1; background: rgba(20, 16, 26, 0.45); }
 #stage.portrait .my-hero .hero-lock { font-size: 60px; }
 #stage .my-hero.powered .hero-portrait { box-shadow: none; animation: none; }
+/* the battle result ("You dealt 10 damage"): its box, unchanged, inside a holder framed with Keith's broken-corner box art */
+#stage .result-holder { position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%); z-index: 60;
+  --bx-edge: #d7bb90; --bx-fill: rgba(46, 44, 51, 0.94);
+  padding: calc(2 * var(--u)); border: calc(10 * var(--u)) solid transparent;
+  border-image: url('../assets/ui/box_hi.png') 40 fill / calc(10 * var(--u)) stretch; image-rendering: pixelated;
+  background:
+    linear-gradient(var(--bx-edge), var(--bx-edge)) calc(9 * var(--u)) 0 / calc(100% - 18 * var(--u)) var(--u) no-repeat border-box,
+    linear-gradient(var(--bx-edge), var(--bx-edge)) calc(9 * var(--u)) 100% / calc(100% - 18 * var(--u)) var(--u) no-repeat border-box,
+    linear-gradient(var(--bx-edge), var(--bx-edge)) 0 calc(9 * var(--u)) / var(--u) calc(100% - 18 * var(--u)) no-repeat border-box,
+    linear-gradient(var(--bx-edge), var(--bx-edge)) 100% calc(9 * var(--u)) / var(--u) calc(100% - 18 * var(--u)) no-repeat border-box,
+    linear-gradient(var(--bx-fill), var(--bx-fill)) var(--u) calc(3 * var(--u)) / calc(100% - 2 * var(--u)) calc(100% - 6 * var(--u)) no-repeat border-box,
+    linear-gradient(var(--bx-fill), var(--bx-fill)) calc(3 * var(--u)) var(--u) / calc(100% - 6 * var(--u)) calc(100% - 2 * var(--u)) no-repeat border-box;
+  animation: pop 0.35s cubic-bezier(.3, 1.6, .5, 1); }
+#stage .result-holder .result-banner { position: relative; left: auto; top: auto; transform: none; animation: none; margin: 0; }

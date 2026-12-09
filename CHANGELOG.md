@@ -2,6 +2,9 @@
 
 Newest first. The version shows on the title screen.
 
+## 0.16.194 — 2026-12-09
+- The battle result box ("You dealt 10 damage") sits in a holder framed with the broken-corner box art; the box itself is unchanged
+
 ## 0.16.193 — 2026-12-09
 - Hack Factory: the unit to its left becomes a unit exactly one Tier higher (Golden: two), not any higher Tier (a Tier 2 could jump straight to Tier 5 or 6)
 

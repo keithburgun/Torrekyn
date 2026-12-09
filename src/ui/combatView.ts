@@ -847,7 +847,11 @@ export class CombatPlayer {
     b.innerHTML = `<p class="rb-lead">${tie ? (stale ? `Stalemate! Time ran out with both armies standing. You took ${stale} damage.` : 'No damage dealt.') : myWin ? `You dealt ${r.damage} damage.` : `You took ${r.damage} damage.`}</p>
       <div class="rb-health"><div class="rb-heart">${Math.max(0, me.health)}</div><span>Your Health</span></div>
       <button class="btn big primary">Continue</button>`;
-    this.stage.appendChild(b);
+    // the box sits in a holder (Keith's broken-corner frame), as the hero boxes do
+    const holder = document.createElement('div');
+    holder.className = 'result-holder';
+    holder.appendChild(b);
+    this.stage.appendChild(holder);
     b.querySelector('button')!.addEventListener('click', () => this.done());
   }
 }
