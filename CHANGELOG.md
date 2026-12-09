@@ -2,6 +2,9 @@
 
 Newest first. The version shows on the title screen.
 
+## 0.16.200 — 2026-12-09
+- Bots' extra stats keep growing above rating 1500: +1/+1 more per 200 rating (1700: +7, 1900: +8, 2100: +9), up to +12 at 2700 (was a flat +6 from 1500 up)
+
 ## 0.16.199 — 2026-12-09
 - Bulldozer: "Rally: Get and play a Red Gem" (Golden: 2): played at once on a random friendly unit; none goes to your hand
 

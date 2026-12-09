@@ -794,7 +794,7 @@ describe('Golden Light', () => {
 describe('bot bonus', () => {
   it('bots get +X/+X at End of Turn by your rating (in full +1 at 1000, +3 at 1250, +6 at 1500+; from turn 4, full on turn 14), 30-180% of it each time; none unrated or for you; triggers nothing', async () => {
     const { botBonusFor, newGame, endTurnEffects } = await import('../src/engine/game');
-    expect([700, 875, 1000, 1125, 1250, 1375, 1500, 1800].map(botBonusFor)).toEqual([0, 0.5, 1, 2, 3, 4.5, 6, 6]);
+    expect([700, 875, 1000, 1125, 1250, 1375, 1500, 1600, 1700, 1900, 2100, 2700, 3200].map(botBonusFor)).toEqual([0, 0.5, 1, 2, 3, 4.5, 6, 6.5, 7, 8, 9, 12, 12]);
     for (const rating of [undefined, 1250]) {
       const g = newGame(5, 'You', undefined, rating === undefined ? {} : { rating });
       const bot = g.players[1], me = g.players[0];
