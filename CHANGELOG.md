@@ -2,6 +2,10 @@
 
 Newest first. The version shows on the title screen.
 
+## 0.16.197 — 2026-12-09
+- Farmer: Arrive (was Rally): Gain a Potato Gem (Golden: 2)
+- Red Gem: gives a random unit +1 Attack (no choosing), and 1 Gold next turn
+
 ## 0.16.196 — 2026-12-09
 - Doomstrike is used up by any damage it deals to a unit; it used to stay when the damage alone was enough to kill
 - Card Viewer from the title screen: no factions crossed out (there's no current game)

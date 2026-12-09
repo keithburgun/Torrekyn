@@ -620,8 +620,8 @@ export const EFFECTS: Record<string, Effect> = {
     battlecry: (c) => { if (!c.combat) c.p.goldNextTurn += c.m; },
   },
   farmer: {
-    // Rally: gain a Potato Gem (Golden: 2)
-    rally: (c) => { for (let i = 0; i < c.m; i++) gain(c, 'ancient_name_brambor'); },
+    // Arrive: gain a Potato Gem (Golden: 2)
+    battlecry: (c) => { for (let i = 0; i < c.m; i++) gain(c, 'ancient_name_brambor'); },
   },
   organizer: {
     // Planter: Start of Combat: plays a Potato Gem (Golden: 2): Tavern units have +1 Health for good (a real battle only)
@@ -938,8 +938,8 @@ export const EFFECTS: Record<string, Effect> = {
     endTurn: (c) => { c.p.maxGoldBonus += c.m; },
   },
   red_gem: {
-    // +1 Attack for good (+1 per improvement), and 1 Gold next turn
-    target: 'friendly',
+    // a random unit +1 Attack for good (+1 per improvement), and 1 Gold next turn (a unit that plays one on a
+    // particular unit, Shopkeep or Miner, still picks it)
     battlecry: (c) => {
       const t = gemTarget(c);
       if (!t) return;
