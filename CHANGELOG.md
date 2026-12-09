@@ -2,6 +2,9 @@
 
 Newest first. The version shows on the title screen.
 
+## 0.16.193 — 2026-12-09
+- Hack Factory: the unit to its left becomes a unit exactly one Tier higher (Golden: two), not any higher Tier (a Tier 2 could jump straight to Tier 5 or 6)
+
 ## 0.16.192 — 2026-12-09
 - New Tier 4 Spell: Gem Siphon (2 Gold): choose a unit; the Gems played on the units next to it move onto it (stats and keywords; they lose them)
 - Phones: the backdrop shows its right side, with the moon; the factions panel without the word "Factions"; Turn / damage lines 2 px lower and closer together; the hero counter on the portrait's left

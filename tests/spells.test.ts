@@ -445,29 +445,30 @@ describe('Spells', () => {
     expect(ig.atk).toBe(1 + 2 * azure);
   });
 
-  it('Hack Factory (Tier 2 Alcove 2/3): End of Turn, the unit to its left becomes a random higher-Tier unit (up to Tier 6)', async () => {
+  it('Hack Factory (Tier 2 Alcove 2/3): End of Turn, the unit to its left becomes a random unit exactly one Tier higher (Golden: two)', async () => {
     const { endTurnEffects } = await import('../src/engine/game');
     expect([def('hack_factory').tribe, def('hack_factory').tier, def('hack_factory').atk, def('hack_factory').hp]).toEqual(['alcove', 2, 2, 3]);
-    let six = false;
-    for (let seed = 1; seed < 60; seed++) {
+    for (let seed = 1; seed < 40; seed++) {
       const { g, p } = setup(seed);
       const l = makeUnit(g, 'ash'), hf = makeUnit(g, 'hack_factory'), r = makeUnit(g, 'skeleton');
+      const t0 = def(l.cardId).tier;
       p.board = [l, hf, r];
       endTurnEffects(g, p);
-      expect(def(l.cardId).tier).toBeGreaterThan(1);
+      expect(def(l.cardId).tier).toBe(t0 + 1);
       expect(def(l.cardId).spell).toBeFalsy();
       expect([l.atk, l.hp]).toEqual([def(l.cardId).atk, def(l.cardId).hp]);
-      expect(r.cardId).toBe('skeleton'); // (Golden: both sides)
-      if (def(l.cardId).tier === 6) six = true;
+      expect(r.cardId).toBe('skeleton');
+      endTurnEffects(g, p); // next turn: one more
+      expect(def(l.cardId).tier).toBe(t0 + 2);
     }
-    expect(six).toBe(true);
-    // Golden: the left unit only, at least 2 Tiers higher
+    // Golden: two Tiers higher
     for (let seed = 1; seed < 30; seed++) {
       const { g, p } = setup(seed);
       const l = makeUnit(g, 'ash'), hf = makeUnit(g, 'hack_factory', true), r = makeUnit(g, 'skeleton');
+      const t0 = def(l.cardId).tier;
       p.board = [l, hf, r];
       endTurnEffects(g, p);
-      expect(def(l.cardId).tier).toBeGreaterThanOrEqual(3);
+      expect(def(l.cardId).tier).toBe(t0 + 2);
       expect(r.cardId).toBe('skeleton');
     }
   });
