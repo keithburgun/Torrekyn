@@ -2,6 +2,10 @@
 
 Newest first. The version shows on the title screen.
 
+## 0.16.198 — 2026-12-09
+- Planter is Tier 2
+- New Root sprite
+
 ## 0.16.197 — 2026-12-09
 - Farmer: Arrive (was Rally): Gain a Potato Gem (Golden: 2)
 - Red Gem: gives a random unit +1 Attack (no choosing), and 1 Gold next turn

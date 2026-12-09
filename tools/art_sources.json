@@ -507,12 +507,12 @@
    "px": true
   },
   "root": {
-   "src": "I/potato.jpg",
-   "crop": [
-    0.12,
-    0.5,
-    0.85
-   ]
+   "src": "L/root.png",
+   "px": true,
+   "retro": {
+    "copy": "L/root.png"
+   },
+   "clear": true
   },
   "splashmaster": {
    "src": "P/splashmaster.png",

@@ -615,7 +615,7 @@
    "id": "organizer",
    "name": "Planter",
    "tribe": "brambor",
-   "tier": 1,
+   "tier": 2,
    "atk": 2,
    "hp": 2,
    "text": "Start of Combat: Play a Potato Gem.",
