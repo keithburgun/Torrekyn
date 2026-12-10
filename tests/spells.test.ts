@@ -301,10 +301,7 @@ describe('Spells', () => {
       expect(most).toBe(golden ? 4 : 2);
     }
     const { g } = setup();
-    const lake = makeUnit(g, 'lake');
-    expect(unitCounter(lake)).toBe('0/3');
-    lake.mem.done = 1;
-    expect(unitCounter(lake)).toBeNull(); // the card text says (Done!) instead
+    expect(unitCounter(makeUnit(g, 'lake'))).toBeNull(); // (Lake no longer counts anything)
   });
 
   it('the Tavern shows 3 units at Tier 1, 4 at Tiers 2-4 and 5 at Tier 5 (plus the Spell)', async () => {

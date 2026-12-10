@@ -201,9 +201,9 @@
    "tribe": "azure",
    "tier": 1,
    "atk": 3,
-   "hp": 3,
-   "text": "After you buy 3 Azure units, double this unit's stats.",
-   "goldenText": "After you buy 3 Azure units, triple this unit's stats.",
+   "hp": 1,
+   "text": "Once this has 6 Attack, give it Bubble.",
+   "goldenText": "Once this has 6 Attack, give it Bubble.",
    "keywords": []
   },
   {
@@ -211,8 +211,8 @@
    "name": "Bulwark",
    "tribe": "azure",
    "tier": 1,
-   "atk": 2,
-   "hp": 1,
+   "atk": 1,
+   "hp": 2,
    "text": "Taunt. Bubble.",
    "goldenText": "Taunt. Bubble.",
    "keywords": [

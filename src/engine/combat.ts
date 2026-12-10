@@ -374,6 +374,12 @@ export class Combat {
 
   // ---------- deaths ----------
   resolveDeaths() {
+    // Lake: once it has 6 Attack, Bubble (one time: a copy of a Lake that already got it doesn't get it again)
+    for (const s of this.sides) for (const u of s.units) {
+      if (u.cardId !== 'lake' || u.hp <= 0 || u.mem.lakeBubbled || u.atk < 6) continue;
+      u.mem.lakeBubbled = 1;
+      if (!has(u, 'divineShield')) { addKw(u, 'divineShield'); }
+    }
     for (let guard = 0; guard < 50; guard++) {
       const order = [this.sides[this.attacking], this.sides[1 - this.attacking]];
       const batch: { u: CUnit; s: Side; pos: number }[] = [];

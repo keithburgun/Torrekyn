@@ -86,7 +86,7 @@ describe('mechanics', () => {
     const g = newGame(2);
     const { c, winner } = fight(g, [makeUnit(g, 'shield_azure')], [makeUnit(g, 'skel')]);
     expect(winner).toBe(0);
-    expect(c.sides[0].units[0].hp).toBe(1);
+    expect(c.sides[0].units[0].hp).toBe(2); // (Bulwark is 1/2)
   });
 
   it('reborn returns with 1 health', () => {

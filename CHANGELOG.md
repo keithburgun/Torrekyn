@@ -2,6 +2,10 @@
 
 Newest first. The version shows on the title screen.
 
+## 0.16.201 — 2026-12-10
+- Lake is 3/1: "Once this has 6 Attack, give it Bubble" (once; in battle too)
+- Bulwark is 1/2
+
 ## 0.16.200 — 2026-12-09
 - Bots' extra stats keep growing above rating 1500: +1/+1 more per 200 rating (1700: +7, 1900: +8, 2100: +9), up to +12 at 2700 (was a flat +6 from 1500 up)
 

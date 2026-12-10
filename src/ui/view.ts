@@ -274,7 +274,8 @@ export function bigCardHtml(u: { cardId: string; golden: boolean; atk: number; h
   const gained = Object.entries(u.mem ?? {}).filter(([k]) => k.startsWith('dr_')).map(([k, n]) => `${def(k.slice(3)).name}${n > 1 ? ` x${n}` : ''}`);
   if (gained.length) text += ` Deathrattles: ${gained.join(', ')}.`;
   if (u.cardId === 'scout' && (u.mem?.age ?? 0) > 0) text = text.replace(/Tier 1 unit/, `Tier ${scoutTier(u)} unit`);
-  if (['larva', 'lake'].includes(u.cardId) && u.mem?.done) text += ' (Done!)';
+  if (u.cardId === 'larva' && u.mem?.done) text += ' (Done!)';
+  if (u.cardId === 'lake' && u.mem?.lakeBubbled) text += ' (Done!)';
   if (u.cardId === 'intern') text += ` (Sells for ${1 + (u.mem?.sellBonus ?? 0)} Gold)`;
   const kwExtra = u.kw.filter((k) => !d.keywords.includes(k) && KW_ICON[k]).map((k) => KW_ICON[k][1]);
   const bA = d.atk * (u.golden ? 2 : 1), bH = d.hp * (u.golden ? 2 : 1);

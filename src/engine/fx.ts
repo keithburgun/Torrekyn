@@ -4,7 +4,7 @@
  * ticked up. Effects are wrapped with `withFx`; it compares your units before and after and queues an
  * event on `p.fx`. Bots and simulations skip all of this.
  */
-import { addEnch, def, enchTotal } from './core';
+import { addEnch, addKw, def, effStats, enchTotal } from './core';
 import type { GameState, Player, Unit } from './types';
 
 export type FxPhase = 'shop' | 'end' | 'combat' | 'start';
@@ -39,7 +39,6 @@ export function heroPing(g: GameState, p: Player, name: string, label: string) {
 /** Progress shown on a card ("2/4"), if it has one. */
 export function unitCounter(u: Unit): string | null {
   // a finished one-time ability shows no counter: its card text says "(Done!)" instead (bigCardHtml)
-  if (u.cardId === 'lake') return u.mem.done ? null : `${u.mem.buys ?? 0}/3`;
   if (u.cardId === 'corn_snail') return u.mem.done ? null : `${u.mem.spells ?? 0}/3`;
   if (u.cardId === 'larva') { if (u.mem.done) return null; const left = (u.golden ? 2 : 3) - (u.mem.turns ?? 0); return `${left} turn${left === 1 ? '' : 's'} left`; }
   if (u.cardId === 'scout') return `T${Math.min(5, 1 + (u.mem.age ?? 0))}`;
@@ -112,6 +111,16 @@ let depth = 0;
  * Run an effect and, for the human, queue an event describing what it changed. Effects triggered from
  * inside another effect count toward the outer one.
  */
+/** Lake: once it has 6 Attack (or more), it gets Bubble, one time only. Checked after every effect, play and turn
+ *  step in the Shop (combat checks its own copies, in resolveDeaths) */
+export function lakeCheck(p: Player) {
+  for (const u of p.board) {
+    if (u.cardId !== 'lake' || u.mem.lakeBubbled || effStats(p, u, 'board', p.board.indexOf(u)).atk < 6) continue;
+    u.mem.lakeBubbled = 1;
+    addKw(u, 'divineShield');
+  }
+}
+
 export function withFx<T>(g: GameState, p: Player, who: { unit?: Unit; hero?: boolean; name?: string }, label: string, fn: () => T): T {
   const srcName = who.name ?? (who.unit ? def(who.unit.cardId).name : '');
   if (depth > 0) {
@@ -121,7 +130,7 @@ export function withFx<T>(g: GameState, p: Player, who: { unit?: Unit; hero?: bo
   const eb = enchSnap(p);
   if (!tracking(g, p)) {
     depth++;
-    try { return fn(); } finally { depth--; noteEnch(p, eb, srcName); peebSync(g, p); }
+    try { return fn(); } finally { depth--; noteEnch(p, eb, srcName); peebSync(g, p); lakeCheck(p); }
   }
   const before = snap(g, p);
   depth++;
@@ -129,6 +138,7 @@ export function withFx<T>(g: GameState, p: Player, who: { unit?: Unit; hero?: bo
     return fn();
   } finally {
     depth--;
+    lakeCheck(p);
     noteEnch(p, eb, srcName);
     const after = snap(g, p);
     const ev: FxEvent = {

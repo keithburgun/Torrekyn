@@ -4,7 +4,7 @@ import {
 import { EFFECTS, GEMS, battlecryTimes, gemTimes, hasBattlecry, withSpellBonus } from './effects';
 import { Combat, runCombat, triggerDeathrattleInShop } from './combat';
 import { aiTakeTurn, aiChooseDiscover, finalSort } from './ai';
-import { setFxPhase, withFx, heroPing, peebSync } from './fx';
+import { setFxPhase, withFx, heroPing, peebSync, lakeCheck } from './fx';
 import { ANOMALIES, ANOMALY_CHANCE, anom, onlyFaction } from './anomalies';
 import { PERSONAS, matchPersonas, personaProfile } from './personas';
 import { TRINKETS, HEROES, freshPowers, heroHealth, buyCost, gainPower, heroDef, heroEndTurn, heroHooks, hasTrinket, trinketCount, offerTrinkets, shopBonus, GREATER_TRINKET_TURN, LESSER_TRINKET_TURN } from './heroes';
@@ -975,6 +975,7 @@ export function endTurnEffects(g: GameState, p: Player) {
   }
   heroEndTurn(g, p);
   botBonus(g, p);
+  lakeCheck(p);
 }
 
 /**

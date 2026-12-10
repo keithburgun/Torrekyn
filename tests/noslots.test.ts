@@ -440,20 +440,24 @@ describe('New Power (Greater Trinket)', () => {
 });
 
 describe('v0.12 card changes', () => {
-  it('Lake: after 3 Azure units are bought, its stats double, once', () => {
-    const { g, p } = setup();
+  it('Lake (3/1): once it has 6 Attack, it gets Bubble, one time; Bulwark is 1/2', () => {
+    const { g, p, o } = setup();
+    expect([def('lake').atk, def('lake').hp, def('shield_azure').atk, def('shield_azure').hp]).toEqual([3, 1, 1, 2]);
     const lake = U(g, 'lake');
-    expect([lake.atk, lake.hp]).toEqual([3, 3]);
-    p.board = [lake];
-    const buyOne = (id: string) => { p.hand = []; p.shop = [U(g, id)]; buy(g, p, 0); };
-    buyOne('doctor'); // not Azure: doesn't count
-    buyOne('knight'); buyOne('longbow');
-    expect([lake.atk, lake.hp]).toEqual([3, 3]);
-    buyOne('royal_guard');
-    expect([lake.atk, lake.hp]).toEqual([6, 6]);
-    buyOne('knight'); buyOne('longbow'); buyOne('royal_guard');
-    expect([lake.atk, lake.hp]).toEqual([6, 6]); // only once
-    expect(def('lake').text).not.toMatch(/once/i);
+    p.board = [lake]; p.hand = [U(g, 'green_gem')]; // +3 Attack
+    expect(lake.kw.includes('divineShield')).toBe(false);
+    play(g, p, 0, 0, lake.uid);
+    expect(lake.atk).toBeGreaterThanOrEqual(6);
+    expect(lake.kw.includes('divineShield')).toBe(true);
+    lake.kw = lake.kw.filter((k) => k !== 'divineShield');
+    p.hand = [U(g, 'green_gem')];
+    play(g, p, 0, 0, lake.uid);
+    expect(lake.kw.includes('divineShield')).toBe(false); // only once
+    // in battle: a Lake copy reaching 6 Attack gets it there
+    const l2 = U(g, 'lake'); l2.atk = 6; l2.hp = 50;
+    const c = fight(g, p, o, [l2], [U(g, 'skel', 1, 99)]);
+    c.resolveDeaths();
+    expect(c.sides[0].units[0].kw.includes('divineShield')).toBe(true);
   });
 
   it('stats: Scientist Tier 3 4/1, Funeral 5/1; Restore is Avenge (2)', async () => {
