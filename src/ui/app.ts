@@ -1404,6 +1404,13 @@ export class App {
   commit() {
     if (!this.g) return this.render();
     save(this.g);
+    // Gambler: a black-and-white die for each roll just made (the effects are already in; the die shows what it was)
+    const rolls = this.screen === 'shop' ? this.me.dieRolls?.splice(0) ?? [] : [];
+    if (rolls.length) {
+      const words = ['', 'Nothing!', 'Taunt!', 'A Spell!', 'A unit!', '+3/+3!', 'JACKPOT!'];
+      // (after this commit has drawn the screen)
+      window.setTimeout(() => void rolls.reduce((prev, n) => prev.then(() => rollDie(this.stage, n, L.W, L.H, () => {}, { bw: true, label: words[n], jackpot: n === 6 })), Promise.resolve()), 0);
+    }
     const events = this.screen === 'shop' ? (this.me.tripleEvents?.splice(0) ?? []) : [];
     const fx = this.screen === 'shop' ? this.takeFx() : [];
     this.trackUndo();

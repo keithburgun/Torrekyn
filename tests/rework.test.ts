@@ -384,16 +384,21 @@ describe('rework 2', () => {
     expect(c.frames.some((f) => /Left Twinbot/.test(f.note ?? ''))).toBe(true);
   });
 
-  it('Gambler: Arrive gives a free Refresh, used before Gold', () => {
-    const { g, p } = setup();
-    p.board = [];
-    p.hand = [u(g, 'pickaxe')];
-    play(g, p, 0, 0);
-    expect(p.freeRerolls).toBe(1);
-    p.gold = 0;
-    expect(reroll(g, p).ok).toBe(true);
-    expect(p.freeRerolls).toBe(0);
-    expect(reroll(g, p).ok).toBe(false);
+  it('Gambler: Arrive rolls a D6: 1 nothing, 2 Taunt, 3 a Tier 1 Spell, 4 a Tier 1 unit, 5 +3/+3, 6 all of them', () => {
+    const seen = new Set<number>();
+    for (let seed = 1; seed < 80 && seen.size < 6; seed++) {
+      const { g, p } = setup(seed);
+      p.board = []; p.hand = [u(g, 'pickaxe')];
+      play(g, p, 0, 0);
+      const n = p.dieRolls![0];
+      seen.add(n);
+      const gb = p.board[0];
+      const spells = p.hand.filter((x) => def(x.cardId).spell && def(x.cardId).tier === 1).length;
+      const units = p.hand.filter((x) => !def(x.cardId).spell && def(x.cardId).tier === 1).length;
+      expect([gb.kw.includes('taunt'), spells, units, gb.atk - def('pickaxe').atk]).toEqual([
+        n === 2 || n === 6, n === 3 || n === 6 ? 1 : 0, n === 4 || n === 6 ? 1 : 0, n === 5 || n === 6 ? 3 : 0]);
+    }
+    expect(seen.size).toBe(6);
   });
 
   it('Summit Key (1 Gold): End of Turn, gain a free Refresh (they add up)', async () => {
@@ -418,12 +423,13 @@ describe('rework 2', () => {
     expect(def('invisible_hand').keywords).toEqual([]);
   });
 
-  it('Soda Truck: Start of Combat plays a Red Gem on the unit to its right', () => {
-    const { g, p, o } = setup();
-    const c = fight(g, p, o, [u(g, 'skel', 1, 50), u(g, 'shopkeep', 1, 50), u(g, 'skel', 1, 50)], [u(g, 'skel', 0, 1000)]);
-    c.run();
-    const f = c.frames[c.frames.findIndex((x) => x.kind === 'attack') - 1];
-    expect(f.sides[0].map((x) => x.atk)).toEqual([1, 1, 2]);
+  it('Soda Truck: Arrive gets a Soda (Golden: 2)', () => {
+    for (const golden of [false, true]) {
+      const { g, p } = setup();
+      p.board = []; p.hand = [u(g, 'shopkeep')]; p.hand[0].golden = golden;
+      play(g, p, 0, 0);
+      expect(p.hand.map((x) => x.cardId)).toEqual(golden ? ['scope', 'scope'] : ['scope']);
+    }
   });
 });
 

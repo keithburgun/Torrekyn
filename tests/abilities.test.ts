@@ -184,7 +184,7 @@ describe('every ability changes something', () => {
     expect(b.atk).toBeGreaterThan(1);
   });
 
-  it('Soda Truck: Rally plays a Red Gem; Drill Sgt.: Start of Combat gains a Tier 1 Spell; Farmer: Arrive gains a Potato Gem', () => {
+  it('Drill Sgt.: Start of Combat gains a Tier 1 Spell; Farmer: Arrive gains a Potato Gem', () => {
     const { g, p, o } = setup(7);
     p.hand = [];
     const truck = U(g, 'shopkeep'), farmer = U(g, 'farmer'), sgt = U(g, 'drill_sgt'), pal = U(g, 'skel');
@@ -192,7 +192,6 @@ describe('every ability changes something', () => {
     const foe = U(g, 'skel'); foe.atk = 0; foe.hp = 999; foe.kw = [];
     const c = new Combat(g, { p, board: [truck, farmer, sgt, pal], tier: 1, persistent: true }, { p: o, board: [foe], tier: 1, persistent: false });
     c.run();
-    expect(c.frames.some((f) => f.note === 'Soda Truck: Red Gem')).toBe(true);
     expect(p.hand.some((u) => u.cardId === 'ancient_name_brambor')).toBe(false); // (Farmer no longer Rallies)
     const spells = p.hand.filter((u) => def(u.cardId).spell && def(u.cardId).tier === 1 && u.cardId !== 'ancient_name_brambor');
     expect(spells.length).toBeGreaterThanOrEqual(1);

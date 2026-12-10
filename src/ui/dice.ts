@@ -80,7 +80,7 @@ function simulate(x0: number, y0: number, dx: number, dy: number, speed: number,
 }
 
 /** a full-screen WebGL canvas that draws the die at a place and turn (null where WebGL isn't available) */
-function glScene(W: number, H: number) {
+function glScene(W: number, H: number, bw = false) {
   try {
     const pr = Math.min(2, window.devicePixelRatio || 1);
     const canvas = document.createElement('canvas');
@@ -101,7 +101,7 @@ function glScene(W: number, H: number) {
       precision mediump float; varying vec3 vn; varying float vd;
       void main() {
         vec3 N = normalize(vn); vec3 L = normalize(vec3(-0.35, 0.45, 0.9)); vec3 H = normalize(L + vec3(0.0, 0.0, 1.0));
-        vec3 base = mix(vec3(0.98, 0.80, 0.18), vec3(0.10, 0.22, 0.72), vd); // yellow body, blue pips
+        vec3 base = mix(${bw ? 'vec3(0.95, 0.94, 0.91), vec3(0.06, 0.06, 0.07)' : 'vec3(0.98, 0.80, 0.18), vec3(0.10, 0.22, 0.72)'}, vd); // yellow body, blue pips (Gambler's: white, black pips)
         float dif = max(dot(N, L), 0.0);
         float spec = pow(max(dot(N, H), 0.0), mix(60.0, 30.0, vd)) * mix(0.35, 0.25, vd);
         gl_FragColor = vec4(base * (0.42 + 0.62 * dif) + spec, 1.0);
@@ -166,11 +166,32 @@ function toss(W: number, H: number): Toss | null {
   return best;
 }
 
+/** how a roll is shown: Oren Bark's (yellow, "+N Gold!") or another's (Gambler: black and white, its own words) */
+export interface DieLook { bw?: boolean; label?: string; jackpot?: boolean }
+
+/** pixel-art confetti over the whole screen (a Gambler's JACKPOT) */
+export function confetti(stage: HTMLElement, W: number, H: number) {
+  const box = document.createElement('div');
+  box.className = 'confetti';
+  const cols = ['#e0441c', '#f2c419', '#2f7d4a', '#2c4fb8', '#f07cc4', '#f4f1e8', '#8a4fd6'];
+  for (let i = 0; i < 140; i++) {
+    const c = document.createElement('i');
+    const s = 8 + 4 * Math.floor(Math.random() * 3);
+    c.style.cssText = `left:${Math.random() * W}px;top:${-12 - Math.random() * H * 0.25}px;width:${s}px;height:${Math.round(s * (Math.random() < 0.5 ? 1 : 0.5))}px;background:${cols[i % cols.length]}`;
+    box.appendChild(c);
+    const dur = 1600 + Math.random() * 1400, drift = (Math.random() - 0.5) * 160;
+    c.animate([{ transform: 'translate(0,0) rotate(0deg)' }, { transform: `translate(${drift}px, ${H + 80}px) rotate(${Math.random() < 0.5 ? 360 : -360}deg)` }],
+      { duration: dur, delay: Math.random() * 500, easing: 'steps(24, end)', fill: 'forwards' });
+  }
+  stage.appendChild(box);
+  window.setTimeout(() => box.remove(), 3600);
+}
+
 /** play the roll over the stage; `land` runs when the die settles (then the Gold goes in); resolves when it's gone */
-export function rollDie(stage: HTMLElement, n: number, W: number, H: number, land: () => void): Promise<void> {
-  const scene = glScene(W, H);
+export function rollDie(stage: HTMLElement, n: number, W: number, H: number, land: () => void, look: DieLook = {}): Promise<void> {
+  const scene = glScene(W, H, look.bw);
   const best = scene ? toss(W, H) : null;
-  if (!scene || !best) return cssRoll(stage, n, W, H, land);
+  if (!scene || !best) return cssRoll(stage, n, W, H, land, look);
   const { frames, hits, end } = best;
   const ox = W / PX / 2 - end.x, oy = H / PX / 2 - end.y; // the nudge onto the middle
   // which face of the die ended up on top, and the turn of the model that puts the rolled number there
@@ -222,13 +243,14 @@ export function rollDie(stage: HTMLElement, n: number, W: number, H: number, lan
       if (t < end.t) { requestAnimationFrame(frame); return; }
       // at rest: "+N Gold!" pops above it, the Gold goes in, and it fades out quickly
       const fl = document.createElement('div');
-      fl.className = 'float-num fx-float gold d6-gold';
-      fl.textContent = `+${n} Gold!`;
+      fl.className = `float-num fx-float d6-gold ${look.bw ? 'd6-bw' : 'gold'}`;
+      fl.textContent = look.label ?? `+${n} Gold!`;
       fl.style.left = `${W / 2}px`;
       fl.style.top = `${H / 2 - PX * 0.9}px`;
       stage.appendChild(fl);
       window.setTimeout(() => fl.remove(), 1600);
       sfx.buy();
+      if (look.jackpot) confetti(stage, W, H);
       land();
       window.setTimeout(() => {
         wrap.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 280, fill: 'forwards' }).finished
@@ -251,10 +273,10 @@ const CSS_FACES: { n: number; t: string }[] = [
 const SHOW: Record<number, [number, number]> = { 1: [0, 0], 6: [0, 180], 3: [0, -90], 4: [0, 90], 2: [-90, 0], 5: [90, 0] };
 const PIPS: Record<number, number[]> = { 1: [4], 2: [2, 6], 3: [2, 4, 6], 4: [0, 2, 6, 8], 5: [0, 2, 4, 6, 8], 6: [0, 2, 3, 5, 6, 8] };
 
-function cssRoll(stage: HTMLElement, n: number, W: number, H: number, land: () => void): Promise<void> {
+function cssRoll(stage: HTMLElement, n: number, W: number, H: number, land: () => void, look: DieLook = {}): Promise<void> {
   const size = 150;
   const wrap = document.createElement('div');
-  wrap.className = 'd6-wrap';
+  wrap.className = `d6-wrap${look.bw ? ' bw' : ''}`;
   wrap.style.setProperty('--s', `${size}px`);
   wrap.style.setProperty('--h', `${size / 2}px`);
   wrap.innerHTML = `<div class="d6-shadow"></div><div class="d6">${CSS_FACES.map((f) => `<div class="d6-face" style="transform:${f.t}">${
@@ -279,8 +301,9 @@ function cssRoll(stage: HTMLElement, n: number, W: number, H: number, land: () =
   return new Promise((resolve) => {
     window.setTimeout(() => {
       const f = document.createElement('div');
-      f.className = 'float-num fx-float gold d6-gold';
-      f.textContent = `+${n} Gold!`;
+      f.className = `float-num fx-float d6-gold ${look.bw ? 'd6-bw' : 'gold'}`;
+      f.textContent = look.label ?? `+${n} Gold!`;
+      if (look.jackpot) confetti(stage, W, H);
       f.style.left = `${ex}px`;
       f.style.top = `${ey - size / 2 - 20}px`;
       stage.appendChild(f);

@@ -1132,8 +1132,8 @@
    "tier": 1,
    "atk": 1,
    "hp": 2,
-   "text": "Start of Combat: Play a Red Gem on the unit to the right.",
-   "goldenText": "Start of Combat: Play 2 Red Gems on the unit to the right.",
+   "text": "Arrive: Get a Soda.",
+   "goldenText": "Arrive: Get 2 Sodas.",
    "keywords": []
   },
   {
@@ -1316,8 +1316,8 @@
    "tier": 1,
    "atk": 2,
    "hp": 2,
-   "text": "Arrive: Gain 1 free Refresh.",
-   "goldenText": "Arrive: Gain 2 free Refreshes.",
+   "text": "Arrive: Roll a D6 and see what happens.",
+   "goldenText": "Arrive: Roll a D6 twice and see what happens.",
    "keywords": []
   },
   {

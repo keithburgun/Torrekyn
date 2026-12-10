@@ -99,6 +99,8 @@ export interface Player {
   health: number;
   /** this game's Anomaly (a copy of GameState.anomaly; see anomalies.ts) */
   anomaly?: string;
+  /** Gambler's rolls not shown yet (the human's; the screen rolls a die for each, then empties this) */
+  dieRolls?: number[];
   /** your hero's starting Health (Medic counts what's missing from it) */
   maxHealth?: number;
   alive: boolean;

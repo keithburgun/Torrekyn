@@ -158,13 +158,6 @@ describe('Spells', () => {
     p.hand = [];
     cast(g, p, 'silver_banner', other);
     expect([other.atk, other.hp]).toEqual([1, 1]);
-    // a Gem played by a unit counts too (Soda Truck's Red Gem, in battle: +1 Attack, +2/+2 more)
-    p.board = [U(g, 'shopkeep', 1, 50), U(g, 'skel', 1, 50)];
-    o.board = [U(g, 'skel', 0, 1000)];
-    const c = new Combat(g, { p, board: p.board, tier: 5, persistent: true }, { p: o, board: o.board, tier: 1, persistent: false });
-    c.run();
-    const f = c.frames[c.frames.findIndex((x) => x.kind === 'attack') - 1];
-    expect([f.sides[0][1].atk, f.sides[0][1].hp]).toEqual([4, 52]);
   });
 
   it('Banners: Silver gets a random unit of the chosen unit\'s faction; Gold gets 2 copies of one', () => {

@@ -1009,3 +1009,9 @@ html.hand-cursor input[type="text"], html.hand-cursor input[type="search"], html
 /* the title logo: Keith's pixel art (116x57), shown at a whole-number scale with hard pixels and its own colours */
 #stage .logo img { width: 580px; height: 285px; image-rendering: pixelated; filter: drop-shadow(0 10px 18px rgba(0, 0, 0, 0.5)) !important; }
 #stage.portrait .logo img { width: 812px; height: 399px; }
+/* Gambler's die: black and white (the CSS fallback too), its words in white; JACKPOT confetti, pixel squares */
+#stage .d6-wrap.bw .d6-face { background: #f2f0ea; }
+#stage .d6-wrap.bw .d6-face .pip { background: #111; }
+#stage .d6-gold.d6-bw { color: #fff; font-size: calc(26 * var(--u)); white-space: nowrap; }
+#stage .confetti { position: absolute; inset: 0; pointer-events: none; z-index: 400; overflow: hidden; }
+#stage .confetti i { position: absolute; display: block; image-rendering: pixelated; }

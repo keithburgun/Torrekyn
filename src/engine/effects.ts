@@ -897,13 +897,8 @@ export const EFFECTS: Record<string, Effect> = {
     soc: (c) => { for (let i = 0; i < c.m; i++) gain(c, pick(c.g, SPELLS.filter((d) => d.tier === 1).map((d) => d.id))); },
   },
   shopkeep: {
-    // Soda Truck: Start of Combat: play a Red Gem (Golden: 2) on the unit to its right
-    soc: (c) => {
-      const i = c.side.units.indexOf(c.self as CUnit);
-      const right = c.side.units.slice(i + 1).find((u) => u.hp > 0);
-      const cc = cctx(c);
-      for (let k = 0; k < c.m; k++) playGemOn(cc, 'red_gem', right);
-    },
+    // Soda Truck: Arrive: get a Soda (Golden: 2)
+    battlecry: (c) => { for (let k = 0; k < c.m; k++) gain(c, 'scope'); },
   },
 
   intern: {
@@ -984,8 +979,22 @@ export const EFFECTS: Record<string, Effect> = {
     spell: (c) => { const t = gemTarget(c); if (!t) return; buff(t, 0, 3); addKw(t, 'taunt'); },
   },
   pickaxe: {
-    // Gambler (id kept as 'pickaxe' so saves still load): Arrive: 1 free Refresh (Golden 2)
-    battlecry: (c) => { c.p.freeRerolls = (c.p.freeRerolls ?? 0) + c.m; },
+    // Gambler (id kept as 'pickaxe' so saves still load): Arrive: roll a D6 (Golden: twice). What each face does isn't
+    // on the card: 1 nothing, 2 it gains Taunt, 3 a random Tier 1 Spell, 4 a random Tier 1 unit, 5 it gains +3/+3,
+    // 6 JACKPOT: all of those. The rolls are kept on the player for the screen to show (a die, and confetti on a 6)
+    battlecry: (c) => {
+      if (c.combat) return;
+      for (let k = 0; k < c.m; k++) {
+        const n = 1 + Math.floor(rand(c.g) * 6);
+        if (c.p.human) (c.p.dieRolls ??= []).push(n);
+        const all = n === 6;
+        if (n === 2 || all) addKw(c.self as Unit, 'taunt');
+        if (n === 3 || all) gain(c, pick(c.g, SPELLS.filter((d) => d.tier === 1).map((d) => d.id))!);
+        if (n === 4 || all) { const id = drawFromPool(c.g, (x) => def(x).tier === 1 && !def(x).spell); if (id) gain(c, id); }
+        if (n === 5 || all) buff(c.self, 3, 3);
+        log(c.p, `Gambler rolled a ${n}${all ? ': JACKPOT!' : ''}`);
+      }
+    },
   },
   scout: {
     onSell: (c) => {
