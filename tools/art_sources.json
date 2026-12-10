@@ -1857,6 +1857,13 @@
     "copy": "L/miniboss.png"
    },
    "clear": true
+  },
+  "distributor": {
+   "src": "L/distributor.png",
+   "px": true,
+   "retro": {
+    "copy": "L/distributor.png"
+   }
   }
  }
 }
