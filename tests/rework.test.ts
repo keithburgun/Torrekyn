@@ -109,6 +109,25 @@ describe('rework', () => {
     expect([bb.atk, b.atk]).toEqual([atk0[0], atk0[2]]);
   });
 
+  it('tripling keeps stacks, added together, worth double: Intern, Scout, Commitment', async () => {
+    const { checkTriples, sellValue } = await import('../src/engine/game');
+    const { scoutTier } = await import('../src/engine/effects');
+    const { g, p } = setup();
+    const ints = [u(g, 'intern'), u(g, 'intern'), u(g, 'intern')];
+    ints[0].mem.sellBonus = 2; ints[1].mem.sellBonus = 1; // 3 stacks in all
+    const sc = [u(g, 'scout'), u(g, 'scout'), u(g, 'scout')];
+    sc[0].mem.age = 1; sc[2].mem.age = 1;
+    p.board = []; p.hand = [...ints, ...sc];
+    checkTriples(g, p);
+    const gi = p.hand.find((x) => x.cardId === 'intern' && x.golden)!;
+    const gs = p.hand.find((x) => x.cardId === 'scout' && x.golden)!;
+    expect(gi.mem.sellBonus).toBe(6); // 3 stacks, +2 Gold each
+    expect(sellValue(gi, p)).toBe(1 + 6);
+    expect(gs.mem.age).toBe(2);
+    expect(scoutTier(gs)).toBe(5); // 1 + 2 turns x 2
+    expect(def('hug').name).toBe('Dancer');
+  });
+
   it('Garland: a Tier 1 Neutral 4/2; a Spell played on it gives it +1/+1 (Golden +2/+2)', () => {
     expect([def('assassin').name, def('assassin').tier, def('assassin').tribe, def('assassin').atk, def('assassin').hp]).toEqual(['Garland', 1, 'neutral', 4, 2]);
     for (const golden of [false, true]) {

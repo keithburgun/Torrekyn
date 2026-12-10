@@ -4,7 +4,7 @@
  * ticked up. Effects are wrapped with `withFx`; it compares your units before and after and queues an
  * event on `p.fx`. Bots and simulations skip all of this.
  */
-import { addEnch, addKw, def, effStats, enchTotal } from './core';
+import { addEnch, addKw, CONFIG, def, effStats, enchTotal } from './core';
 import type { GameState, Player, Unit } from './types';
 
 export type FxPhase = 'shop' | 'end' | 'combat' | 'start';
@@ -41,7 +41,7 @@ export function unitCounter(u: Unit): string | null {
   // a finished one-time ability shows no counter: its card text says "(Done!)" instead (bigCardHtml)
   if (u.cardId === 'corn_snail') return u.mem.done ? null : `${u.mem.spells ?? 0}/3`;
   if (u.cardId === 'larva') { if (u.mem.done) return null; const left = (u.golden ? 2 : 3) - (u.mem.turns ?? 0); return `${left} turn${left === 1 ? '' : 's'} left`; }
-  if (u.cardId === 'scout') return `T${Math.min(5, 1 + (u.mem.age ?? 0))}`;
+  if (u.cardId === 'scout') return `T${Math.min(CONFIG.maxTier, 1 + (u.mem.age ?? 0) * (u.golden ? 2 : 1))}`;
   if (u.cardId === 'commitment') { const n = (1 + (u.mem.imp ?? 0)) * (u.golden ? 2 : 1); return `+${n}/+${n}`; }
   if (u.cardId === 'green_gem') { const n = (1 + (u.mem.imp ?? 0)) * (u.golden ? 2 : 1); return `+${n}/+${n}`; }
   if (u.cardId === 'pumpkin') {

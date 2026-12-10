@@ -1082,7 +1082,7 @@ describe('new units (v0.12.39)', () => {
     }
   });
 
-  it('Isha: Activate (0): get a Red Gem; Free Marketeer: +2/+2 for every unit sold; Consumer: any card to your hand gives your units +1/+1; Stat Hacker 8 sets a unit to 40/40', async () => {
+  it('Lemon (was Isha): Activate (0): get a Red Gem; Free Marketeer: +2/+2 for every unit sold; Consumer: any card to your hand gives your units +1/+1; Stat Hacker 8 sets a unit to 40/40', async () => {
     const { activate } = await import('../src/engine/game');
     const { g, p } = setup();
     p.hand = []; p.gold = 5;

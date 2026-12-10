@@ -530,7 +530,7 @@ export const EFFECTS: Record<string, Effect> = {
     onGain: (c, u) => { if (isTribe(u, 'kindred')) buff(c.self, c.m, 4 * c.m); },
   },
   hug: {
-    // Stuffie Magic: Start of Combat: your Kindred units +3/+3 for this battle (Golden +6/+6)
+    // Dancer (was Stuffie Magic): Start of Combat: your Kindred units +3/+3 for this battle (Golden +6/+6)
     soc: (c) => { for (const u of c.side.units) if (u.hp > 0 && isTribe(u, 'kindred')) buff(u, 3 * c.m, 3 * c.m); },
   },
   pink_gem: {
@@ -1380,8 +1380,9 @@ export const EFFECTS: Record<string, Effect> = {
 };
 
 /** Scout: Tier 1 the turn you get it, one Tier higher each turn after (up to the Tavern's top Tier) */
-export function scoutTier(u: { mem?: Record<string, number> }): number {
-  return Math.min(CONFIG.maxTier, 1 + (u.mem?.age ?? 0));
+export function scoutTier(u: { mem?: Record<string, number>; golden?: boolean }): number {
+  // each turn of age is a Tier; a Golden Scout's count double
+  return Math.min(CONFIG.maxTier, 1 + (u.mem?.age ?? 0) * (u.golden ? 2 : 1));
 }
 
 export function hasBattlecry(id: string) {

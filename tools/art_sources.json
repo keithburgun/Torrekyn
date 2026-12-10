@@ -384,12 +384,12 @@
    ]
   },
   "hug": {
-   "src": "I/Icons/bunny promo.jpg",
-   "crop": [
-    0.86,
-    0.5,
-    0.82
-   ]
+   "src": "L/dancer.png",
+   "px": true,
+   "retro": {
+    "copy": "L/dancer.png"
+   },
+   "clear": true
   },
   "pink_gem": {
    "src": "N/gemPinkgem.png",

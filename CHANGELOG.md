@@ -2,6 +2,11 @@
 
 Newest first. The version shows on the title screen.
 
+## 0.16.205 — 2026-12-10
+- Tripling keeps a unit's stacks, added together and worth double on the Golden one: Intern's sell bonus (+2 Gold a stack), Scout's age (2 Tiers a turn), Commitment's count
+- Stuffie Magic is now Dancer, with a new sprite
+- Isha is now Lemon
+
 ## 0.16.204 — 2026-12-10
 - Starchmage sprite
 

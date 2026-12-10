@@ -454,6 +454,12 @@ export function checkTriples(g: GameState, p: Player) {
       p.board = p.board.filter((x) => x !== u);
     }
     for (const k of gold.kw) if (TMP_KW[k] && !permanent.has(k)) gold.mem[TMP_KW[k]!] = 1;
+    // stacks carry over, added together, and (Golden) count double: Intern's sell bonus (each was +1 Gold, now +2),
+    // Scout's age (Tiers it has grown), Commitment's Arrive count (its effect doubles them itself)
+    const sum = (k: string) => three.reduce((t, u) => t + (u.mem[k] ?? 0), 0);
+    if (sum('sellBonus')) gold.mem.sellBonus = 2 * sum('sellBonus');
+    if (sum('age')) gold.mem.age = sum('age');
+    if (sum('imp')) gold.mem.imp = sum('imp');
     gold.mem.tripleReward = 1;
     p.hand.push(gold);
     if (p.human) (p.tripleEvents ??= []).push({ cardId: d.id, uids: three.map((u) => u.uid), goldenUid: gold.uid });
