@@ -1880,6 +1880,14 @@
     "copy": "L/egg_of_eggs.png"
    },
    "clear": true
+  },
+  "wizened_bird": {
+   "src": "L/wizened_bird.png",
+   "px": true,
+   "retro": {
+    "copy": "L/wizened_bird.png"
+   },
+   "clear": true
   }
  }
 }

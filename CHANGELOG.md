@@ -2,6 +2,9 @@
 
 Newest first. The version shows on the title screen.
 
+## 0.16.215 — 2026-12-10
+- Wizened Bird sprite
+
 ## 0.16.214 — 2026-12-10
 - New Spell, always in play: Egg Full of Eggs (Tier 4, 2 Gold). After 2 turns in your hand it turns into 4 Crystal Eggs; it shows the turns left, and can't be cast
 
