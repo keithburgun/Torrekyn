@@ -2,6 +2,9 @@
 
 Newest first. The version shows on the title screen.
 
+## 0.16.208 — 2026-12-10
+- Red Sea Snake sprite
+
 ## 0.16.207 — 2026-12-10
 - Clover's Broodmother now summons Hellcats (was Dragons), and they're in the Dragons faction
 - Hovering an opponent on the left shows the faction most of their army belongs to (in its colour), or Mixed Units

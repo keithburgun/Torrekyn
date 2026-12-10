@@ -649,8 +649,12 @@
    "px": true
   },
   "red_sea_snake": {
-   "src": "U/ui-dragon.png",
-   "px": true
+   "src": "L/red_sea_snake.png",
+   "px": true,
+   "retro": {
+    "copy": "L/red_sea_snake.png"
+   },
+   "clear": true
   },
   "larva": {
    "src": "X/slime.png",
