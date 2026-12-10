@@ -2,6 +2,17 @@
 
 Newest first. The version shows on the title screen.
 
+## 0.16.206 — 2026-12-10
+- New faction: Dragons (orange). 20 new units, plus the Pepper token: Wyvern, Dweller, Growl (Tier 1); Howler, Miniboss, Charza, Pit Dog (Tier 2); Crypt Drake, Distributor, Wizened Bird, Planner (Tier 3); Bonker, Platinum, Courier, Headhunter (Tier 4); Devilsaur, Razorfin, Refiner, Quill (Tier 5)
+- Blue Dragon and Trained Drake are now Dragons
+- Crystal Eggs: a free Spell that only Dragons make (never in the Shop). Gives +1/+1, plus whatever extras your Dragons have added this game; its card shows what it gives now
+- New mechanism: Mission, a Quest that belongs to one unit. It shows its progress on the unit, happens once, then the card says Done!
+- New keyword: Resilient (takes half damage, rounded down)
+- Spells that give stats (Sword, Shield, Blessin', Crystal Egg) now show the extra from Ghostmage, Academic and Seance in their text and label, as Gems already did
+- A Golden unit you Discover from a defeated opponent's army gives the Golden reward when you play it (Discover a unit a Tier higher)
+- Dwelling has Taunt
+- Cards in your hand with Taunt no longer jump forward, in the Shop or in a battle replay
+
 ## 0.16.205 — 2026-12-10
 - Tripling keeps a unit's stacks, added together and worth double on the Golden one: Intern's sell bonus (+2 Gold a stack), Scout's age (2 Tiers a turn), Commitment's count
 - Stuffie Magic is now Dancer, with a new sprite

@@ -7,6 +7,7 @@
   "cloister": "Cloister",
   "alcove": "Alcove Prefex",
   "demons": "Business Demons",
+  "dragons": "Dragons",
   "neutral": "Neutral"
  },
  "cards": [
@@ -1743,7 +1744,7 @@
   {
    "id": "blue_dragon",
    "name": "Blue Dragon",
-   "tribe": "azure",
+   "tribe": "dragons",
    "tier": 6,
    "atk": 30,
    "hp": 30,
@@ -1869,9 +1870,11 @@
    "tier": 1,
    "atk": 3,
    "hp": 3,
-   "text": "Brambor in the Shop have +2/+2.",
-   "goldenText": "Brambor in the Shop have +4/+4.",
-   "keywords": []
+   "text": "Taunt. Brambor in the Shop have +2/+2.",
+   "goldenText": "Taunt. Brambor in the Shop have +4/+4.",
+   "keywords": [
+    "taunt"
+   ]
   },
   {
    "id": "oracle",
@@ -2019,7 +2022,7 @@
   {
    "id": "trained_drake",
    "name": "Trained Drake",
-   "tribe": "azure",
+   "tribe": "dragons",
    "tier": 2,
    "atk": 4,
    "hp": 4,
@@ -2451,6 +2454,245 @@
    "spell": true,
    "cost": 0,
    "token": true
+  },
+  {
+   "id": "crystal_egg",
+   "name": "Crystal Egg",
+   "tribe": "neutral",
+   "tier": 1,
+   "atk": 0,
+   "hp": 0,
+   "text": "Give a unit +1/+1.",
+   "goldenText": "Give a unit +1/+1.",
+   "keywords": [],
+   "spell": true,
+   "cost": 0,
+   "token": true
+  },
+  {
+   "id": "pepper",
+   "name": "Pepper",
+   "tribe": "dragons",
+   "tier": 1,
+   "atk": 1,
+   "hp": 1,
+   "text": "",
+   "goldenText": "",
+   "keywords": [],
+   "token": true
+  },
+  {
+   "id": "wyvern",
+   "name": "Wyvern",
+   "tribe": "dragons",
+   "tier": 1,
+   "atk": 1,
+   "hp": 1,
+   "text": "Arrive: Summon a 1/1 Pepper.",
+   "goldenText": "Arrive: Summon a 2/2 Pepper.",
+   "keywords": []
+  },
+  {
+   "id": "dweller",
+   "name": "Dweller",
+   "tribe": "dragons",
+   "tier": 1,
+   "atk": 3,
+   "hp": 1,
+   "text": "Arrive: Get a Crystal Egg.",
+   "goldenText": "Arrive: Get 2 Crystal Eggs.",
+   "keywords": []
+  },
+  {
+   "id": "growl",
+   "name": "Growl",
+   "tribe": "dragons",
+   "tier": 1,
+   "atk": 2,
+   "hp": 3,
+   "text": "Rally: This plays a Crystal Egg on itself.",
+   "goldenText": "Rally: This plays 2 Crystal Eggs on itself.",
+   "keywords": []
+  },
+  {
+   "id": "howler",
+   "name": "Howler",
+   "tribe": "dragons",
+   "tier": 2,
+   "atk": 1,
+   "hp": 4,
+   "text": "Start of Combat: Give your Dragons +1 Attack.",
+   "goldenText": "Start of Combat: Give your Dragons +2 Attack.",
+   "keywords": []
+  },
+  {
+   "id": "miniboss",
+   "name": "Miniboss",
+   "tribe": "dragons",
+   "tier": 2,
+   "atk": 2,
+   "hp": 3,
+   "text": "Arrive: Your Crystal Eggs give an extra +1 Health this game.",
+   "goldenText": "Arrive: Your Crystal Eggs give an extra +2 Health this game.",
+   "keywords": []
+  },
+  {
+   "id": "charza",
+   "name": "Charza",
+   "tribe": "dragons",
+   "tier": 2,
+   "atk": 2,
+   "hp": 4,
+   "text": "Rally: Get a Crystal Egg.",
+   "goldenText": "Rally: Get 2 Crystal Eggs.",
+   "keywords": []
+  },
+  {
+   "id": "pit_dog",
+   "name": "Pit Dog",
+   "tribe": "dragons",
+   "tier": 2,
+   "atk": 1,
+   "hp": 4,
+   "text": "Resilient.",
+   "goldenText": "Resilient.",
+   "keywords": [
+    "resilient"
+   ]
+  },
+  {
+   "id": "crypt_drake",
+   "name": "Crypt Drake",
+   "tribe": "dragons",
+   "tier": 3,
+   "atk": 5,
+   "hp": 6,
+   "text": "Mission: Once 18 friendly units die, your Dragons have +10 Attack this game.",
+   "goldenText": "Mission: Once 18 friendly units die, your Dragons have +20 Attack this game.",
+   "keywords": []
+  },
+  {
+   "id": "distributor",
+   "name": "Distributor",
+   "tribe": "dragons",
+   "tier": 3,
+   "atk": 2,
+   "hp": 4,
+   "text": "Arrive: Get 4 Crystal Eggs.",
+   "goldenText": "Arrive: Get 8 Crystal Eggs.",
+   "keywords": []
+  },
+  {
+   "id": "wizened_bird",
+   "name": "Wizened Bird",
+   "tribe": "dragons",
+   "tier": 3,
+   "atk": 5,
+   "hp": 1,
+   "text": "Deathrattle: Your Crystal Eggs give an extra +1 Attack this game.",
+   "goldenText": "Deathrattle: Your Crystal Eggs give an extra +2 Attack this game.",
+   "keywords": []
+  },
+  {
+   "id": "planner",
+   "name": "Planner",
+   "tribe": "dragons",
+   "tier": 3,
+   "atk": 3,
+   "hp": 3,
+   "text": "Mission: Once 8 Spells are cast on this, your Crystal Eggs give an extra +2/+3 this game.",
+   "goldenText": "Mission: Once 8 Spells are cast on this, your Crystal Eggs give an extra +4/+6 this game.",
+   "keywords": []
+  },
+  {
+   "id": "bonker",
+   "name": "Bonker",
+   "tribe": "dragons",
+   "tier": 4,
+   "atk": 2,
+   "hp": 7,
+   "text": "Flurry. Rally: This plays a Crystal Egg on each of your units.",
+   "goldenText": "Flurry. Rally: This plays 2 Crystal Eggs on each of your units.",
+   "keywords": [
+    "windfury"
+   ]
+  },
+  {
+   "id": "platinum",
+   "name": "Platinum",
+   "tribe": "dragons",
+   "tier": 4,
+   "atk": 5,
+   "hp": 6,
+   "text": "Activate (1): Cards in the Shop cost 1 less this turn.",
+   "goldenText": "Activate (1): Cards in the Shop cost 2 less this turn.",
+   "keywords": []
+  },
+  {
+   "id": "courier",
+   "name": "Courier",
+   "tribe": "dragons",
+   "tier": 4,
+   "atk": 2,
+   "hp": 5,
+   "text": "Whenever you spend 5 Gold, give your Dragons +3/+1.",
+   "goldenText": "Whenever you spend 5 Gold, give your Dragons +6/+2.",
+   "keywords": []
+  },
+  {
+   "id": "headhunter",
+   "name": "Headhunter",
+   "tribe": "dragons",
+   "tier": 4,
+   "atk": 3,
+   "hp": 5,
+   "text": "Rally: Get a random Dragon.",
+   "goldenText": "Rally: Get 2 random Dragons.",
+   "keywords": []
+  },
+  {
+   "id": "devilsaur",
+   "name": "Devilsaur",
+   "tribe": "dragons",
+   "tier": 5,
+   "atk": 10,
+   "hp": 10,
+   "text": "Mission: Once this deals 60 damage, get a random Tier 6 unit.",
+   "goldenText": "Mission: Once this deals 60 damage, get 2 random Tier 6 units.",
+   "keywords": []
+  },
+  {
+   "id": "razorfin",
+   "name": "Razorfin",
+   "tribe": "dragons",
+   "tier": 5,
+   "atk": 4,
+   "hp": 4,
+   "text": "Rally: This plays 4 permanent Crystal Eggs on itself.",
+   "goldenText": "Rally: This plays 8 permanent Crystal Eggs on itself.",
+   "keywords": []
+  },
+  {
+   "id": "refiner",
+   "name": "Refiner",
+   "tribe": "dragons",
+   "tier": 5,
+   "atk": 4,
+   "hp": 9,
+   "text": "Rally: Your Crystal Eggs give an extra +1/+1 this game.",
+   "goldenText": "Rally: Your Crystal Eggs give an extra +2/+2 this game.",
+   "keywords": []
+  },
+  {
+   "id": "quill",
+   "name": "Quill",
+   "tribe": "dragons",
+   "tier": 5,
+   "atk": 3,
+   "hp": 3,
+   "text": "Deathrattle: This plays 3 Crystal Eggs on each of your Dragons.",
+   "goldenText": "Deathrattle: This plays 6 Crystal Eggs on each of your Dragons.",
+   "keywords": []
   }
  ]
 }

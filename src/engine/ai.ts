@@ -8,7 +8,7 @@
  */
 import { ALL_TRIBES, CONFIG, def, effStats, handUnits, isSpell, isTribe, rand, shuffle, tribeOf } from './core';
 import { Combat } from './combat';
-import { EFFECTS, GEMS, gemLevel, hasBattlecry, scoutTier } from './effects';
+import { EFFECTS, GEMS, gemLevel, hasBattlecry, scoutTier, eggGives } from './effects';
 import { buy, play, reroll, sell, upgrade, chooseDiscover, validTargets, move, toggleFreeze, handLocked, maxGoldFor, startTurn, endTurnEffects, activate, activateBlocked, activateTargets, activation, canReroll, canUpgrade, maxTierOf } from './game';
 import { getFxPhase, setFxPhase } from './fx';
 import { buyCost, canUseHeroPower, pickTrinket, powerCost, powersOf, trinketDef, useHeroPower } from './heroes';
@@ -251,6 +251,7 @@ export function spellScore(g: GameState | undefined, p: Player, id: string): num
     case 'silver_banner': v = 3 + 3 * p.tier; break; // a unit of your Tier or lower
     case 'gold_banner': v = 2 * (3 + 3 * p.tier) + (n ? 2 : 0); break; // two copies (a step toward a triple)
     case 'blessin': v = W(2, 2) * Math.max(0, ...p.board.map((t) => p.board.filter((u) => u === t || ALL_TRIBES.some((x) => isTribe(t, x) && isTribe(u, x))).length)); break;
+    case 'crystal_egg': { const [a, h] = eggGives(p); v = W(a, h) + 4; break; } // (free)
     case 'gem_siphon': v = Math.max(0, ...p.board.map((_, i) => siphonGain(p, i))) > 6 ? 4 : -Infinity; break; // (moving stats around gains little)
     default: v = 3;
   }

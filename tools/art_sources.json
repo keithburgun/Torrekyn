@@ -1722,6 +1722,138 @@
     "copy": "L/starchmage.png"
    },
    "clear": true
+  },
+  "wyvern": {
+   "src": "S/Demons/dragon.png",
+   "px": true,
+   "retro": {
+    "src": "S/Demons/dragon.png",
+    "px": true,
+    "K": 6
+   }
+  },
+  "pepper": {
+   "src": "S/Demons/bramble_onfire.png",
+   "px": true,
+   "retro": {
+    "src": "S/Demons/bramble_onfire.png",
+    "px": true,
+    "K": 6
+   }
+  },
+  "pit_dog": {
+   "src": "X/minimap-bear.png",
+   "px": true,
+   "retro": {
+    "src": "X/minimap-bear.png",
+    "px": true,
+    "K": 6
+   }
+  },
+  "razorfin": {
+   "src": "X/minimap-icearcher.png",
+   "px": true,
+   "retro": {
+    "src": "X/minimap-icearcher.png",
+    "px": true,
+    "K": 6
+   }
+  },
+  "quill": {
+   "src": "X/virus_hunter.png",
+   "px": true,
+   "retro": {
+    "src": "X/virus_hunter.png",
+    "px": true,
+    "K": 6
+   }
+  },
+  "crystal_egg": {
+   "src": "X/golem-minimap.png",
+   "px": true,
+   "retro": {
+    "src": "X/golem-minimap.png",
+    "px": true,
+    "K": 6
+   }
+  },
+  "howler": {
+   "src": "M/Skills/chillinghowl.png",
+   "px": true,
+   "retro": {
+    "src": "M/Skills/chillinghowl.png",
+    "px": true,
+    "K": 6
+   }
+  },
+  "crypt_drake": {
+   "src": "X/bossportrait_dragon.png",
+   "crop": [
+    0.27,
+    0.45,
+    0.95
+   ],
+   "retro": {
+    "src": "X/bossportrait_dragon.png",
+    "crop": [
+     0.27,
+     0.45,
+     0.95
+    ],
+    "K": 6,
+    "n": 44
+   }
+  },
+  "bonker": {
+   "src": "X/bossportrait_bear.png",
+   "crop": [
+    0.74,
+    0.5,
+    0.95
+   ],
+   "retro": {
+    "src": "X/bossportrait_bear.png",
+    "crop": [
+     0.74,
+     0.5,
+     0.95
+    ],
+    "K": 6,
+    "n": 44
+   }
+  },
+  "charza": {
+   "src": "I/Icons/dragon wing.png",
+   "px": true,
+   "retro": {
+    "src": "I/Icons/dragon wing.png",
+    "px": true,
+    "K": 6
+   }
+  },
+  "dweller": {
+   "src": "L/dweller.png",
+   "px": true,
+   "retro": {
+    "copy": "L/dweller.png"
+   },
+   "clear": true
+  },
+  "growl": {
+   "src": "L/growl.png",
+   "px": true,
+   "retro": {
+    "copy": "L/growl.png"
+   },
+   "clear": true
+  },
+  "miniboss": {
+   "src": "L/miniboss.png",
+   "px": true,
+   "retro": {
+    "copy": "L/miniboss.png"
+   },
+   "clear": true
   }
  }
 }

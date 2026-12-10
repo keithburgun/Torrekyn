@@ -5,7 +5,7 @@
  *  - Bubble absorbs one hit; Doomstrike kills on damage (one use), Poisonous always does; Reborn returns at 1 Health;
  *  - Flurry attacks twice; deaths resolve left-to-right, attacking side first.
  */
-import { addEnch, addKw, addTempKw, cloneUnit, def, effStats, has, isTribe, makeUnit, mult, ownerBonus, pick, rand, removeKw, sample, tribeOf, CONFIG } from './core';
+import { CARDS, addEnch, addKw, addTempKw, cloneUnit, def, effStats, has, isTribe, makeUnit, mult, ownerBonus, pick, rand, removeKw, sample, tribeOf, CONFIG } from './core';
 import { EFFECTS, balloonRally, hasBattlecry, battlecryTimes, type CCtx } from './effects';
 import { gainNew, combatDamage, drawFromPool, baseDamage, DAMAGE_PER_UNIT, onBattlecryTriggered } from './game';
 import { heroHooks, heroSoc, trinketCount } from './heroes';
@@ -327,6 +327,8 @@ export class Combat {
       }
       return;
     }
+    // Resilient: half damage, rounded down (a 1-damage hit does nothing)
+    if (has(t, 'resilient')) { amount = Math.floor(amount / 2); if (amount <= 0) return; }
     const before = t.hp;
     t.hp -= amount;
     t.taken = (t.taken ?? 0) + amount;
@@ -714,6 +716,15 @@ export function runCombat(g: GameState, a: Player, b: Player, bIsGhost: boolean)
     for (const u of i === 0 ? a.board : b.board) {
       u.mem.ltBattles = (u.mem.ltBattles ?? 0) + 1;
       for (const [k, n] of Object.entries(c.life.get(u.uid) ?? {})) u.mem[k] = (u.mem[k] ?? 0) + n;
+      // Devilsaur's Mission: once it has dealt 60 damage (over its battles), a random Tier 6 unit (Golden: 2)
+      if (u.cardId === 'devilsaur' && !u.mem.mDone) {
+        u.mem.mission = Math.min(60, u.mem.ltDealt ?? 0);
+        if (u.mem.mission >= 60) {
+          u.mem.mDone = 1;
+          const t6 = CARDS.filter((d) => d.tier === 6 && !d.token && !d.spell).map((d) => d.id);
+          withFx(g, s.owner, { unit: u }, 'Mission done!', () => { for (let k = 0; k < mult(u); k++) gainNew(g, s.owner, pick(g, t6)); });
+        }
+      }
     }
   }
   // remember boards for Remember / scouting

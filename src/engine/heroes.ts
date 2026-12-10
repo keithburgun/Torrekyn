@@ -7,7 +7,7 @@ import { anom } from './anomalies';
 import { addKw, def, effStats, handUnits, isSpell, isTribe, log, makeUnit, pick, rand, sample, CONFIG } from './core';
 import type { GameState, Player, Tribe, Unit } from './types';
 import type { CUnit, Side, Combat } from './combat';
-import { EFFECTS, GEMS, hasBattlecry } from './effects';
+import { EFFECTS, GEMS, hasBattlecry, spendGold } from './effects';
 import { fxHooks, withFx } from './fx';
 import { discoverOptions, drawFromPool, gainCard, gainNew, queueDiscover, queuePowerDiscover, randomCardOfTier, returnToPool, techUp } from './game';
 
@@ -512,7 +512,7 @@ export function useHeroPower(g: GameState, p: Player, target?: Unit, id?: string
   if (!h || !canUseHeroPower(g, p, h.id) || !h.use) return false;
   if ((h.target || h.targetShop) && !target) return false;
   if (h.targetShop && target && isSpell(target)) return false; // (Tavern powers take units, not the Spell)
-  p.gold -= powerCost(g, p, h);
+  spendGold(g, p, powerCost(g, p, h));
   p.usedPowers.push(h.id);
   heroFx(g, p, h, () => h.use!(g, p, target));
   return true;
@@ -568,7 +568,7 @@ export function pickTrinket(g: GameState, p: Player, id: string | null): boolean
   const t = trinketDef(id);
   const cost = p.trinketFree ? 0 : t.cost; // Devotion's Trinket is free
   if (p.gold < cost) return false;
-  p.gold -= cost;
+  spendGold(g, p, cost);
   p.trinkets.push(id);
   p.trinketOffer = null;
   p.trinketFree = false;
@@ -587,11 +587,12 @@ export function pickTrinket(g: GameState, p: Player, id: string | null): boolean
 /** What a unit costs you to buy (hero discounts included). */
 export function buyCost(p: Player, cardId?: string): number {
   // a Spell: its own price (Haste costs Health instead: no Gold)
-  if (cardId && isSpell(cardId)) { const d = def(cardId); return d.healthCost ? 0 : d.cost ?? 0; }
+  const off = p.shopDiscount ?? 0; // (Platinum, this turn)
+  if (cardId && isSpell(cardId)) { const d = def(cardId); return d.healthCost ? 0 : Math.max(0, (d.cost ?? 0) - off); }
   // Anomalies: First One's Free (the first unit each turn), Revolving Door (2), Penny Market (1)
   if (anom(p, 'free_first') && !p.heroMem?.anomBuys) return 0;
   const base = anom(p, 'shop_churn') ? 2 : anom(p, 'penny_market') ? 1 : CONFIG.buyCost;
-  return Math.max(0, base - (cardId ? heroHooks.discount(p, cardId) : 0));
+  return Math.max(0, base - off - (cardId ? heroHooks.discount(p, cardId) : 0));
 }
 
 export function heroEndTurn(g: GameState, p: Player) {

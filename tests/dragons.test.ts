@@ -1,0 +1,104 @@
+import { describe, it, expect } from 'vitest';
+import { newGame, play, buy, reroll, activate, castSpell } from '../src/engine/game';
+import { makeUnit, def } from '../src/engine/core';
+import { Combat } from '../src/engine/combat';
+import { EFFECTS, eggGives } from '../src/engine/effects';
+import type { GameState, Player } from '../src/engine/types';
+
+function setup(seed = 3) {
+  const g = newGame(seed, 'You', ['dragons', 'azure', 'kindred', 'cloister', 'alcove']);
+  for (const p of g.players) { p.hero = undefined; p.powers = []; p.trinkets = []; p.discovers = []; p.trinketOffer = null; p.quests = []; }
+  const p = g.players[0];
+  p.tier = 5; p.gold = 50; p.board = []; p.hand = []; p.shop = [];
+  return { g, p, o: g.players[1] };
+}
+const fight = (g: GameState, p: Player, o: Player, mine = p.board, theirs = o.board) =>
+  new Combat(g, { p, board: mine, tier: p.tier, persistent: true }, { p: o, board: theirs, tier: 1, persistent: false });
+
+describe('Dragons', () => {
+  it('Crystal Eggs: +1/+1 plus this game\'s extras; Dweller, Distributor, Miniboss', () => {
+    const { g, p } = setup();
+    p.hand = [makeUnit(g, 'dweller'), makeUnit(g, 'distributor', true)];
+    play(g, p, 0, 0);
+    expect(p.hand.filter((u) => u.cardId === 'crystal_egg').length).toBe(1);
+    play(g, p, 0, 1);
+    expect(p.hand.filter((u) => u.cardId === 'crystal_egg').length).toBe(9);
+    p.hand = [makeUnit(g, 'miniboss')];
+    play(g, p, 0, 0);
+    expect(eggGives(p)).toEqual([1, 2]);
+    const t = p.board[1];
+    const [a, h] = [t.atk, t.hp];
+    p.hand = [makeUnit(g, 'crystal_egg')];
+    castSpell(g, p, 0, t.uid);
+    expect([t.atk, t.hp]).toEqual([a + 1, h + 2]);
+  });
+
+  it('Wyvern summons a Pepper; Resilient halves damage', () => {
+    const { g, p, o } = setup();
+    p.hand = [makeUnit(g, 'wyvern')];
+    play(g, p, 0, 0);
+    expect(p.board.map((u) => u.cardId)).toEqual(['wyvern', 'pepper']);
+    const dog = makeUnit(g, 'pit_dog');
+    const c = fight(g, p, o, [dog], [makeUnit(g, 'skel')]);
+    const cu = c.sides[0].units[0];
+    c.damage(cu, 3);
+    expect(cu.hp).toBe(def('pit_dog').hp - 1);
+    c.damage(cu, 1);
+    expect(cu.hp).toBe(def('pit_dog').hp - 1);
+  });
+
+  it('Planner: 8 Spells on it finish the Mission (once)', () => {
+    const { g, p } = setup();
+    const pl = makeUnit(g, 'planner');
+    p.board = [pl];
+    for (let i = 0; i < 9; i++) { p.hand = [makeUnit(g, 'crystal_egg')]; castSpell(g, p, 0, pl.uid); }
+    expect(pl.mem.mDone).toBe(1);
+    expect(eggGives(p)).toEqual([3, 4]);
+  });
+
+  it('Courier: every 5 Gold spent gives your Dragons +3/+1; Platinum makes the Shop cheaper this turn', () => {
+    const { g, p } = setup();
+    const cr = makeUnit(g, 'courier');
+    const pt = makeUnit(g, 'platinum');
+    p.board = [cr, pt];
+    p.gold = 20;
+    for (let i = 0; i < 4; i++) reroll(g, p);
+    expect(cr.mem.spent).toBe(4);
+    activate(g, p, 1);
+    expect([cr.atk, cr.hp]).toEqual([def('courier').atk + 3, def('courier').hp + 1]);
+    expect(p.shopDiscount).toBe(1);
+    const gold = p.gold;
+    const i = p.shop.findIndex((u) => !def(u.cardId).spell);
+    buy(g, p, i);
+    expect(gold - p.gold).toBe(2);
+  });
+
+  it('Ghostmage\'s Deathrattle makes a Sword in hand give more', () => {
+    const { g, p, o } = setup();
+    const gm = makeUnit(g, 'ghostmage');
+    const c = fight(g, p, o, [gm], [makeUnit(g, 'skel')]);
+    const cu = c.sides[0].units[0];
+    cu.hp = 0;
+    c.sides[0].units.splice(0, 1);
+    EFFECTS.ghostmage.deathrattle!(c.ctx(cu, 0));
+    expect(p.spellAtk).toBe(1);
+    const t = makeUnit(g, 'skel');
+    p.board = [t];
+    p.hand = [makeUnit(g, 'sword')];
+    castSpell(g, p, 0, t.uid);
+    expect(t.atk).toBe(def('skel').atk + 5);
+  });
+});
+
+describe('Golden units from a defeated army', () => {
+  it('still give the Golden reward when played', async () => {
+    const { discoverFromDefeated } = await import('../src/engine/game');
+    const { g, p, o } = setup();
+    const gold = makeUnit(g, 'skel', true);
+    p.board = [gold];
+    o.hand = []; o.board = []; o.discovers = [];
+    discoverFromDefeated(g, o, p);
+    const u = o.hand.find((x) => x.golden)!;
+    expect(u.mem.tripleReward).toBe(1);
+  });
+});

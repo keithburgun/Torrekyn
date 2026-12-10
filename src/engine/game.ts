@@ -1,7 +1,7 @@
 import {
   ALL_TRIBES, CARDS, CONFIG, SPELLS, TMP_KW, addEnch, addKw, applyShopBuffs, tavernAura, cloneUnit, ownerBonus, def, displayName, effStats, handUnits, isSpell, isTribe, log, makeUnit, mult, pick, rand, randInt, sample, shuffle,
 } from './core';
-import { EFFECTS, GEMS, battlecryTimes, gemTimes, hasBattlecry, withSpellBonus } from './effects';
+import { EFFECTS, GEMS, battlecryTimes, gemTimes, hasBattlecry, withSpellBonus, spendGold, spellOnUnit } from './effects';
 import { Combat, runCombat, triggerDeathrattleInShop } from './combat';
 import { aiTakeTurn, aiChooseDiscover, finalSort } from './ai';
 import { setFxPhase, withFx, heroPing, peebSync, lakeCheck } from './fx';
@@ -209,6 +209,7 @@ export function startTurn(g: GameState, p: Player) {
   p.battlecryUnitsThisTurn = 0;
   p.usedPowers = [];
   p.heroMem.anomBuys = 0;
+  p.shopDiscount = 0; // (Platinum lasts a turn)
   setFxPhase('start');
   peebSync(g, p); // Health your units kept from the battle (Turtlepult)
   // Anomalies at the start of a turn
@@ -507,6 +508,7 @@ function takeDiscover(g: GameState, p: Player, d: Discover, idx: number) {
     const u = cloneUnit(offered);
     u.uid = g.nextUid++;
     delete u.mem.pv; delete u.mem.pa; delete u.mem.actRound; delete u.mem.locked;
+    if (u.golden) u.mem.tripleReward = 1; // a Golden one still gives its reward when you play it (Discover a unit a Tier higher)
     gainCard(g, p, u);
     return;
   }
@@ -552,7 +554,7 @@ export function buy(g: GameState, p: Player, shopIdx: number): ActionResult {
   const cost = buyCost(p, u.cardId);
   if (p.gold < cost) return fail('Not enough gold');
   if (p.hand.length >= CONFIG.handSize) return fail('Your hand is full');
-  p.gold -= cost;
+  spendGold(g, p, cost);
   p.shop.splice(shopIdx, 1);
   delete u.mem.tavernExtra;
   const aura = tavernAura(p, u); // Dwelling: the Tavern bonus comes with it
@@ -583,10 +585,10 @@ export function buy(g: GameState, p: Player, shopIdx: number): ActionResult {
 function buySpell(g: GameState, p: Player, shopIdx: number): ActionResult {
   const u = p.shop[shopIdx];
   const d = def(u.cardId);
-  const cost = d.cost ?? 0;
+  const cost = d.healthCost ? d.cost ?? 0 : buyCost(p, u.cardId); // (Platinum makes Spells cheaper too)
   if (d.healthCost ? p.health <= cost : p.gold < cost) return fail(d.healthCost ? 'Not enough Health' : 'Not enough gold');
   if (p.hand.length >= CONFIG.handSize) return fail('Your hand is full');
-  if (d.healthCost) p.health -= cost; else p.gold -= cost;
+  if (d.healthCost) p.health -= cost; else spendGold(g, p, cost);
   p.shop.splice(shopIdx, 1);
   gainCard(g, p, u, 'buy');
   return OK;
@@ -767,6 +769,7 @@ export function castSpell(g: GameState, p: Player, handIdx: number, targetUid?: 
     });
   }
   p.spellsCast = (p.spellsCast ?? 0) + 1;
+  if (target && p.board.includes(target)) withFx(g, p, { unit: target }, 'Ability', () => spellOnUnit(g, p, target)); // (Planner's Mission)
   // Garland: a Spell played on it gives it +1/+1 (Golden +2/+2)
   if (target?.cardId === 'assassin' && p.board.includes(target)) withFx(g, p, { unit: target }, 'Ability', () => { target.atk += mult(target); target.hp += mult(target); });
   // Shotgun: whenever you play a Spell, your other units get +1 Attack (Golden +2)
@@ -869,7 +872,7 @@ export function activate(g: GameState, p: Player, boardIdx: number, targetUid?: 
     target = targetUid !== undefined ? ok.find((b) => b.uid === targetUid) : pick(g, ok);
     if (!target) return fail("That unit can't take it");
   }
-  p.gold -= a.cost;
+  spendGold(g, p, a.cost);
   u.mem.actRound = g.round;
   withFx(g, p, { unit: u }, 'Activate', () => a.run({ g, p, self: u, m: mult(u), board: p.board, target }));
   log(p, `Activated ${def(u.cardId).name}.`);
@@ -897,7 +900,7 @@ export function reroll(g: GameState, p: Player): ActionResult {
   if (p.freeRerolls) p.freeRerolls--; // Gambler's free Refreshes are used first
   else {
     if (p.gold < CONFIG.rerollCost) return fail('Not enough gold');
-    p.gold -= CONFIG.rerollCost;
+    spendGold(g, p, CONFIG.rerollCost);
   }
   p.frozen = false;
   rollShop(g, p);
@@ -939,7 +942,7 @@ export function upgrade(g: GameState, p: Player): ActionResult {
   if (!canUpgrade(p)) return fail('The Shop upgrades itself this game');
   if (p.tier >= maxTierOf(p)) return fail('Already at max tier');
   if (p.gold < p.upgradeCost) return fail('Not enough gold');
-  p.gold -= p.upgradeCost;
+  spendGold(g, p, p.upgradeCost);
   techUp(p);
   heroHooks.onTierUp(g, p);
   // Specialists (Anomaly): the Shop refreshes with units of your most common faction

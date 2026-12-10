@@ -33,7 +33,7 @@ describe('personas and rating', () => {
 
   it('rating moves by placement and lobby strength', async () => {
     const { ratingChange } = await import('../src/ui/rating');
-    const g = newGame(4);
+    const g = newGame(5);
     selectHero(g, human(g).heroOffer![0]);
     g.phase = 'over';
     // win: everyone else knocked out

@@ -1,8 +1,8 @@
 export type Tribe =
-  | 'neverending' | 'azure' | 'kindred' | 'brambor' | 'cloister' | 'alcove' | 'demons' | 'neutral';
+  | 'neverending' | 'azure' | 'kindred' | 'brambor' | 'cloister' | 'alcove' | 'demons' | 'dragons' | 'neutral';
 
 /** Doomstrike is used up by its first kill; Poisonous never is */
-export type Keyword = 'taunt' | 'divineShield' | 'reborn' | 'venomous' | 'poisonous' | 'windfury';
+export type Keyword = 'taunt' | 'divineShield' | 'reborn' | 'venomous' | 'poisonous' | 'windfury' | 'resilient';
 
 export const BONUS_KEYWORDS: Keyword[] = ['taunt', 'divineShield', 'reborn', 'venomous', 'windfury'];
 
@@ -141,6 +141,11 @@ export interface Player {
   /** the last Gem this player played from hand (Cori Harp) */
   lastGem?: string;
   redGemBonus: number;
+  /** Dragons: what every Crystal Egg gives on top of +1/+1, for the rest of the game (Miniboss, Wizened Bird, Planner, Refiner) */
+  eggAtk?: number;
+  eggHp?: number;
+  /** Platinum: Shop cards cost this much less this turn (reset each turn) */
+  shopDiscount?: number;
   battlecriesThisTurn: number;
   /** Arrive units played this turn (Chaos) */
   battlecryUnitsThisTurn?: number;

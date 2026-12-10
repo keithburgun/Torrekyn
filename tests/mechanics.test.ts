@@ -3,15 +3,15 @@ import { CARDS } from '../src/engine/core';
 import { describe, it, expect } from 'vitest';
 import { newGame as ng, human, buy, play, sell, combatDamage, selectHero } from '../src/engine/game';
 // a game past hero selection with no hero powers in the way (hero tests below give powers explicitly)
-const newGame = (s: number) => {
-  const g = ng(s);
+const newGame = (s: number, _name?: string, tribes?: Tribe[]) => {
+  const g = ng(s, 'You', tribes);
   selectHero(g, human(g).heroOffer![0]);
   for (const p of g.players) { p.powers = []; p.hand = []; }
   return g;
 };
 import { def, makeUnit } from '../src/engine/core';
 import { Combat, runCombat } from '../src/engine/combat';
-import type { GameState, Player, Unit } from '../src/engine/types';
+import type { GameState, Player, Tribe, Unit } from '../src/engine/types';
 
 function fight(g: GameState, a: Unit[], b: Unit[]) {
   const pa = g.players[0], pb = g.players[1];
@@ -139,8 +139,8 @@ describe('mechanics', () => {
 
 describe('heroes', () => {
   /** a game where the human has exactly this hero power */
-  function withPower(id: string, seed = 11) {
-    const g = newGame(seed);
+  function withPower(id: string, seed = 11, tribes?: Tribe[]) {
+    const g = newGame(seed, 'You', tribes);
     const p = human(g);
     p.hero = id;
     p.powers = [id];
@@ -219,7 +219,7 @@ describe('heroes', () => {
   });
 
   it('Omar Evans: every 4 units sold Discovers a Cloister unit', () => {
-    const { g, p } = withPower('omar_evans');
+    const { g, p } = withPower('omar_evans', 11, ['neverending', 'azure', 'kindred', 'cloister', 'alcove']);
     p.discovers = [];
     for (let i = 0; i < 4; i++) { p.board = [makeUnit(g, 'disciple')]; sell(g, p, 0); }
     expect(p.discovers.length).toBe(1);

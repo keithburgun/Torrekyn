@@ -8,10 +8,10 @@ import { peebSync } from '../src/engine/fx';
 import { pickTrinket, TRINKETS } from '../src/engine/heroes';
 // a test-only Trinket: +3/+3 to your units at Start of Combat (what Bannerlord's Standard used to do)
 if (!TRINKETS.some((t) => t.id === 'test_soc33')) TRINKETS.push({ id: 'test_soc33', name: 'Test +3/+3', cost: 0, greater: true, text: '', soc: (_c, s) => { for (const u of s.units) { u.atk += 3; u.hp += 3; } } });
-import type { GameState, Player, Unit } from '../src/engine/types';
+import type { GameState, Player, Tribe, Unit } from '../src/engine/types';
 
-function setup(seed = 11) {
-  const g = newGame(seed);
+function setup(seed = 11, tribes?: Tribe[]) {
+  const g = newGame(seed, 'You', tribes);
   for (const p of g.players) { p.hero = undefined; p.powers = []; p.trinkets = []; p.discovers = []; p.trinketOffer = null; p.quests = []; }
   const p = g.players[0];
   p.tier = 5; p.gold = 50; p.board = []; p.hand = [];
@@ -892,7 +892,7 @@ describe('new heroes (v0.12.11)', () => {
 
   it('Marn Torf: remove 3 units from the Tavern, then Discover a unit from their tribes', async () => {
     const { gainPower, useHeroPower } = await import('../src/engine/heroes');
-    const { g, p } = setup();
+    const { g, p } = setup(11, ['neverending', 'azure', 'kindred', 'cloister', 'alcove']);
     gainPower(g, p, 'marn_torf');
     p.board = [U(g, 'ash')];
     p.shop = [U(g, 'owl'), U(g, 'therapist'), U(g, 'owl'), U(g, 'ash')];
@@ -1120,9 +1120,9 @@ describe('new units (v0.12.39)', () => {
     p.board = [k]; p.hand = [U(g, 'trooper')];
     play(g, p, 0, 1);
     expect([k.atk, k.hp]).toEqual([2, 2]);
-    // Trained Drake keeps what it gained in battle (Trooper's Start of Combat +1/+1 here)
+    // Trained Drake keeps what it gained in battle (Howler's Start of Combat +1 Attack here)
     const dr = U(g, 'trained_drake', 4, 50);
-    p.board = [dr, U(g, 'trooper', 1, 50)];
+    p.board = [dr, U(g, 'howler', 1, 50)];
     fight(g, p, o, p.board, [U(g, 'skel', 0, 1)]).run();
     expect(dr.atk).toBe(5);
     // Academic: Rally: your Spells give +1 Health more

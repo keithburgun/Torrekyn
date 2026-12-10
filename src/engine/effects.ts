@@ -10,6 +10,7 @@ import type { Body, Keyword, Player, Tribe, Unit, GameState } from './types';
 import { ALL_TRIBES, SPELLS, TRIBE_NAMES, addEnch, addKw, addTempKw, TMP_KW, addShopBuff, noteHave, CARDS, cloneUnit, def, effStats, handUnits, has, isSpell, isTribe, log, makeUnit, mult, pick, rand, removeKw, sample, tribeOf, CONFIG } from './core';
 import type { CUnit, Combat, Side } from './combat';
 import { anom } from './anomalies';
+import { withFx } from './fx';
 import {
   destroyUnit, discoverOptions, gainNew, gainCard, inPlay, returnToPool, maxGoldFor, queueDiscover, randomCardOfTier, sellUnit, drawFromPool, runBattlecry, fitItemShop,
 } from './game';
@@ -136,6 +137,7 @@ function playGemOn(c: Ctx, gemId: string, target: Body | undefined) {
   for (const b of [...c.board]) if (b.cardId === 'invisible_hand' && b.hp > 0) { const t = pick(c.g, c.board.filter((u) => u.hp > 0)); if (t) buff(t, 10 * mult(b), 10 * mult(b)); }
   // Garland: a Gem played on it is a Spell played on it: +1/+1 (Golden +2/+2; for this battle, in one)
   if (target.cardId === 'assassin' && target.hp > 0) buff(target, mult(target), mult(target));
+  spellOnUnit(c.g, c.p, target, c.combat); // (Planner)
   for (let i = 0; i < times; i++) {
     const before = c.combat ? new Map(c.board.map((u) => [u, `${u.atk}/${u.hp}/${u.kw.join()}`])) : null;
     withSpellBonus(c.p, [...c.board], () => EFFECTS[gemId]?.battlecry?.({ ...c, self: gem, m: 1, target }));
@@ -185,6 +187,93 @@ function withNeighbours(c: Ctx): Body[] {
   if (!t) return [];
   const i = c.board.indexOf(t);
   return [c.board[i - 1], t, c.board[i + 1]].filter((u): u is Body => !!u);
+}
+
+// ---------------- Dragons: Crystal Eggs and Missions ----------------
+/** what a Crystal Egg gives right now: +1/+1, plus this game's extras (Miniboss, Wizened Bird, Planner, Refiner) */
+export function eggGives(p: Player): [number, number] {
+  return [1 + (p.eggAtk ?? 0), 1 + (p.eggHp ?? 0)];
+}
+export function improveEggs(p: Player, a: number, h: number) {
+  p.eggAtk = (p.eggAtk ?? 0) + a;
+  p.eggHp = (p.eggHp ?? 0) + h;
+}
+
+/** the persistent unit behind a unit (itself in the Shop; in a battle, the army unit it stands for, if it's yours for good) */
+function lasting(g: GameState, p: Player, b: Body, combat?: Combat): Unit | undefined {
+  if (!combat) return b as Unit;
+  const cu = b as CUnit;
+  const s = combat.sides[cu.side];
+  if (!s?.persistent || cu.src === null) return undefined;
+  return s.owner.board.find((x) => x.uid === cu.src);
+}
+
+/** Mission progress: `n` more toward `need`; true the moment it's reached (then it's Done!) */
+function missionStep(u: Unit, n: number, need: number): boolean {
+  if (u.mem.mDone) return false;
+  u.mem.mission = (u.mem.mission ?? 0) + n;
+  if (u.mem.mission < need) return false;
+  u.mem.mDone = 1;
+  return true;
+}
+export const MISSION_NEED: Record<string, number> = { crypt_drake: 18, planner: 8, devilsaur: 60 };
+
+/** a Spell was cast (or a Gem or Crystal Egg played) on this unit: Planner's Mission counts it */
+export function spellOnUnit(g: GameState, p: Player, target: Body | undefined, combat?: Combat) {
+  if (!target || target.cardId !== 'planner' || target.hp <= 0) return;
+  const u = lasting(g, p, target, combat);
+  if (!u) return;
+  if (combat) target.mem.mission = (u.mem.mission ?? 0) + 1; // (the battle copy shows the count too)
+  if (missionStep(u, 1, MISSION_NEED.planner)) {
+    if (combat) target.mem.mDone = 1;
+    improveEggs(p, 2 * mult(u), 3 * mult(u));
+    log(p, `Planner's Mission is done: Crystal Eggs give an extra +${2 * mult(u)}/+${3 * mult(u)}.`);
+  }
+}
+
+/**
+ * A unit plays `n` Crystal Eggs on `target` (in a battle they last for the battle, unless `lasting`: Razorfin). Eggs are
+ * Spells: Ghostmage, Academic and Seance add to them, Garland grows, and Planner counts them.
+ */
+export function playEggs(c: Ctx, target: Body | undefined, n: number, forGood = false) {
+  const source = c.combat ? (c.self as CUnit) : undefined;
+  for (let i = 0; i < n; i++) {
+    if (!target || target.hp <= 0) return;
+    const [a, h] = eggGives(c.p);
+    if (forGood && c.combat) {
+      const ea = a + (c.p.spellAtk ?? 0), eh = h + (c.p.spellHp ?? 0);
+      c.combat.perm(target as CUnit, (u) => { u.atk += ea; u.hp += eh; }, ea, eh);
+    } else withSpellBonus(c.p, [...c.board], () => buff(target, a, h));
+    if (target.cardId === 'assassin') buff(target, mult(target), mult(target)); // Garland
+    spellOnUnit(c.g, c.p, target, c.combat);
+    if (c.combat) c.combat.gemFx([(target as CUnit).id], source?.id, c.side!);
+  }
+  if (c.combat && n > 0) c.combat.snap('trigger', { source: source?.id, note: `${source ? def(source.cardId).name + ': ' : ''}${n > 1 ? `${n} Crystal Eggs` : 'Crystal Egg'}` });
+}
+
+/** a token summoned beside this unit: in the Shop into your army (if there's room), in a battle into the fight */
+function summonBeside(c: Ctx, id: string, golden: boolean) {
+  if (c.combat && c.side) {
+    if (c.combat.spawn(c.side, id, golden, c.side.units.indexOf(c.self as CUnit) + 1)) c.combat.snap('trigger', { note: `${def(c.self.cardId).name}: Summon ${def(id).name}` });
+    return;
+  }
+  if (c.p.board.length >= CONFIG.boardSize) return;
+  const i = c.p.board.indexOf(c.self as Unit);
+  c.p.board.splice(i < 0 ? c.p.board.length : i + 1, 0, makeUnit(c.g, id, golden));
+}
+
+/** Courier: whenever you've spent 5 Gold (counted while it's in your army), your Dragons get +3/+1 (Golden +6/+2). Every Gold you spend goes through here. */
+export function spendGold(g: GameState, p: Player, n: number) {
+  p.gold -= n;
+  if (n <= 0) return;
+  for (const b of [...p.board]) {
+    if (b.cardId !== 'courier') continue;
+    b.mem.spent = (b.mem.spent ?? 0) + n;
+    while (b.mem.spent >= 5) {
+      b.mem.spent -= 5;
+      withFx(g, p, { unit: b }, 'Ability', () => { for (const u of p.board) if (isTribe(u, 'dragons')) buff(u, 3 * mult(b), mult(b)); });
+    }
+  }
 }
 
 /** a Potato Gem's Health right now (2, +1 per improvement) */
@@ -1366,6 +1455,70 @@ export const EFFECTS: Record<string, Effect> = {
     avengeFn: (c) => {
       for (const u of sample(c.g, c.side.units.filter((x) => x.hp > 0 && !has(x, 'divineShield')), c.m)) addKw(u, 'divineShield');
     },
+  },
+  // ===== Dragons =====
+  crystal_egg: {
+    // +1/+1, plus this game's extras (eggGives)
+    target: 'friendly',
+    battlecry: (c) => { const t = gemTarget(c); if (!t) return; const [a, h] = eggGives(c.p); buff(t, a, h); },
+  },
+  wyvern: { battlecry: (c) => summonBeside(c, 'pepper', c.m === 2) },
+  dweller: { battlecry: (c) => { for (let i = 0; i < c.m; i++) gain(c, 'crystal_egg'); } },
+  growl: {
+    rally: (c) => playEggs(cctx(c), c.self, c.m),
+    rallyShop: (c) => playEggs(c, c.self, c.m),
+  },
+  howler: {
+    soc: (c) => { for (const u of c.side.units) if (u.hp > 0 && isTribe(u, 'dragons')) u.atk += c.m; c.c.snap('trigger', { source: c.self.id, note: `Howler: Dragons +${c.m} Attack` }); },
+  },
+  miniboss: { battlecry: (c) => improveEggs(c.p, 0, c.m) },
+  charza: {
+    rally: (c) => { for (let i = 0; i < c.m; i++) gain(c, 'crystal_egg'); },
+    rallyShop: (c) => { for (let i = 0; i < c.m; i++) gain(c, 'crystal_egg'); },
+  },
+  crypt_drake: {
+    // Mission: 18 friendly units die (while it's alive in your battles) -> your Dragons +10 Attack this game (Golden +20)
+    onDeathAny: (c, dead) => {
+      if (dead.side !== c.self.side || !c.side.persistent) return;
+      const u = lasting(c.g, c.p, c.self, c.c);
+      if (!u) return;
+      const done = missionStep(u, 1, MISSION_NEED.crypt_drake);
+      c.self.mem.mission = u.mem.mission;
+      if (!done) return;
+      c.self.mem.mDone = 1;
+      const n = 10 * mult(u);
+      c.p.tribeAtk.dragons = (c.p.tribeAtk.dragons ?? 0) + n;
+      noteHave(c.p, 'tribe:dragons', 'Crypt Drake', n, 0);
+      for (const x of c.side.units) if (x.hp > 0 && isTribe(x, 'dragons')) x.atk += n;
+      c.c.snap('trigger', { source: c.self.id, note: `Crypt Drake: Mission done! Dragons +${n} Attack` });
+    },
+  },
+  distributor: { battlecry: (c) => { for (let i = 0; i < 4 * c.m; i++) gain(c, 'crystal_egg'); } },
+  wizened_bird: { deathrattle: (c) => { if (c.side.persistent) improveEggs(c.p, c.m, 0); } },
+  planner: {}, // Mission: counted in spellOnUnit (castSpell, playGemOn, playEggs)
+  bonker: {
+    rally: (c) => { const cc = cctx(c); for (const u of [...cc.board]) playEggs(cc, u, c.m); },
+    rallyShop: (c) => { for (const u of [...c.p.board]) playEggs(c, u, c.m); },
+  },
+  platinum: {
+    activate: { cost: 1, run: (c) => { c.p.shopDiscount = (c.p.shopDiscount ?? 0) + c.m; } },
+  },
+  courier: {}, // spendGold
+  headhunter: {
+    rally: (c) => { for (let i = 0; i < c.m; i++) gain(c, drawFromPool(c.g, (id) => isTribe(id, 'dragons') && !def(id).spell)); },
+    rallyShop: (c) => { for (let i = 0; i < c.m; i++) gain(c, drawFromPool(c.g, (id) => isTribe(id, 'dragons') && !def(id).spell)); },
+  },
+  devilsaur: {}, // Mission: damage it deals, counted after each battle (combat.ts)
+  razorfin: {
+    rally: (c) => playEggs(cctx(c), c.self, 4 * c.m, true),
+    rallyShop: (c) => playEggs(c, c.self, 4 * c.m),
+  },
+  refiner: {
+    rally: (c) => { if (c.side.persistent) improveEggs(c.p, c.m, c.m); },
+    rallyShop: (c) => improveEggs(c.p, c.m, c.m),
+  },
+  quill: {
+    deathrattle: (c) => { const cc = cctx(c); for (const u of cc.board.filter((x) => isTribe(x, 'dragons'))) playEggs(cc, u, 3 * c.m); },
   },
   // ===== hero tokens =====
   // Andromeda Robin's Pumpkin: runs every Deathrattle it has collected, once per stack (mem.dr_<cardId> = stacks)

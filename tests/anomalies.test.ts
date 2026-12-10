@@ -73,7 +73,7 @@ describe('Anomalies', () => {
     play(g, p, p.hand.findIndex((u) => u.cardId === 'alchemy'), 0, t.uid);
     expect([t.golden, t.atk]).toEqual([true, def('skel').atk * 2]);
     ({ p, g } = start('all_factions'));
-    expect(g.tribes.length).toBe(7);
+    expect(g.tribes.length).toBe(ALL_TRIBES.length);
     expect(p.shop.filter((u) => !def(u.cardId).spell).length).toBe(6);
     ({ p, g } = start('only_azure'));
     expect(g.tribes).toEqual(['azure']);

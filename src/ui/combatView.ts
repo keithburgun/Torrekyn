@@ -752,7 +752,7 @@ export class CombatPlayer {
         el.className = fresh.className;
         for (const c of keep) el.classList.add(c);
         // gaining Taunt mid-battle: it slams forward (theme.css .taunt-slam)
-        if (!hadTaunt && el.classList.contains('kw-taunt') && !instant) { el.classList.add('taunt-slam'); sfx.slam(0.26); }
+        if (!hadTaunt && el.classList.contains('kw-taunt') && !el.classList.contains('in-hand') && !instant) { el.classList.add('taunt-slam'); sfx.slam(0.26); }
         el.innerHTML = fresh.innerHTML;
         const ox = parseFloat(el.style.left);
         const oy = parseFloat(el.style.top);

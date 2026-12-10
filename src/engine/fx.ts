@@ -44,6 +44,10 @@ export function unitCounter(u: Unit): string | null {
   if (u.cardId === 'scout') return `T${Math.min(CONFIG.maxTier, 1 + (u.mem.age ?? 0) * (u.golden ? 2 : 1))}`;
   if (u.cardId === 'commitment') { const n = (1 + (u.mem.imp ?? 0)) * (u.golden ? 2 : 1); return `+${n}/+${n}`; }
   if (u.cardId === 'green_gem') { const n = (1 + (u.mem.imp ?? 0)) * (u.golden ? 2 : 1); return `+${n}/+${n}`; }
+  // Missions (Dragons): progress until it's done
+  const need = ({ crypt_drake: 18, planner: 8, devilsaur: 60 } as Record<string, number>)[u.cardId];
+  if (need) return u.mem.mDone ? null : `${Math.min(need, u.mem.mission ?? 0)}/${need}`;
+  if (u.cardId === 'courier') return `${u.mem.spent ?? 0}/5 Gold`;
   if (u.cardId === 'pumpkin') {
     const n = Object.entries(u.mem).filter(([k]) => k.startsWith('dr_')).reduce((s, [, v]) => s + v, 0);
     return n ? `${n} DR` : null;

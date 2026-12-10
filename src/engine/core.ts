@@ -24,7 +24,7 @@ export const CONFIG = {
 };
 
 export const TRIBE_NAMES: Record<Tribe, string> = cardData.tribes as Record<Tribe, string>;
-export const ALL_TRIBES: Tribe[] = ['neverending', 'azure', 'kindred', 'brambor', 'cloister', 'alcove', 'demons'];
+export const ALL_TRIBES: Tribe[] = ['neverending', 'azure', 'kindred', 'brambor', 'cloister', 'alcove', 'demons', 'dragons'];
 
 /** tokens that come from hero powers rather than the card list */
 const HERO_TOKENS: CardDef[] = [
