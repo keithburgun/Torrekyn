@@ -1864,6 +1864,14 @@
    "retro": {
     "copy": "L/distributor.png"
    }
+  },
+  "planner": {
+   "src": "L/planner.png",
+   "px": true,
+   "retro": {
+    "copy": "L/planner.png"
+   },
+   "clear": true
   }
  }
 }

@@ -2,6 +2,9 @@
 
 Newest first. The version shows on the title screen.
 
+## 0.16.213 — 2026-12-10
+- Planner sprite
+
 ## 0.16.212 — 2026-12-10
 - Distributor sprite
 
