@@ -2,6 +2,9 @@
 
 Newest first. The version shows on the title screen.
 
+## 0.16.216 — 2026-12-10
+- Pepper sprite
+
 ## 0.16.215 — 2026-12-10
 - Wizened Bird sprite
 

@@ -1737,13 +1737,12 @@
    }
   },
   "pepper": {
-   "src": "S/Demons/bramble_onfire.png",
+   "src": "L/pepper.png",
    "px": true,
    "retro": {
-    "src": "S/Demons/bramble_onfire.png",
-    "px": true,
-    "K": 6
-   }
+    "copy": "L/pepper.png"
+   },
+   "clear": true
   },
   "pit_dog": {
    "src": "X/minimap-bear.png",
