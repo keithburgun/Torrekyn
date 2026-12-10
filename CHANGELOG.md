@@ -2,6 +2,9 @@
 
 Newest first. The version shows on the title screen.
 
+## 0.16.204 — 2026-12-10
+- Starchmage sprite
+
 ## 0.16.203 — 2026-12-10
 - Soda Truck: "Arrive: Get a Soda" (Golden: 2)
 - Gambler: "Arrive: Roll a D6 and see what happens" (Golden: twice). A black-and-white D6 rolls across the screen: 1 nothing, 2 Taunt, 3 a Tier 1 Spell, 4 a Tier 1 unit, 5 +3/+3, 6 JACKPOT, all of them, with pixel confetti

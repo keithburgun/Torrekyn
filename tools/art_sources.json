@@ -1714,6 +1714,14 @@
     "copy": "L/researcher.png"
    },
    "clear": true
+  },
+  "starchmage": {
+   "src": "L/starchmage.png",
+   "px": true,
+   "retro": {
+    "copy": "L/starchmage.png"
+   },
+   "clear": true
   }
  }
 }
