@@ -106,7 +106,7 @@ export function filteredCards(v: ViewerState, g: GameState | null): CardDef[] {
     if (v.tier && c.tier !== v.tier) return false;
     if (ab && !ab(c)) return false;
     if (ab && c.spell && !SPELL_ABILITIES.has(v.ability)) return false;
-    if (!v.ability && c.token && !q) return false; // tokens only when asked for
+    if (!v.ability && c.token && c.id !== 'crystal_egg' && !q) return false; // tokens only when asked for (Crystal Egg is always among the Spells)
     if (q && !`${c.name} ${c.text} ${c.goldenText} ${TRIBE_NAMES[c.tribe]} ${abilityTags(c.id).join(' ')}`.toLowerCase().includes(q)) return false;
     return true;
   }).sort((a, b) => a.tier - b.tier || a.tribe.localeCompare(b.tribe) || a.name.localeCompare(b.name));

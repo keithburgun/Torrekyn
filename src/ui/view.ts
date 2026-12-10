@@ -290,7 +290,7 @@ export function bigCardHtml(u: { cardId: string; golden: boolean; atk: number; h
   <div class="text ${((n) => n > 100 ? 'dense xdense' : n > 78 ? 'dense' : '')((text?.length ?? 0) + kwExtra.join(', ').length)}"><div>${text ? formatText(text) : kwExtra.length ? '' : '<i>No ability.</i>'}${kwExtra.length ? `${text ? '<br>' : ''}<i class="kw-extra">${kwExtra.join(', ')}</i>` : ''}</div></div>
   <div class="foot">
   ${d.spell ? spellCost(d) : `<div class="stat atk ${u.atk !== bA ? 'buffed' : ''}" ${statInner(u.atk)}</div>`}
-  <div class="tribe">${d.tribe === 'neutral' && !d.allTribes && !d.spell ? (d.token ? '<span class="plain">Token</span>' : '') : `<span>${d.spell ? 'Spell' : d.allTribes ? 'All Types' : esc(TRIBE_SHORT[d.tribe] ?? d.tribe)}${d.token && !d.allTribes ? ' Token' : ''}</span>`}</div>
+  <div class="tribe">${d.tribe === 'neutral' && !d.allTribes && !d.spell ? (d.token ? '<span class="plain">Token</span>' : '') : `<span>${d.spell ? 'Spell' : d.allTribes ? 'All Types' : esc(TRIBE_SHORT[d.tribe] ?? d.tribe)}${d.token && !d.allTribes && !d.spell ? ' Token' : ''}</span>`}</div>
   ${d.spell ? '<div class="stat-gap"></div>' : `<div class="stat hp ${u.hp > bH ? 'buffed' : u.hp < bH ? 'hurt' : ''}" ${statInner(u.hp)}</div>`}
   </div>
 </div>`;
