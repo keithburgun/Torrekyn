@@ -2,6 +2,9 @@
 
 Newest first. The version shows on the title screen.
 
+## 0.16.210 — 2026-12-10
+- Dweller sprite
+
 ## 0.16.209 — 2026-12-10
 - Crystal Egg sprite
 
