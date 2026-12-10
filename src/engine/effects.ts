@@ -1462,6 +1462,7 @@ export const EFFECTS: Record<string, Effect> = {
     target: 'friendly',
     battlecry: (c) => { const t = gemTarget(c); if (!t) return; const [a, h] = eggGives(c.p); buff(t, a, h); },
   },
+  egg_of_eggs: {}, // hatches at the start of your turn (startTurn); can't be cast
   wyvern: { battlecry: (c) => summonBeside(c, 'pepper', c.m === 2) },
   dweller: { battlecry: (c) => { for (let i = 0; i < c.m; i++) gain(c, 'crystal_egg'); } },
   growl: {

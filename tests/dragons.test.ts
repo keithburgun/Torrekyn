@@ -102,3 +102,16 @@ describe('Golden units from a defeated army', () => {
     expect(u.mem.tripleReward).toBe(1);
   });
 });
+
+describe('Egg Full of Eggs', () => {
+  it('hatches into 4 Crystal Eggs after 2 turns in hand, and can\'t be cast', async () => {
+    const { startTurn } = await import('../src/engine/game');
+    const { g, p } = setup();
+    p.hand = [makeUnit(g, 'egg_of_eggs')];
+    expect(castSpell(g, p, 0).ok).toBe(false);
+    startTurn(g, p);
+    expect(p.hand.map((u) => u.cardId)).toEqual(['egg_of_eggs']);
+    startTurn(g, p);
+    expect(p.hand.map((u) => u.cardId)).toEqual(['crystal_egg', 'crystal_egg', 'crystal_egg', 'crystal_egg']);
+  });
+});

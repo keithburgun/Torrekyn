@@ -249,6 +249,17 @@ export function startTurn(g: GameState, p: Player) {
       }
     });
   }
+  // Egg Full of Eggs: after 2 turns in hand it becomes 4 Crystal Eggs, in its spot
+  for (const u of [...p.hand]) {
+    if (u.cardId !== 'egg_of_eggs') continue;
+    withFx(g, p, { unit: u }, 'Hatching', () => {
+      u.mem.turns = (u.mem.turns ?? 0) + 1;
+      const i = p.hand.indexOf(u);
+      if (u.mem.turns < 2 || i < 0) return;
+      p.hand.splice(i, 1, ...[0, 1, 2, 3].map(() => makeUnit(g, 'crystal_egg')));
+      log(p, 'Egg Full of Eggs hatched into 4 Crystal Eggs!');
+    });
+  }
   setFxPhase('shop');
   if (p.frozen) p.frozen = false;
   else { rollShop(g, p); afterRefresh(g, p, false); }
@@ -744,6 +755,7 @@ export function castSpell(g: GameState, p: Player, handIdx: number, targetUid?: 
   const u = p.hand[handIdx];
   const e = EFFECTS[u.cardId];
   const target = targetUid !== undefined ? p.board.find((b) => b.uid === targetUid) : undefined;
+  if (u.cardId === 'egg_of_eggs') return fail('It hatches by itself: keep it in your hand for 2 turns');
   if (e?.target) {
     const ok = validTargets(p, u.cardId);
     if (!ok.length) return fail(p.board.length ? 'No unit can take that' : 'You have no units to cast that on');

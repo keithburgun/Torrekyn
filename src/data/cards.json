@@ -2693,6 +2693,19 @@
    "text": "Deathrattle: This plays 3 Crystal Eggs on each of your Dragons.",
    "goldenText": "Deathrattle: This plays 6 Crystal Eggs on each of your Dragons.",
    "keywords": []
+  },
+  {
+   "id": "egg_of_eggs",
+   "name": "Egg Full of Eggs",
+   "tribe": "neutral",
+   "tier": 4,
+   "atk": 0,
+   "hp": 0,
+   "text": "After 2 turns in your hand, this turns into 4 Crystal Eggs.",
+   "goldenText": "After 2 turns in your hand, this turns into 4 Crystal Eggs.",
+   "keywords": [],
+   "spell": true,
+   "cost": 2
   }
  ]
 }

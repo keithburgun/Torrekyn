@@ -1872,6 +1872,14 @@
     "copy": "L/planner.png"
    },
    "clear": true
+  },
+  "egg_of_eggs": {
+   "src": "L/egg_of_eggs.png",
+   "px": true,
+   "retro": {
+    "copy": "L/egg_of_eggs.png"
+   },
+   "clear": true
   }
  }
 }
