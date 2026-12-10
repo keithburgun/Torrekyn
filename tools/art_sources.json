@@ -1773,13 +1773,12 @@
    }
   },
   "crystal_egg": {
-   "src": "X/golem-minimap.png",
+   "src": "L/crystal_egg.png",
    "px": true,
    "retro": {
-    "src": "X/golem-minimap.png",
-    "px": true,
-    "K": 6
-   }
+    "copy": "L/crystal_egg.png"
+   },
+   "clear": true
   },
   "howler": {
    "src": "M/Skills/chillinghowl.png",
