@@ -1006,3 +1006,6 @@ html.hand-cursor input[type="text"], html.hand-cursor input[type="search"], html
 #stage .merge-gap.on { border-image-source: url('../assets/ui/merge_bar_on.png'); transform: none; box-shadow: none; opacity: 1; animation: none;
   width: 28px; margin-left: -14px; border-image-width: 12px 0; }
 @keyframes merge-blink { 0% { opacity: 1; } 50% { opacity: 0.6; } }
+/* the title logo: Keith's pixel art (116x57), shown at a whole-number scale with hard pixels and its own colours */
+#stage .logo img { width: 580px; height: 285px; image-rendering: pixelated; filter: drop-shadow(0 10px 18px rgba(0, 0, 0, 0.5)) !important; }
+#stage.portrait .logo img { width: 812px; height: 399px; }

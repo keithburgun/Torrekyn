@@ -2,6 +2,9 @@
 
 Newest first. The version shows on the title screen.
 
+## 0.16.202 — 2026-12-10
+- New pixel-art title logo (shown at 5x with hard pixels and its own colours)
+
 ## 0.16.201 — 2026-12-10
 - Lake is 3/1: "Once this has 6 Attack, give it Bubble" (once; in battle too)
 - Bulwark is 1/2
