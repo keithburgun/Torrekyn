@@ -203,16 +203,16 @@ export const HEROES: HeroDef[] = [
   },
   {
     id: 'clover', name: 'Clover', title: 'Dragon of Dragon Bridge', power: 'Broodmother', avatar: 12, health: 50, passive: true,
-    text: 'Avenge (4): Summon a 1/1 Dragon and improve this (+1/+1 to future Dragons).',
+    text: 'Avenge (4): Summon a 1/1 Hellcat and improve this (+1/+1 to future Hellcats).',
     onFriendlyDeath: (c, s) => {
       if (!heroAvenge(s, 'clover', 4)) return;
       const lvl = s.owner.heroMem.brood ?? 0;
       const d = c.spawn(s, 'dragon', false, s.units.length);
       if (d) { d.atk += lvl; d.hp += lvl; }
       if (s.persistent) s.owner.heroMem.brood = lvl + 1;
-      c.snap('trigger', { note: 'Broodmother: Summon a Dragon', noteSide: s.idx });
+      c.snap('trigger', { note: 'Broodmother: Summon a Hellcat', noteSide: s.idx });
     },
-    progress: (g, p) => `Dragons ${1 + (p.heroMem.brood ?? 0)}/${1 + (p.heroMem.brood ?? 0)}`,
+    progress: (g, p) => `Hellcats ${1 + (p.heroMem.brood ?? 0)}/${1 + (p.heroMem.brood ?? 0)}`,
   },
   {
     id: 'mazrael_bettencourt', name: 'Mazrael', title: 'Vampire of the Secret Arts', power: '1000 Years Old', avatar: 14, passive: true, startOnly: true,

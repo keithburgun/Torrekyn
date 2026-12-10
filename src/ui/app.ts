@@ -1271,9 +1271,18 @@ export class App {
   }
 
   /** a player's last 3 battles: round, opponent, result and damage */
+  /** an opponent's army at a glance: the faction more than half of their units belong to, or "Mixed Units" */
+  factionLine(p: Player) {
+    if (p.human) return '';
+    const units = p.board;
+    if (!units.length) return '<div class="lh-fac">No units yet</div>';
+    const t = ALL_TRIBES.find((x) => units.filter((u) => isTribe(u, x)).length * 2 > units.length);
+    return `<div class="lh-fac">${t ? `<b style="color:var(--t-${t})">${esc(TRIBE_NAMES[t])}</b>` : 'Mixed Units'}</div>`;
+  }
+
   historyHtml(p: Player) {
     const recent = (p.history ?? []).slice(-3).reverse();
-    if (!recent.length) return '<div class="lh-title">No battles yet</div>';
+    if (!recent.length) return `${this.factionLine(p)}<div class="lh-title">No battles yet</div>`;
     const g = this.g!;
     const rows = recent.map((h) => {
       const o = g.players[h.vs];
@@ -1282,7 +1291,7 @@ export class App {
       const dmg = h.result === 'win' ? ` · dealt ${h.dmg}` : h.result === 'loss' || h.dmg ? ` · took ${h.dmg}` : '';
       return `<div class="lh-row"><span class="lh-r">R${h.round}</span>${res}<span class="lh-d">${dmg}</span></div>`;
     }).join('');
-    return `<div class="lh-title">Last ${recent.length === 1 ? 'battle' : `${recent.length} battles`}</div>${rows}`;
+    return `${this.factionLine(p)}<div class="lh-title">Last ${recent.length === 1 ? 'battle' : `${recent.length} battles`}</div>${rows}`;
   }
 
   inspectHtml() {

@@ -2,6 +2,10 @@
 
 Newest first. The version shows on the title screen.
 
+## 0.16.207 — 2026-12-10
+- Clover's Broodmother now summons Hellcats (was Dragons), and they're in the Dragons faction
+- Hovering an opponent on the left shows the faction most of their army belongs to (in its colour), or Mixed Units
+
 ## 0.16.206 — 2026-12-10
 - New faction: Dragons (orange). 20 new units, plus the Pepper token: Wyvern, Dweller, Growl (Tier 1); Howler, Miniboss, Charza, Pit Dog (Tier 2); Crypt Drake, Distributor, Wizened Bird, Planner (Tier 3); Bonker, Platinum, Courier, Headhunter (Tier 4); Devilsaur, Razorfin, Refiner, Quill (Tier 5)
 - Blue Dragon and Trained Drake are now Dragons

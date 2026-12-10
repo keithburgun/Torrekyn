@@ -1240,6 +1240,8 @@ svg.aim-arrow.locked .aim-ring { opacity: 0.9; animation: aim-ring 0.9s ease-in-
 @media (hover: hover) { .leader .row:hover .lb-hist { display: block; } }
 .leader.horizontal .row .lb-hist { left: 50%; top: calc(100% + 12px); transform: translateX(-50%); }
 .lh-title { font-family: var(--text); font-weight: 600; font-size: 14px; letter-spacing: 0.08em; text-transform: uppercase; color: var(--lilac); margin-bottom: 4px; }
+.lh-fac { font-size: 18px; line-height: 1.5; color: var(--ink); white-space: nowrap; margin-bottom: 6px; }
+.lh-fac b { font-weight: 600; text-shadow: 0 1px 0 rgba(0, 0, 0, 0.6); }
 .lh-row { font-size: 15px; line-height: 1.5; color: var(--ink); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .lh-row .lh-r { display: inline-block; min-width: 34px; color: var(--ink-soft); font-weight: 600; }
 .lh-row .lh-d { color: var(--ink-soft); }

@@ -31,7 +31,7 @@ const HERO_TOKENS: CardDef[] = [
   { id: 'pumpkin', name: 'Pumpkin', tribe: 'brambor', tier: 1, atk: 1, hp: 1, keywords: [], token: true,
     text: 'Whenever another friendly unit dies in combat, this gains its Deathrattle.',
     goldenText: 'Whenever another friendly unit dies in combat, this gains its Deathrattle.' },
-  { id: 'dragon', name: 'Dragon', tribe: 'neutral', tier: 1, atk: 1, hp: 1, keywords: [], token: true, text: '', goldenText: '' },
+  { id: 'dragon', name: 'Hellcat', tribe: 'dragons', tier: 1, atk: 1, hp: 1, keywords: [], token: true, text: '', goldenText: '' },
 ];
 
 export const CARDS: CardDef[] = [...(cardData.cards as CardDef[]), ...HERO_TOKENS];
