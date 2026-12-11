@@ -38,10 +38,11 @@ export function tribesAnnounceHtml(g: GameState) {
 }
 
 /** this game's Anomaly, announced after the factions: a white flash, "Anomaly!", what it does */
-export function anomalyAnnounceHtml(g: GameState) {
+/** `flash`: the lightning flash plays only when the screen first appears (a later redraw mustn't flash again) */
+export function anomalyAnnounceHtml(g: GameState, flash = true) {
   const a = anomalyDef(g.anomaly);
-  return `<div class="announce anomaly-announce">
-    <div class="an-flash"></div>
+  return `<div class="announce anomaly-announce${flash ? '' : ' settled'}">
+    ${flash ? '<div class="an-flash"></div>' : ''}
     <h2 class="an-title anomaly-title">Anomaly!</h2>
     <div class="anomaly-name">${esc(a?.name ?? '')}</div>
     <div class="anomaly-text">${esc(a?.text ?? '')}</div>

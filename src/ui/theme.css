@@ -958,6 +958,7 @@ html.hand-cursor input[type="text"], html.hand-cursor input[type="search"], html
 #stage .anomaly-announce .anomaly-text { color: var(--body); font-size: calc(13 * var(--u)); line-height: 1.5; max-width: 560px; text-align: center; margin: calc(6 * var(--u)) auto 0; animation: fade-in 0.4s 0.7s both; }
 #stage .anomaly-announce .anomaly-note { margin-top: calc(6 * var(--u)); animation: fade-in 0.4s 0.9s both; }
 #stage .anomaly-announce .an-go { animation: fade-in 0.4s 1s both; }
+#stage .anomaly-announce.settled * { animation: none !important; } /* (a redraw of the screen: nothing replays) */
 #stage .tribes-chip.anomaly-chip { left: auto; right: 16px; top: 66px; width: auto; cursor: help; white-space: nowrap; color: #ffd9de; }
 #stage.portrait .tribes-chip.anomaly-chip { top: 76px; }
 #stage .cv-grid .anomaly-row { grid-column: 1 / -1; display: flex; gap: calc(8 * var(--u)); align-items: baseline; padding: calc(4 * var(--u)) calc(6 * var(--u)); border-bottom: 1px solid rgba(255,255,255,0.08); color: var(--body); }

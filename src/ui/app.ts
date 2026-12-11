@@ -187,6 +187,8 @@ export class App {
   private shownScreen: string | null = null;
   /** the next screen change is already covered by a transition: no fade-in */
   private noFade = false;
+  /** the Anomaly screen's lightning flash has played (redraws of that screen don't replay it) */
+  private anomalyFlashed = false;
 
   render() {
     L = currentLayout();
@@ -199,6 +201,9 @@ export class App {
     this.stage.style.setProperty('--bg', `url('${new URL(art('art/bg.png'), document.baseURI).href}')`);
     this.stage.style.setProperty('--trinket-art', `url('${new URL(art('art/trinket.png'), document.baseURI).href}')`);
     placeBoardBg(this.stage, L, null);
+    // the gameplay screens (shop, battle, replays, results), Choose Your Hero and This Match have Keith's pixel-art backdrop
+    // behind them (set before the battle's early return below, so a battle or replay entered from a menu still gets it)
+    this.stage.classList.toggle('game-bg', ['shop', 'combat', 'replay', 'over', 'hero', 'tribes', 'anomaly'].includes(this.screen));
     if ((this.screen === 'combat' || this.screen === 'replay') && this.combat) { this.renderOverlays(); return; } // the battle is playing on this screen; leave it be (but Options can open over it)
     this.stage.classList.toggle('in-battle', this.screen === 'combat');
     // a new screen fades in quickly (shop and battle also fade out first; see afterEndTurn / startCombat)
@@ -212,12 +217,10 @@ export class App {
     else if (this.screen === 'rules') html = this.rulesHtml();
     else if (this.screen === 'hero') html = this.heroSelectHtml();
     else if (this.screen === 'tribes') html = tribesAnnounceHtml(this.g!);
-    else if (this.screen === 'anomaly') html = anomalyAnnounceHtml(this.g!);
+    else if (this.screen === 'anomaly') { html = anomalyAnnounceHtml(this.g!, !this.anomalyFlashed); this.anomalyFlashed = true; }
     else if (this.screen === 'shop') html = this.shopHtml();
     else if (this.screen === 'combat') html = this.battleHtml();
     else if (this.screen === 'over') { this.sel = null; this.hover = null; html = this.shopHtml() + this.overHtml(); } // no zoomed card behind the results
-    // the gameplay screens (shop, battle, results), Choose Your Hero and This Match have Keith's pixel-art backdrop behind them
-    this.stage.classList.toggle('game-bg', this.screen === 'shop' || this.screen === 'combat' || this.screen === 'over' || this.screen === 'hero' || this.screen === 'tribes' || this.screen === 'anomaly');
     // the version, small and faint in the bottom-right corner while playing (for bug reports and screenshots)
     if (this.screen === 'shop' || this.screen === 'combat') html += `<div class="game-version">${esc(versionLabel())}</div>`;
     if (this.options) html += this.optionsHtml();
@@ -2180,7 +2183,7 @@ export class App {
       case 'to-hero':
         sfx.click();
         // an Anomaly: announced first (a white flash and a crack of lightning)
-        if (this.screen === 'tribes' && this.g?.anomaly) { this.screen = 'anomaly'; this.render(); sfx.lightning(); }
+        if (this.screen === 'tribes' && this.g?.anomaly) { this.screen = 'anomaly'; this.anomalyFlashed = false; this.render(); sfx.lightning(); }
         else { this.screen = 'hero'; this.render(); }
         break;
       case 'cards': this.options = false; this.viewer = { fromGame: this.screen === 'shop' && !!this.g, onlyMatch: this.screen === 'shop', tribe: '', tier: 0, ability: '', golden: false, q: '' }; this.render(); break;

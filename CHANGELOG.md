@@ -2,6 +2,10 @@
 
 Newest first. The version shows on the title screen.
 
+## 0.16.225 — 2026-12-11
+- The night-sky backdrop always shows during battles and replays (it could be missing when a battle or replay started from a menu)
+- The Anomaly screen's lightning and entrance play only once (a redraw of the screen replayed them)
+
 ## 0.16.224 — 2026-12-11
 - Choose Your Hero: hover a hero to see what its power needs explained beside it (keywords like Doomstrike, and the cards it names, like Robot Boy's Orbo Pet). On phones, a More info button shows the same
 - Quick Casting (Options, on by default): drag a targeted Spell right onto a unit to cast it on that unit at once. Turn it off to always aim with the arrow
