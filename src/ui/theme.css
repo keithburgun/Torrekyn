@@ -1062,3 +1062,4 @@ html.hand-cursor input[type="text"], html.hand-cursor input[type="search"], html
 #stage .tut-box .tut-skip { opacity: 0.75; }
 #stage.portrait .tut-box { width: 92%; }
 #stage.portrait .tut-box p { font-size: 30px; }
+#stage.portrait .end-turn { padding-top: calc(1 * var(--u)); padding-bottom: 0; } /* (the two lines sat low in the taller phone button) */
