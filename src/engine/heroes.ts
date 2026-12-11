@@ -364,6 +364,11 @@ export const TRINKETS: TrinketDef[] = [
       const u = pick(c.g, s.units.filter((x) => x.hp > 0 && hasBattlecry(x.cardId)));
       if (u) c.triggerBattlecry(s, u);
     } },
+  { id: 'beetle_band', name: 'Beetle Band', cost: 0, needsTribe: 'monsters', text: 'Avenge (5): Summon a 2/2 Beetle.',
+    onFriendlyDeath: (c, s) => {
+      if (!heroAvenge(s, 'beetle_band', 5)) return;
+      if (c.spawn(s, 'beetle', false, s.units.length)) c.snap('trigger', { note: 'Beetle Band: Summon a Beetle', noteSide: s.idx });
+    } },
   { id: 'owl_trinket', name: 'The Owl Trinket', cost: 0, needsTribe: 'cloister', text: 'When you have room in a battle, summon an Owl.' }, // see Combat.fireBaubles
   { id: 'beetle_boost', name: 'Beetle Boost', cost: 2, needsTribe: 'monsters', text: 'Your Beetles have +5/+5 this game.', onGain: (g, p) => { p.beetleAtk = (p.beetleAtk ?? 0) + 5; p.beetleHp = (p.beetleHp ?? 0) + 5; } },
   { id: 'bronze_compass', name: 'Purple Bracer', cost: 2, needsTribe: 'neverending', text: 'Your Neverending units (wherever they are) have +12 Attack.' }, // see effStats

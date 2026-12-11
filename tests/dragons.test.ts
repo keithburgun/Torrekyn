@@ -170,3 +170,22 @@ describe('Monsters', () => {
     expect(p.beetleBasket).toBe(1);
   });
 });
+
+describe('Bristleback and Beetle Band', () => {
+  it('Bristleback: every 2 friendly deaths, 2 Crystal Eggs on each Dragon', () => {
+    const { g, p, o } = setup();
+    const c = fight(g, p, o, [makeUnit(g, 'skel'), makeUnit(g, 'skel'), makeUnit(g, 'bristleback'), makeUnit(g, 'pit_dog')], [makeUnit(g, 'skel')]);
+    const dog = c.sides[0].units[3]; const [a, h] = [dog.atk, dog.hp];
+    for (const u of c.sides[0].units.slice(0, 2)) c.damage(u, 99);
+    c.resolveDeaths();
+    expect([dog.atk - a, dog.hp - h]).toEqual([2, 2]);
+  });
+  it('Beetle Band: every 5 friendly deaths, a Beetle', () => {
+    const { g, p, o } = setup();
+    p.trinkets = ['beetle_band'];
+    const c = fight(g, p, o, Array.from({ length: 6 }, () => makeUnit(g, 'skel')), [makeUnit(g, 'skel')]);
+    for (const u of c.sides[0].units.slice(0, 5)) c.damage(u, 99);
+    c.resolveDeaths();
+    expect(c.sides[0].units.filter((u) => u.cardId === 'beetle' && u.hp > 0).length).toBe(1);
+  });
+});

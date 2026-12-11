@@ -2,6 +2,10 @@
 
 Newest first. The version shows on the title screen.
 
+## 0.16.240 — 2026-12-11
+- New Dragon: Bristleback (Tier 5, 3/10). Avenge (2): This plays 2 Crystal Eggs on each of your Dragons (Golden: 4)
+- New lesser Trinket (Monsters): Beetle Band (0 Gold). Avenge (5): Summon a 2/2 Beetle
+
 ## 0.16.239 — 2026-12-11
 - Temporary pixel art for every Monster (and Beetle Basket), in the style of the hand-made sprites: few colours, hard light from the upper left, black shadows
 - New lesser Trinket: Battle Horn (0 Gold). Discover an Arrive unit. Avenge (2): Trigger a friendly unit's Arrive

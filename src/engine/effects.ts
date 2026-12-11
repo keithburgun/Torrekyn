@@ -1508,6 +1508,11 @@ export const EFFECTS: Record<string, Effect> = {
     rally: (c) => playEggs(cctx(c), c.self, c.m),
     rallyShop: (c) => playEggs(c, c.self, c.m),
   },
+  bristleback: {
+    // Avenge (2): 2 Crystal Eggs on each of your Dragons (Golden: 4)
+    avenge: [2, 2],
+    avengeFn: (c) => { const cc = cctx(c); for (const u of cc.board.filter((x) => isTribe(x, 'dragons'))) playEggs(cc, u, 2 * c.m); },
+  },
   incubator: {
     // End of Turn: the first Crystal Egg in your hand becomes a random Dragon, in its place (Golden: 2 Eggs)
     endTurn: (c) => {

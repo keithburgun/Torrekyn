@@ -3009,6 +3009,17 @@
    "keywords": [],
    "spell": true,
    "cost": 4
+  },
+  {
+   "id": "bristleback",
+   "name": "Bristleback",
+   "tribe": "dragons",
+   "tier": 5,
+   "atk": 3,
+   "hp": 10,
+   "text": "Avenge (2): This plays 2 Crystal Eggs on each of your Dragons.",
+   "goldenText": "Avenge (2): This plays 4 Crystal Eggs on each of your Dragons.",
+   "keywords": []
   }
  ]
 }
