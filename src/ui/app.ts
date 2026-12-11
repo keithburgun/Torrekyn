@@ -423,6 +423,8 @@ export class App {
 
   /** the Trinket / Discover choice is tucked away so the army can be looked at (no actions until it's made) */
   private modalHidden = false;
+  /** true from Begin Battle until the battle starts showing: a Discover the battle already won stays hidden till after */
+  private toBattle = false;
 
   /** shop cards on the last render, so new ones (a Refresh, a new turn) can be dealt out one by one */
   private shopSeen = new Set<number>();
@@ -704,7 +706,8 @@ export class App {
         ${tgt.kind === 'play' && !tgt.spell ? `<button class="btn" data-act="no-target">${merging ? "Don't Merge" : 'No target'}</button>` : ''}
         <button class="btn" data-act="cancel-target">Cancel</button></div>`;
     }
-    if ((p.discovers.length || p.trinketOffer) && this.modalHidden) {
+    if (this.toBattle) { /* the battle is about to play: what it won comes after */ }
+    else if ((p.discovers.length || p.trinketOffer) && this.modalHidden) {
       h += `<button class="btn primary modal-return" data-act="modal-show">${p.discovers.length ? 'Back to your Discover' : 'Back to the Trinkets'} ▲</button>`;
     } else if (p.discovers.length) h += this.discoverHtml();
     else if (p.trinketOffer) h += this.trinketHtml();
@@ -1842,6 +1845,7 @@ export class App {
   }
 
   newGame() {
+    this.toBattle = false;
     this.seen = null;
     this.lbFrozen = null;
     this.lastRating = null;
@@ -1876,6 +1880,7 @@ export class App {
 
   /** Pick up a game handed over by a live page update (Claude artifact). */
   resume(g: GameState) {
+    this.toBattle = false;
     this.tidySave(g);
     this.g = g;
     this.undoStack = [];
@@ -1986,6 +1991,7 @@ export class App {
     const round = g.round;
     this.lbFrozen = this.leaderboardHtml();
     for (const t of this.stage.querySelectorAll('.toast')) t.remove(); // shop messages don't follow you into battle
+    this.toBattle = true; // (a Discover won in this battle waits until the battle has been shown)
     const results = endTurn(g);
     save(g);
     // end-of-turn effects play on the shop before the battle; the rest wait until you're back
@@ -2005,6 +2011,7 @@ export class App {
     const p = this.me;
     const mine = results.find((r) => r.a === 0 || r.b === 0);
     if (!mine) {
+      this.toBattle = false;
       this.lbFrozen = null;
       this.screen = g.phase === 'over' ? 'over' : 'shop';
       if (g.phase === 'over') this.gameEnded(g);
@@ -2028,6 +2035,7 @@ export class App {
       { duration: out, delay: el.classList.contains('card') ? i * 25 : 0, easing: 'ease-in', fill: 'forwards' }));
     window.setTimeout(() => {
       this.busy = false;
+      this.toBattle = false;
       this.screen = 'combat';
       this.noFade = true;
       this.render();

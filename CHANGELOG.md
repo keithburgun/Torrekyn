@@ -2,6 +2,9 @@
 
 Newest first. The version shows on the title screen.
 
+## 0.16.223 — 2026-12-11
+- The Discover you win by knocking out an opponent no longer flashes up as the battle starts; it waits until the battle has played
+
 ## 0.16.222 — 2026-12-11
 - Blue Dragon has Bubble, and its Avenge is now (2) (was 3)
 - Devilsaur is Tier 4 (was 5)
