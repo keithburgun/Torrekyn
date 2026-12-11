@@ -2,6 +2,9 @@
 
 Newest first. The version shows on the title screen.
 
+## 0.16.234 — 2026-12-11
+- Gambler: what it rolled happens once the die has finished rolling, not before (if you Begin Battle first, it happens then)
+
 ## 0.16.233 — 2026-12-11
 - Computer: End of Turn: Play a White Gem (Golden: 2). (Was: Start of Turn: trigger your left-most Deathrattle)
 

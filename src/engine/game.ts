@@ -1,7 +1,7 @@
 import {
   ALL_TRIBES, CARDS, CONFIG, SPELLS, TMP_KW, addEnch, addKw, applyShopBuffs, tavernAura, cloneUnit, ownerBonus, def, displayName, effStats, handUnits, isSpell, isTribe, log, makeUnit, mult, pick, rand, randInt, sample, shuffle,
 } from './core';
-import { EFFECTS, GEMS, battlecryTimes, gemTimes, hasBattlecry, withSpellBonus, spendGold, spellOnUnit } from './effects';
+import { EFFECTS, GEMS, battlecryTimes, gemTimes, hasBattlecry, withSpellBonus, spendGold, spellOnUnit, flushDice } from './effects';
 import { Combat, runCombat, triggerDeathrattleInShop } from './combat';
 import { aiTakeTurn, aiChooseDiscover, finalSort } from './ai';
 import { setFxPhase, withFx, heroPing, peebSync, lakeCheck } from './fx';
@@ -1037,6 +1037,7 @@ function botBonus(g: GameState, p: Player) {
 /** Human pressed End Turn: bots take their turns, combats are fought, next round starts. */
 export function endTurn(g: GameState): CombatResult[] {
   for (const p of alivePlayers(g)) {
+    flushDice(g, p); // (a Gambler roll still on screen happens before the battle)
     if (!p.human || g.simulateAll) aiTakeTurn(g, p);
     if (p.trinketOffer) p.trinketOffer = null;
     p.trinketQueue = [];

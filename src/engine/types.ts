@@ -101,6 +101,8 @@ export interface Player {
   anomaly?: string;
   /** Gambler's rolls not shown yet (the human's; the screen rolls a die for each, then empties this) */
   dieRolls?: number[];
+  /** Gambler's rolls whose effects wait for the screen's die to finish rolling (only when DICE.defer is on: the app) */
+  pendingDice?: { uid: number; n: number }[];
   /** your hero's starting Health (Medic counts what's missing from it) */
   maxHealth?: number;
   alive: boolean;

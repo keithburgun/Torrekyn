@@ -189,6 +189,28 @@ function withNeighbours(c: Ctx): Body[] {
   return [c.board[i - 1], t, c.board[i + 1]].filter((u): u is Body => !!u);
 }
 
+// ---------------- Gambler's die ----------------
+/** the app turns this on: the human's Gambler rolls wait for the die on screen (tests and bots apply them at once) */
+export const DICE = { defer: false };
+/** what a Gambler's roll does: 1 nothing, 2 Taunt, 3 a Tier 1 Spell, 4 a Tier 1 unit, 5 +3/+3, 6 all of them */
+function gamblerResult(g: GameState, p: Player, self: Unit | undefined, n: number) {
+  const all = n === 6;
+  if (self && (n === 2 || all)) addKw(self, 'taunt');
+  if (n === 3 || all) gainNew(g, p, pick(g, SPELLS.filter((d) => d.tier === 1).map((d) => d.id))!);
+  if (n === 4 || all) { const id = drawFromPool(g, (x) => def(x).tier === 1 && !def(x).spell); if (id) gainNew(g, p, id); }
+  if (self && (n === 5 || all)) buff(self, 3, 3);
+  log(p, `Gambler rolled a ${n}${all ? ': JACKPOT!' : ''}`);
+}
+/** a waiting roll happens now (the die has stopped; or the turn is ending): once only. (If the Gambler's gone, it still gives its cards) */
+export function gamblerRoll(g: GameState, p: Player, roll: { uid: number; n: number }) {
+  const i = p.pendingDice?.indexOf(roll) ?? -1;
+  if (i < 0) return;
+  p.pendingDice!.splice(i, 1);
+  const self = [...p.board, ...p.hand].find((u) => u.uid === roll.uid);
+  withFx(g, p, self ? { unit: self } : { name: 'Gambler' }, 'Gambler', () => gamblerResult(g, p, self, roll.n));
+}
+export function flushDice(g: GameState, p: Player) { for (const r of [...(p.pendingDice ?? [])]) gamblerRoll(g, p, r); }
+
 // ---------------- Dragons: Crystal Eggs and Missions ----------------
 /** what a Crystal Egg gives right now: +1/+1, plus this game's extras (Miniboss, Wizened Bird, Planner, Wyvern (id refiner)) */
 export function eggGives(p: Player): [number, number] {
@@ -1075,13 +1097,10 @@ export const EFFECTS: Record<string, Effect> = {
       if (c.combat) return;
       for (let k = 0; k < c.m; k++) {
         const n = 1 + Math.floor(rand(c.g) * 6);
+        // on screen, what it rolled happens once the die has stopped (the app calls gamblerRoll then)
+        if (c.p.human && DICE.defer) { (c.p.pendingDice ??= []).push({ uid: (c.self as Unit).uid, n }); continue; }
         if (c.p.human) (c.p.dieRolls ??= []).push(n);
-        const all = n === 6;
-        if (n === 2 || all) addKw(c.self as Unit, 'taunt');
-        if (n === 3 || all) gain(c, pick(c.g, SPELLS.filter((d) => d.tier === 1).map((d) => d.id))!);
-        if (n === 4 || all) { const id = drawFromPool(c.g, (x) => def(x).tier === 1 && !def(x).spell); if (id) gain(c, id); }
-        if (n === 5 || all) buff(c.self, 3, 3);
-        log(c.p, `Gambler rolled a ${n}${all ? ': JACKPOT!' : ''}`);
+        gamblerResult(c.g, c.p, c.self as Unit, n);
       }
     },
   },

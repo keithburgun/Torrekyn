@@ -5,6 +5,8 @@ import { friendly, supabase } from '../save/providers/supabase';
 import { reloadAchievements } from './achievements';
 import { reloadArtStyle } from './view';
 import { TUT_SEED, TUT_TRIBES, TUT_HERO, TUT_SHOPS, TUT_STEPS } from './tutorial';
+import { DICE, gamblerRoll } from '../engine/effects';
+DICE.defer = true; // (Gambler's rolls wait for the die on screen)
 import {
   LATE_DAMAGE_TURN, BASE_DAMAGE, baseDamage, damageRange, canReroll, canUpgrade, maxTierOf, activate, activateBlocked, activateTargets, activation, buy, chooseDiscover, endTurn, maxGoldFor, move, needsTarget, newGame, play, reroll, selectHero, sell, sellValue, toggleFreeze, upgrade, validTargets, handLocked,
   setShop,
@@ -434,6 +436,9 @@ export class App {
   private modalHidden = false;
   /** true from Begin Battle until the battle starts showing: a Discover the battle already won stays hidden till after */
   private toBattle = false;
+  /** Gambler rolls whose die has been started, and the dice still to roll (in order) */
+  private diceShown = new WeakSet<object>();
+  private diceChain: Promise<void> = Promise.resolve();
 
   /** shop cards on the last render, so new ones (a Refresh, a new turn) can be dealt out one by one */
   private shopSeen = new Set<number>();
@@ -1513,12 +1518,21 @@ export class App {
   commit() {
     if (!this.g) return this.render();
     save(this.g);
-    // Gambler: a black-and-white die for each roll just made (the effects are already in; the die shows what it was)
-    const rolls = this.screen === 'shop' ? this.me.dieRolls?.splice(0) ?? [] : [];
-    if (rolls.length) {
+    // Gambler: a black-and-white die for each roll just made; what it rolled happens once that die has finished rolling
+    const fresh = this.screen === 'shop' ? (this.me.pendingDice ?? []).filter((r) => !this.diceShown.has(r)) : [];
+    if (fresh.length) {
       const words = ['', 'Nothing!', 'Taunt!', 'A Spell!', 'A unit!', '+3/+3!', 'JACKPOT!'];
-      // (after this commit has drawn the screen)
-      window.setTimeout(() => void rolls.reduce((prev, n) => prev.then(() => rollDie(this.stage, n, L.W, L.H, () => {}, { bw: true, label: words[n], jackpot: n === 6 })), Promise.resolve()), 0);
+      for (const r of fresh) this.diceShown.add(r);
+      const g = this.g, me = this.me;
+      // (after this commit has drawn the screen; one die after another, each after any still rolling)
+      window.setTimeout(() => {
+        for (const r of fresh) {
+          this.diceChain = this.diceChain
+            .then(() => rollDie(this.stage, r.n, L.W, L.H, () => {}, { bw: true, label: words[r.n], jackpot: r.n === 6 }))
+            .catch(() => {}) // (a die that fails to draw still lets its roll happen)
+            .then(() => { if (this.g === g && me.pendingDice?.includes(r)) { gamblerRoll(g, me, r); this.commit(); } });
+        }
+      }, 0);
     }
     const events = this.screen === 'shop' ? (this.me.tripleEvents?.splice(0) ?? []) : [];
     const fx = this.screen === 'shop' ? this.takeFx() : [];
