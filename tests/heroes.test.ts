@@ -367,3 +367,16 @@ describe('Doom Bauble respects Taunt', () => {
     }
   });
 });
+
+describe('The Owl Trinket', () => {
+  it('summons one Owl once there is room in the battle', async () => {
+    const { newGame } = await import('../src/engine/game');
+    const { makeUnit } = await import('../src/engine/core');
+    const { Combat } = await import('../src/engine/combat');
+    const g = newGame(3); const p = g.players[0], o = g.players[1];
+    p.trinkets = ['owl_trinket'];
+    const c = new Combat(g, { p, board: [makeUnit(g, 'skel')], tier: 1, persistent: true }, { p: o, board: [makeUnit(g, 'skel')], tier: 1, persistent: false });
+    c.fireBaubles(c.sides[0]); c.fireBaubles(c.sides[0]);
+    expect(c.sides[0].units.filter((u) => u.cardId === 'owl').length).toBe(1);
+  });
+});

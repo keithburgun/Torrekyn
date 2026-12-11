@@ -41,6 +41,8 @@ export interface Side {
   heroAvenge: Record<string, number>;
   /** Alabaster: how many more friendly summons this battle gain Reborn */
   alabaster?: number;
+  /** The Owl Trinket's Owls already summoned this battle */
+  owlsOut?: number;
 }
 
 const MAX_STEPS = 400;
@@ -554,6 +556,13 @@ export class Combat {
    * at once (Taunt units first, as with any attack). It's a temporary copy: once fired it's used up and goes back to the pool.
    */
   fireBaubles(s: Side) {
+    // The Owl Trinket: once there's room in the battle, an Owl joins (one per copy of the Trinket, each battle)
+    const owls = s.persistent ? trinketCount(s.owner, 'owl_trinket') : 0;
+    while ((s.owlsOut ?? 0) < owls && s.units.filter((u) => u.hp > 0).length < CONFIG.boardSize && this.enemy(s).units.some((u) => u.hp > 0)) {
+      s.owlsOut = (s.owlsOut ?? 0) + 1;
+      if (!this.spawn(s, 'owl', false, s.units.length)) break;
+      this.snap('trigger', { note: 'The Owl Trinket: Summon an Owl' });
+    }
     const ammo = s.owner.bauble;
     if (!s.persistent || !ammo?.length) return;
     const live = (x: Side) => x.units.filter((u) => u.hp > 0);

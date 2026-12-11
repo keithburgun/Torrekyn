@@ -603,6 +603,7 @@ html, body { background: #202125; }
 #stage .an-row.small .tb-face { filter: grayscale(0.6) brightness(0.7); }
 #stage .tribe-badge .tb-name, #stage .an-row.small .tb-name { color: color-mix(in srgb, var(--tc), #fff 30%); }
 #stage .tribe-badge.t-azure .tb-name { color: color-mix(in srgb, var(--tc), #fff 45%); }
+#stage .tribe-badge.t-monsters .tb-name { color: #0b0a0e; } /* (black: the grey mix vanished into the backdrop) */
 #stage .tb-stamp { border-width: calc(2 * var(--u)); padding: calc(3 * var(--u)) calc(4 * var(--u)) var(--u); line-height: calc(13 * var(--u)); }
 /* no soft shadows under units */
 #stage .card.combat-hand, #stage .combat-zoom, #stage .card.placing, #stage .card.targetable.aimed { filter: none; }

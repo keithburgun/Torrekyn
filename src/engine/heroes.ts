@@ -357,6 +357,7 @@ export const TRINKETS: TrinketDef[] = [
       queueDiscover(g, p, discoverOptions(g, (id) => def(id).tier === 5), 'Old Map: Discover a Tier 5 unit');
     },
     progress: (p) => `${p.heroMem.t_old_map ?? 0}/2` },
+  { id: 'owl_trinket', name: 'The Owl Trinket', cost: 0, needsTribe: 'cloister', text: 'When you have room in a battle, summon an Owl.' }, // see Combat.fireBaubles
   { id: 'beetle_boost', name: 'Beetle Boost', cost: 2, needsTribe: 'monsters', text: 'Your Beetles have +5/+5 this game.', onGain: (g, p) => { p.beetleAtk = (p.beetleAtk ?? 0) + 5; p.beetleHp = (p.beetleHp ?? 0) + 5; } },
   { id: 'bronze_compass', name: 'Purple Bracer', cost: 2, needsTribe: 'neverending', text: 'Your Neverending units (wherever they are) have +12 Attack.' }, // see effStats
   { id: 'iron_bracer', name: 'Double Bubble', cost: 2, text: 'Start of Combat: Give 2 random friendly units Bubble.', soc: (c, s) => { for (const u of sample(c.g, s.units.filter((x) => x.hp > 0 && !x.kw.includes('divineShield')), 2)) addKw(u, 'divineShield'); } },

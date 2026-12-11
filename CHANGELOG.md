@@ -2,6 +2,10 @@
 
 Newest first. The version shows on the title screen.
 
+## 0.16.238 — 2026-12-11
+- This Match: the Monsters name is black, so it stands out from the backdrop
+- New lesser Trinket (Cloister): The Owl Trinket (0 Gold). When you have room in a battle, summon an Owl
+
 ## 0.16.237 — 2026-12-11
 - New faction: Monsters (black banner). Beetle (2/2 token); Tier 1 Spider, Oddity (every faction), Chalk Digger; Tier 2 Grover, Crystal Hollow, Yip Kite, Airfrog; Tier 3 Frizzy Bird, Bully, Crystal Mage, White Worm; Tier 4 Bomb, Old Skull-Arms, Cyanotoad, Desert Peeper; Tier 5 Beetle Ghost, Black Thatch, Arachna Witch, Frost Beast; Tier 6 Rust Angel, T-Rex. Tokens: Spiderling (0/1), Fledgeling (2/2 Taunt)
 - "Your Beetles have +X/+Y this game" bonuses apply to every Beetle, wherever and whenever it appears
