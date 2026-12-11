@@ -2,6 +2,10 @@
 
 Newest first. The version shows on the title screen.
 
+## 0.16.251 — 2026-12-11
+
+- New sprite for Cyanotoad.
+
 ## 0.16.250 — 2026-12-11
 
 - New sprite for Bomb.
