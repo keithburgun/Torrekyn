@@ -1887,6 +1887,14 @@
     "copy": "L/wizened_bird.png"
    },
    "clear": true
+  },
+  "devilsaur": {
+   "src": "L/devilsaur.png",
+   "px": true,
+   "retro": {
+    "copy": "L/devilsaur.png"
+   },
+   "clear": true
   }
  }
 }
