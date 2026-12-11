@@ -2,6 +2,10 @@
 
 Newest first. The version shows on the title screen.
 
+## 0.16.217 — 2026-12-11
+- Warmech: 4/1 (was 4/2)
+- Sprites drawn on hard black lose all of their pure black, inside the picture too, so the card's background shows there (Wizened Bird and the 23 others)
+
 ## 0.16.216 — 2026-12-10
 - Pepper sprite
 

@@ -387,17 +387,11 @@ def for_game(im):
     return im.crop(bb) if bb else im
 
 def clear_black(im):
-    """pure black connected to the picture's edge becomes transparent (flood fill, 4-neighbour); inner black stays"""
+    """every pure black pixel becomes transparent, inside the picture too (the card's background shows through)"""
     im = im.convert('RGBA'); w, h = im.size; px = im.load()
-    stack = [(x, y) for x in range(w) for y in (0, h - 1)] + [(x, y) for y in range(h) for x in (0, w - 1)]
-    seen = set()
-    while stack:
-        x, y = stack.pop()
-        if (x, y) in seen or not (0 <= x < w and 0 <= y < h): continue
-        seen.add((x, y))
-        if px[x, y][3] and px[x, y][:3] != (0, 0, 0): continue
-        px[x, y] = (0, 0, 0, 0)
-        stack += [(x + 1, y), (x - 1, y), (x, y + 1), (x, y - 1)]
+    for y in range(h):
+        for x in range(w):
+            if px[x, y][:3] == (0, 0, 0): px[x, y] = (0, 0, 0, 0)
     return im
 
 def centre_on_canvas(g):
@@ -424,7 +418,7 @@ def install():
     for f in sorted(os.listdir(src)):
         if not f.endswith('.png'): continue
         g = for_game(Image.open(os.path.join(src, f)))
-        if _specs().get(f[:-4], {}).get('clear'):  # the user's own sprite on hard black: the black that touches the edge goes
+        if _specs().get(f[:-4], {}).get('clear'):  # the user's own sprite on hard black: all its pure black goes
             g = clear_black(g)                      # see-through (the card's softer dark shows), the picture keeps its size
         shrink = _specs().get(f[:-4], {}).get('shrink')
         if shrink and g.mode == 'RGBA':  # drawn smaller in the frame: transparent room around it (Fighter: 0.5), centred
