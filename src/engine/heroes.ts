@@ -172,7 +172,7 @@ export const HEROES: HeroDef[] = [
   },
   {
     id: 'eve_williams', name: 'Eve Williams', title: 'Revolutionary', power: 'Doom Bauble', avatar: 9, health: 62, cost: 1, targetShop: true,
-    text: 'Select a unit in the Shop. When you have space in a battle, FIRE it at a random enemy.',
+    text: 'Select a unit in the Shop. When you have space in a battle, FIRE it at an enemy.',
     locked: (g, p) => (!p.shop.some((u) => !isSpell(u)) ? 'The Shop is empty' : null),
     use: (g, p, t) => {
       const i = t ? p.shop.indexOf(t) : -1;

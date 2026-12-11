@@ -349,3 +349,21 @@ describe('hero powers', () => {
     }
   });
 });
+
+describe('Doom Bauble respects Taunt', () => {
+  it('a fired unit attacks a Taunt unit when there is one', async () => {
+    const { newGame } = await import('../src/engine/game');
+    const { makeUnit } = await import('../src/engine/core');
+    const { Combat } = await import('../src/engine/combat');
+    for (let seed = 1; seed <= 12; seed++) {
+      const g = newGame(seed); const p = g.players[0], o = g.players[1];
+      p.bauble = [makeUnit(g, 'locas')];
+      const taunt = makeUnit(g, 'skel'); taunt.kw = ['taunt']; taunt.hp = 99;
+      const others = [0, 1, 2].map(() => { const u = makeUnit(g, 'skel'); u.hp = 99; u.kw = []; return u; });
+      const c = new Combat(g, { p, board: [], tier: 1, persistent: true }, { p: o, board: [...others, taunt], tier: 1, persistent: false });
+      c.fireBaubles(c.sides[0]);
+      const hit = c.sides[1].units.filter((u) => u.hp < 99);
+      expect(hit.map((u) => u.kw.includes('taunt'))).toEqual([true]);
+    }
+  });
+});

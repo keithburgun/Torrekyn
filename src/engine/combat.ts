@@ -508,7 +508,7 @@ export class Combat {
 
   /**
    * Eve Williams' Doom Bauble: while this side has room, each loaded unit is summoned and attacks a random enemy
-   * at once (Taunt doesn't protect). It's a temporary copy: once fired it's used up and goes back to the pool.
+   * at once (Taunt units first, as with any attack). It's a temporary copy: once fired it's used up and goes back to the pool.
    */
   fireBaubles(s: Side) {
     const ammo = s.owner.bauble;
@@ -520,7 +520,7 @@ export class Combat {
       if (!cu) { ammo.unshift(u); return; }
       if (!def(u.cardId).token && this.g.pool[u.cardId] !== undefined) this.g.pool[u.cardId] += u.golden ? 3 : 1;
       this.snap('trigger', { source: cu.id, note: `Doom Bauble: FIRE ${def(u.cardId).name}!` });
-      this.attackNow(cu, pick(this.g, live(this.enemy(s))));
+      this.attackNow(cu);
       this.resolveDeaths();
     }
   }
