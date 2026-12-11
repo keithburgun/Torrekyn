@@ -2,6 +2,10 @@
 
 Newest first. The version shows on the title screen.
 
+## 0.16.242 — 2026-12-11
+
+- New sprites for Chalk Digger and Spider.
+
 ## 0.16.241 — 2026-12-11
 - Cards you get from an ability (not bought from the Shop) are drawn up into your hand from below the screen, tilting and settling into place, instead of popping out of the unit
 
