@@ -402,11 +402,11 @@ export const TRINKETS: TrinketDef[] = [
       const id = pick(c.g, ids);
       if (id && c.spawn(s, id, false, s.units.length)) c.snap('trigger', { note: `${trinketDef('hourglass_of_plenty').name}: Summon ${def(id).name}`, noteSide: s.idx });
     } },
-  { id: 'new_power', name: 'New Power', cost: 4, greater: true, text: 'Discover a new Hero Power to replace your current one.',
+  { id: 'new_power', name: 'New Power', cost: 4, greater: true, text: 'Discover a new Hero Power to replace your first one.',
     onGain: (g, p) => {
       const current = p.powers[0] ?? p.hero!;
       const pool = freshPowers(g);
-      queuePowerDiscover(g, p, sample(g, pool, 3).map((h) => h.id), 'New Power: Choose a Hero Power to replace yours', current);
+      queuePowerDiscover(g, p, sample(g, pool, 3).map((h) => h.id), p.powers.length > 1 ? `New Power: Choose a Hero Power to replace ${heroDef(current)?.power ?? 'your first one'}` : 'New Power: Choose a Hero Power to replace yours', current);
     } },
   { id: 'another_chance', name: 'Another Chance', cost: 4, greater: true, text: 'The first time you run out of Health, gain 20 Health and 10 Gold.' }, // see endCombat (game.ts)
   { id: 'phoenix_feather', name: 'Fenix Down', cost: 2, greater: true, text: 'Start of Combat: Give your left-most unit Reborn.', soc: (c, s) => { const u = s.units.find((x) => x.hp > 0); if (u) addKw(u, 'reborn'); } },
