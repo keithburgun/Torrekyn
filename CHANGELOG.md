@@ -2,6 +2,10 @@
 
 Newest first. The version shows on the title screen.
 
+## 0.16.248 — 2026-12-11
+
+- New sprite for Bully.
+
 ## 0.16.247 — 2026-12-11
 
 - New sprite for Yip Kite.
