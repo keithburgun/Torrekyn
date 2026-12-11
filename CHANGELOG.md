@@ -2,6 +2,9 @@
 
 Newest first. The version shows on the title screen.
 
+## 0.16.221 — 2026-12-11
+- Headhunter sprite
+
 ## 0.16.220 — 2026-12-11
 - Token cards (Hellcat, Pepper and the rest) no longer say "Token" on their faction banner
 
