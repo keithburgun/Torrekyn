@@ -2,6 +2,9 @@
 
 Newest first. The version shows on the title screen.
 
+## 0.16.220 — 2026-12-11
+- Token cards (Hellcat, Pepper and the rest) no longer say "Token" on their faction banner
+
 ## 0.16.219 — 2026-12-11
 - Courier is now Sorrow Cave, with its own sprite
 
