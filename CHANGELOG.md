@@ -2,6 +2,10 @@
 
 Newest first. The version shows on the title screen.
 
+## 0.16.243 — 2026-12-11
+
+- New sprite for Airfrog.
+
 ## 0.16.242 — 2026-12-11
 
 - New sprites for Chalk Digger and Spider.
