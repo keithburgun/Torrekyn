@@ -2,6 +2,9 @@
 
 Newest first. The version shows on the title screen.
 
+## 0.16.230 — 2026-12-11
+- Fixed: Play Again on the results screen did nothing (when the game wanted to ask "Have you played before?", the question never appeared)
+
 ## 0.16.229 — 2026-12-11
 - Wyvern is now Big Pepper (an orange Pepper sprite) and summons a Little Pepper (was Pepper)
 - Refiner is now Wyvern, with the old Wyvern's sprite

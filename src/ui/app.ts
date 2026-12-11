@@ -538,7 +538,8 @@ export class App {
 
   /** New Game: the very first time, ask whether to show the tutorial */
   private startNew() {
-    if (store.get('torrekin-tutorial') === null) { this.askTut = true; this.render(); return; }
+    // (the question is shown over the title screen: from Play Again on the results screen, go there first)
+    if (store.get('torrekin-tutorial') === null) { this.askTut = true; this.screen = 'title'; this.render(); return; }
     this.newGame();
   }
 
