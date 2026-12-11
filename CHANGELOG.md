@@ -2,6 +2,10 @@
 
 Newest first. The version shows on the title screen.
 
+## 0.16.224 — 2026-12-11
+- Choose Your Hero: hover a hero to see what its power needs explained beside it (keywords like Doomstrike, and the cards it names, like Robot Boy's Orbo Pet). On phones, a More info button shows the same
+- Quick Casting (Options, on by default): drag a targeted Spell right onto a unit to cast it on that unit at once. Turn it off to always aim with the arrow
+
 ## 0.16.223 — 2026-12-11
 - The Discover you win by knocking out an opponent no longer flashes up as the battle starts; it waits until the battle has played
 

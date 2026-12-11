@@ -10,7 +10,7 @@ import {
 import { HEROES, buyCost, canUseHeroPower, heroDef, heroHealth, mainActive, pickTrinket, powerCost, powersOf, trinketDef, useHeroPower, type HeroDef } from '../engine/heroes';
 import type { CombatResult, GameState, Player, Unit } from '../engine/types';
 import { CombatPlayer, SPEEDS, speedSetting } from './combatView';
-import { art, bigCardHtml, cardArt, cardHtml, offeredUnit, setStat, statOf, esc, getArtStyle, heroArt, relatedCards, relatedCardHtml, setArtStyle, unitView, KEYWORD_HELP, KW_ICON, keywordPanelsHtml, enchRows, enchPanelHtml, type ArtStyle } from './view';
+import { art, bigCardHtml, cardArt, cardHtml, offeredUnit, setStat, statOf, esc, getArtStyle, heroArt, relatedCards, relatedCardHtml, textInfo, setArtStyle, unitView, KEYWORD_HELP, KW_ICON, keywordPanelsHtml, enchRows, enchPanelHtml, type ArtStyle } from './view';
 import { clearSave, loadSave, save } from './save';
 import { debugOn, setDebug } from './debug';
 import { handCursor, setHandCursor } from './cursor';
@@ -31,6 +31,8 @@ import { ALL_TRIBES } from '../engine/core';
 import { anomalyDef } from '../engine/anomalies';
 /** Anomalies on (Options; on unless turned off) */
 const anomaliesOn = () => store.get('torrekin-anomalies') !== 'off';
+/** Quick Casting (Options, on by default): a targeted Spell dropped right on a unit it can take is cast on it at once */
+const quickCastOn = () => store.get('torrekin-quickcast') !== 'off';
 import { deleteMatch, exportJson, exportName, finalBattleHtml, getMatch, importJson, listMatches, liveMatch, recordBattle, recordEnd, replayGame, replayHtml, saveFile, type MatchMeta, type MatchRecord } from './replays';
 
 declare const __NO_UPDATES__: boolean;
@@ -577,7 +579,7 @@ export class App {
     return `<div class="modal" style="background:rgba(255,255,255,.08)">
       <h2 class="hero-pick-title">Choose Your Hero</h2>
       <div class="hint lead hero-factions">Factions this game:<br>${tribes}</div>
-      <div class="choices pairs">${offer.map((id) => {
+      <div class="choices pairs">${offer.map((id, i) => {
         const h = heroDef(id)!;
         return `<div class="choice herocard" data-act="hero-pick" data-id="${id}">
           <div class="hero-portrait" style="background-image:url('${heroArt(h.id)}')"><div class="hp">${heroHealth(h.id)}</div></div>
@@ -585,9 +587,19 @@ export class App {
           <div class="pc htitle" style="font-size:14px;text-align:center">${esc(h.title)}</div></div>
           <div class="pgroup"><div class="pw">${esc(h.power)} ${h.passive ? '' : `<span class="pc">(${h.costFn ? h.costFn(this.g!, this.me!) : h.cost}g)</span>`}</div>
           <div class="pt">${esc(h.text)}</div></div>
+          ${this.heroInfoHtml(h.text, i >= offer.length / 2 ? 'left' : 'right')}
         </div>`;
       }).join('')}</div>
     </div>`;
+  }
+
+  /** a hero's extra explanations: keyword panels and the cards its power names. Beside the card on hover; on phones behind a "More info" button */
+  heroInfoHtml(text: string, side: 'left' | 'right') {
+    const { kws, cards } = textInfo(text);
+    if (!kws.length && !cards.length) return '';
+    const body = kws.map((k) => `<div class="kw-panel"><b>${esc(k)}</b><span>${esc(KEYWORD_HELP[k])}</span></div>`).join('')
+      + cards.map((id) => `<div class="pop-card rel">${relatedCardHtml(id, this.me)}</div>`).join('');
+    return `<button class="btn hero-more" data-act="hero-more">More info</button><div class="hero-info ${side}" data-act="hero-more">${body}</div>`;
   }
 
   /**
@@ -1027,6 +1039,7 @@ export class App {
       ${this.cloudRowHtml()}
       <div class="opt-row"><span>Battle speed</span>${seg('speed', SPEEDS.map((s) => [String(s.v), s.label]), String(speed), 'v')}</div>
       <div class="opt-row"><span>Anomalies (new games)</span>${seg('anomalies', [['on', 'On'], ['off', 'Off']], anomaliesOn() ? 'on' : 'off')}</div>
+      <div class="opt-row"><span>Quick Casting</span>${seg('quickcast', [['on', 'On'], ['off', 'Off']], quickCastOn() ? 'on' : 'off')}</div>
       <div class="opt-row"><span>Mouse cursor</span>${seg('cursor', [['hand', 'Hand'], ['normal', 'Normal']], handCursor() ? 'hand' : 'normal')}</div>
       <div class="opt-row"><span>Debug mode (errors on screen)</span>${seg('debug', [['on', 'On'], ['off', 'Off']], debugOn() ? 'on' : 'off')}</div>
       <div class="opt-row"><span>Your rating (debug)</span><div class="seg rating-adjust">
@@ -2158,6 +2171,7 @@ export class App {
       case 'debug': setDebug(el.dataset.mode === 'on'); this.render(); break;
       case 'cursor': setHandCursor(el.dataset.mode === 'hand'); this.render(); break;
       case 'anomalies': store.set('torrekin-anomalies', el.dataset.mode!); this.render(); break;
+      case 'quickcast': store.set('torrekin-quickcast', el.dataset.mode!); this.render(); break;
       case 'rating-adj': setRatingDebug(getRating().rating + Number(el.dataset.d)); this.render(); break;
       case 'art-style': setArtStyle(el.dataset.mode as ArtStyle); this.render(); break;
       case 'ui-style': store.set('torrekin-ui2', el.dataset.mode!); this.render(); break;
@@ -2197,6 +2211,13 @@ export class App {
       case 'rp-watch': if (this.replayView) this.watchReplay(this.replayView.rec, Number(el.dataset.i), el.dataset.all === '1'); break;
       case 'check-update': e.preventDefault(); checkForUpdates(true); break;
       case 'hero-pick': selectHero(g!, el.dataset.id!); this.screen = 'shop'; this.commit(); break;
+      case 'hero-more': { // (phones) show this hero's explanations; tap again to hide them
+        const card = el.closest('.herocard');
+        const was = card?.classList.contains('info-open');
+        for (const c of this.stage.querySelectorAll('.herocard.info-open')) c.classList.remove('info-open');
+        if (!was) card?.classList.add('info-open');
+        break;
+      }
       case 'undo': this.undo(); break;
       case 'upgrade': this.result(upgrade(g!, p!), sfx.upgrade, 'upgrades'); this.commit(); break;
       case 'reroll': this.result(reroll(g!, p!), sfx.refresh, 'rerolls'); this.sel = null; this.commit(); break;
@@ -2648,9 +2669,12 @@ export class App {
       if (pt.y > L.shopDrop) { this.lastShopPos = { x: shopX(press.idx, p.shop.length), y: L.shopY }; this.result(buy(g, p, press.idx), sfx.buy, 'bought'); }
       else if (Math.hypot(pt.x - press.x, pt.y - press.y) > 80) this.toast('Drag it down onto your army to buy it (or tap it, then Buy)');
     } else if (press.zone === 'hand' && isSpell(p.hand[press.idx])) {
-      // a Spell dropped anywhere above your hand is cast; one that needs a target always goes on to the aiming step
-      // (the arrow appears and you tap the unit), even when it was dropped right on a unit
+      // a Spell dropped anywhere above your hand is cast. One that needs a target: dropped right on a unit it can take, it's
+      // cast on that unit (Quick Casting, in Options); otherwise it goes on to the aiming step (an arrow; tap the unit)
       if (pt.y < L.boardBottom) {
+        const spell = p.hand[press.idx];
+        const on = quickCastOn() && needsTarget(spell.cardId) ? this.boardUnitAt(pt) : undefined;
+        if (on && validTargets(p, spell.cardId).includes(on)) { this.doCast(press.idx, on.uid); return; }
         this.doCast(press.idx);
         if (this.targeting) this.drawArrow(pt);
         return;

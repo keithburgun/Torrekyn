@@ -1018,3 +1018,19 @@ html.hand-cursor input[type="text"], html.hand-cursor input[type="search"], html
 #stage .d6-gold.d6-bw { color: #fff; font-size: calc(26 * var(--u)); white-space: nowrap; }
 #stage .confetti { position: absolute; inset: 0; pointer-events: none; z-index: 400; overflow: hidden; }
 #stage .confetti i { position: absolute; display: block; image-rendering: pixelated; }
+
+/* Choose Your Hero: what a hero's power needs explained (keywords, the cards it names), beside the card on hover; phones use "More info" */
+#stage .herocard { position: relative; }
+#stage .herocard .hero-info { display: none; position: absolute; top: 0; z-index: 60; flex-direction: column; gap: 10px; width: 270px; cursor: default; }
+#stage .herocard .hero-info.right { left: calc(100% + 14px); }
+#stage .herocard .hero-info.left { right: calc(100% + 14px); align-items: flex-end; }
+#stage .herocard .hero-info .kw-panel { width: 270px; box-sizing: border-box; }
+#stage .herocard .hero-info .pop-card { width: 236px; height: 300px; }
+#stage:not(.portrait) .herocard:hover { z-index: 70; }
+#stage:not(.portrait) .herocard:hover .hero-info { display: flex; }
+#stage .herocard .hero-more { display: none; }
+#stage.portrait .herocard .hero-more { display: block; margin-top: auto; }
+#stage.portrait .herocard.info-open .hero-info { display: flex; position: static; width: 100%; align-items: center; }
+#stage.portrait .herocard.info-open .hero-info .kw-panel { width: 100%; }
+#stage .herocard .hero-info .kw-panel, #stage .herocard .hero-info .pop-card { animation: related-in 0.2s ease-out 0.15s both; }
+#stage.portrait .herocard.info-open .hero-info .pop-card { zoom: 0.72; }

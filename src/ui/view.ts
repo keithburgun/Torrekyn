@@ -245,6 +245,27 @@ export function relatedCards(cardId: string): string[] {
   return out.slice(0, 2);
 }
 
+/**
+ * What a piece of text (a Hero Power, a Trinket) needs explained: the keywords it uses, the cards it names, and the
+ * keywords those cards have (Robot Boy's Orbo Pet → Doomstrike).
+ */
+export function textInfo(text: string): { kws: string[]; cards: string[] } {
+  relatedCards('skel'); // (builds the name list)
+  const cards: string[] = [];
+  for (const m of text.replace(/Bubble/gi, '').matchAll(NAME_RE!)) {
+    const id = NAME_ID.get(m[1].toLowerCase());
+    if (id && !cards.includes(id)) cards.push(id);
+  }
+  const found: [number, string][] = [];
+  for (const k of Object.keys(KEYWORD_HELP)) {
+    const m = new RegExp(`\\b${k}\\b`).exec(text);
+    if (m) found.push([m.index, k]);
+  }
+  const kws = found.sort((a, b) => a[0] - b[0]).map(([, k]) => k);
+  for (const id of cards) for (const k of cardKeywords({ cardId: id, golden: false, kw: [...def(id).keywords] })) if (!kws.includes(k)) kws.push(k);
+  return { kws, cards: cards.slice(0, 2) };
+}
+
 /** a related card, as shown beside a zoomed one (its base stats) */
 /**
  * A card named by another card's text, as that card makes it: Golden when the (Golden) card's text says
