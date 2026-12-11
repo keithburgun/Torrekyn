@@ -2,6 +2,9 @@
 
 Newest first. The version shows on the title screen.
 
+## 0.16.219 — 2026-12-11
+- Courier is now Sorrow Cave, with its own sprite
+
 ## 0.16.218 — 2026-12-11
 - Growl sprite
 

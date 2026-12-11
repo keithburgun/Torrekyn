@@ -1895,6 +1895,14 @@
     "copy": "L/devilsaur.png"
    },
    "clear": true
+  },
+  "courier": {
+   "src": "L/courier.png",
+   "px": true,
+   "retro": {
+    "copy": "L/courier.png"
+   },
+   "clear": true
   }
  }
 }

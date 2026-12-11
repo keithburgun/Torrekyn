@@ -262,7 +262,7 @@ function summonBeside(c: Ctx, id: string, golden: boolean) {
   c.p.board.splice(i < 0 ? c.p.board.length : i + 1, 0, makeUnit(c.g, id, golden));
 }
 
-/** Courier: whenever you've spent 5 Gold (counted while it's in your army), your Dragons get +3/+1 (Golden +6/+2). Every Gold you spend goes through here. */
+/** Sorrow Cave (id courier): whenever you've spent 5 Gold (counted while it's in your army), your Dragons get +3/+1 (Golden +6/+2). Every Gold you spend goes through here. */
 export function spendGold(g: GameState, p: Player, n: number) {
   p.gold -= n;
   if (n <= 0) return;
