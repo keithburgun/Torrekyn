@@ -484,7 +484,7 @@
    "id": "vulnerability",
    "name": "Vulnerability",
    "tribe": "kindred",
-   "tier": 3,
+   "tier": 4,
    "atk": 1,
    "hp": 12,
    "text": "Your left-most unit is invulnerable while attacking.",
@@ -1234,8 +1234,8 @@
    "tier": 4,
    "atk": 10,
    "hp": 1,
-   "text": "Doomstrike. Deathrattle: Deal 10 damage to 3 random enemy units.",
-   "goldenText": "Doomstrike. Deathrattle: Deal 20 damage to 3 random enemy units.",
+   "text": "Doomstrike. Deathrattle: Deal 5 damage to a random enemy unit.",
+   "goldenText": "Doomstrike. Deathrattle: Deal 5 damage to a random enemy unit twice.",
    "keywords": [
     "venomous"
    ]

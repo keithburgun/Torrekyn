@@ -1026,9 +1026,8 @@ export const EFFECTS: Record<string, Effect> = {
     endTurn: (c) => { for (let i = 0; i < c.m; i++) gain(c, 'red_gem'); },
   },
   gargoil: {
-    deathrattle: (c) => {
-      for (const u of sample(c.g, c.c.enemy(c.side).units.filter((x) => x.hp > 0), 3)) c.c.damage(u, 10 * c.m, c.self);
-    },
+    // Deathrattle: 5 damage to a random enemy unit (Golden: twice, each at a fresh random target)
+    deathrattle: (c) => { for (let i = 0; i < c.m; i++) { const t = c.c.randomEnemy(c.side); if (t) c.c.damage(t, 5, c.self); } },
   },
   miner: {
     // Bulldozer: Rally: get and play a Red Gem (Golden: 2): played at once, on a random friendly unit as Red Gems are;

@@ -199,7 +199,7 @@ describe('rework', () => {
     }
   });
 
-  it("Gargoil's Deathrattle deals its 10 damage, not a Doomstrike kill", () => {
+  it("Gargoil's Deathrattle deals its 5 damage, not a Doomstrike kill", () => {
     const { g, p, o } = setup();
     const garg = u(g, 'gargoil', 0, 1);
     expect(garg.kw).toContain('venomous');
@@ -209,7 +209,8 @@ describe('rework', () => {
     c.run();
     const last = c.frames[c.frames.length - 1].sides[1];
     expect(last.filter((x) => !x.dead).length).toBe(3);
-    expect(last.every((x) => x.hp === 90 || x.hp === 100)).toBe(true);
+    expect(last.filter((x) => x.hp === 95).length).toBe(1);
+    expect(last.every((x) => x.hp === 95 || x.hp === 100)).toBe(true);
   });
 
   it('Secret: your last unit dying summons a regular Beastoid, Golden or not', () => {

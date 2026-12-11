@@ -2,6 +2,10 @@
 
 Newest first. The version shows on the title screen.
 
+## 0.16.232 — 2026-12-11
+- Gargoil: Doomstrike. Deathrattle: Deal 5 damage to a random enemy unit (Golden: twice). (Was 10 damage to 3 random enemy units)
+- Vulnerability is Tier 4
+
 ## 0.16.231 — 2026-12-11
 - Dragons' colour is a touch redder and more saturated (#f47c1c), to stand apart from Brambor
 
