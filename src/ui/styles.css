@@ -34,7 +34,7 @@
   --t-cloister: #2f7d4a;
   --t-alcove: #f4f1e8;
   --t-demons: #e0441c;
-  --t-dragons: #f39a1e;
+  --t-dragons: #f47c1c;
   --t-neutral: #2f2c2c;
   --display: 'Grenze', Georgia, serif;
   --text: 'Amaranth', 'Trebuchet MS', sans-serif;
@@ -1374,7 +1374,7 @@ svg.aim-arrow.locked .aim-ring { opacity: 0.9; animation: aim-ring 0.9s ease-in-
 .card .kws span.kw-venomous { --kwc: #2fbf55; }
 .card .kws span.kw-poisonous { --kwc: #7cc400; }
 .card .kws span.kw-windfury { --kwc: #2f9bff; }
-.card .kws span.kw-resilient { --kwc: #f39a1e; }
+.card .kws span.kw-resilient { --kwc: #f47c1c; }
 .card.large .kws { bottom: -30px; gap: 4px; }
 .card.large .kws span { width: 34px; height: 34px; font-size: 20px; }
 .card.small .kws { bottom: -21px; }

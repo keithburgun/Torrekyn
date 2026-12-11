@@ -2,6 +2,9 @@
 
 Newest first. The version shows on the title screen.
 
+## 0.16.231 — 2026-12-11
+- Dragons' colour is a touch redder and more saturated (#f47c1c), to stand apart from Brambor
+
 ## 0.16.230 — 2026-12-11
 - Fixed: Play Again on the results screen did nothing (when the game wanted to ask "Have you played before?", the question never appeared)
 
