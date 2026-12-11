@@ -42,7 +42,7 @@ describe('every ability changes something', () => {
           for (let seed = 1; seed <= 6 && !changed; seed++) {
             const { g, p } = setup(seed * 7 + ids.indexOf(id));
             p.board = FILL.slice(0, 4).map((x) => makeUnit(g, x));
-            p.hand = ['librarian', 'patchwork', 'secret'].map((x) => makeUnit(g, x));
+            p.hand = ['librarian', 'patchwork', 'secret', 'crystal_egg'].map((x) => makeUnit(g, x));
             p.shop = ['skel', 'knight'].map((x) => makeUnit(g, x)); // (Vacummer eats one)
             const self = makeUnit(g, id, golden);
             p.board.splice(2, 0, self);

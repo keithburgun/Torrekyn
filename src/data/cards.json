@@ -2708,6 +2708,17 @@
    "keywords": [],
    "spell": true,
    "cost": 2
+  },
+  {
+   "id": "incubator",
+   "name": "Incubator",
+   "tribe": "dragons",
+   "tier": 2,
+   "atk": 2,
+   "hp": 4,
+   "text": "At the end of your turn, a Crystal Egg in your hand hatches into a random Dragon.",
+   "goldenText": "At the end of your turn, 2 Crystal Eggs in your hand hatch into random Dragons.",
+   "keywords": []
   }
  ]
 }

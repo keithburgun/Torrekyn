@@ -1469,6 +1469,17 @@ export const EFFECTS: Record<string, Effect> = {
     rally: (c) => playEggs(cctx(c), c.self, c.m),
     rallyShop: (c) => playEggs(c, c.self, c.m),
   },
+  incubator: {
+    // End of Turn: the first Crystal Egg in your hand becomes a random Dragon, in its place (Golden: 2 Eggs)
+    endTurn: (c) => {
+      for (let k = 0; k < c.m; k++) {
+        const i = c.p.hand.findIndex((u) => u.cardId === 'crystal_egg');
+        const id = i < 0 ? undefined : drawFromPool(c.g, (x) => isTribe(x, 'dragons') && !def(x).spell);
+        if (i < 0 || !id) return;
+        c.p.hand.splice(i, 1, makeUnit(c.g, id));
+      }
+    },
+  },
   howler: {
     soc: (c) => { for (const u of c.side.units) if (u.hp > 0 && isTribe(u, 'dragons')) u.atk += c.m; c.c.snap('trigger', { source: c.self.id, note: `Howler: Dragons +${c.m} Attack` }); },
   },

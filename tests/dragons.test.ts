@@ -115,3 +115,17 @@ describe('Egg Full of Eggs', () => {
     expect(p.hand.map((u) => u.cardId)).toEqual(['crystal_egg', 'crystal_egg', 'crystal_egg', 'crystal_egg']);
   });
 });
+
+describe('Incubator', () => {
+  it('hatches a Crystal Egg in hand into a random Dragon at the end of the turn', async () => {
+    const { endTurnEffects } = await import('../src/engine/game');
+    const { g, p } = setup();
+    p.board = [makeUnit(g, 'incubator')];
+    p.hand = [makeUnit(g, 'skel'), makeUnit(g, 'crystal_egg'), makeUnit(g, 'crystal_egg')];
+    endTurnEffects(g, p);
+    expect(p.hand[0].cardId).toBe('skel');
+    expect(def(p.hand[1].cardId).tribe).toBe('dragons');
+    expect(def(p.hand[1].cardId).spell).toBeFalsy();
+    expect(p.hand[2].cardId).toBe('crystal_egg');
+  });
+});

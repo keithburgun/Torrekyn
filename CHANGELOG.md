@@ -2,6 +2,9 @@
 
 Newest first. The version shows on the title screen.
 
+## 0.16.228 — 2026-12-11
+- New Dragon: Incubator (Tier 2, 2/4). At the end of your turn, a Crystal Egg in your hand hatches into a random Dragon (Golden: 2 Eggs)
+
 ## 0.16.227 — 2026-12-11
 - Phones: the Begin Battle text is centred in its button (it sat low)
 - New Power (Trinket) says it replaces your first Hero Power (if you have two, as with Abragail, its Discover names which one)
