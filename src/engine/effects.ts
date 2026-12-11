@@ -1450,8 +1450,8 @@ export const EFFECTS: Record<string, Effect> = {
     rally: (c) => { for (let i = 0; i < c.m; i++) gain(c, randomTier(c, 5)); },
   },
   blue_dragon: {
-    // Avenge (3): Bubble to a random friendly unit without one (Golden: 2)
-    avenge: [3, 3],
+    // Avenge (2): Bubble to a random friendly unit without one (Golden: 2)
+    avenge: [2, 2],
     avengeFn: (c) => {
       for (const u of sample(c.g, c.side.units.filter((x) => x.hp > 0 && !has(x, 'divineShield')), c.m)) addKw(u, 'divineShield');
     },

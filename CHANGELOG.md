@@ -2,6 +2,10 @@
 
 Newest first. The version shows on the title screen.
 
+## 0.16.222 — 2026-12-11
+- Blue Dragon has Bubble, and its Avenge is now (2) (was 3)
+- Devilsaur is Tier 4 (was 5)
+
 ## 0.16.221 — 2026-12-11
 - Headhunter sprite
 

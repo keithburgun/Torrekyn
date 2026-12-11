@@ -1748,9 +1748,11 @@
    "tier": 6,
    "atk": 30,
    "hp": 30,
-   "text": "Avenge (3): Give a random friendly unit Bubble.",
-   "goldenText": "Avenge (3): Give 2 random friendly units Bubble.",
-   "keywords": []
+   "text": "Bubble. Avenge (2): Give a random friendly unit Bubble.",
+   "goldenText": "Bubble. Avenge (2): Give 2 random friendly units Bubble.",
+   "keywords": [
+    "divineShield"
+   ]
   },
   {
    "id": "peridot",
@@ -2654,7 +2656,7 @@
    "id": "devilsaur",
    "name": "Devilsaur",
    "tribe": "dragons",
-   "tier": 5,
+   "tier": 4,
    "atk": 10,
    "hp": 10,
    "text": "Mission: Once this deals 60 damage, get a random Tier 6 unit.",
