@@ -1031,8 +1031,8 @@
    "tier": 3,
    "atk": 10,
    "hp": 10,
-   "text": "End of Turn: Play a White Gem.",
-   "goldenText": "End of Turn: Play 2 White Gems.",
+   "text": "Start of Turn: Play a White Gem.",
+   "goldenText": "Start of Turn: Play 2 White Gems.",
    "keywords": []
   },
   {

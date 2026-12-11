@@ -145,14 +145,14 @@ describe('rework', () => {
     }
   });
 
-  it('Computer: End of Turn plays a White Gem (Golden: two)', () => {
+  it('Computer: Start of Turn plays a White Gem (Golden: two)', () => {
     for (const golden of [false, true]) {
       const { g, p } = setup();
       const comp = u(g, 'computer'); comp.golden = golden;
       const az = u(g, 'shield_azure'), kin = u(g, 'skel');
       p.board = [comp, az];
       const [a0, h0] = [az.atk, az.hp];
-      endTurnEffects(g, p);
+      startTurn(g, p);
       expect([az.atk - a0, az.hp - h0]).toEqual(golden ? [8, 8] : [4, 4]);
       void kin;
     }

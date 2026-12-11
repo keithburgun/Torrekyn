@@ -2,6 +2,9 @@
 
 Newest first. The version shows on the title screen.
 
+## 0.16.236 — 2026-12-11
+- Computer: Start of Turn: Play a White Gem (was End of Turn)
+
 ## 0.16.235 — 2026-12-11
 - Fixed: a unit fired from Eve Williams' Doom Bauble ignored Taunt. Now, like every attack, it must hit a Taunt unit if there is one
 

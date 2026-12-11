@@ -926,8 +926,8 @@ export const EFFECTS: Record<string, Effect> = {
   aerial_drone: {
     onBattlecry: (c) => buff(c.self, 2 * c.m, 4 * c.m),
   },
-  // End of Turn: play a White Gem (Golden: two). (The Gem has no target; it's "played on" the Computer only for the bookkeeping)
-  computer: { endTurn: (c) => { for (let i = 0; i < c.m; i++) playGemOn(c, 'white_gem', c.self); } },
+  // Start of Turn: play a White Gem (Golden: two). (The Gem has no target; it's "played on" the Computer only for the bookkeeping)
+  computer: { startTurn: (c) => { for (let i = 0; i < c.m; i++) playGemOn(c, 'white_gem', c.self); } },
   virus: {
     soc: (c) => {
       for (const t of sample(c.g, c.c.enemy(c.side).units.filter((u) => u.hp > 0), c.m)) t.hp = 1;
