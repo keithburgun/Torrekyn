@@ -8,6 +8,7 @@
   "alcove": "Alcove Prefex",
   "demons": "Business Demons",
   "dragons": "Dragons",
+  "monsters": "Monsters",
   "neutral": "Neutral"
  },
  "cards": [
@@ -2719,6 +2720,295 @@
    "text": "At the end of your turn, a Crystal Egg in your hand hatches into a random Dragon.",
    "goldenText": "At the end of your turn, 2 Crystal Eggs in your hand hatch into random Dragons.",
    "keywords": []
+  },
+  {
+   "id": "beetle",
+   "name": "Beetle",
+   "tribe": "monsters",
+   "tier": 1,
+   "atk": 2,
+   "hp": 2,
+   "text": "",
+   "goldenText": "",
+   "keywords": [],
+   "token": true
+  },
+  {
+   "id": "spiderling",
+   "name": "Spiderling",
+   "tribe": "monsters",
+   "tier": 1,
+   "atk": 0,
+   "hp": 1,
+   "text": "",
+   "goldenText": "",
+   "keywords": [],
+   "token": true
+  },
+  {
+   "id": "fledgeling",
+   "name": "Fledgeling",
+   "tribe": "monsters",
+   "tier": 1,
+   "atk": 2,
+   "hp": 2,
+   "text": "Taunt.",
+   "goldenText": "Taunt.",
+   "keywords": [
+    "taunt"
+   ],
+   "token": true
+  },
+  {
+   "id": "spider",
+   "name": "Spider",
+   "tribe": "monsters",
+   "tier": 1,
+   "atk": 4,
+   "hp": 1,
+   "text": "Deathrattle: Summon two 0/1 Spiderlings.",
+   "goldenText": "Deathrattle: Summon two 0/2 Golden Spiderlings.",
+   "keywords": []
+  },
+  {
+   "id": "oddity",
+   "name": "Oddity",
+   "tribe": "neutral",
+   "tier": 1,
+   "atk": 1,
+   "hp": 3,
+   "text": "",
+   "goldenText": "",
+   "keywords": [],
+   "allTribes": true
+  },
+  {
+   "id": "chalk_digger",
+   "name": "Chalk Digger",
+   "tribe": "monsters",
+   "tier": 1,
+   "atk": 1,
+   "hp": 2,
+   "text": "Taunt. Deathrattle: Summon a 2/2 Beetle.",
+   "goldenText": "Taunt. Deathrattle: Summon two 2/2 Beetles.",
+   "keywords": [
+    "taunt"
+   ]
+  },
+  {
+   "id": "grover",
+   "name": "Grover",
+   "tribe": "monsters",
+   "tier": 2,
+   "atk": 2,
+   "hp": 3,
+   "text": "Whenever a friendly Monster dies, gain +2/+1.",
+   "goldenText": "Whenever a friendly Monster dies, gain +4/+2.",
+   "keywords": []
+  },
+  {
+   "id": "crystal_hollow",
+   "name": "Crystal Hollow",
+   "tribe": "monsters",
+   "tier": 2,
+   "atk": 2,
+   "hp": 4,
+   "text": "Whenever you play a Gem, gain +3 Health.",
+   "goldenText": "Whenever you play a Gem, gain +6 Health.",
+   "keywords": []
+  },
+  {
+   "id": "yip_kite",
+   "name": "Yip Kite",
+   "tribe": "monsters",
+   "tier": 2,
+   "atk": 2,
+   "hp": 2,
+   "text": "Arrive: Your Beetles have +2/+1 this game. Deathrattle: Summon a 2/2 Beetle.",
+   "goldenText": "Arrive: Your Beetles have +4/+2 this game. Deathrattle: Summon two 2/2 Beetles.",
+   "keywords": []
+  },
+  {
+   "id": "airfrog",
+   "name": "Airfrog",
+   "tribe": "monsters",
+   "tier": 2,
+   "atk": 1,
+   "hp": 2,
+   "text": "Deathrattle: Give a friendly Monster +1/+1 and this Deathrattle.",
+   "goldenText": "Deathrattle: Give a friendly Monster +2/+2 and this Deathrattle twice.",
+   "keywords": []
+  },
+  {
+   "id": "frizzy_bird",
+   "name": "Frizzy Bird",
+   "tribe": "monsters",
+   "tier": 3,
+   "atk": 2,
+   "hp": 5,
+   "text": "Whenever this takes damage, summon a 2/2 Fledgeling with Taunt.",
+   "goldenText": "Whenever this takes damage, summon two 2/2 Fledgelings with Taunt.",
+   "keywords": []
+  },
+  {
+   "id": "bully",
+   "name": "Bully",
+   "tribe": "monsters",
+   "tier": 3,
+   "atk": 4,
+   "hp": 4,
+   "text": "Rally: Deal 1 damage to your other units.",
+   "goldenText": "Rally: Deal 1 damage to your other units twice.",
+   "keywords": []
+  },
+  {
+   "id": "crystal_mage",
+   "name": "Crystal Mage",
+   "tribe": "monsters",
+   "tier": 3,
+   "atk": 3,
+   "hp": 3,
+   "text": "Deathrattle: Get a random Shop Spell that costs 2 or more.",
+   "goldenText": "Deathrattle: Get 2 random Shop Spells that cost 2 or more.",
+   "keywords": []
+  },
+  {
+   "id": "white_worm",
+   "name": "White Worm",
+   "tribe": "monsters",
+   "tier": 3,
+   "atk": 3,
+   "hp": 7,
+   "text": "Mission: Once this deals 100 damage, get 5 White Gems.",
+   "goldenText": "Mission: Once this deals 100 damage, get 10 White Gems.",
+   "keywords": []
+  },
+  {
+   "id": "bomb",
+   "name": "Bomb",
+   "tribe": "monsters",
+   "tier": 4,
+   "atk": 4,
+   "hp": 4,
+   "text": "Deathrattle: Deal 1 damage to all units.",
+   "goldenText": "Deathrattle: Deal 1 damage to all units twice.",
+   "keywords": []
+  },
+  {
+   "id": "skull_arms",
+   "name": "Old Skull-Arms",
+   "tribe": "monsters",
+   "tier": 4,
+   "atk": 2,
+   "hp": 6,
+   "text": "Whenever this takes damage, it gains +1/+3 permanently.",
+   "goldenText": "Whenever this takes damage, it gains +2/+6 permanently.",
+   "keywords": []
+  },
+  {
+   "id": "cyanotoad",
+   "name": "Cyanotoad",
+   "tribe": "monsters",
+   "tier": 4,
+   "atk": 5,
+   "hp": 5,
+   "text": "When you sell this, give its stats to a random friendly unit.",
+   "goldenText": "When you sell this, give double its stats to a random friendly unit.",
+   "keywords": []
+  },
+  {
+   "id": "desert_peeper",
+   "name": "Desert Peeper",
+   "tribe": "monsters",
+   "tier": 4,
+   "atk": 4,
+   "hp": 5,
+   "text": "Avenge (3): Your Beetles have +3/+2 this game. Deathrattle: Summon a 2/2 Beetle.",
+   "goldenText": "Avenge (3): Your Beetles have +6/+4 this game. Deathrattle: Summon two 2/2 Beetles.",
+   "keywords": []
+  },
+  {
+   "id": "beetle_ghost",
+   "name": "Beetle Ghost",
+   "tribe": "monsters",
+   "tier": 5,
+   "atk": 4,
+   "hp": 7,
+   "text": "Whenever this takes damage, your Beetles have +2/+2 this game.",
+   "goldenText": "Whenever this takes damage, your Beetles have +4/+4 this game.",
+   "keywords": []
+  },
+  {
+   "id": "black_thatch",
+   "name": "Black Thatch",
+   "tribe": "monsters",
+   "tier": 5,
+   "atk": 6,
+   "hp": 6,
+   "text": "Deathrattle: Summon three 2/2 Beetles.",
+   "goldenText": "Deathrattle: Summon six 2/2 Beetles.",
+   "keywords": []
+  },
+  {
+   "id": "arachna_witch",
+   "name": "Arachna Witch",
+   "tribe": "monsters",
+   "tier": 5,
+   "atk": 5,
+   "hp": 6,
+   "text": "Whenever another friendly Monster takes damage, give a different friendly Monster +3/+2 permanently.",
+   "goldenText": "Whenever another friendly Monster takes damage, give a different friendly Monster +6/+4 permanently.",
+   "keywords": []
+  },
+  {
+   "id": "frost_beast",
+   "name": "Frost Beast",
+   "tribe": "monsters",
+   "tier": 5,
+   "atk": 6,
+   "hp": 6,
+   "text": "Bubble. Start of Combat: Trigger your two left-most Deathrattles.",
+   "goldenText": "Bubble. Start of Combat: Trigger your two left-most Deathrattles twice.",
+   "keywords": [
+    "divineShield"
+   ]
+  },
+  {
+   "id": "rust_angel",
+   "name": "Rust Angel",
+   "tribe": "monsters",
+   "tier": 6,
+   "atk": 10,
+   "hp": 10,
+   "text": "Bubble. This unit's Bubble takes 3 hits to break.",
+   "goldenText": "Bubble. This unit's Bubble takes 6 hits to break.",
+   "keywords": [
+    "divineShield"
+   ]
+  },
+  {
+   "id": "t_rex",
+   "name": "T-Rex",
+   "tribe": "monsters",
+   "tier": 6,
+   "atk": 8,
+   "hp": 8,
+   "text": "Has +4/+3 for each Monster you've summoned this game.",
+   "goldenText": "Has +8/+6 for each Monster you've summoned this game.",
+   "keywords": []
+  },
+  {
+   "id": "beetle_basket",
+   "name": "Beetle Basket",
+   "tribe": "monsters",
+   "tier": 4,
+   "atk": 0,
+   "hp": 0,
+   "text": "When you have room, summon two 2/2 Beetles with Taunt.",
+   "goldenText": "When you have room, summon two 2/2 Beetles with Taunt.",
+   "keywords": [],
+   "spell": true,
+   "cost": 4
   }
  ]
 }

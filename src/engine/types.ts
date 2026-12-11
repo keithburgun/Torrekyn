@@ -1,5 +1,5 @@
 export type Tribe =
-  | 'neverending' | 'azure' | 'kindred' | 'brambor' | 'cloister' | 'alcove' | 'demons' | 'dragons' | 'neutral';
+  | 'neverending' | 'azure' | 'kindred' | 'brambor' | 'cloister' | 'alcove' | 'demons' | 'dragons' | 'monsters' | 'neutral';
 
 /** Doomstrike is used up by its first kill; Poisonous never is */
 export type Keyword = 'taunt' | 'divineShield' | 'reborn' | 'venomous' | 'poisonous' | 'windfury' | 'resilient';
@@ -148,6 +148,13 @@ export interface Player {
   eggHp?: number;
   /** Platinum: Shop cards cost this much less this turn (reset each turn) */
   shopDiscount?: number;
+  /** Monsters: what all your Beetles have on top of 2/2, for the rest of the game (Yip Kite, Desert Peeper, Beetle Ghost, Beetle Boost) */
+  beetleAtk?: number;
+  beetleHp?: number;
+  /** Monsters summoned (or played) this game (T-Rex) */
+  monstersSummoned?: number;
+  /** Beetle Basket: Taunt Beetles still waiting for room in your army */
+  beetleBasket?: number;
   battlecriesThisTurn: number;
   /** Arrive units played this turn (Chaos) */
   battlecryUnitsThisTurn?: number;

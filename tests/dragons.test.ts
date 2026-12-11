@@ -129,3 +129,44 @@ describe('Incubator', () => {
     expect(p.hand[2].cardId).toBe('crystal_egg');
   });
 });
+
+describe('Monsters', () => {
+  const fightM = (g: GameState, p: Player, o: Player, mine: any[], theirs: any[]) =>
+    new Combat(g, { p, board: mine, tier: 5, persistent: true }, { p: o, board: theirs, tier: 1, persistent: false });
+  it('Beetle bonuses apply to every Beetle; Yip Kite / Chalk Digger', () => {
+    const { g, p, o } = setup();
+    p.hand = [makeUnit(g, 'yip_kite')];
+    play(g, p, 0, 0);
+    expect([p.beetleAtk, p.beetleHp]).toEqual([2, 1]);
+    const c = fightM(g, p, o, [makeUnit(g, 'chalk_digger')], [makeUnit(g, 'skel')]);
+    const cu = c.sides[0].units[0];
+    c.damage(cu, 99);
+    c.resolveDeaths();
+    const b = c.sides[0].units.find((u) => u.cardId === 'beetle')!;
+    expect([b.atk, b.hp]).toEqual([4, 3]);
+  });
+  it('Rust Angel: its Bubble takes 3 hits', () => {
+    const { g, p, o } = setup();
+    const c = fightM(g, p, o, [makeUnit(g, 'rust_angel')], [makeUnit(g, 'skel')]);
+    const cu = c.sides[0].units[0];
+    c.damage(cu, 5); c.damage(cu, 5);
+    expect(cu.kw.includes('divineShield')).toBe(true);
+    expect(cu.hp).toBe(10);
+    c.damage(cu, 5);
+    expect(cu.kw.includes('divineShield')).toBe(false);
+    c.damage(cu, 5);
+    expect(cu.hp).toBe(5);
+  });
+  it('T-Rex grows per Monster summoned; Beetle Basket waits for room', async () => {
+    const { ownerBonus } = await import('../src/engine/core');
+    const { g, p } = setup();
+    p.hand = [makeUnit(g, 'spider')];
+    play(g, p, 0, 0);
+    expect(ownerBonus(p, makeUnit(g, 't_rex')).atk).toBe(4);
+    p.board = Array.from({ length: 6 }, () => makeUnit(g, 'skel'));
+    p.hand = [makeUnit(g, 'beetle_basket')];
+    castSpell(g, p, 0);
+    expect(p.board.filter((u) => u.cardId === 'beetle').length).toBe(1);
+    expect(p.beetleBasket).toBe(1);
+  });
+});

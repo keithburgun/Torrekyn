@@ -45,7 +45,11 @@ export interface Side {
 
 const MAX_STEPS = 400;
 
+const DAMAGED_EVEN_DYING = new Set(['teacher', 'frizzy_bird', 'skull_arms', 'beetle_ghost']);
+
 export class Combat {
+  /** a Deathrattle going off in the Shop (Mausoleum, Beetle Buster...): no real battle (Bomb doesn't hurt your army there) */
+  tavern = false;
   g: GameState;
   sides: [Side, Side];
   frames: CombatFrame[] = [];
@@ -228,6 +232,11 @@ export class Combat {
       s.owner.owlsSummoned = (s.owner.owlsSummoned ?? 0) + 1;
       for (const o of s.units) if (o.cardId === 'owl' && o.hp > 0) { o.atk += mult(o); o.hp += 2 * mult(o); }
     }
+    // T-Rex: +4/+3 per Monster summoned this game (counted for your real army; the ones fighting grow too)
+    if (isTribe(cardId, 'monsters') && s.persistent) {
+      s.owner.monstersSummoned = (s.owner.monstersSummoned ?? 0) + 1;
+      for (const t of s.units) if (t.cardId === 't_rex' && t.hp > 0) { t.atk += 4 * mult(t); t.hp += 3 * mult(t); }
+    }
     // a fresh unit gets the same "all your X units have…" bonuses as the ones you brought in
     const bonus = ownerBonus(s.owner, { cardId, golden } as Body);
     const cu = this.makeCU(s.idx, cardId, golden, d.atk * m + bonus.atk, d.hp * m + bonus.hp, d.keywords, null);
@@ -320,6 +329,11 @@ export class Combat {
     if (spill) this.addFx({ k: 'splash', to: t.id });
     else if (!this.inExchange) this.addFx({ k: 'hit', to: t.id, from: source?.id, fromSide: source ? undefined : this.heroSide });
     if (has(t, 'divineShield')) {
+      // Rust Angel: its Bubble takes 3 hits to break (Golden: 6)
+      if (t.cardId === 'rust_angel') {
+        t.mem.rustHits = (t.mem.rustHits ?? 0) + 1;
+        if (t.mem.rustHits < 3 * mult(t)) { this.addFx({ k: 'shield', to: t.id }); return; }
+      }
       removeKw(t, 'divineShield');
       this.addFx({ k: 'shield', to: t.id });
       for (const s of this.sides) for (const w of [...s.units]) {
@@ -351,7 +365,10 @@ export class Combat {
       const k = EFFECTS[source.cardId]?.onKill;
       if (k) { k(this.ctx(source), t); if (!this.inExchange) this.snap('trigger', { source: source.id, note: `${def(source.cardId).name}` }); }
     }
-    if (t.hp > 0 || t.cardId === 'teacher') EFFECTS[t.cardId]?.onDamaged?.(this.ctx(t)); // (Teacher: even the hit that kills it)
+    // (Teacher, Frizzy Bird, Old Skull-Arms, Beetle Ghost: even the hit that kills it)
+    if (t.hp > 0 || DAMAGED_EVEN_DYING.has(t.cardId)) EFFECTS[t.cardId]?.onDamaged?.(this.ctx(t));
+    // Arachna Witch: another friendly unit took damage
+    for (const w of [...this.sides[t.side].units]) if (w !== t && w.hp > 0) EFFECTS[w.cardId]?.onFriendlyDamaged?.(this.ctx(w), t);
     // Pyro only spills when it's the one attacking (not when it's hit back while defending)
     if (t.hp <= 0 && !spill && attacking && source?.cardId === 'pyro' && source.hp > 0) {
       const excess = amount - before;
@@ -449,6 +466,11 @@ export class Combat {
           if (s.persistent) s.owner.deathrattlesGame = (s.owner.deathrattlesGame ?? 0) + times;
           for (const w of s.units) if (w.cardId === 'warmech' && w.hp > 0) { w.atk += 2 * mult(w) * times; w.hp += 1 * mult(w) * times; }
         }
+        // Airfrog's Deathrattle, passed on ("give a friendly Monster +1/+1 and this Deathrattle")
+        if (u.mem.leap) {
+          for (let i = 0; i < times * u.mem.leap; i++) this.leapfrog(s, u, 1);
+          if (s.persistent) s.owner.deathrattlesGame = (s.owner.deathrattlesGame ?? 0) + times;
+        }
         this.tally(u, 'ltDeaths');
         if (dr && !pumpkinEmpty) {
           this.tally(u, 'ltDr', times);
@@ -497,6 +519,27 @@ export class Combat {
     if (!foes.length) return undefined;
     const taunts = foes.filter((u) => has(u, 'taunt'));
     return pick(this.g, taunts.length ? taunts : foes);
+  }
+
+  /** Airfrog: a random other living friendly Monster gets +n/+n and one more Airfrog Deathrattle (for this battle) */
+  leapfrog(s: Side, from: CUnit, n: number) {
+    const t = pick(this.g, s.units.filter((x) => x !== from && x.hp > 0 && isTribe(x, 'monsters')));
+    if (!t) return;
+    t.atk += n; t.hp += n;
+    t.mem.leap = (t.mem.leap ?? 0) + 1;
+    this.snap('trigger', { source: t.id, note: `Airfrog: +${n}/+${n} and its Deathrattle` });
+  }
+
+  /** a living unit's Deathrattle, triggered without it dying (Frost Beast) */
+  fireDeathrattle(u: CUnit) {
+    const dr = EFFECTS[u.cardId]?.deathrattle;
+    const s = this.sides[u.side];
+    if (!dr || u.hp <= 0) return;
+    this.drDepth++;
+    try { dr(this.ctx(u, s.units.indexOf(u) + 1)); } finally { this.drDepth--; }
+    if (s.persistent) s.owner.deathrattlesGame = (s.owner.deathrattlesGame ?? 0) + 1;
+    for (const w of s.units) if (w.cardId === 'warmech' && w.hp > 0) { w.atk += 2 * mult(w); w.hp += 1 * mult(w); }
+    this.snap('trigger', { source: u.id, note: `${def(u.cardId).name}: Deathrattle` });
   }
 
   attackNow(a: CUnit, forced?: CUnit) {
@@ -716,6 +759,14 @@ export function runCombat(g: GameState, a: Player, b: Player, bIsGhost: boolean)
     for (const u of i === 0 ? a.board : b.board) {
       u.mem.ltBattles = (u.mem.ltBattles ?? 0) + 1;
       for (const [k, n] of Object.entries(c.life.get(u.uid) ?? {})) u.mem[k] = (u.mem[k] ?? 0) + n;
+      // White Worm's Mission: once it has dealt 100 damage, 5 White Gems (Golden: 10)
+      if (u.cardId === 'white_worm' && !u.mem.mDone) {
+        u.mem.mission = Math.min(100, u.mem.ltDealt ?? 0);
+        if (u.mem.mission >= 100) {
+          u.mem.mDone = 1;
+          withFx(g, s.owner, { unit: u }, 'Mission done!', () => { for (let k = 0; k < 5 * mult(u); k++) gainNew(g, s.owner, 'white_gem'); });
+        }
+      }
       // Devilsaur's Mission: once it has dealt 60 damage (over its battles), a random Tier 6 unit (Golden: 2)
       if (u.cardId === 'devilsaur' && !u.mem.mDone) {
         u.mem.mission = Math.min(60, u.mem.ltDealt ?? 0);
@@ -763,6 +814,7 @@ export function triggerDeathrattleInShop(g: GameState, p: Player, u: Unit) {
   const before = new Map(p.board.map((x) => [x.uid, { atk: x.atk, hp: x.hp, kw: [...x.kw] }]));
   const nobody = { ...p, board: [], hand: [], human: false } as Player;
   const c = new Combat(g, { p, board: p.board, tier: p.tier, persistent: true }, { p: nobody, board: [], tier: p.tier, persistent: false });
+  c.tavern = true;
   const s = c.sides[0];
   const cu = s.units.find((x) => x.src === u.uid);
   if (!cu) return;

@@ -2,6 +2,12 @@
 
 Newest first. The version shows on the title screen.
 
+## 0.16.237 — 2026-12-11
+- New faction: Monsters (black banner). Beetle (2/2 token); Tier 1 Spider, Oddity (every faction), Chalk Digger; Tier 2 Grover, Crystal Hollow, Yip Kite, Airfrog; Tier 3 Frizzy Bird, Bully, Crystal Mage, White Worm; Tier 4 Bomb, Old Skull-Arms, Cyanotoad, Desert Peeper; Tier 5 Beetle Ghost, Black Thatch, Arachna Witch, Frost Beast; Tier 6 Rust Angel, T-Rex. Tokens: Spiderling (0/1), Fledgeling (2/2 Taunt)
+- "Your Beetles have +X/+Y this game" bonuses apply to every Beetle, wherever and whenever it appears
+- New Spell (Monsters, Tier 4, 4 Gold): Beetle Basket. New lesser Trinket (Monsters): Beetle Boost
+- Battles: hover a card in your hand to see it (a card gained just before the battle, like Crystal Gem's Pink Gem, couldn't be looked at)
+
 ## 0.16.236 — 2026-12-11
 - Computer: Start of Turn: Play a White Gem (was End of Turn)
 

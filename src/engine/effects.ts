@@ -63,6 +63,8 @@ export interface Effect {
   onDeathAny?(c: CCtx, dead: CUnit): void;
   onRebornAny?(c: CCtx, u: CUnit): void;
   onDamaged?(c: CCtx): void;
+  /** another unit on this side took damage (Arachna Witch) */
+  onFriendlyDamaged?(c: CCtx, u: CUnit): void;
   onShieldLost?(c: CCtx, u: CUnit): void;
   onRallyFriendly?(c: CCtx, u: CUnit): void;
   /** this attacked and killed `dead` (its Attack and max Health just before the hit) */
@@ -134,6 +136,7 @@ function playGemOn(c: Ctx, gemId: string, target: Body | undefined) {
   // Gem Wizard (Kindred): +5/+5 each time you play a Gem; Invisible Hand: a random friendly unit +10/+10 (for this
   // battle, when it happens in one)
   for (const b of c.board) if (b.cardId === 'gem_wizard_kindred' && b.hp > 0) buff(b, 5 * mult(b), 5 * mult(b));
+  for (const b of c.board) if (b.cardId === 'crystal_hollow' && b.hp > 0) buff(b, 0, 3 * mult(b));
   for (const b of [...c.board]) if (b.cardId === 'invisible_hand' && b.hp > 0) { const t = pick(c.g, c.board.filter((u) => u.hp > 0)); if (t) buff(t, 10 * mult(b), 10 * mult(b)); }
   // Garland: a Gem played on it is a Spell played on it: +1/+1 (Golden +2/+2; for this battle, in one)
   if (target.cardId === 'assassin' && target.hp > 0) buff(target, mult(target), mult(target));
@@ -271,6 +274,23 @@ export function playEggs(c: Ctx, target: Body | undefined, n: number, forGood = 
     if (c.combat) c.combat.gemFx([(target as CUnit).id], source?.id, c.side!);
   }
   if (c.combat && n > 0) c.combat.snap('trigger', { source: source?.id, note: `${source ? def(source.cardId).name + ': ' : ''}${n > 1 ? `${n} Crystal Eggs` : 'Crystal Egg'}` });
+}
+
+// ---------------- Monsters: Beetles ----------------
+/** "Your Beetles have +a/+h this game": for good (not from a practice battle's copy), and the Beetles fighting now too */
+function beetleBoost(c: Ctx, a: number, h: number) {
+  if (!c.combat || c.side?.persistent) { c.p.beetleAtk = (c.p.beetleAtk ?? 0) + a; c.p.beetleHp = (c.p.beetleHp ?? 0) + h; }
+  if (c.combat && c.side) for (const x of c.side.units) if (x.cardId === 'beetle' && x.hp > 0) { x.atk += a; x.hp += h; }
+}
+/** Beetle Basket: Taunt Beetles join your army as soon as there's room (after a Spell, a sale, the start of a turn) */
+export function fillBaskets(g: GameState, p: Player) {
+  while ((p.beetleBasket ?? 0) > 0 && p.board.length < CONFIG.boardSize) {
+    p.beetleBasket!--;
+    const b = makeUnit(g, 'beetle');
+    addKw(b, 'taunt');
+    p.board.push(b);
+    p.monstersSummoned = (p.monstersSummoned ?? 0) + 1;
+  }
 }
 
 /** a token summoned beside this unit: in the Shop into your army (if there's room), in a battle into the fight */
@@ -1551,6 +1571,52 @@ export const EFFECTS: Record<string, Effect> = {
   quill: {
     deathrattle: (c) => { const cc = cctx(c); for (const u of cc.board.filter((x) => isTribe(x, 'dragons'))) playEggs(cc, u, 3 * c.m); },
   },
+  // ===== Monsters =====
+  spider: { deathrattle: (c) => c.c.spawnMany(c.side, 'spiderling', c.m === 2, 2, c.pos) },
+  chalk_digger: { deathrattle: (c) => c.c.spawnMany(c.side, 'beetle', false, c.m, c.pos) },
+  grover: { onDeathAny: (c, dead) => { if (dead.side === c.self.side && dead !== c.self && isTribe(dead, 'monsters')) { c.self.atk += 2 * c.m; c.self.hp += c.m; } } },
+  crystal_hollow: {}, // +3 Health whenever you play a Gem (game.ts castSpell; playGemOn)
+  yip_kite: {
+    battlecry: (c) => beetleBoost(c, 2 * c.m, c.m),
+    deathrattle: (c) => c.c.spawnMany(c.side, 'beetle', false, c.m, c.pos),
+  },
+  airfrog: { deathrattle: (c) => { for (let i = 0; i < c.m; i++) c.c.leapfrog(c.side, c.self, c.m); } },
+  frizzy_bird: { onDamaged: (c) => c.c.spawnMany(c.side, 'fledgeling', false, c.m, c.side.units.indexOf(c.self) + 1) },
+  bully: { rally: (c) => { for (let k = 0; k < c.m; k++) for (const u of c.side.units.filter((x) => x !== c.self && x.hp > 0)) c.c.damage(u, 1, c.self); } },
+  crystal_mage: {
+    deathrattle: (c) => {
+      const pool = SPELLS.filter((d) => !d.token && !d.healthCost && (d.cost ?? 0) >= 2 && inPlay(c.g, d.id)).map((d) => d.id);
+      for (let i = 0; i < c.m; i++) gain(c, pick(c.g, pool));
+    },
+  },
+  white_worm: {}, // Mission: damage it deals, counted after each battle (combat.ts)
+  bomb: { deathrattle: (c) => { if (c.c.tavern) return; for (let k = 0; k < c.m; k++) for (const s of c.c.sides) for (const u of s.units.filter((x) => x.hp > 0)) c.c.damage(u, 1); } },
+  skull_arms: { onDamaged: (c) => { const n = c.m; c.c.perm(c.self, (u) => { u.atk += n; u.hp += 3 * n; }, n, 3 * n); } },
+  cyanotoad: {
+    onSell: (c) => { const t = pick(c.g, c.p.board.filter((u) => u !== c.self)); if (t) buff(t, c.self.atk * c.m, c.self.hp * c.m); },
+  },
+  desert_peeper: {
+    avenge: [3, 3],
+    avengeFn: (c) => beetleBoost(cctx(c), 3 * c.m, 2 * c.m),
+    deathrattle: (c) => c.c.spawnMany(c.side, 'beetle', false, c.m, c.pos),
+  },
+  beetle_ghost: { onDamaged: (c) => beetleBoost(cctx(c), 2 * c.m, 2 * c.m) },
+  black_thatch: { deathrattle: (c) => c.c.spawnMany(c.side, 'beetle', false, 3 * c.m, c.pos) },
+  arachna_witch: {
+    onFriendlyDamaged: (c, hurt) => {
+      if (!isTribe(hurt, 'monsters')) return;
+      const t = pick(c.g, c.side.units.filter((x) => x !== hurt && x.hp > 0 && isTribe(x, 'monsters')));
+      if (t) { const a = 3 * c.m, h = 2 * c.m; c.c.perm(t, (u) => { u.atk += a; u.hp += h; }, a, h); }
+    },
+  },
+  frost_beast: {
+    soc: (c) => {
+      for (let k = 0; k < c.m; k++) for (const u of c.side.units.filter((x) => x.hp > 0 && EFFECTS[x.cardId]?.deathrattle).slice(0, 2)) c.c.fireDeathrattle(u);
+    },
+  },
+  rust_angel: {}, // its Bubble takes 3 hits (combat.ts damage)
+  t_rex: {}, // +4/+3 per Monster summoned this game (core ownerBonus)
+  beetle_basket: { spell: (c) => { c.p.beetleBasket = (c.p.beetleBasket ?? 0) + 2; fillBaskets(c.g, c.p); } },
   // ===== hero tokens =====
   // Andromeda Robin's Pumpkin: runs every Deathrattle it has collected, once per stack (mem.dr_<cardId> = stacks)
   pumpkin: {

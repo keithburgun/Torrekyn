@@ -11,7 +11,7 @@ mode, files = sys.argv[1], sys.argv[2:]
 games = [g for f in files for g in json.load(open(f))]
 cards = {c['id']: c for c in json.load(open('src/data/cards.json'))['cards']}
 NAMES = {'neverending': 'Neverending Party', 'azure': 'Azure Order', 'kindred': 'Kindred Society', 'brambor': 'Brambor',
-         'cloister': 'Cloister', 'alcove': 'Alcove Prefex', 'demons': 'Business Demons', 'dragons': 'Dragons', 'neutral': 'Neutral'}
+         'cloister': 'Cloister', 'alcove': 'Alcove Prefex', 'demons': 'Business Demons', 'dragons': 'Dragons', 'monsters': 'Monsters', 'neutral': 'Neutral'}
 
 def stat(xs):
     n = len(xs); m = sum(xs) / n

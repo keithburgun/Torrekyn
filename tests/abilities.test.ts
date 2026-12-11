@@ -27,7 +27,7 @@ function setup(seed: number) {
 
 const snap = (g: GameState, p: Player, extra: unknown = null) =>
   JSON.stringify([p.board, p.hand, p.trinketOffer, p.trinkets, p.discovers, p.quests, p.gold, p.maxGoldBonus, p.tribeAtk, p.gemBonus, p.redGemBonus,
-    p.bannerBonus, p.alcoveAtkThisTier, p.twinBonus, p.stuffieBonus, p.freeRerolls, p.upgradeCost, p.shop, p.overflow, p.shopBuff, p.rootRefresh, p.spellAtk, p.spellHp, p.goldNextTurn, p.eggAtk, p.eggHp, p.shopDiscount, extra]);
+    p.bannerBonus, p.alcoveAtkThisTier, p.twinBonus, p.stuffieBonus, p.freeRerolls, p.upgradeCost, p.shop, p.overflow, p.shopBuff, p.rootRefresh, p.spellAtk, p.spellHp, p.goldNextTurn, p.eggAtk, p.eggHp, p.shopDiscount, p.beetleAtk, p.beetleHp, p.beetleBasket, p.monstersSummoned, extra]);
 
 describe('every ability changes something', () => {
   const ids = CARDS.filter((c) => EFFECTS[c.id]).map((c) => c.id);
@@ -69,6 +69,7 @@ describe('every ability changes something', () => {
             const selfU = makeUnit(g, id, golden);
             selfU.atk = Math.max(selfU.atk, 6);
             mine.splice(2, 0, selfU);
+            if (id === 'frost_beast') { mine.pop(); mine.push(makeUnit(g, 'skeleton')); } // (a Deathrattle for it to trigger)
             p.board = mine;
             p.hand = ['librarian', 'orange_ninja', 'ambush', 'hug'].map((x) => makeUnit(g, x));
             p.hand[2].atk = 9; // a Cloister unit in hand for Ambush
@@ -97,7 +98,7 @@ describe('every ability changes something', () => {
   }
 
   it('every card with ability text has an ability', () => {
-    const PASSIVE = new Set(['remember', 'vulnerability', 'root', 'larva', 'orange_ninja', 'pyro', 'treasure', 'warmech', 'gem_wizard', 'sarinee', 'tom_judith', 'horseman', 'shield_azure', 'roll_guard', 'ash', 'white_ninja', 'peebnup_bubber', 'owl', 'memory', 'tree_man', 'different_power_time', 'corn_snail', 'deathberry_bush', 'igloo_tank', 'shotgun', 'trapdoor', 'gem_wizard_kindred', 'consumer', 'trained_drake', 'dwelling', 'library', 'chosen_name', 'invisible_hand', 'assassin', 'starchmage', 'lake', 'planner', 'courier', 'devilsaur', 'pit_dog', 'egg_of_eggs']);
+    const PASSIVE = new Set(['remember', 'vulnerability', 'root', 'larva', 'orange_ninja', 'pyro', 'treasure', 'warmech', 'gem_wizard', 'sarinee', 'tom_judith', 'horseman', 'shield_azure', 'roll_guard', 'ash', 'white_ninja', 'peebnup_bubber', 'owl', 'memory', 'tree_man', 'different_power_time', 'corn_snail', 'deathberry_bush', 'igloo_tank', 'shotgun', 'trapdoor', 'gem_wizard_kindred', 'consumer', 'trained_drake', 'dwelling', 'library', 'chosen_name', 'invisible_hand', 'assassin', 'starchmage', 'lake', 'planner', 'courier', 'devilsaur', 'pit_dog', 'egg_of_eggs', 'crystal_hollow', 'white_worm', 'rust_angel', 't_rex']);
     const missing = CARDS.filter((c) => !c.token && c.text && !PASSIVE.has(c.id) && !Object.keys(EFFECTS[c.id] ?? {}).length).map((c) => c.id);
     expect(missing).toEqual([]);
     expect(def('skel').text).toBe('');

@@ -35,6 +35,7 @@
   --t-alcove: #f4f1e8;
   --t-demons: #e0441c;
   --t-dragons: #f47c1c;
+  --t-monsters: #1b1a1f;
   --t-neutral: #2f2c2c;
   --display: 'Grenze', Georgia, serif;
   --text: 'Amaranth', 'Trebuchet MS', sans-serif;
@@ -205,7 +206,7 @@ b { font-weight: 800; }
 
 .t-neverending { --tc: var(--t-neverending); } .t-azure { --tc: var(--t-azure); } .t-kindred { --tc: var(--t-kindred); }
 .t-brambor { --tc: var(--t-brambor); } .t-cloister { --tc: var(--t-cloister); } .t-alcove { --tc: var(--t-alcove); }
-.t-demons { --tc: var(--t-demons); } .t-dragons { --tc: var(--t-dragons); } .t-neutral { --tc: var(--t-neutral); }
+.t-demons { --tc: var(--t-demons); } .t-dragons { --tc: var(--t-dragons); } .t-monsters { --tc: var(--t-monsters); } .t-neutral { --tc: var(--t-neutral); }
 /* Alcove's bright yellow needs dark lettering */
 .t-alcove .tribe-plate, .bigcard.t-alcove .tribe span { color: #3d2f00; text-shadow: 0 1px 0 rgba(255, 255, 255, 0.35); }
 
@@ -1481,7 +1482,7 @@ svg.aim-arrow.locked .aim-ring { opacity: 0.9; animation: aim-ring 0.9s ease-in-
 
 /* units of every faction (Amalgam, Beast Vine): a rainbow plate */
 .card.t-all .tribe-plate, .bigcard.t-all .tribe span {
-  background: linear-gradient(90deg, var(--t-kindred), var(--t-demons), var(--t-alcove), var(--t-cloister), var(--t-azure), var(--t-neverending), var(--t-dragons));
+  background: linear-gradient(90deg, var(--t-kindred), var(--t-demons), var(--t-alcove), var(--t-cloister), var(--t-azure), var(--t-neverending), var(--t-dragons), var(--t-monsters));
   color: #fff; text-shadow: 0 1px 0 rgba(0, 0, 0, 0.55), 0 0 3px rgba(0, 0, 0, 0.5); letter-spacing: 0.12em;
 }
 

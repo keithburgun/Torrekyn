@@ -1,7 +1,7 @@
 import {
   ALL_TRIBES, CARDS, CONFIG, SPELLS, TMP_KW, addEnch, addKw, applyShopBuffs, tavernAura, cloneUnit, ownerBonus, def, displayName, effStats, handUnits, isSpell, isTribe, log, makeUnit, mult, pick, rand, randInt, sample, shuffle,
 } from './core';
-import { EFFECTS, GEMS, battlecryTimes, gemTimes, hasBattlecry, withSpellBonus, spendGold, spellOnUnit, flushDice } from './effects';
+import { EFFECTS, GEMS, battlecryTimes, gemTimes, hasBattlecry, withSpellBonus, spendGold, spellOnUnit, flushDice, fillBaskets } from './effects';
 import { Combat, runCombat, triggerDeathrattleInShop } from './combat';
 import { aiTakeTurn, aiChooseDiscover, finalSort } from './ai';
 import { setFxPhase, withFx, heroPing, peebSync, lakeCheck } from './fx';
@@ -226,6 +226,7 @@ export function startTurn(g: GameState, p: Player) {
   heroHooks.startTurn(g, p);
   if (g.round === LESSER_TRINKET_TURN) offerTrinkets(g, p, false);
   if (g.round === GREATER_TRINKET_TURN) offerTrinkets(g, p, true);
+  fillBaskets(g, p); // (Beetle Basket)
   // start-of-turn effects
   for (const u of [...p.board]) {
     const e = EFFECTS[u.cardId]?.startTurn;
@@ -623,6 +624,7 @@ export function sell(g: GameState, p: Player, boardIdx: number): ActionResult {
   if (!u) return fail('Nothing there');
   if (u.mem.locked) return fail('That unit is locked');
   sellUnit(g, p, u);
+  fillBaskets(g, p); // (Beetle Basket: room now)
   return OK;
 }
 
@@ -665,6 +667,7 @@ export function tavernDeathrattle(g: GameState, p: Player, dead: Unit, at: numbe
   const nobody = g.players.find((x) => x !== p) ?? p;
   const board = [...p.board.slice(0, at), dead, ...p.board.slice(at)];
   const c = new Combat(g, { p, board, tier: p.tier, persistent: true }, { p: nobody, board: [], tier: 1, persistent: false });
+  c.tavern = true;
   const s = c.sides[0];
   const cu = s.units[at];
   cu.hp = 0;
@@ -731,6 +734,7 @@ export function play(g: GameState, p: Player, handIdx: number, pos: number, targ
   pos = Math.max(0, Math.min(pos, p.board.length));
   p.board.splice(pos, 0, u);
   if (u.cardId === 'owl') p.owlsSummoned = (p.owlsSummoned ?? 0) + 1;
+  if (isTribe(u, 'monsters')) p.monstersSummoned = (p.monstersSummoned ?? 0) + 1; // (T-Rex)
   u.mem.pv = u.hp; u.mem.pa = u.atk; // stats it had in hand don't count as gained (Turtlepult)
   const target = targetUid !== undefined ? p.board.find((b) => b.uid === targetUid) : undefined;
   if (hasBattlecry(u.cardId)) { p.battlecryUnitsThisTurn = (p.battlecryUnitsThisTurn ?? 0) + 1; runBattlecry(g, p, u, target); }
@@ -772,6 +776,7 @@ export function castSpell(g: GameState, p: Player, handIdx: number, targetUid?: 
     p.lastGem = u.cardId; // (Cori Harp)
     // Gem Wizard (Kindred): +5/+5 whenever you play a Gem (Golden +10/+10)
     for (const b of [...p.board]) if (b.cardId === 'gem_wizard_kindred') withFx(g, p, { unit: b }, 'Ability', () => { b.atk += 5 * mult(b); b.hp += 5 * mult(b); });
+    for (const b of [...p.board]) if (b.cardId === 'crystal_hollow') withFx(g, p, { unit: b }, 'Ability', () => { b.hp += 3 * mult(b); });
     // Invisible Hand: a random friendly unit +10/+10 (Golden +20/+20)
     for (const b of [...p.board]) if (b.cardId === 'invisible_hand') { const t = pick(g, p.board); if (t) withFx(g, p, { unit: b }, 'Ability', () => { t.atk += 10 * mult(b); t.hp += 10 * mult(b); }); }
   }

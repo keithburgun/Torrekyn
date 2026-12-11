@@ -9,7 +9,7 @@ const newGame = (s: number, _name?: string, tribes?: Tribe[]) => {
   for (const p of g.players) { p.powers = []; p.hand = []; }
   return g;
 };
-import { def, makeUnit } from '../src/engine/core';
+import { def, isTribe, makeUnit } from '../src/engine/core';
 import { Combat, runCombat } from '../src/engine/combat';
 import type { GameState, Player, Tribe, Unit } from '../src/engine/types';
 
@@ -223,7 +223,7 @@ describe('heroes', () => {
     p.discovers = [];
     for (let i = 0; i < 4; i++) { p.board = [makeUnit(g, 'disciple')]; sell(g, p, 0); }
     expect(p.discovers.length).toBe(1);
-    for (const id of p.discovers[0].options as string[]) expect(def(id).tribe).toBe('cloister');
+    for (const id of p.discovers[0].options as string[]) expect(isTribe(id, 'cloister')).toBe(true);
   });
 
   it('Andromeda Robin starts with a Pumpkin that collects Deathrattles', async () => {

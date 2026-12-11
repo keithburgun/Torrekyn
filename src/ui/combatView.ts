@@ -201,6 +201,7 @@ export class CombatPlayer {
     const seen = new Set<number>();
     f.hand.forEach((c, i) => {
       seen.add(c.uid);
+      this.handCards.set(c.uid, c);
       const { x, y } = pos(i);
       const html = cardHtml({ cardId: c.cardId, golden: c.golden, atk: c.atk, hp: c.hp, kw: c.kw }, on
         ? { zone: 'combat', idx: i, x, y, small: on.handSize.small, large: on.handSize.large, extraClass: `in-hand battle-hand${c.used ? ' hand-used' : ''}` }
@@ -247,12 +248,22 @@ export class CombatPlayer {
       const r = el.getBoundingClientRect();
       if (e.clientX >= r.left && e.clientX <= r.right && e.clientY >= r.top && e.clientY <= r.bottom) hit = id;
     }
+    // your hand's cards too (a card gained just before or during the battle, like Crystal Gem's Pink Gem)
+    if (hit === null) for (const [uid, el] of this.handEls) {
+      if (el.classList.contains('hand-leave')) continue;
+      const r = el.getBoundingClientRect();
+      if (e.clientX >= r.left && e.clientX <= r.right && e.clientY >= r.top && e.clientY <= r.bottom) hit = -1 - uid;
+    }
     this.showZoom(hit);
   }
+  /** the hand cards on screen (for zooming them): uid → card */
+  private handCards = new Map<number, NonNullable<CombatFrame['hand']>[number]>();
 
   private showZoom(id: number | null) {
-    const u = id === null ? undefined : this.units.get(id);
-    const el = id === null ? undefined : this.els.get(id);
+    // (a negative id is a hand card: -1 - its uid)
+    const hc = id !== null && id < 0 ? this.handCards.get(-1 - id) : undefined;
+    const u = id === null ? undefined : hc ? ({ ...hc, id } as unknown as CombatFrameUnit) : this.units.get(id);
+    const el = id === null ? undefined : hc ? this.handEls.get(-1 - id) : this.els.get(id);
     if (!u || !el) { this.zoomEl?.remove(); this.zoomEl = null; this.zoomId = null; clearTimeout(this.relTimer); return; }
     const same = this.zoomId === id;
     if (!this.zoomEl) {

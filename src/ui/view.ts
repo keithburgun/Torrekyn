@@ -140,7 +140,7 @@ export function abilityTags(cardId: string): string[] {
 
 /** short tribe names for the plate at the bottom of each card */
 export const TRIBE_SHORT: Record<string, string> = {
-  neverending: 'Neverending', azure: 'Azure', kindred: 'Kindred', brambor: 'Brambor', cloister: 'Cloister', alcove: 'Alcove', demons: 'Demons', dragons: 'Dragons', neutral: 'Neutral',
+  neverending: 'Neverending', azure: 'Azure', kindred: 'Kindred', brambor: 'Brambor', cloister: 'Cloister', alcove: 'Alcove', demons: 'Demons', dragons: 'Dragons', monsters: 'Monsters', neutral: 'Neutral',
 };
 
 export interface CardViewOpts {

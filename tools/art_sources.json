@@ -1919,6 +1919,129 @@
     "px": true,
     "K": 6
    }
+  },
+  "beetle": {
+   "src": "M/UI/gems/gem-bug.png",
+   "px": true,
+   "retro": {
+    "src": "M/UI/gems/gem-bug.png",
+    "px": true,
+    "K": 6
+   }
+  },
+  "spider": {
+   "src": "S/Demons/bramble.png",
+   "px": true,
+   "retro": {
+    "src": "S/Demons/bramble.png",
+    "px": true,
+    "K": 6
+   }
+  },
+  "oddity": {
+   "src": "M/Effects/eyeball.png",
+   "px": true,
+   "retro": {
+    "src": "M/Effects/eyeball.png",
+    "px": true,
+    "K": 6
+   }
+  },
+  "chalk_digger": {
+   "src": "S/Demons/garbage.png",
+   "px": true,
+   "retro": {
+    "src": "S/Demons/garbage.png",
+    "px": true,
+    "K": 6
+   }
+  },
+  "crystal_hollow": {
+   "src": "X/golem-minimap.png",
+   "px": true,
+   "retro": {
+    "src": "X/golem-minimap.png",
+    "px": true,
+    "K": 6
+   }
+  },
+  "grover": {
+   "src": "S/Potato/spore1.png",
+   "px": true,
+   "retro": {
+    "src": "S/Potato/spore1.png",
+    "px": true,
+    "K": 6
+   }
+  },
+  "skull_arms": {
+   "src": "X/skull.png",
+   "px": true,
+   "retro": {
+    "src": "X/skull.png",
+    "px": true,
+    "K": 6
+   }
+  },
+  "bomb": {
+   "src": "X/c4armybomb.png",
+   "crop": [
+    0.5,
+    0.5,
+    0.8
+   ],
+   "retro": {
+    "src": "X/c4armybomb.png",
+    "crop": [
+     0.5,
+     0.5,
+     0.8
+    ],
+    "K": 6,
+    "n": 40
+   }
+  },
+  "arachna_witch": {
+   "src": "X/bossportrait_spiritarcher.png",
+   "crop": [
+    0.3,
+    0.4,
+    0.6
+   ],
+   "retro": {
+    "src": "X/bossportrait_spiritarcher.png",
+    "crop": [
+     0.3,
+     0.4,
+     0.6
+    ],
+    "K": 8,
+    "n": 44
+   }
+  },
+  "yip_kite": {
+   "src": "L/yip_kite.png",
+   "px": true,
+   "retro": {
+    "copy": "L/yip_kite.png"
+   },
+   "clear": true
+  },
+  "black_thatch": {
+   "src": "L/black_thatch.png",
+   "px": true,
+   "retro": {
+    "copy": "L/black_thatch.png"
+   },
+   "clear": true
+  },
+  "bully": {
+   "src": "L/bully.png",
+   "px": true,
+   "retro": {
+    "copy": "L/bully.png"
+   },
+   "clear": true
   }
  }
 }
