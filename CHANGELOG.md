@@ -2,6 +2,10 @@
 
 Newest first. The version shows on the title screen.
 
+## 0.16.245 — 2026-12-11
+
+- New sprite for Crystal Hollow.
+
 ## 0.16.244 — 2026-12-11
 
 - New sprite for Spiderling.
