@@ -2,6 +2,10 @@
 
 Newest first. The version shows on the title screen.
 
+## 0.16.249 — 2026-12-11
+
+- New sprite for White Worm.
+
 ## 0.16.248 — 2026-12-11
 
 - New sprite for Bully.
