@@ -1738,7 +1738,7 @@ export class App {
         ];
         targets.forEach((t, i) => {
           const el = card(t.uid);
-          const dur = this.fxHurry ? 120 : (t.kind === 'gain' ? 520 : 340) * speed;
+          const dur = this.fxHurry ? 120 : (t.kind === 'gain' ? 620 : 340) * speed;
           const delay = (this.fxHurry ? 20 : 70 * speed) * i;
           longest = Math.max(longest, dur + delay);
           if (t.kind === 'gain') { this.flyCard(t.uid, src, el, dur, delay, stale); return; }
@@ -1823,11 +1823,16 @@ export class App {
     if (!el && stale) this.spreadHand(dur + delay);
     fly.style.left = `${to.x - w / 2}px`;
     fly.style.top = `${to.y - h / 2}px`;
+    // drawn: it rises from below the bottom of the screen into its place in the hand, tilting as it comes and
+    // overshooting a little before it settles (like a card drawn from a deck). (`from`, the effect's source, isn't used)
+    void from;
+    const below = L.H + h * 0.6 - to.y;
+    const tilt = hi % 2 ? 9 : -9;
     fly.animate([
-      { transform: `translate(${from.x - to.x}px, ${from.y - to.y}px) scale(0.25) rotate(-12deg)`, opacity: 0 },
-      { transform: `translate(${(from.x - to.x) * 0.4}px, ${(from.y - to.y) * 0.4 - 80}px) scale(1.15) rotate(4deg)`, opacity: 1, offset: 0.55 },
+      { transform: `translate(${tilt * 3}px, ${below}px) rotate(${tilt}deg)`, opacity: 1 },
+      { transform: `translate(0px, -${Math.round(h * 0.12)}px) rotate(${-tilt / 3}deg)`, opacity: 1, offset: 0.7 },
       { transform: 'none', opacity: 1 },
-    ], { duration: dur, delay, easing: 'cubic-bezier(.3, .7, .3, 1)', fill: 'both' }).finished.then(() => {
+    ], { duration: dur, delay, easing: 'cubic-bezier(.2, .8, .3, 1)', fill: 'both' }).finished.then(() => {
       // a card gained at End of Turn stays in the hand (the battle that follows shows the hand as it is now)
       if (!el && stale) { fly.classList.remove('fx-gain-fly'); fly.classList.add('in-hand'); fly.dataset.id = String(uid); return; }
       fly.remove();
