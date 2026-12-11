@@ -279,13 +279,6 @@ export function startTurn(g: GameState, p: Player) {
   }
   for (const u of p.board) { u.mem.pv = u.hp; u.mem.pa = u.atk; } // stats lost as those wear off aren't a change Turtlepult tracks
   // (after last turn's temporary keywords wear off, so what it gives lasts through this turn's battle)
-  // Computer: Start of Turn: trigger your left-most Deathrattle (Golden: twice)
-  for (const u of [...p.board]) if (u.cardId === 'computer') withFx(g, p, { unit: u }, 'Start of turn', () => {
-    for (let i = 0; i < mult(u); i++) {
-      const t = p.board.find((x) => EFFECTS[x.cardId]?.deathrattle);
-      if (t) triggerDeathrattleInShop(g, p, t);
-    }
-  });
   // a skipped turn (Mazrael's first): no shop and no gold
   if (p.heroMem.skipRound === g.round) {
     for (const u of p.shop) returnToPool(g, u);

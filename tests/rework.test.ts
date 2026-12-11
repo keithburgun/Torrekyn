@@ -86,7 +86,7 @@ describe('rework', () => {
     expect([a.atk, b.atk, p.goldNextTurn]).toEqual([2, 1, 1]);
   });
 
-  it('Starchmage: gaining a Potato Gem gains another (Golden: 2); Beetle Buster gives its Attack to two others, for that battle only', () => {
+  it('Starchmage: gaining a Potato Gem gains another (Golden: 2); Beetle Buster gives its Attack to two others, for that battle only', async () => {
     expect([def('starchmage').tier, def('starchmage').tribe, def('starchmage').atk, def('starchmage').hp]).toEqual([3, 'brambor', 3, 7]);
     for (const golden of [false, true]) {
       const { g, p } = setup();
@@ -96,12 +96,13 @@ describe('rework', () => {
       expect(p.hand.filter((x) => x.cardId === 'ancient_name_brambor').length).toBe(golden ? 3 : 2);
     }
     expect(def('shine_like_a_knife').name).toBe('Beetle Buster');
-    // Computer firing it at the Start of Turn: two other units get its Attack until the next turn; not itself
+    // its Deathrattle fired in the Shop: two other units get its Attack until the next turn; not itself
+    const { triggerDeathrattleInShop } = await import('../src/engine/combat');
     const { g, p } = setup();
     const bb = u(g, 'shine_like_a_knife'), a = u(g, 'computer'), b = u(g, 'skel');
     p.board = [a, bb, b];
     const atk0 = [bb.atk, a.atk, b.atk];
-    startTurn(g, p);
+    triggerDeathrattleInShop(g, p, bb);
     expect([bb.atk, a.atk, b.atk]).toEqual([atk0[0], atk0[1] + bb.atk, atk0[2] + bb.atk]);
     expect(p.board).toEqual([a, bb, b]);
     p.board = [bb, b];
@@ -144,33 +145,17 @@ describe('rework', () => {
     }
   });
 
-  it('Computer: Start of Turn triggers your left-most Deathrattle, kept for good (Golden: twice)', () => {
+  it('Computer: End of Turn plays a White Gem (Golden: two)', () => {
     for (const golden of [false, true]) {
       const { g, p } = setup();
       const comp = u(g, 'computer'); comp.golden = golden;
-      const bz = u(g, 'buzz_boink');
-      p.board = [comp, u(g, 'skel'), bz, u(g, 'charlie')];
-      startTurn(g, p);
-      // Bzbznq is the left-most Deathrattle: a Robo next to it each time (not Charlie)
-      expect(p.board.map((x) => x.cardId)).toEqual(golden ? ['computer', 'skel', 'buzz_boink', 'robo', 'robo', 'charlie'] : ['computer', 'skel', 'buzz_boink', 'robo', 'charlie']);
-      expect(gemLevel(p, 'pink_gem')).toBe(0);
-      expect(p.board.includes(bz)).toBe(true);
+      const az = u(g, 'shield_azure'), kin = u(g, 'skel');
+      p.board = [comp, az];
+      const [a0, h0] = [az.atk, az.hp];
+      endTurnEffects(g, p);
+      expect([az.atk - a0, az.hp - h0]).toEqual(golden ? [8, 8] : [4, 4]);
+      void kin;
     }
-    // a Deathrattle that improves something (Charlie) works too
-    const { g, p } = setup();
-    p.board = [u(g, 'charlie'), u(g, 'computer')];
-    startTurn(g, p);
-    expect(gemLevel(p, 'pink_gem')).toBe(1);
-    expect(def('secret').tier).toBe(4);
-  });
-
-  it('Computer: keywords its Deathrattle gives last only until the battle is over (Earthen Husk\'s Reborn)', () => {
-    const { g, p } = setup();
-    p.board = [u(g, 'computer'), u(g, 'thicket')];
-    startTurn(g, p);
-    const got = p.board.filter((x) => x.kw.includes('reborn'));
-    expect(got.length).toBe(1);
-    expect(got[0].mem.tmpReborn).toBe(1);
   });
 
   it('Enchantress: Flurry; attacking and killing a unit improves your Potato Gems; Scout is Neutral', () => {
