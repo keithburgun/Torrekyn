@@ -357,6 +357,13 @@ export const TRINKETS: TrinketDef[] = [
       queueDiscover(g, p, discoverOptions(g, (id) => def(id).tier === 5), 'Old Map: Discover a Tier 5 unit');
     },
     progress: (p) => `${p.heroMem.t_old_map ?? 0}/2` },
+  { id: 'battle_horn', name: 'Battle Horn', cost: 0, text: 'Discover an Arrive unit. Avenge (2): Trigger a friendly unit\'s Arrive.',
+    onGain: (g, p) => queueDiscover(g, p, discoverOptions(g, (id) => hasBattlecry(id) && !def(id).spell && def(id).tier <= p.tier), 'Battle Horn: Discover an Arrive unit'),
+    onFriendlyDeath: (c, s) => {
+      if (!heroAvenge(s, 'battle_horn', 2)) return;
+      const u = pick(c.g, s.units.filter((x) => x.hp > 0 && hasBattlecry(x.cardId)));
+      if (u) c.triggerBattlecry(s, u);
+    } },
   { id: 'owl_trinket', name: 'The Owl Trinket', cost: 0, needsTribe: 'cloister', text: 'When you have room in a battle, summon an Owl.' }, // see Combat.fireBaubles
   { id: 'beetle_boost', name: 'Beetle Boost', cost: 2, needsTribe: 'monsters', text: 'Your Beetles have +5/+5 this game.', onGain: (g, p) => { p.beetleAtk = (p.beetleAtk ?? 0) + 5; p.beetleHp = (p.beetleHp ?? 0) + 5; } },
   { id: 'bronze_compass', name: 'Purple Bracer', cost: 2, needsTribe: 'neverending', text: 'Your Neverending units (wherever they are) have +12 Attack.' }, // see effStats

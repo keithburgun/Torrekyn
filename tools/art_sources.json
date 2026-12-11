@@ -1921,103 +1921,76 @@
    }
   },
   "beetle": {
-   "src": "M/UI/gems/gem-bug.png",
+   "src": "L/beetle.png",
    "px": true,
    "retro": {
-    "src": "M/UI/gems/gem-bug.png",
-    "px": true,
-    "K": 6
-   }
+    "copy": "L/beetle.png"
+   },
+   "clear": true
   },
   "spider": {
-   "src": "S/Demons/bramble.png",
+   "src": "L/spider.png",
    "px": true,
    "retro": {
-    "src": "S/Demons/bramble.png",
-    "px": true,
-    "K": 6
-   }
+    "copy": "L/spider.png"
+   },
+   "clear": true
   },
   "oddity": {
-   "src": "M/Effects/eyeball.png",
+   "src": "L/oddity.png",
    "px": true,
    "retro": {
-    "src": "M/Effects/eyeball.png",
-    "px": true,
-    "K": 6
-   }
+    "copy": "L/oddity.png"
+   },
+   "clear": true
   },
   "chalk_digger": {
-   "src": "S/Demons/garbage.png",
+   "src": "L/chalk_digger.png",
    "px": true,
    "retro": {
-    "src": "S/Demons/garbage.png",
-    "px": true,
-    "K": 6
-   }
+    "copy": "L/chalk_digger.png"
+   },
+   "clear": true
   },
   "crystal_hollow": {
-   "src": "X/golem-minimap.png",
+   "src": "L/crystal_hollow.png",
    "px": true,
    "retro": {
-    "src": "X/golem-minimap.png",
-    "px": true,
-    "K": 6
-   }
+    "copy": "L/crystal_hollow.png"
+   },
+   "clear": true
   },
   "grover": {
-   "src": "S/Potato/spore1.png",
+   "src": "L/grover.png",
    "px": true,
    "retro": {
-    "src": "S/Potato/spore1.png",
-    "px": true,
-    "K": 6
-   }
+    "copy": "L/grover.png"
+   },
+   "clear": true
   },
   "skull_arms": {
-   "src": "X/skull.png",
+   "src": "L/skull_arms.png",
    "px": true,
    "retro": {
-    "src": "X/skull.png",
-    "px": true,
-    "K": 6
-   }
+    "copy": "L/skull_arms.png"
+   },
+   "clear": true
   },
   "bomb": {
-   "src": "X/c4armybomb.png",
-   "crop": [
-    0.5,
-    0.5,
-    0.8
-   ],
+   "src": "L/bomb.png",
+   "px": true,
    "retro": {
-    "src": "X/c4armybomb.png",
-    "crop": [
-     0.5,
-     0.5,
-     0.8
-    ],
-    "K": 6,
-    "n": 40
-   }
+    "copy": "L/bomb.png"
+   },
+   "clear": true
   },
   "arachna_witch": {
-   "src": "X/bossportrait_spiritarcher.png",
-   "crop": [
-    0.3,
-    0.4,
-    0.6
-   ],
+   "src": "L/arachna_witch.png",
+   "px": true,
    "retro": {
-    "src": "X/bossportrait_spiritarcher.png",
-    "crop": [
-     0.3,
-     0.4,
-     0.6
-    ],
-    "K": 8,
-    "n": 44
-   }
+    "copy": "L/arachna_witch.png"
+   },
+   "clear": true
   },
   "yip_kite": {
    "src": "L/yip_kite.png",
@@ -2040,6 +2013,110 @@
    "px": true,
    "retro": {
     "copy": "L/bully.png"
+   },
+   "clear": true
+  },
+  "t_rex": {
+   "src": "L/t_rex.png",
+   "px": true,
+   "retro": {
+    "copy": "L/t_rex.png"
+   },
+   "clear": true
+  },
+  "spiderling": {
+   "src": "L/spiderling.png",
+   "px": true,
+   "retro": {
+    "copy": "L/spiderling.png"
+   },
+   "clear": true
+  },
+  "beetle_basket": {
+   "src": "L/beetle_basket.png",
+   "px": true,
+   "retro": {
+    "copy": "L/beetle_basket.png"
+   },
+   "clear": true
+  },
+  "frost_beast": {
+   "src": "L/frost_beast.png",
+   "px": true,
+   "retro": {
+    "copy": "L/frost_beast.png"
+   },
+   "clear": true
+  },
+  "frizzy_bird": {
+   "src": "L/frizzy_bird.png",
+   "px": true,
+   "retro": {
+    "copy": "L/frizzy_bird.png"
+   },
+   "clear": true
+  },
+  "desert_peeper": {
+   "src": "L/desert_peeper.png",
+   "px": true,
+   "retro": {
+    "copy": "L/desert_peeper.png"
+   },
+   "clear": true
+  },
+  "fledgeling": {
+   "src": "L/fledgeling.png",
+   "px": true,
+   "retro": {
+    "copy": "L/fledgeling.png"
+   },
+   "clear": true
+  },
+  "beetle_ghost": {
+   "src": "L/beetle_ghost.png",
+   "px": true,
+   "retro": {
+    "copy": "L/beetle_ghost.png"
+   },
+   "clear": true
+  },
+  "rust_angel": {
+   "src": "L/rust_angel.png",
+   "px": true,
+   "retro": {
+    "copy": "L/rust_angel.png"
+   },
+   "clear": true
+  },
+  "airfrog": {
+   "src": "L/airfrog.png",
+   "px": true,
+   "retro": {
+    "copy": "L/airfrog.png"
+   },
+   "clear": true
+  },
+  "cyanotoad": {
+   "src": "L/cyanotoad.png",
+   "px": true,
+   "retro": {
+    "copy": "L/cyanotoad.png"
+   },
+   "clear": true
+  },
+  "crystal_mage": {
+   "src": "L/crystal_mage.png",
+   "px": true,
+   "retro": {
+    "copy": "L/crystal_mage.png"
+   },
+   "clear": true
+  },
+  "white_worm": {
+   "src": "L/white_worm.png",
+   "px": true,
+   "retro": {
+    "copy": "L/white_worm.png"
    },
    "clear": true
   }

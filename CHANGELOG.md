@@ -2,6 +2,10 @@
 
 Newest first. The version shows on the title screen.
 
+## 0.16.239 — 2026-12-11
+- Temporary pixel art for every Monster (and Beetle Basket), in the style of the hand-made sprites: few colours, hard light from the upper left, black shadows
+- New lesser Trinket: Battle Horn (0 Gold). Discover an Arrive unit. Avenge (2): Trigger a friendly unit's Arrive
+
 ## 0.16.238 — 2026-12-11
 - This Match: the Monsters name is black, so it stands out from the backdrop
 - New lesser Trinket (Cloister): The Owl Trinket (0 Gold). When you have room in a battle, summon an Owl

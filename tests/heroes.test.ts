@@ -380,3 +380,25 @@ describe('The Owl Trinket', () => {
     expect(c.sides[0].units.filter((u) => u.cardId === 'owl').length).toBe(1);
   });
 });
+
+describe('Battle Horn', () => {
+  it('Discovers an Arrive unit; Avenge (2) triggers a friendly Arrive', async () => {
+    const { newGame } = await import('../src/engine/game');
+    const { makeUnit } = await import('../src/engine/core');
+    const { Combat } = await import('../src/engine/combat');
+    const { hasBattlecry } = await import('../src/engine/effects');
+    const { trinketDef } = await import('../src/engine/heroes');
+    const g = newGame(5); const p = g.players[0], o = g.players[1];
+    p.discovers = []; p.tier = 3;
+    trinketDef('battle_horn').onGain!(g, p);
+    const opts = p.discovers[0].options as string[];
+    expect(opts.length).toBeGreaterThan(0);
+    expect(opts.every((id) => hasBattlecry(id))).toBe(true);
+    p.trinkets = ['battle_horn'];
+    const c = new Combat(g, { p, board: [makeUnit(g, 'skel'), makeUnit(g, 'skel'), makeUnit(g, 'dweller')], tier: 1, persistent: true }, { p: o, board: [makeUnit(g, 'skel')], tier: 1, persistent: false });
+    const hand0 = p.hand.length;
+    for (const u of c.sides[0].units.slice(0, 2)) c.damage(u, 99);
+    c.resolveDeaths();
+    expect(p.hand.length).toBe(hand0 + 1); // Dweller's Arrive: a Crystal Egg
+  });
+});
