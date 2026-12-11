@@ -4,8 +4,10 @@ import { provider as cloudProvider, state as cloudState, statusText as cloudStat
 import { friendly, supabase } from '../save/providers/supabase';
 import { reloadAchievements } from './achievements';
 import { reloadArtStyle } from './view';
+import { TUT_SEED, TUT_TRIBES, TUT_HERO, TUT_SHOPS, TUT_STEPS } from './tutorial';
 import {
   LATE_DAMAGE_TURN, BASE_DAMAGE, baseDamage, damageRange, canReroll, canUpgrade, maxTierOf, activate, activateBlocked, activateTargets, activation, buy, chooseDiscover, endTurn, maxGoldFor, move, needsTarget, newGame, play, reroll, selectHero, sell, sellValue, toggleFreeze, upgrade, validTargets, handLocked,
+  setShop,
 } from '../engine/game';
 import { HEROES, buyCost, canUseHeroPower, heroDef, heroHealth, mainActive, pickTrinket, powerCost, powersOf, trinketDef, useHeroPower, type HeroDef } from '../engine/heroes';
 import type { CombatResult, GameState, Player, Unit } from '../engine/types';
@@ -218,11 +220,12 @@ export class App {
     else if (this.screen === 'hero') html = this.heroSelectHtml();
     else if (this.screen === 'tribes') html = tribesAnnounceHtml(this.g!);
     else if (this.screen === 'anomaly') { html = anomalyAnnounceHtml(this.g!, !this.anomalyFlashed); this.anomalyFlashed = true; }
-    else if (this.screen === 'shop') html = this.shopHtml();
+    else if (this.screen === 'shop') { this.tutSync(); html = this.shopHtml(); }
     else if (this.screen === 'combat') html = this.battleHtml();
     else if (this.screen === 'over') { this.sel = null; this.hover = null; html = this.shopHtml() + this.overHtml(); } // no zoomed card behind the results
     // the version, small and faint in the bottom-right corner while playing (for bug reports and screenshots)
     if (this.screen === 'shop' || this.screen === 'combat') html += `<div class="game-version">${esc(versionLabel())}</div>`;
+    html += this.tutHtml();
     if (this.options) html += this.optionsHtml();
     if (this.account) html += this.accountHtml();
     if (this.viewer) html += cardViewerHtml(this.viewer, this.g);
@@ -249,6 +252,7 @@ export class App {
     if (this.screen === 'shop') this.shopFeedback();
     if (this.screen === 'shop') this.tauntSlams();
     if (this.screen === 'shop' && this.targeting) this.drawArrow();
+    this.tutHighlight();
     this.related();
   }
 
@@ -517,7 +521,81 @@ export class App {
     ${this.confirmNew ? `<div class="confirm-veil"><div class="panel confirm-box">
       <p>Are you sure you want to abandon your match in progress?</p>
       <div class="row"><button class="btn big primary" data-act="new-yes">Abandon it</button><button class="btn big" data-act="new-no">Keep playing</button></div>
+    </div></div>` : ''}
+    ${this.askTut ? `<div class="confirm-veil"><div class="panel confirm-box">
+      <p>Have you played Torrekin before?</p>
+      <div class="row"><button class="btn big" data-act="tut-played">Yes</button><button class="btn big primary" data-act="tut-start">No, show me how</button></div>
     </div></div>` : ''}`;
+  }
+
+  // ---------------- the tutorial ----------------
+  /** "Have you played before?" (the first New Game ever) */
+  private askTut = false;
+  /** the tutorial's start was asked for while a match was in progress (it asks to abandon it first) */
+  private pendingTut = false;
+  /** the tutorial in progress: its step, and the turn whose Shop has been set */
+  private tut: { step: number; shopRound: number } | null = null;
+
+  /** New Game: the very first time, ask whether to show the tutorial */
+  private startNew() {
+    if (store.get('torrekin-tutorial') === null) { this.askTut = true; this.render(); return; }
+    this.newGame();
+  }
+
+  /** a fixed game (same factions, hero and first Shops every time), straight to the Shop, with the tutorial's boxes */
+  startTutorial() {
+    store.set('torrekin-tutorial', 'seen');
+    this.askTut = false;
+    this.options = false;
+    clearSave();
+    this.newGame(true);
+    const g = this.g!;
+    selectHero(g, TUT_HERO);
+    this.tut = { step: 0, shopRound: 0 };
+    this.screen = 'shop';
+    this.commit();
+  }
+
+  /** each redraw of the Shop: set the fixed Shop for this turn, and move past steps that are done */
+  private tutSync() {
+    const t = this.tut, g = this.g;
+    if (!t || !g || this.screen !== 'shop') return;
+    const p = this.me;
+    const fixed = TUT_SHOPS[g.round];
+    if (fixed && t.shopRound !== g.round) {
+      setShop(g, p, fixed.units, fixed.spell);
+      t.shopRound = g.round;
+      save(g);
+    }
+    while (t.step < TUT_STEPS.length && TUT_STEPS[t.step].done?.(g, p)) t.step++;
+    if (t.step >= TUT_STEPS.length) this.tut = null;
+  }
+
+  private tutHtml() {
+    const t = this.tut;
+    if (!t || this.screen !== 'shop' || this.toBattle || this.options || this.viewer || this.history) return '';
+    const s = TUT_STEPS[t.step];
+    // (phones: the Shop is higher up and the army in the middle, so "mid" sits over the army instead)
+    const f = L.portrait ? { top: 0.1, mid: 0.5, low: 0.62 } : { top: 0.06, mid: 0.36, low: 0.55 };
+    const top = L.H * f[s.pos ?? 'mid'];
+    return `<div class="tut-block"></div>
+      <div class="panel tut-box ${s.pos ?? 'mid'}" style="top:${Math.round(top)}px">
+        <div class="tut-count">${t.step + 1} / ${TUT_STEPS.length}</div>
+        <p>${s.text}</p>
+        <div class="tut-row">
+          <button class="btn tut-skip" data-act="tut-skip">Skip tutorial</button>
+          ${s.next ? `<button class="btn primary" data-act="tut-next">${s.next}</button>` : ''}
+        </div>
+      </div>`;
+  }
+
+  /** after a redraw: light up (and let through) what this step points at */
+  private tutHighlight() {
+    const t = this.tut;
+    this.stage.classList.toggle('tut-on', !!this.stage.querySelector('.tut-block'));
+    if (!t || !this.stage.querySelector('.tut-block')) return;
+    const sels = TUT_STEPS[t.step].hi?.(this.g!, this.me) ?? [];
+    for (const sel of sels) for (const el of this.stage.querySelectorAll(sel)) el.classList.add('tut-hi');
   }
 
   /** "New Game" with a match in progress asks first */
@@ -1033,27 +1111,29 @@ export class App {
     const speed = speedSetting();
     const seg = (act: string, items: [string, string][], cur: string, key = 'mode') => `<div class="seg">${items.map(([v, label]) =>
       `<button class="btn ${cur === v ? 'on' : ''}" data-act="${act}" data-${key}="${v}">${label}</button>`).join('')}</div>`;
+    // a grid of small cells (two columns; one on phones): each a label, its choices, and a note if it needs one
+    const cell = (label: string, ctl: string, hint = '') => `<div class="opt-cell"><span class="opt-label">${label}</span>${ctl}${hint ? `<div class="hint">${hint}</div>` : ''}</div>`;
     return `<div class="modal" style="z-index:80"><div class="panel options">
       <h2 style="font-size:34px">Options</h2>
-      <div class="opt-row"><span>Screen layout</span>${seg('layout', [['auto', 'Auto'], ['landscape', 'Landscape'], ['portrait', 'Portrait']], mode)}</div>
-      <div class="hint" style="margin-top:-8px">Auto picks portrait when the window is taller than it is wide.</div>
-      <div class="opt-row"><span>Sound</span>${seg('sound', [['on', 'On'], ['off', 'Off'], ['test', 'Test']], isMuted() ? 'off' : 'on')}</div>
-      <div class="hint sound-status" style="margin-top:-8px">Sound engine: ${esc(soundStatus())}</div>
-      ${this.cloudRowHtml()}
-      <div class="opt-row"><span>Battle speed</span>${seg('speed', SPEEDS.map((s) => [String(s.v), s.label]), String(speed), 'v')}</div>
-      <div class="opt-row"><span>Anomalies (new games)</span>${seg('anomalies', [['on', 'On'], ['off', 'Off']], anomaliesOn() ? 'on' : 'off')}</div>
-      <div class="opt-row"><span>Quick Casting</span>${seg('quickcast', [['on', 'On'], ['off', 'Off']], quickCastOn() ? 'on' : 'off')}</div>
-      <div class="opt-row"><span>Mouse cursor</span>${seg('cursor', [['hand', 'Hand'], ['normal', 'Normal']], handCursor() ? 'hand' : 'normal')}</div>
-      <div class="opt-row"><span>Debug mode (errors on screen)</span>${seg('debug', [['on', 'On'], ['off', 'Off']], debugOn() ? 'on' : 'off')}</div>
-      <div class="opt-row"><span>Your rating (debug)</span><div class="seg rating-adjust">
-        ${[-100, -25].map((d) => `<button class="btn" data-act="rating-adj" data-d="${d}">${d}</button>`).join('')}
-        <b class="rating-val">${getRating().rating}</b>
-        ${[25, 100].map((d) => `<button class="btn" data-act="rating-adj" data-d="${d}">+${d}</button>`).join('')}
-      </div></div>
-      <div class="hint" style="margin-top:-8px">Picks the bots in your next game: the weakest are about ${Math.round(Math.min(...PERSONAS.map(personaElo)))}, the Expert ${EXPERT_ELO}, the strongest about ${Math.round(Math.max(...PERSONAS.map(personaElo)))}.</div>
+      <div class="opt-grid">
+        ${cell('Screen layout', seg('layout', [['auto', 'Auto'], ['landscape', 'Landscape'], ['portrait', 'Portrait']], mode), 'Auto: portrait when the window is taller than wide.')}
+        ${cell('Sound', seg('sound', [['on', 'On'], ['off', 'Off'], ['test', 'Test']], isMuted() ? 'off' : 'on'), `<span class="sound-status">Sound engine: ${esc(soundStatus())}</span>`)}
+        ${cell('Battle speed', seg('speed', SPEEDS.map((s) => [String(s.v), s.label]), String(speed), 'v'))}
+        ${cell('Quick Casting', seg('quickcast', [['on', 'On'], ['off', 'Off']], quickCastOn() ? 'on' : 'off'), 'Drop a Spell on a unit to cast it there.')}
+        ${cell('Anomalies (new games)', seg('anomalies', [['on', 'On'], ['off', 'Off']], anomaliesOn() ? 'on' : 'off'))}
+        ${cell('Mouse cursor', seg('cursor', [['hand', 'Hand'], ['normal', 'Normal']], handCursor() ? 'hand' : 'normal'))}
+        ${cell('Debug mode (errors on screen)', seg('debug', [['on', 'On'], ['off', 'Off']], debugOn() ? 'on' : 'off'))}
+        ${cell('Your rating (debug)', `<div class="seg rating-adjust">
+          ${[-100, -25].map((d) => `<button class="btn" data-act="rating-adj" data-d="${d}">${d}</button>`).join('')}
+          <b class="rating-val">${getRating().rating}</b>
+          ${[25, 100].map((d) => `<button class="btn" data-act="rating-adj" data-d="${d}">+${d}</button>`).join('')}
+        </div>`, `Bots: weakest about ${Math.round(Math.min(...PERSONAS.map(personaElo)))}, Expert ${EXPERT_ELO}, strongest about ${Math.round(Math.max(...PERSONAS.map(personaElo)))}.`)}
+        ${this.cloudRowHtml() ? `<div class="opt-wide">${this.cloudRowHtml()}</div>` : ''}
+      </div>
       <div style="display:flex;gap:12px;justify-content:center">
         <button class="btn" data-act="cards">Card Viewer</button>
         <button class="btn" data-act="stats">Stats</button>
+        ${this.screen === 'title' ? '<button class="btn" data-act="tutorial">Tutorial</button>' : ''}
       </div>
       <div style="display:flex;gap:12px;justify-content:center;margin-top:8px">
         <button class="btn big primary" data-act="close-options">Done</button>
@@ -1860,16 +1940,20 @@ export class App {
     if (!r.ok && r.reason) this.toast(r.reason);
   }
 
-  newGame() {
+  newGame(tutorial = false) {
     this.toBattle = false;
+    this.tut = null;
     this.seen = null;
     this.lbFrozen = null;
     this.lastRating = null;
-    this.g = newGame((Math.random() * 2 ** 31) | 0, 'You', undefined, { rating: getRating().rating, anomalies: anomaliesOn() });
+    // (the tutorial: always the same game, no Anomaly)
+    this.g = tutorial ? newGame(TUT_SEED, 'You', TUT_TRIBES, { rating: 900, anomalies: false })
+      : newGame((Math.random() * 2 ** 31) | 0, 'You', undefined, { rating: getRating().rating, anomalies: anomaliesOn() });
     this.sel = null;
     this.targeting = null;
     this.seenBoards.clear();
     newGameStarted();
+    if (tutorial) return;
     this.screen = 'tribes';
     this.commit();
     // sounds timed with the announcement animation
@@ -1897,6 +1981,7 @@ export class App {
   /** Pick up a game handed over by a live page update (Claude artifact). */
   resume(g: GameState) {
     this.toBattle = false;
+    this.tut = null;
     this.tidySave(g);
     this.g = g;
     this.undoStack = [];
@@ -2147,10 +2232,20 @@ export class App {
       case 'new': {
         const s = loadSave();
         if (s && s.phase !== 'over') { this.confirmNew = true; this.render(); break; }
-        clearSave(); this.newGame(); break;
+        clearSave(); this.startNew(); break;
       }
-      case 'new-yes': this.confirmNew = false; clearSave(); this.newGame(); break;
-      case 'new-no': this.confirmNew = false; this.render(); break;
+      case 'new-yes': this.confirmNew = false; clearSave(); if (this.pendingTut) { this.pendingTut = false; this.startTutorial(); } else this.startNew(); break;
+      case 'new-no': this.confirmNew = false; this.pendingTut = false; this.render(); break;
+      case 'tut-played': store.set('torrekin-tutorial', 'seen'); this.askTut = false; this.newGame(); break;
+      case 'tut-start': this.startTutorial(); break;
+      case 'tutorial': {
+        this.options = false;
+        const s = loadSave();
+        if (s && s.phase !== 'over') { this.pendingTut = true; this.confirmNew = true; this.render(); break; }
+        this.startTutorial(); break;
+      }
+      case 'tut-next': if (this.tut) { this.tut.step++; if (this.tut.step >= TUT_STEPS.length) this.tut = null; } sfx.click(); this.render(); break;
+      case 'tut-skip': this.tut = null; sfx.click(); this.render(); break;
       case 'continue': this.continueGame(); break;
       case 'rules': this.screen = 'rules'; this.render(); break;
       case 'title': this.screen = 'title'; this.render(); break;

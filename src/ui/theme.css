@@ -1035,3 +1035,30 @@ html.hand-cursor input[type="text"], html.hand-cursor input[type="search"], html
 #stage.portrait .herocard.info-open .hero-info .kw-panel { width: 100%; }
 #stage .herocard .hero-info .kw-panel, #stage .herocard .hero-info .pop-card { animation: related-in 0.2s ease-out 0.15s both; }
 #stage.portrait .herocard.info-open .hero-info .pop-card { zoom: 0.72; }
+
+/* Options: three columns of compact cells so it fits on a short screen (one column on phones) */
+#stage .options { width: 1180px; padding-top: calc(4 * var(--u)); padding-bottom: calc(5 * var(--u)); gap: calc(3 * var(--u)); }
+#stage .options h2 { margin: 0 !important; line-height: 1; }
+#stage .options .opt-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: calc(4 * var(--u)) calc(6 * var(--u)); }
+#stage .options .opt-cell .hint { text-align: left; margin: 0; }
+#stage .options .opt-wide { grid-column: 1 / -1; }
+#stage .options .opt-wide .hint { margin: 0; text-align: left; }
+#stage.portrait .options { width: 840px; }
+#stage.portrait .options .opt-grid { grid-template-columns: 1fr 1fr; }
+#stage .options .opt-cell .seg { flex-wrap: wrap; row-gap: calc(2 * var(--u)); max-width: 100%; }
+
+/* the tutorial: everything dimmed and blocked except what the step points at; its box of text */
+#stage .tut-block { position: absolute; inset: 0; z-index: 90; background: rgba(10, 8, 14, 0.5); }
+#stage.tut-on .tut-hi { z-index: 95 !important; }
+#stage.tut-on .tut-hi:not(.slot-plate) { filter: drop-shadow(0 0 calc(3 * var(--u)) #f2c94c) drop-shadow(0 0 calc(1 * var(--u)) #f2c94c); animation: tut-glow 1.2s ease-in-out infinite alternate; }
+#stage.tut-on .slot-plate.tut-hi { outline: calc(var(--u)) dashed #f2c94c; outline-offset: calc(-2 * var(--u)); }
+@keyframes tut-glow { from { filter: drop-shadow(0 0 calc(1 * var(--u)) #f2c94c); } to { filter: drop-shadow(0 0 calc(4 * var(--u)) #f2c94c) drop-shadow(0 0 calc(1 * var(--u)) #fff3c4); } }
+#stage.tut-on #popover { z-index: 97; position: relative; }
+#stage .tut-box { position: absolute; left: 50%; transform: translateX(-50%); width: min(640px, 92%); z-index: 96; box-sizing: border-box; padding: calc(5 * var(--u)) calc(7 * var(--u)); color: var(--body); animation: fade-in 0.25s ease-out both; }
+#stage .tut-box p { margin: 0 0 calc(4 * var(--u)); font-size: var(--fs-text); line-height: var(--lh-text); }
+#stage .tut-box p b { color: var(--title); font-weight: inherit; }
+#stage .tut-box .tut-count { color: var(--frame-dk); font-size: calc(10 * var(--u)); margin-bottom: calc(2 * var(--u)); }
+#stage .tut-box .tut-row { display: flex; justify-content: space-between; align-items: center; gap: calc(4 * var(--u)); }
+#stage .tut-box .tut-skip { opacity: 0.75; }
+#stage.portrait .tut-box { width: 92%; }
+#stage.portrait .tut-box p { font-size: 30px; }

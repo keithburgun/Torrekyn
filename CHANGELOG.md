@@ -2,6 +2,10 @@
 
 Newest first. The version shows on the title screen.
 
+## 0.16.226 — 2026-12-11
+- A short tutorial for your first game: New Game asks "Have you played Torrekin before?", and "No" starts it. It's always the same game (same factions, hero and first three Shops) and walks you through buying, playing, battling, upgrading, abilities and Spells, lighting up what to use and blocking everything else. Skip it any time; replay it from Options (on the title screen)
+- Options: a compact grid, so it fits on short screens and phones
+
 ## 0.16.225 — 2026-12-11
 - The night-sky backdrop always shows during battles and replays (it could be missing when a battle or replay started from a menu)
 - The Anomaly screen's lightning and entrance play only once (a redraw of the screen replayed them)

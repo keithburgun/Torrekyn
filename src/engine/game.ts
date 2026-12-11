@@ -316,6 +316,19 @@ function newShopUnit(g: GameState, p: Player, tribe?: Tribe): Unit | null {
   applyShopBuffs(p, u); // Potato Gem, Sapling
   return u;
 }
+/** the tutorial: a Shop with exactly these units (taken from the pool, the old ones put back) and this Spell */
+export function setShop(g: GameState, p: Player, unitIds: string[], spellId?: string) {
+  for (const u of p.shop) returnToPool(g, u);
+  p.shop = [];
+  for (const id of unitIds) {
+    if ((g.pool[id] ?? 0) > 0) g.pool[id]--;
+    const u = makeUnit(g, id);
+    applyShopBuffs(p, u);
+    p.shop.push(u);
+  }
+  if (spellId) p.shop.push(makeUnit(g, spellId));
+}
+
 function placedInShop(g: GameState, p: Player, u: Unit) {
   // Igloo Tank: an Azure unit appearing in the Tavern: it and the Igloo get +2 Attack (Golden +4)
   if (isTribe(u, 'azure')) for (const b of p.board) if (b.cardId === 'igloo_tank') withFx(g, p, { unit: b }, 'Ability', () => { u.atk += 2 * mult(b); b.atk += 2 * mult(b); });
