@@ -190,7 +190,7 @@ function withNeighbours(c: Ctx): Body[] {
 }
 
 // ---------------- Dragons: Crystal Eggs and Missions ----------------
-/** what a Crystal Egg gives right now: +1/+1, plus this game's extras (Miniboss, Wizened Bird, Planner, Refiner) */
+/** what a Crystal Egg gives right now: +1/+1, plus this game's extras (Miniboss, Wizened Bird, Planner, Wyvern (id refiner)) */
 export function eggGives(p: Player): [number, number] {
   return [1 + (p.eggAtk ?? 0), 1 + (p.eggHp ?? 0)];
 }

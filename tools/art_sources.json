@@ -1728,13 +1728,12 @@
    "clear": true
   },
   "wyvern": {
-   "src": "S/Demons/dragon.png",
+   "src": "L/wyvern.png",
    "px": true,
    "retro": {
-    "src": "S/Demons/dragon.png",
-    "px": true,
-    "K": 6
-   }
+    "copy": "L/wyvern.png"
+   },
+   "clear": true
   },
   "pepper": {
    "src": "L/pepper.png",
@@ -1911,6 +1910,15 @@
     "copy": "L/headhunter.png"
    },
    "clear": true
+  },
+  "refiner": {
+   "src": "S/Demons/dragon.png",
+   "px": true,
+   "retro": {
+    "src": "S/Demons/dragon.png",
+    "px": true,
+    "K": 6
+   }
   }
  }
 }

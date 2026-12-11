@@ -141,7 +141,7 @@ export interface Player {
   /** the last Gem this player played from hand (Cori Harp) */
   lastGem?: string;
   redGemBonus: number;
-  /** Dragons: what every Crystal Egg gives on top of +1/+1, for the rest of the game (Miniboss, Wizened Bird, Planner, Refiner) */
+  /** Dragons: what every Crystal Egg gives on top of +1/+1, for the rest of the game (Miniboss, Wizened Bird, Planner, Wyvern (id refiner)) */
   eggAtk?: number;
   eggHp?: number;
   /** Platinum: Shop cards cost this much less this turn (reset each turn) */

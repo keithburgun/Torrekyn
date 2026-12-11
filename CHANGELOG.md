@@ -2,6 +2,10 @@
 
 Newest first. The version shows on the title screen.
 
+## 0.16.229 — 2026-12-11
+- Wyvern is now Big Pepper (an orange Pepper sprite) and summons a Little Pepper (was Pepper)
+- Refiner is now Wyvern, with the old Wyvern's sprite
+
 ## 0.16.228 — 2026-12-11
 - New Dragon: Incubator (Tier 2, 2/4). At the end of your turn, a Crystal Egg in your hand hatches into a random Dragon (Golden: 2 Eggs)
 

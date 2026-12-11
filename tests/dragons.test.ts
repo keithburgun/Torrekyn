@@ -33,7 +33,7 @@ describe('Dragons', () => {
     expect([t.atk, t.hp]).toEqual([a + 1, h + 2]);
   });
 
-  it('Wyvern summons a Pepper; Resilient halves damage', () => {
+  it('Big Pepper (wyvern) summons a Little Pepper; Resilient halves damage', () => {
     const { g, p, o } = setup();
     p.hand = [makeUnit(g, 'wyvern')];
     play(g, p, 0, 0);

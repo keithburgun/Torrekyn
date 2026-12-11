@@ -2473,7 +2473,7 @@
   },
   {
    "id": "pepper",
-   "name": "Pepper",
+   "name": "Little Pepper",
    "tribe": "dragons",
    "tier": 1,
    "atk": 1,
@@ -2485,13 +2485,13 @@
   },
   {
    "id": "wyvern",
-   "name": "Wyvern",
+   "name": "Big Pepper",
    "tribe": "dragons",
    "tier": 1,
    "atk": 1,
    "hp": 1,
-   "text": "Arrive: Summon a 1/1 Pepper.",
-   "goldenText": "Arrive: Summon a 2/2 Pepper.",
+   "text": "Arrive: Summon a 1/1 Little Pepper.",
+   "goldenText": "Arrive: Summon a 2/2 Little Pepper.",
    "keywords": []
   },
   {
@@ -2676,7 +2676,7 @@
   },
   {
    "id": "refiner",
-   "name": "Refiner",
+   "name": "Wyvern",
    "tribe": "dragons",
    "tier": 5,
    "atk": 4,
