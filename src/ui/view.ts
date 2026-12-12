@@ -179,7 +179,7 @@ export function cardHtml(u: { cardId: string; golden: boolean; atk: number; hp: 
   <div class="abil">${tags}</div>
   <div class="name">${esc(d.name)}</div>
   ${d.tribe === 'neutral' && !d.allTribes && !d.spell ? '' /* Neutral isn't a faction: no banner */ : `<div class="tribe-plate ${(TRIBE_SHORT[d.tribe] ?? d.tribe).length > 8 && !d.allTribes && !d.spell ? 'long' : ''}">${d.spell ? 'Spell' : d.allTribes ? 'All Types' : TRIBE_SHORT[d.tribe] ?? d.tribe}</div>`}${o.badge ?? ''}
-  ${(u as { avenge?: string }).avenge ? `<div class="avenge-count" title="Avenge: friendly units died / needed"><i>⚔</i>${(u as { avenge?: string }).avenge}</div>` : ''}
+  ${(u as { avenge?: string }).avenge ? `<div class="avenge-count" title="Avenge: friendly units died / needed">${(u as { avenge?: string }).avenge}</div>` : ''}
   ${(() => { const c = (u as { note?: string }).note ?? (u.mem && (o.zone === "board" || o.zone === "combat" || o.zone === "hand") ? unitCounter(u as Unit) : null); return c ? `<div class="counter">${c}</div>` : ''; })()}
   ${d.spell ? spellCost(d) : `<div class="stat atk ${atk !== baseAtk ? 'buffed' : ''}" data-base="${baseAtk}" data-v="${atk}" ${statInner(atk)}</div>
   <div class="stat hp ${hp > baseHp ? 'buffed' : hp < baseHp ? 'hurt' : ''}" data-base="${baseHp}" data-v="${hp}" ${statInner(hp)}</div>`}

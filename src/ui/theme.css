@@ -161,6 +161,7 @@ html, body { background: #202125; }
 #stage .card.selected .face, #stage .card.targetable .face { box-shadow: 0 0 0 var(--u) var(--ink-dark), 0 0 0 calc(3 * var(--u)) var(--frame) !important; }
 @keyframes pulse { 50% { box-shadow: 0 0 0 var(--u) var(--ink-dark), 0 0 0 calc(3 * var(--u)) var(--good-c); } }
 #stage .card .counter, #stage .card .avenge-count { border-radius: 0; background: var(--ink-dark); color: var(--body); box-shadow: 0 0 0 var(--u) var(--frame-dk); padding: 0 var(--u); }
+#stage .card .avenge-count { border: 0; box-shadow: none; } /* a plain black box: no outline */
 #stage .card.locked .art::before, #stage .card.frozen .art::before { font-size: var(--fs-head) !important; }
 #stage .card.frozen .art { box-shadow: inset 0 0 0 calc(2 * var(--u)) #9fe3f0; }
 

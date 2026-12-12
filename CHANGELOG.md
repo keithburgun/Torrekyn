@@ -2,6 +2,10 @@
 
 Newest first. The version shows on the title screen.
 
+## 0.16.264 — 2026-12-12
+
+- The Avenge counter is a plain black box: no outline and no crossed-swords icon.
+
 ## 0.16.263 — 2026-12-12
 
 - The update banner uses the game's pixel panel and buttons, sits inside the game screen at its scale, and survives screen redraws.
