@@ -80,10 +80,25 @@ checkRotate();
  *  when you leave the box. */
 const typing = () => { const a = document.activeElement as HTMLElement | null; return !!a && (a.tagName === 'INPUT' || a.tagName === 'TEXTAREA') && !['button', 'checkbox', 'radio', 'file', 'range'].includes((a as HTMLInputElement).type); };
 let resizedWhileTyping = false;
-window.addEventListener('resize', () => {
+function onResize() {
   if (typing()) { resizedWhileTyping = true; return; }
   checkRotate(); if (fit()) appRef?.render();
-});
+}
+/** Turning a phone: its first resize event often comes before the screen has its new size, so the game measured the
+ *  in-between size, scaled itself down to it and kept the black bars (even after turning back). So it measures again
+ *  as things settle, and on the phone's own rotation and viewport events too. */
+let settleTimers: number[] = [];
+function onResizeSettling() {
+  onResize();
+  for (const t of settleTimers) clearTimeout(t);
+  settleTimers = [80, 250, 600, 1200].map((ms) => window.setTimeout(onResize, ms));
+}
+window.addEventListener('resize', onResizeSettling);
+window.addEventListener('orientationchange', onResizeSettling);
+screen.orientation?.addEventListener?.('change', onResizeSettling);
+window.visualViewport?.addEventListener('resize', onResizeSettling);
+// (coming back to the tab after turning the phone while it was in the background)
+document.addEventListener('visibilitychange', () => { if (!document.hidden) onResizeSettling(); });
 document.addEventListener('focusout', () => {
   if (!resizedWhileTyping) return;
   // after the keyboard has gone away

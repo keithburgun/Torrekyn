@@ -2,6 +2,10 @@
 
 Newest first. The version shows on the title screen.
 
+## 0.16.275 — 2026-12-12
+
+- Phones: turning the phone sideways and back no longer leaves black bars around the game. It measures the screen again as the rotation settles (the first resize often comes before the new size is known).
+
 ## 0.16.274 — 2026-12-12
 
 - Banned factions are no longer struck through (This Match, the faction list, faction chips).
