@@ -2,6 +2,10 @@
 
 Newest first. The version shows on the title screen.
 
+## 0.16.271 — 2026-12-12
+
+- During your battle, the opponent you're fighting is tagged NOW instead of NEXT.
+
 ## 0.16.270 — 2026-12-12
 
 - Fix: Slinger did nothing on units whose Rally only had a battle version (Bully, Sickle, Academic...). It now runs their battle Rally in the Shop; Bully's damage sets off Biker (+2/+3) and the like, and the damage itself doesn't stay.

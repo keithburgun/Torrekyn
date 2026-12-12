@@ -696,6 +696,12 @@ export class App {
   private lbFrozen: string | null = null;
 
   leaderboardHtml() {
+    // during your battle, the opponent you're fighting is NOW, not NEXT
+    const html = this.leaderboardRaw();
+    return this.screen === 'combat' ? html.replace(/(class="tag">)NEXT</g, '$1NOW<') : html;
+  }
+
+  private leaderboardRaw() {
     if (this.lbFrozen) return this.lbFrozen;
     const g = this.g!;
     const order = [...g.players].sort((a, b) => (b.alive ? 1 : 0) - (a.alive ? 1 : 0) || b.health - a.health || a.placement - b.placement);
@@ -2110,7 +2116,7 @@ export class App {
     this.targeting = null;
     const g = this.g!;
     const round = g.round;
-    this.lbFrozen = this.leaderboardHtml();
+    this.lbFrozen = this.leaderboardRaw();
     for (const t of this.stage.querySelectorAll('.toast')) t.remove(); // shop messages don't follow you into battle
     this.toBattle = true; // (a Discover won in this battle waits until the battle has been shown)
     const results = endTurn(g);
