@@ -16,7 +16,7 @@ const tribeFace = (t: Tribe) => TRIBE_FACE[`../assets/tribes/${t}.png`] ?? '';
  *  density: the CSS multiplies these by one stage size per art pixel (--fp) */
 const FACE_ART: Record<string, [number, number]> = {
   neverending: [31, 24.75], azure: [31, 28], brambor: [25, 28], cloister: [24, 20], kindred: [16, 16],
-  alcove: [10, 18], demons: [28, 27], dragons: [33, 20], monsters: [11, 15], neutral: [16, 16],
+  alcove: [10, 18], demons: [28, 27], dragons: [33, 20], monsters: [29, 24], neutral: [16, 16],
 };
 const faceSize = (t: Tribe) => { const [w, h] = FACE_ART[t] ?? [24, 24]; return `--fw:${w};--fh:${h}`; };
 

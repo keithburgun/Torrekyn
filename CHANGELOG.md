@@ -2,6 +2,10 @@
 
 Newest first. The version shows on the title screen.
 
+## 0.16.261 — 2026-12-12
+
+- The Beetle represents Monsters on the This Match screen.
+
 ## 0.16.260 — 2026-12-12
 
 - Golden Brass now triggers every third End of Turn (was every other).
