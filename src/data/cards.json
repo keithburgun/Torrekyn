@@ -2717,8 +2717,8 @@
    "tier": 2,
    "atk": 2,
    "hp": 4,
-   "text": "At the end of your turn, a Crystal Egg in your hand hatches into a random Dragon.",
-   "goldenText": "At the end of your turn, 2 Crystal Eggs in your hand hatch into random Dragons.",
+   "text": "End of Turn: A Crystal Egg in your hand hatches into a random Dragon.",
+   "goldenText": "End of Turn: 2 Crystal Eggs in your hand hatch into random Dragons.",
    "keywords": []
   },
   {

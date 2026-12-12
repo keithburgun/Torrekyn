@@ -972,7 +972,11 @@ html.hand-cursor input[type="text"], html.hand-cursor input[type="search"], html
 #stage .anomaly-announce .an-go { animation: fade-in 0.4s 1s both; }
 #stage .anomaly-announce.settled * { animation: none !important; } /* (a redraw of the screen: nothing replays) */
 #stage .tribes-chip.anomaly-chip { left: auto; right: 16px; top: 66px; width: auto; cursor: help; white-space: nowrap; color: #ffd9de; }
-#stage.portrait .tribes-chip.anomaly-chip { top: 76px; }
+/* phones: plain floating text below the player row (a panel up there covered the players and the sound/settings buttons) */
+#stage.portrait .tribes-chip.anomaly-chip { top: 206px; right: 20px; background: none !important; border: 0 !important; border-image: none !important;
+  box-shadow: none !important; padding: 0 !important; min-height: 0; height: auto; text-shadow: 0 calc(1 * var(--u)) 0 #111, calc(1 * var(--u)) calc(1 * var(--u)) 0 #111, 0 calc(2 * var(--u)) 0 rgba(0, 0, 0, 0.55) !important; }
+#stage.portrait .tribes-chip.anomaly-chip .tlabel { color: #f0dcc0; text-shadow: inherit !important; }
+#stage.portrait .tribes-chip.anomaly-chip::before, #stage.portrait .tribes-chip.anomaly-chip::after { display: none !important; }
 #stage .cv-grid .anomaly-row { grid-column: 1 / -1; display: flex; gap: calc(8 * var(--u)); align-items: baseline; padding: calc(4 * var(--u)) calc(6 * var(--u)); border-bottom: 1px solid rgba(255,255,255,0.08); color: var(--body); }
 #stage .cv-grid .anomaly-row b { color: var(--title); min-width: 200px; flex: none; }
 #stage .cv-grid .anomaly-row.now { background: rgba(208, 38, 57, 0.15); }

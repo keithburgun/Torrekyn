@@ -2,6 +2,11 @@
 
 Newest first. The version shows on the title screen.
 
+## 0.16.273 — 2026-12-12
+
+- Phones: the Anomaly label is plain floating text below the player row (its panel covered the players and the sound/settings buttons).
+- Incubator's text starts with "End of Turn:".
+
 ## 0.16.272 — 2026-12-12
 
 - Derby Pocket's Coffee Run now doubles the first Arrive of the turn however it happens, including one Keeper sets off (before, only an Arrive unit you played counted).
