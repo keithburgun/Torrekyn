@@ -157,7 +157,7 @@ describe('Monsters', () => {
     c.damage(cu, 5);
     expect(cu.hp).toBe(5);
   });
-  it('T-Rex grows per Monster summoned; Beetle Basket waits for room', async () => {
+  it('T-Rex grows per Monster summoned; Beetle Basket summons in the next battle only, when there is room', async () => {
     const { ownerBonus } = await import('../src/engine/core');
     const { g, p } = setup();
     p.hand = [makeUnit(g, 'spider')];
@@ -166,8 +166,24 @@ describe('Monsters', () => {
     p.board = Array.from({ length: 6 }, () => makeUnit(g, 'skel'));
     p.hand = [makeUnit(g, 'beetle_basket')];
     castSpell(g, p, 0);
-    expect(p.board.filter((u) => u.cardId === 'beetle').length).toBe(1);
-    expect(p.beetleBasket).toBe(1);
+    // nothing in the Shop: the Beetles wait for the next battle
+    expect(p.board.filter((u) => u.cardId === 'beetle').length).toBe(0);
+    expect(p.beetleBasket).toBe(2);
+    const o = g.players[1]; o.board = [makeUnit(g, 'skel')];
+    const c = fight(g, p, o);
+    expect(p.beetleBasket).toBe(0); // used up by this battle
+    const me = c.sides[0];
+    c.fireBaubles(me);
+    const beetles = () => me.units.filter((u) => u.cardId === 'beetle' && u.hp > 0);
+    expect(beetles().length).toBe(1); // one free spot
+    expect(beetles()[0].kw).toContain('taunt');
+    c.damage(me.units[0], 99); c.resolveDeaths();
+    c.fireBaubles(me);
+    expect(beetles().length).toBe(2); // room again: the second one
+    // the next battle has none
+    const c2 = fight(g, p, o);
+    c2.fireBaubles(c2.sides[0]);
+    expect(c2.sides[0].units.some((u) => u.cardId === 'beetle')).toBe(false);
   });
 });
 

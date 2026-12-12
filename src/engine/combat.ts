@@ -43,6 +43,8 @@ export interface Side {
   alabaster?: number;
   /** The Owl Trinket's Owls already summoned this battle */
   owlsOut?: number;
+  /** Beetle Basket: Taunt Beetles still waiting for room in this battle (taken from the player when the battle starts) */
+  basket?: number;
 }
 
 const MAX_STEPS = 400;
@@ -80,6 +82,8 @@ export class Combat {
       idx, units: [], owner: s.p, persistent: s.persistent, tier: s.tier,
       died: [], secrets: [], ptr: 0, afterFns: [], heroAvenge: {},
     };
+    // Beetle Basket: its Beetles are for the next battle only, so the real battle takes them (a practice battle just looks)
+    if (s.p.beetleBasket) { side.basket = s.p.beetleBasket; if (s.persistent) s.p.beetleBasket = 0; }
     s.board.forEach((u, i) => {
       const st = effStats(s.p, u, 'board', i);
       side.units.push(this.makeCU(idx, u.cardId, u.golden, st.atk, st.hp, st.kw, u.uid, { ...u.mem }));
@@ -562,6 +566,14 @@ export class Combat {
       s.owlsOut = (s.owlsOut ?? 0) + 1;
       if (!this.spawn(s, 'owl', false, s.units.length)) break;
       this.snap('trigger', { note: 'The Owl Trinket: Summon an Owl' });
+    }
+    // Beetle Basket: Taunt Beetles join as soon as there's room
+    while ((s.basket ?? 0) > 0 && s.units.filter((u) => u.hp > 0).length < CONFIG.boardSize && this.enemy(s).units.some((u) => u.hp > 0)) {
+      s.basket!--;
+      const b = this.spawn(s, 'beetle', false, s.units.length);
+      if (!b) break;
+      if (!b.kw.includes('taunt')) b.kw.push('taunt');
+      this.snap('trigger', { source: b.id, note: 'Beetle Basket: Summon a Beetle' });
     }
     const ammo = s.owner.bauble;
     if (!s.persistent || !ammo?.length) return;

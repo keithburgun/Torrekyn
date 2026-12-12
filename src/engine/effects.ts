@@ -282,17 +282,6 @@ function beetleBoost(c: Ctx, a: number, h: number) {
   if (!c.combat || c.side?.persistent) { c.p.beetleAtk = (c.p.beetleAtk ?? 0) + a; c.p.beetleHp = (c.p.beetleHp ?? 0) + h; }
   if (c.combat && c.side) for (const x of c.side.units) if (x.cardId === 'beetle' && x.hp > 0) { x.atk += a; x.hp += h; }
 }
-/** Beetle Basket: Taunt Beetles join your army as soon as there's room (after a Spell, a sale, the start of a turn) */
-export function fillBaskets(g: GameState, p: Player) {
-  while ((p.beetleBasket ?? 0) > 0 && p.board.length < CONFIG.boardSize) {
-    p.beetleBasket!--;
-    const b = makeUnit(g, 'beetle');
-    addKw(b, 'taunt');
-    p.board.push(b);
-    p.monstersSummoned = (p.monstersSummoned ?? 0) + 1;
-  }
-}
-
 /** a token summoned beside this unit: in the Shop into your army (if there's room), in a battle into the fight */
 function summonBeside(c: Ctx, id: string, golden: boolean) {
   if (c.combat && c.side) {
@@ -621,9 +610,9 @@ export const EFFECTS: Record<string, Effect> = {
     },
   },
   commitment: {
-    // +1/+1 to your units at Start of Combat, +1/+1 more for every Arrive unit you've played since (Golden doubles)
+    // +6/+6 to your units at Start of Combat, +1/+1 more for every Arrive unit you've played since (Golden doubles)
     soc: (c) => {
-      const n = (1 + (c.self.mem.imp ?? 0)) * c.m;
+      const n = (6 + (c.self.mem.imp ?? 0)) * c.m;
       for (const u of c.side.units) if (u.hp > 0) buff(u, n, n);
     },
     onPlayOther: (c, u) => { if (hasBattlecry(u.cardId)) (c.self as Unit).mem.imp = ((c.self as Unit).mem.imp ?? 0) + 1; },
@@ -1622,7 +1611,7 @@ export const EFFECTS: Record<string, Effect> = {
   },
   rust_angel: {}, // its Bubble takes 3 hits (combat.ts damage)
   t_rex: {}, // +4/+3 per Monster summoned this game (core ownerBonus)
-  beetle_basket: { spell: (c) => { c.p.beetleBasket = (c.p.beetleBasket ?? 0) + 2; fillBaskets(c.g, c.p); } },
+  beetle_basket: { spell: (c) => { c.p.beetleBasket = (c.p.beetleBasket ?? 0) + 2 * c.m; } }, // summoned in the next battle (combat.ts fireBaubles)
   // ===== hero tokens =====
   // Andromeda Robin's Pumpkin: runs every Deathrattle it has collected, once per stack (mem.dr_<cardId> = stacks)
   pumpkin: {

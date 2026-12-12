@@ -365,8 +365,8 @@
    "tier": 5,
    "atk": 8,
    "hp": 20,
-   "text": "Start of Combat: Give your units +1/+1. Whenever you play an Arrive unit, improve this.",
-   "goldenText": "Start of Combat: Give your units +2/+2. Whenever you play an Arrive unit, improve this.",
+   "text": "Start of Combat: Give your units +6/+6. Whenever you play an Arrive unit, improve this.",
+   "goldenText": "Start of Combat: Give your units +12/+12. Whenever you play an Arrive unit, improve this.",
    "keywords": []
   },
   {
@@ -3004,8 +3004,8 @@
    "tier": 4,
    "atk": 0,
    "hp": 0,
-   "text": "When you have room, summon two 2/2 Beetles with Taunt.",
-   "goldenText": "When you have room, summon two 2/2 Beetles with Taunt.",
+   "text": "Next battle: When you have room, summon two 2/2 Beetles with Taunt.",
+   "goldenText": "Next battle: When you have room, summon two 2/2 Beetles with Taunt.",
    "keywords": [],
    "spell": true,
    "cost": 4

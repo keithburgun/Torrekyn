@@ -2,6 +2,11 @@
 
 Newest first. The version shows on the title screen.
 
+## 0.16.266 — 2026-12-12
+
+- Beetle Basket's Beetles now only arrive in battle: the next battle, as soon as there is room (they no longer join your army in the Shop).
+- Vivi: Start of Combat +6/+6 (Golden +12/+12), up from +1/+1; each Arrive unit played still improves it by +1/+1.
+
 ## 0.16.265 — 2026-12-12
 
 - Fix: Crystal Mage's Deathrattle gave nothing (its Spell pool was always empty). It now gets a random Shop Spell that costs 2 or more.

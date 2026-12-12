@@ -1,7 +1,7 @@
 import {
   ALL_TRIBES, CARDS, CONFIG, SPELLS, TMP_KW, addEnch, addKw, applyShopBuffs, tavernAura, cloneUnit, ownerBonus, def, displayName, effStats, handUnits, isSpell, isTribe, log, makeUnit, mult, pick, rand, randInt, sample, shuffle,
 } from './core';
-import { EFFECTS, GEMS, battlecryTimes, gemTimes, hasBattlecry, withSpellBonus, spendGold, spellOnUnit, flushDice, fillBaskets } from './effects';
+import { EFFECTS, GEMS, battlecryTimes, gemTimes, hasBattlecry, withSpellBonus, spendGold, spellOnUnit, flushDice } from './effects';
 import { Combat, runCombat, triggerDeathrattleInShop } from './combat';
 import { aiTakeTurn, aiChooseDiscover, finalSort } from './ai';
 import { setFxPhase, withFx, heroPing, peebSync, lakeCheck } from './fx';
@@ -226,7 +226,6 @@ export function startTurn(g: GameState, p: Player) {
   heroHooks.startTurn(g, p);
   if (g.round === LESSER_TRINKET_TURN) offerTrinkets(g, p, false);
   if (g.round === GREATER_TRINKET_TURN) offerTrinkets(g, p, true);
-  fillBaskets(g, p); // (Beetle Basket)
   // start-of-turn effects
   for (const u of [...p.board]) {
     const e = EFFECTS[u.cardId]?.startTurn;
@@ -624,7 +623,6 @@ export function sell(g: GameState, p: Player, boardIdx: number): ActionResult {
   if (!u) return fail('Nothing there');
   if (u.mem.locked) return fail('That unit is locked');
   sellUnit(g, p, u);
-  fillBaskets(g, p); // (Beetle Basket: room now)
   return OK;
 }
 
