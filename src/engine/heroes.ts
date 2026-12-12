@@ -431,9 +431,9 @@ export const TRINKETS: TrinketDef[] = [
       c.snap('trigger', { note: `${trinketDef('warlords_horn').name}: +1 maximum Gold`, noteSide: s.idx });
     } },
   { id: 'gravebell', name: "Bell o' the Grave", cost: 6, greater: true, text: 'Your Deathrattles trigger an extra time.' },
-  { id: 'golden_lantern', name: 'Golden Brass', cost: 6, greater: true, text: 'Every other End of Turn: Make a random non-Golden unit in your army Golden.',
-    endTurn: (g, p) => { if (everyOther(p, 'golden_lantern')) makeGolden(g, p); },
-    progress: (p) => `${p.heroMem.t_golden_lantern ?? 0}/2` },
+  { id: 'golden_lantern', name: 'Golden Brass', cost: 6, greater: true, text: 'Every third End of Turn: Make a random non-Golden unit in your army Golden.',
+    endTurn: (g, p) => { if (everyOther(p, 'golden_lantern', 3)) makeGolden(g, p); },
+    progress: (p) => `${p.heroMem.t_golden_lantern ?? 0}/3` },
   { id: 'crown_of_echoes', name: 'Double Crown: Fusion', cost: 5, greater: true, text: 'Your Arrive effects trigger an extra time.' },
   { id: 'summit_vault', name: 'Secret Guy', cost: 4, greater: true, text: 'Discover two Tier 6 units.',
     onGain: (g, p) => {
@@ -441,11 +441,11 @@ export const TRINKETS: TrinketDef[] = [
     } },
 ];
 
-/** counts turns for "every 2 turns" trinkets; true on every second one */
-function everyOther(p: Player, id: string): boolean {
+/** counts turns for "every N turns" trinkets (default 2); true on every Nth one */
+function everyOther(p: Player, id: string, n = 2): boolean {
   const k = `t_${id}`;
   p.heroMem[k] = (p.heroMem[k] ?? 0) + 1;
-  if (p.heroMem[k] < 2) return false;
+  if (p.heroMem[k] < n) return false;
   p.heroMem[k] = 0;
   return true;
 }

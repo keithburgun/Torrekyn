@@ -659,7 +659,9 @@ describe('v0.12.3 Kindred', () => {
     const { g, p } = setup();
     const u = U(g, 'doctor', 5, 5); u.mem.locked = 1;
     p.board = [u]; p.trinkets = ['golden_lantern'];
-    endTurnEffects(g, p); endTurnEffects(g, p); // every other End of Turn
+    endTurnEffects(g, p); endTurnEffects(g, p);
+    expect(p.board[0].golden).toBeFalsy(); // not yet: every 3 turns
+    endTurnEffects(g, p);
     expect(p.board[0].golden).toBe(true);
     expect(p.board[0].mem.locked).toBe(1);
   });

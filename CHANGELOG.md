@@ -2,6 +2,10 @@
 
 Newest first. The version shows on the title screen.
 
+## 0.16.260 — 2026-12-12
+
+- Golden Brass now triggers every third End of Turn (was every other).
+
 ## 0.16.259 — 2026-12-12
 
 - New sprite for T-Rex.
