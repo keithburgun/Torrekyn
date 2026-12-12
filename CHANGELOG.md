@@ -2,6 +2,10 @@
 
 Newest first. The version shows on the title screen.
 
+## 0.16.274 — 2026-12-12
+
+- Banned factions are no longer struck through (This Match, the faction list, faction chips).
+
 ## 0.16.273 — 2026-12-12
 
 - Phones: the Anomaly label is plain floating text below the player row (its panel covered the players and the sound/settings buttons).
