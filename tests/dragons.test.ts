@@ -235,3 +235,20 @@ describe('Crystal Mage in combat', () => {
     expect(def(spells[0].cardId).cost ?? 0).toBeGreaterThanOrEqual(2);
   });
 });
+
+describe('"Get a random ..." stays at or below your Tier', () => {
+  it('Headhunter, Honeysuckle, Robot Boy and Crystal Mage never give a card above your Tier', async () => {
+    const { triggerDeathrattleInShop } = await import('../src/engine/combat');
+    let got = 0;
+    for (let seed = 1; seed <= 40; seed++) {
+      const g = newGame(seed); g.tribes = ['dragons', 'kindred', 'monsters', 'azure', 'demons'];
+      const p = g.players[0]; p.tier = 2; p.hand = [];
+      EFFECTS.headhunter.rallyShop!({ g, p, self: makeUnit(g, 'headhunter'), m: 1, board: p.board } as never);
+      EFFECTS.robot_boy.endTurn!({ g, p, self: makeUnit(g, 'robot_boy'), m: 1, board: p.board } as never);
+      for (const id of ['honeysuckle_kindred', 'crystal_mage']) { const u = makeUnit(g, id); p.board = [u]; triggerDeathrattleInShop(g, p, u); }
+      for (const h of p.hand) expect(def(h.cardId).tier, h.cardId).toBeLessThanOrEqual(2);
+      got += p.hand.length;
+    }
+    expect(got).toBeGreaterThan(80); // (they did give cards)
+  });
+});

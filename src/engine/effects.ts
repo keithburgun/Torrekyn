@@ -716,7 +716,7 @@ export const EFFECTS: Record<string, Effect> = {
   gem_wizard_kindred: {}, // Gem Wizard (Kindred): +5/+5 whenever you play a Gem (game.ts castSpell; playGemOn in battle)
   honeysuckle_kindred: {
     // Deathrattle: Gain a random Kindred unit (Golden: 2)
-    deathrattle: (c) => { for (let i = 0; i < c.m; i++) gain(c, drawFromPool(c.g, (id) => def(id).tribe === 'kindred' && !def(id).spell)); },
+    deathrattle: (c) => { for (let i = 0; i < c.m; i++) gain(c, randomTribeUpTo(c, 'kindred')); }, // (up to your Tier, like every "random" card)
   },
   devotion: {
     // When you sell this (like Exploit): the Quest starts
@@ -944,13 +944,13 @@ export const EFFECTS: Record<string, Effect> = {
   },
   robot_boy: {
     endTurn: (c) => {
-      for (let i = 0; i < c.m; i++) gain(c, drawFromPool(c.g, (id) => def(id).tribe === 'neutral')); // any Tier, Tier 6 included
+      for (let i = 0; i < c.m; i++) gain(c, drawFromPool(c.g, (id) => def(id).tribe === 'neutral' && def(id).tier <= c.p.tier)); // up to your Tier
     },
   },
   // the Robot Boy hero's first token (games saved before Orbo Pet replaced it)
   robot_boy_buddy: {
     endTurn: (c) => {
-      for (let i = 0; i < c.m; i++) gain(c, drawFromPool(c.g, (id) => def(id).tribe === 'neutral'));
+      for (let i = 0; i < c.m; i++) gain(c, drawFromPool(c.g, (id) => def(id).tribe === 'neutral' && def(id).tier <= c.p.tier));
     },
   },
   scientist: {
@@ -1550,8 +1550,8 @@ export const EFFECTS: Record<string, Effect> = {
   },
   courier: {}, // spendGold
   headhunter: {
-    rally: (c) => { for (let i = 0; i < c.m; i++) gain(c, drawFromPool(c.g, (id) => isTribe(id, 'dragons') && !def(id).spell)); },
-    rallyShop: (c) => { for (let i = 0; i < c.m; i++) gain(c, drawFromPool(c.g, (id) => isTribe(id, 'dragons') && !def(id).spell)); },
+    rally: (c) => { for (let i = 0; i < c.m; i++) gain(c, drawFromPool(c.g, (id) => isTribe(id, 'dragons') && !def(id).spell && def(id).tier <= c.p.tier)); }, // up to your Tier
+    rallyShop: (c) => { for (let i = 0; i < c.m; i++) gain(c, drawFromPool(c.g, (id) => isTribe(id, 'dragons') && !def(id).spell && def(id).tier <= c.p.tier)); },
   },
   devilsaur: {}, // Mission: damage it deals, counted after each battle (combat.ts)
   razorfin: {
@@ -1580,7 +1580,7 @@ export const EFFECTS: Record<string, Effect> = {
   crystal_mage: {
     deathrattle: (c) => {
       // (any Shop Spell, like the Shop's own: inPlay() is for units and turns every Spell away, so this used to give nothing)
-      const pool = SPELLS.filter((d) => !d.healthCost && (d.cost ?? 0) >= 2 && (!d.tribe || d.tribe === 'neutral' || c.g.tribes.includes(d.tribe))).map((d) => d.id);
+      const pool = SPELLS.filter((d) => !d.healthCost && (d.cost ?? 0) >= 2 && d.tier <= c.p.tier && (!d.tribe || d.tribe === 'neutral' || c.g.tribes.includes(d.tribe))).map((d) => d.id);
       for (let i = 0; i < c.m; i++) gain(c, pick(c.g, pool));
     },
   },

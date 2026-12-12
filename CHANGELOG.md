@@ -2,6 +2,10 @@
 
 Newest first. The version shows on the title screen.
 
+## 0.16.268 — 2026-12-12
+
+- "Get a random ..." cards now stay at or below your Tier: Headhunter, Honeysuckle (Kindred), Robot Boy (and its old token) and Crystal Mage could give cards above it.
+
 ## 0.16.267 — 2026-12-12
 
 - Resilient no longer shows an icon on units.
