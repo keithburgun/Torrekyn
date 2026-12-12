@@ -2,6 +2,10 @@
 
 Newest first. The version shows on the title screen.
 
+## 0.16.253 — 2026-12-12
+
+- Updated sprite for Bomb.
+
 ## 0.16.252 — 2026-12-11
 
 - New sprite for Desert Peeper.
