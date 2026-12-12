@@ -2,6 +2,10 @@
 
 Newest first. The version shows on the title screen.
 
+## 0.16.267 — 2026-12-12
+
+- Resilient no longer shows an icon on units.
+
 ## 0.16.266 — 2026-12-12
 
 - Beetle Basket's Beetles now only arrive in battle: the next battle, as soon as there is room (they no longer join your army in the Shop).

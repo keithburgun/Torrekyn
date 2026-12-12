@@ -167,7 +167,7 @@ export function cardHtml(u: { cardId: string; golden: boolean; atk: number; hp: 
   const cls = ['card', d.spell ? 't-spell spell' : `t-${d.tribe}`, d.allTribes ? 't-all' : '', u.golden ? 'golden' : '', o.small ? 'small' : '', o.large ? 'large' : '', ...kw.map((k) => `kw-${k}`), u.mem?.locked ? 'locked' : '', o.extraClass ?? ''].join(' ');
   const baseAtk = d.atk * (u.golden ? 2 : 1);
   const baseHp = d.hp * (u.golden ? 2 : 1);
-  const icons = kw.filter((k) => k !== 'taunt' && k !== 'divineShield' && KW_ICON[k]).map((k) => `<span class="kw-ico kw-${k}" title="${KW_ICON[k][1]}"></span>`).join(''); // (an unknown keyword, e.g. a retired one in an old save, is skipped)
+  const icons = kw.filter((k) => k !== 'taunt' && k !== 'divineShield' && k !== 'resilient' && KW_ICON[k]).map((k) => `<span class="kw-ico kw-${k}" title="${KW_ICON[k][1]}"></span>`).join(''); // (an unknown keyword, e.g. a retired one in an old save, is skipped)
   // Golden cards say so (a gold chip beside the first ability tag)
   const tags = (u.golden ? '<i class="gold">Golden</i>' : '') + abilityTags(u.cardId).slice(0, u.golden ? 1 : 2).map((t) => `<i>${t}</i>`).join('');
   return `<div class="${cls}" data-zone="${o.zone}" data-idx="${o.idx}" ${o.id !== undefined ? `data-id="${o.id}"` : ''} style="left:${o.x}px;top:${o.y}px">
