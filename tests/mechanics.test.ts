@@ -182,16 +182,16 @@ describe('heroes', () => {
     const { heroHooks } = await import('../src/engine/heroes');
     const { g, p } = withPower('derby_pocket');
     for (let i = 0; i < 5; i++) {
-      p.battlecryUnitsThisTurn = 0;
+      p.arrivesRunThisTurn = 0;
       expect(heroHooks.battlecryExtra(p, true)).toBe(0);
       p.hand = [makeUnit(g, 'ashlie')];
       play(g, p, 0, 0);
       p.board = [];
     }
-    p.battlecryUnitsThisTurn = 1;
+    p.arrivesRunThisTurn = 1;
     expect(heroHooks.battlecryExtra(p, true)).toBe(1);
     expect(heroHooks.battlecryExtra(p)).toBe(0); // not Arrives in battle
-    p.battlecryUnitsThisTurn = 2;
+    p.arrivesRunThisTurn = 2;
     expect(heroHooks.battlecryExtra(p, true)).toBe(0);
   });
 

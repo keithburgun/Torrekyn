@@ -104,8 +104,8 @@ export const HEROES: HeroDef[] = [
       if (!hasBattlecry(u.cardId)) return;
       p.heroMem.coffee = (p.heroMem.coffee ?? 0) + 1;
     },
-    // once it's going: the first Arrive unit you play each turn (in the Tavern) Arrives twice
-    battlecryTimes: (p, inShop) => (inShop && (p.heroMem.coffee ?? 0) >= BATTLECRIES_FOR_COFFEE && p.battlecryUnitsThisTurn === 1 ? 2 : 1),
+    // once it's going: the first Arrive each turn in the Shop happens twice, whether a unit you play or one Keeper sets off
+    battlecryTimes: (p, inShop) => (inShop && (p.heroMem.coffee ?? 0) >= BATTLECRIES_FOR_COFFEE && p.arrivesRunThisTurn === 1 ? 2 : 1),
     progress: (g, p) => ((p.heroMem.coffee ?? 0) >= BATTLECRIES_FOR_COFFEE ? 'Active' : `${p.heroMem.coffee ?? 0}/${BATTLECRIES_FOR_COFFEE}`),
     unlocks: true,
   },

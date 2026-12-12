@@ -207,6 +207,7 @@ export function startTurn(g: GameState, p: Player) {
   p.battlecriesLastTurn = p.battlecriesThisTurn;
   p.battlecriesThisTurn = 0;
   p.battlecryUnitsThisTurn = 0;
+  p.arrivesRunThisTurn = 0;
   p.usedPowers = [];
   p.heroMem.anomBuys = 0;
   p.shopDiscount = 0; // (Platinum lasts a turn)
@@ -826,6 +827,7 @@ function mergeInto(g: GameState, p: Player, u: Unit, target: Unit) {
 export function runBattlecry(g: GameState, p: Player, u: Unit, target?: Unit) {
   const e = EFFECTS[u.cardId];
   if (!e?.battlecry) return;
+  p.arrivesRunThisTurn = (p.arrivesRunThisTurn ?? 0) + 1; // (this one counts as an Arrive this turn whether it was played or set off by Keeper)
   // each "triggers an extra time" adds one: Gem Wizard (+1, Golden +2 for Red Gems), Double Crown: Fusion (+1), Derby Pocket (+1)
   const heroExtra = heroHooks.battlecryExtra(p, true);
   const times = battlecryTimes(p, u) + trinketCount(p, 'crown_of_echoes') + heroExtra;

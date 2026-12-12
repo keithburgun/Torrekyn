@@ -98,14 +98,14 @@ describe('hero powers', () => {
     const dummy = unit(g, firstOf((id) => !EFFECTS[id]), 1, 1);
     // Sapling's Arrive gives 1 Gold next turn each time it happens
     const playGem = () => { p.board = [dummy]; p.hand = [unit(g, 'sapling')]; expect(play(g, p, 0, 1).ok).toBe(true); };
-    p.battlecryUnitsThisTurn = 0;
+    p.battlecryUnitsThisTurn = 0; p.arrivesRunThisTurn = 0;
     p.goldNextTurn = 0;
     for (let i = 0; i < 5; i++) playGem();
     expect(p.goldNextTurn).toBe(5);
     expect(p.heroMem.coffee).toBe(5);
     playGem(); // the 6th, but not the first this turn: once
     expect(p.goldNextTurn).toBe(6);
-    p.battlecryUnitsThisTurn = 0; // a new turn
+    p.battlecryUnitsThisTurn = 0; p.arrivesRunThisTurn = 0; // a new turn
     playGem(); // the first Arrive this turn: twice
     expect(p.goldNextTurn).toBe(8);
     playGem(); // the second: once
@@ -329,7 +329,7 @@ describe('hero powers', () => {
   it('Derby Pocket + Crown of Echoes: an Arrive triggers 3 times (each adds one extra), not 4', () => {
     const { g, p } = setup('derby_pocket');
     p.heroMem.coffee = 99;
-    p.battlecryUnitsThisTurn = 0; // (its first Arrive this turn)
+    p.arrivesRunThisTurn = 0; // (its first Arrive this turn)
     p.trinkets = ['crown_of_echoes'];
     p.board = [];
     p.hand = [unit(g, 'pickaxe')];

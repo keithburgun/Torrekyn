@@ -140,3 +140,15 @@ describe('Deathrattles in the Tavern (Mausoleum)', () => {
     }
   });
 });
+
+describe('Keeper with Derby Pocket', () => {
+  it("Coffee Run doubles the first Arrive of the turn, Keeper's included", async () => {
+    const { g, p } = setup();
+    p.powers = ['derby_pocket']; p.heroMem.coffee = 99; p.arrivesRunThisTurn = 0; p.battlecryUnitsThisTurn = 0;
+    const keeper = U(g, 'keeper'), ash = U(g, 'ashlie');
+    p.board = [keeper, ash];
+    const before = p.battlecriesThisTurn;
+    expect(activate(g, p, 0, ash.uid).ok).toBe(true);
+    expect(p.battlecriesThisTurn - before).toBe(2); // the first Arrive this turn: twice
+  });
+});

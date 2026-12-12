@@ -2,6 +2,10 @@
 
 Newest first. The version shows on the title screen.
 
+## 0.16.272 — 2026-12-12
+
+- Derby Pocket's Coffee Run now doubles the first Arrive of the turn however it happens, including one Keeper sets off (before, only an Arrive unit you played counted).
+
 ## 0.16.271 — 2026-12-12
 
 - During your battle, the opponent you're fighting is tagged NOW instead of NEXT.
