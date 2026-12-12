@@ -2,6 +2,10 @@
 
 Newest first. The version shows on the title screen.
 
+## 0.16.255 — 2026-12-12
+
+- New sprite for Arachna Witch.
+
 ## 0.16.254 — 2026-12-12
 
 - New sprite for Old Skull-Arms.
