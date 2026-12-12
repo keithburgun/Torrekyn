@@ -749,7 +749,7 @@ html, body { background: #202125; }
    line between the corners, and the fill inside the corner loops (the little square outside each notch, and
    the dashes' gaps, stay empty). Small chips and rows keep the plain panel: a 10-pixel corner is too big for them. */
 #stage .panel, #stage .modal .panel, #stage .sheet, #stage .zone-plate, #stage .trinketcard, #stage .kw-panel, #stage .ench-panel,
-#stage .tip, #stage .tribes-tip, #stage .toast, #stage .ach, #stage .st-card, #stage .over-stat, #stage .leader .row .lb-hist {
+#stage .tip, #stage .tribes-tip, #stage .toast, #stage #update-banner, #stage .ach, #stage .st-card, #stage .over-stat, #stage .leader .row .lb-hist {
   --bx-edge: #6d6253; --bx-fill: rgba(38, 37, 42, 0.925);
   border-image: url('../assets/ui/box.png') 40 fill / calc(10 * var(--u)) stretch;
   background:
@@ -760,7 +760,7 @@ html, body { background: #202125; }
     linear-gradient(var(--bx-fill), var(--bx-fill)) var(--u) calc(3 * var(--u)) / calc(100% - 2 * var(--u)) calc(100% - 6 * var(--u)) no-repeat border-box,
     linear-gradient(var(--bx-fill), var(--bx-fill)) calc(3 * var(--u)) var(--u) / calc(100% - 6 * var(--u)) calc(100% - 2 * var(--u)) no-repeat border-box;
 }
-#stage .tip, #stage .tribes-tip, #stage .toast, #stage .leader .row .lb-hist, #stage.shop-drag .zone-plate.hand {
+#stage .tip, #stage .tribes-tip, #stage .toast, #stage #update-banner, #stage .leader .row .lb-hist, #stage.shop-drag .zone-plate.hand {
   --bx-edge: #d7bb90; --bx-fill: rgba(46, 44, 51, 0.94);
   border-image-source: url('../assets/ui/box_hi.png');
 }
@@ -1070,3 +1070,12 @@ html.hand-cursor input[type="text"], html.hand-cursor input[type="search"], html
 #stage.portrait .tut-box { width: 92%; }
 #stage.portrait .tut-box p { font-size: 30px; }
 #stage.portrait .end-turn { padding-top: calc(1 * var(--u)); padding-bottom: 0; } /* (the two lines sat low in the taller phone button) */
+
+/* the update banner: a pixel panel at the top of the stage, with the game's own buttons */
+#stage #update-banner { position: absolute; top: calc(6 * var(--u)); left: 50%; transform: translateX(-50%); z-index: 6000;
+  border: var(--u) solid transparent; border-radius: 0; box-shadow: none; color: var(--body); font-weight: 400;
+  padding: calc(5 * var(--u)) calc(8 * var(--u)); gap: calc(5 * var(--u)); max-width: calc(100% - 24 * var(--u)); width: auto; text-align: left; }
+#stage #update-banner span { flex: 1 1 auto; }
+#stage #update-banner button { min-height: 0; white-space: nowrap; font-family: var(--display); font-size: var(--fs-head) !important; line-height: calc(13 * var(--u)); }
+#stage.portrait #update-banner { flex-wrap: wrap; justify-content: center; text-align: center; width: calc(100% - 64 * var(--u)); margin-left: calc(-10 * var(--u)); top: calc(10 * var(--u) + env(safe-area-inset-top, 0px)); }
+#stage.portrait #update-banner span { flex-basis: 100%; }

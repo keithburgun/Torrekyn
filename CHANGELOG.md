@@ -2,6 +2,10 @@
 
 Newest first. The version shows on the title screen.
 
+## 0.16.263 — 2026-12-12
+
+- The update banner uses the game's pixel panel and buttons, sits inside the game screen at its scale, and survives screen redraws.
+
 ## 0.16.262 — 2026-12-12
 
 - This Match: with a Takeover anomaly, the banned factions fit on one row (two in portrait), so nothing is pushed off screen.

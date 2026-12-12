@@ -49,8 +49,10 @@ function banner(text: string, actionLabel: string, action: () => void) {
   if (!b) {
     b = document.createElement('div');
     b.id = 'update-banner';
-    document.body.appendChild(b);
   }
+  // inside the game's stage, so it is drawn with the game's own pixel panels and buttons, at the game's scale
+  const stage = document.getElementById('stage');
+  if (b.parentElement !== (stage ?? document.body)) (stage ?? document.body).appendChild(b);
   b.innerHTML = `<span></span><button class="btn primary"></button><button class="btn">Later</button>`;
   b.querySelector('span')!.textContent = text;
   const [go, later] = b.querySelectorAll('button');

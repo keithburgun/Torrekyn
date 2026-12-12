@@ -240,7 +240,7 @@ export class App {
     // messages on screen survive the redraw (a failed buy is followed straight away by one, which used to wipe
     // its "Not enough gold" / "Your hand is full" message, so the card just seemed to snap back)
     // (and so does a dust puff still playing: a hover right after a drop redraws the screen)
-    const toasts = [...this.stage.querySelectorAll('.toast, .fx.dust')];
+    const toasts = [...this.stage.querySelectorAll('.toast, .fx.dust, #update-banner')];
     this.stage.innerHTML = html;
     for (const t of toasts) this.stage.appendChild(t);
     placeHud(this.stage, L);
@@ -861,7 +861,7 @@ export class App {
     this.sel = null;
     this.hover = null;
     this.screen = 'replay';
-    this.stage.innerHTML = '';
+    for (const el of [...this.stage.children]) if (el.id !== 'update-banner') el.remove();
     const back = () => {
       this.combat = null;
       const w = this.watching!;
