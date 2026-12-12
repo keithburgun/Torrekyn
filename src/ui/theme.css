@@ -202,7 +202,11 @@ html, body { background: #202125; }
 #stage .combat-zoom .bigcard { zoom: 1.4831; }
 #stage .combat-zoom .zoom-related .bigcard { zoom: 1.1864; }
 #stage .over-card { width: 236px; height: 300px; zoom: 0.7415; }
-#stage.portrait .over-card { zoom: 1.0381; }
+#stage.portrait .over-card { zoom: 0.88; } /* four to a row: a full army of 7 takes two rows */
+/* the results never run off the top or bottom: centred while they fit, scrollable if they ever don't */
+#stage .over-modal { justify-content: safe center; overflow-y: auto; padding: calc(6 * var(--u)) 0; }
+#stage.portrait .over-modal { gap: 14px; }
+#stage.portrait .over-actions .btn.big { min-height: 0; padding: calc(5 * var(--u)) calc(7 * var(--u)) calc(4 * var(--u)); }
 #stage .modal .choice .bigcard { zoom: 1.4831; }
 #stage.portrait .modal .choice .bigcard { zoom: 2.0763; }
 
@@ -865,7 +869,7 @@ html, body { background: #202125; }
 /* the stat numbers scale with the card (cqh = 1% of the card's height), so they fill the pockets the same way on every
    card size (phones' small cards too) */
 #stage.chrome-on .card { container-type: size; }
-#stage.chrome-on .card .stat, #stage.chrome-on.portrait .card.small .stat, #stage.chrome-on .card.small .stat { font-size: 17.5cqh !important; padding-top: 5.3% !important; }
+#stage.chrome-on .card .stat, #stage.chrome-on.portrait .card.small .stat, #stage.chrome-on .card.small .stat, #stage.chrome-on .card.large .stat, #stage.chrome-on.portrait .card.large .stat { font-size: 17.5cqh !important; padding-top: 5.3% !important; } /* (the .large ones too: the reset above zeroed their padding, so on phones the numbers sat high) */
 #stage.chrome-on .card .stat[data-big] { font-size: 21.5cqh !important; }
 /* gaining Taunt: the card slides forward, faster and faster, slams into place and shudders (see app/combatView) */
 @keyframes taunt-slam {

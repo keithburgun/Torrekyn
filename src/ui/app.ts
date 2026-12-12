@@ -1455,7 +1455,7 @@ export class App {
       <div class="over-stats">${stat(this.g!.round, this.g!.round === 1 ? 'Turn played' : 'Turns played')}${stat(r.w, r.w === 1 ? 'Battle won' : 'Battles won', 'w')}${stat(r.l, r.l === 1 ? 'Battle lost' : 'Battles lost', 'l')}${r.d ? stat(r.d, r.d === 1 ? 'Tie' : 'Ties') : ''}</div>
       <div class="over-army-wrap"><div class="over-label">Your final army</div>
         <div class="over-army">${army || '<div class="hint">(no army)</div>'}</div></div>
-      <div style="display:flex;gap:14px;flex-wrap:wrap;justify-content:center"><button class="btn big primary" data-act="new">Play Again</button>
+      <div class="over-actions" style="display:flex;gap:14px;flex-wrap:wrap;justify-content:center"><button class="btn big primary" data-act="new">Play Again</button>
         ${liveMatch(this.g)?.battles.length ? '<button class="btn big" data-act="over-replay">Watch Replay</button>' : ''}
         <button class="btn big" data-act="history">Match History</button><button class="btn big" data-act="title">Title</button></div></div>`;
   }

@@ -2,6 +2,11 @@
 
 Newest first. The version shows on the title screen.
 
+## 0.16.269 — 2026-12-12
+
+- The results screen fits on phones: a full final army takes two rows of four, the buttons are smaller, and the screen scrolls rather than running off the edges if it ever doesn't fit.
+- On phones, the Attack and Health numbers sit centred in their pockets (they were a few pixels high).
+
 ## 0.16.268 — 2026-12-12
 
 - "Get a random ..." cards now stay at or below your Tier: Headhunter, Honeysuckle (Kindred), Robot Boy (and its old token) and Crystal Mage could give cards above it.
