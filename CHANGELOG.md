@@ -2,6 +2,10 @@
 
 Newest first. The version shows on the title screen.
 
+## 0.16.257 — 2026-12-12
+
+- New sprite for Rust Angel.
+
 ## 0.16.256 — 2026-12-12
 
 - New sprite for the Beetle token.
