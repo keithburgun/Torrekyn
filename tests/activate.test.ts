@@ -94,6 +94,16 @@ describe('Activate', () => {
     expect(activate(g, p, 1, witch.uid).ok).toBe(true);
     expect([witch.atk, witch.hp]).toEqual([3, 3]);
   });
+  it('Slinger on a unit whose Rally is battle-only (Bully) runs it in the Shop: Biker gains from the damage', () => {
+    const { g, p } = setup();
+    const bully = U(g, 'bully', 4, 4), biker = U(g, 'biker', 2, 5), other = U(g, 'knight', 3, 3);
+    p.board = [U(g, 'slinger'), bully, biker, other];
+    expect(activate(g, p, 0, bully.uid).ok).toBe(true);
+    expect([biker.atk, biker.hp]).toEqual([4, 8]); // +2/+3 (until the battle is over, like any gain from damage)
+    expect([other.atk, other.hp]).toEqual([3, 3]); // damage in the Shop doesn't stay
+    expect([bully.atk, bully.hp]).toEqual([4, 4]);
+    expect(p.board).toHaveLength(4);
+  });
 });
 
 describe('Deathrattles in the Tavern (Mausoleum)', () => {

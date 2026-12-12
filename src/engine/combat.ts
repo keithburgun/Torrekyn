@@ -11,6 +11,7 @@ import { gainNew, combatDamage, drawFromPool, baseDamage, DAMAGE_PER_UNIT, onBat
 import { heroHooks, heroSoc, trinketCount } from './heroes';
 import { withFx } from './fx';
 import { anom } from './anomalies';
+import { shopHooks } from './hooks';
 import type { Body, CombatFrame, CombatFrameUnit, CombatFx, CombatResult, GameState, Keyword, Player, Tribe, Unit } from './types';
 
 export interface CUnit extends Body {
@@ -832,6 +833,34 @@ export { tribeOf, hasBattlecry, addKw };
 export function triggerDeathrattleInShop(g: GameState, p: Player, u: Unit) {
   const dr = EFFECTS[u.cardId]?.deathrattle;
   if (!dr || !p.board.includes(u)) return;
+  runInShop(g, p, u, (c, s, cu) => {
+    let times = 1;
+    for (const f of s.units) if (f.cardId === 'tom_judith') times = Math.max(times, f.golden ? 3 : 2);
+    times += trinketCount(p, 'gravebell');
+    if (anom(p, 'echo')) times++;
+    for (let i = 0; i < times; i++) {
+      (c as unknown as { drDepth: number }).drDepth++;
+      try { dr(c.ctx(cu, s.units.indexOf(cu) + 1)); } finally { (c as unknown as { drDepth: number }).drDepth--; }
+    }
+    p.deathrattlesGame = (p.deathrattlesGame ?? 0) + times;
+  });
+}
+
+/** a unit's battle Rally, made to happen in the Shop (Slinger): it runs in a throwaway battle with no enemies, so a
+ *  Rally that needs the unit it attacks, or an enemy, does nothing; what it does to your own units (Bully's damage,
+ *  and what that sets off: Biker's +2/+3) carries back the same way a Deathrattle in the Shop does */
+export function triggerRallyInShop(g: GameState, p: Player, u: Unit) {
+  const rally = EFFECTS[u.cardId]?.rally;
+  if (!rally || !p.board.includes(u)) return;
+  runInShop(g, p, u, (c, s, cu) => {
+    try { rally(c.ctx(cu), undefined as unknown as CUnit); } catch { /* (it needed a target) */ }
+  });
+}
+
+shopHooks.rallyInShop = triggerRallyInShop; // (effects.ts can't import this file: Slinger reaches it through here)
+
+/** run something for one of your units inside a throwaway battle (no enemies) and carry its results back to your army */
+function runInShop(g: GameState, p: Player, u: Unit, run: (c: Combat, s: Side, cu: CUnit) => void) {
   const before = new Map(p.board.map((x) => [x.uid, { atk: x.atk, hp: x.hp, kw: [...x.kw] }]));
   const nobody = { ...p, board: [], hand: [], human: false } as Player;
   const c = new Combat(g, { p, board: p.board, tier: p.tier, persistent: true }, { p: nobody, board: [], tier: p.tier, persistent: false });
@@ -839,17 +868,8 @@ export function triggerDeathrattleInShop(g: GameState, p: Player, u: Unit) {
   const s = c.sides[0];
   const cu = s.units.find((x) => x.src === u.uid);
   if (!cu) return;
-  let times = 1;
-  for (const f of s.units) if (f.cardId === 'tom_judith') times = Math.max(times, f.golden ? 3 : 2);
-  times += trinketCount(p, 'gravebell');
-  if (anom(p, 'echo')) times++;
-  for (let i = 0; i < times; i++) {
-    (c as unknown as { drDepth: number }).drDepth++;
-    try { dr(c.ctx(cu, s.units.indexOf(cu) + 1)); } finally { (c as unknown as { drDepth: number }).drDepth--; }
-  }
-  p.deathrattlesGame = (p.deathrattlesGame ?? 0) + times;
+  run(c, s, cu);
   for (const fn of s.afterFns) fn();
-  const name = def(u.cardId).name;
   const board: Unit[] = [];
   // stats and keywords it gives last only until this turn's battle is over, as anything gained in battle does
   // (Shine Like a Knife / Beetle Buster's Attack, Earthen Husk's Reborn): they wear off at the start of your next turn
@@ -866,7 +886,7 @@ export function triggerDeathrattleInShop(g: GameState, p: Player, u: Unit) {
       if (x.hp <= 0) continue;
       // what the battle copy gained, less what was already written onto the real unit (effects that say "for good")
       const b = before.get(real.uid)!;
-      temp(real, Math.max(0, x.atk - x.startAtk - (real.atk - b.atk)), Math.max(0, x.hp - x.startHp - (real.hp - b.hp)));
+      temp(real, Math.max(0, x.atk - x.startAtk - (real.atk - b.atk)), Math.max(0, x.hp + (x.taken ?? 0) - x.startHp - (real.hp - b.hp))); // (damage taken in here doesn't eat into what it gained)
       for (const k of x.kw.filter((k) => !x.startKw.includes(k) && !real.kw.includes(k))) addTempKw(real, k);
     } else if (x.hp > 0 && board.length < CONFIG.boardSize) {
       const nu = makeUnit(g, x.cardId, x.golden);

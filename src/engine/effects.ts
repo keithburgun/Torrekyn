@@ -9,6 +9,7 @@
 import type { Body, Keyword, Player, Tribe, Unit, GameState } from './types';
 import { ALL_TRIBES, SPELLS, TRIBE_NAMES, addEnch, addKw, addTempKw, TMP_KW, addShopBuff, noteHave, CARDS, cloneUnit, def, effStats, handUnits, has, isSpell, isTribe, log, makeUnit, mult, pick, rand, removeKw, sample, tribeOf, CONFIG } from './core';
 import type { CUnit, Combat, Side } from './combat';
+import { shopHooks } from './hooks';
 import { anom } from './anomalies';
 import { withFx } from './fx';
 import {
@@ -400,13 +401,18 @@ export const EFFECTS: Record<string, Effect> = {
     },
   },
   slinger: {
-    // the chosen unit's Rally happens now, in the Tavern, without an attack (one that needs a target does nothing)
+    // the chosen unit's Rally happens now, in the Shop, without an attack (one that needs a target does nothing)
     activate: {
       cost: 2, target: 'rally',
       run: (c) => {
         const t = c.target as Unit | undefined;
         if (!t) return;
-        for (let i = 0; i < c.m; i++) EFFECTS[t.cardId]?.rallyShop?.({ g: c.g, p: c.p, self: t, m: mult(t), board: c.p.board });
+        // a Shop version of the Rally if it has one; otherwise its battle Rally, in a throwaway battle (Bully's damage, and Biker's gains from it)
+        for (let i = 0; i < c.m; i++) {
+          const fx = EFFECTS[t.cardId];
+          if (fx?.rallyShop) fx.rallyShop({ g: c.g, p: c.p, self: t, m: mult(t), board: c.p.board });
+          else if (fx?.rally) shopHooks.rallyInShop?.(c.g, c.p, t);
+        }
       },
     },
   },

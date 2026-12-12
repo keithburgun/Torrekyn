@@ -2,6 +2,11 @@
 
 Newest first. The version shows on the title screen.
 
+## 0.16.270 — 2026-12-12
+
+- Fix: Slinger did nothing on units whose Rally only had a battle version (Bully, Sickle, Academic...). It now runs their battle Rally in the Shop; Bully's damage sets off Biker (+2/+3) and the like, and the damage itself doesn't stay.
+- Shop-run effects (Slinger, Mausoleum): damage taken no longer eats into the Health a unit gained from it.
+
 ## 0.16.269 — 2026-12-12
 
 - The results screen fits on phones: a full final army takes two rows of four, the buttons are smaller, and the screen scrolls rather than running off the edges if it ever doesn't fit.
