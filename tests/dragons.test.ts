@@ -189,3 +189,33 @@ describe('Bristleback and Beetle Band', () => {
     expect(c.sides[0].units.filter((u) => u.cardId === 'beetle' && u.hp > 0).length).toBe(1);
   });
 });
+
+describe('Crystal Mage', () => {
+  it('Deathrattle gets a random Shop Spell that costs 2 or more (in the Shop and in combat)', async () => {
+    const { newGame } = await import('../src/engine/game');
+    const { makeUnit, SPELLS, def } = await import('../src/engine/core');
+    const { triggerDeathrattleInShop } = await import('../src/engine/combat');
+    const g = newGame(7); const p = g.players[0];
+    p.hand = []; const u = makeUnit(g, 'crystal_mage'); p.board = [u];
+    triggerDeathrattleInShop(g, p, u);
+    expect(p.hand.length).toBe(1);
+    const d = def(p.hand[0].cardId);
+    expect(d.spell).toBe(true);
+    expect(d.cost ?? 0).toBeGreaterThanOrEqual(2);
+    expect(SPELLS.some((s) => s.id === d.id)).toBe(true);
+  });
+});
+
+describe('Crystal Mage in combat', () => {
+  it('dying in a battle puts a 2+ cost Spell in your hand', () => {
+    const { g, p, o } = setup();
+    const cm = makeUnit(g, 'crystal_mage'); cm.atk = 1; cm.hp = 1;
+    p.board = [cm];
+    const big = makeUnit(g, 'crystal_mage'); big.atk = 50; big.hp = 50; big.kw = [];
+    o.board = [big];
+    fight(g, p, o).run();
+    const spells = p.hand.filter((h) => def(h.cardId).spell);
+    expect(spells.length).toBeGreaterThanOrEqual(1);
+    expect(def(spells[0].cardId).cost ?? 0).toBeGreaterThanOrEqual(2);
+  });
+});

@@ -1590,7 +1590,8 @@ export const EFFECTS: Record<string, Effect> = {
   bully: { rally: (c) => { for (let k = 0; k < c.m; k++) for (const u of c.side.units.filter((x) => x !== c.self && x.hp > 0)) c.c.damage(u, 1, c.self); } },
   crystal_mage: {
     deathrattle: (c) => {
-      const pool = SPELLS.filter((d) => !d.token && !d.healthCost && (d.cost ?? 0) >= 2 && inPlay(c.g, d.id)).map((d) => d.id);
+      // (any Shop Spell, like the Shop's own: inPlay() is for units and turns every Spell away, so this used to give nothing)
+      const pool = SPELLS.filter((d) => !d.healthCost && (d.cost ?? 0) >= 2 && (!d.tribe || d.tribe === 'neutral' || c.g.tribes.includes(d.tribe))).map((d) => d.id);
       for (let i = 0; i < c.m; i++) gain(c, pick(c.g, pool));
     },
   },

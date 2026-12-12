@@ -2,6 +2,10 @@
 
 Newest first. The version shows on the title screen.
 
+## 0.16.265 — 2026-12-12
+
+- Fix: Crystal Mage's Deathrattle gave nothing (its Spell pool was always empty). It now gets a random Shop Spell that costs 2 or more.
+
 ## 0.16.264 — 2026-12-12
 
 - The Avenge counter is a plain black box: no outline and no crossed-swords icon.
