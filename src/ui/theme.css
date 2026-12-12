@@ -603,6 +603,12 @@ html, body { background: #202125; }
 #stage .an-row.small .tb-face { filter: grayscale(0.6) brightness(0.7); }
 #stage .tribe-badge .tb-name, #stage .an-row.small .tb-name { color: color-mix(in srgb, var(--tc), #fff 30%); }
 #stage .tribe-badge.t-azure .tb-name { color: color-mix(in srgb, var(--tc), #fff 45%); }
+/* Takeover bans 7+ factions: keep them on one row (two in portrait) so nothing is pushed off screen */
+#stage .an-row.small.many { flex-wrap: nowrap; gap: calc(4 * var(--u)); max-width: none; }
+#stage .an-row.small.many .tribe-badge { width: 170px; }
+#stage:not(.portrait) .an-row.small.many .tb-name { font-family: var(--text); font-size: var(--fs-text) !important; line-height: var(--lh-text) !important; }
+#stage.portrait .an-row.small.many { flex-wrap: wrap; max-width: 100%; }
+#stage.portrait .an-row.small.many .tribe-badge { width: 200px; }
 #stage .tribe-badge.t-monsters .tb-name { color: #0b0a0e; } /* (black: the grey mix vanished into the backdrop) */
 #stage .tb-stamp { border-width: calc(2 * var(--u)); padding: calc(3 * var(--u)) calc(4 * var(--u)) var(--u); line-height: calc(13 * var(--u)); }
 /* no soft shadows under units */

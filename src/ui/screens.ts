@@ -32,7 +32,7 @@ export function tribesAnnounceHtml(g: GameState) {
     <div class="an-label in">~ In play ~</div>
     <div class="an-row">${g.tribes.map((t, i) => badge(t, i, true)).join('')}</div>
     <div class="an-label out">~ Banned ~</div>
-    <div class="an-row small">${banned.map((t, i) => badge(t, i, false)).join('')}</div>
+    <div class="an-row small${banned.length > 5 ? ' many' : ''}">${banned.map((t, i) => badge(t, i, false)).join('')}</div>
     <button class="btn big primary an-go" data-act="to-hero">Choose Your Hero</button>
   </div>`;
 }
