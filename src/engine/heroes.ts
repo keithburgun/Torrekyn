@@ -131,8 +131,8 @@ export const HEROES: HeroDef[] = [
   },
   {
     id: 'locas_clare', name: 'Locas Clare', title: 'Prankster and lockpick', power: 'Stealing A Boat', avatar: 6, health: 70,
-    text: 'Steal every card in the Shop (they go to your hand), then this resets to 7. Costs 1 less each turn.', // the Spell too
-    costFn: (g, p) => Math.max(0, 7 - (g.round - (p.heroMem.locasFrom ?? 1))),
+    text: 'Steal every card in the Shop (they go to your hand), then this resets to 10. Costs 1 less each turn.', // the Spell too
+    costFn: (g, p) => Math.max(0, 10 - (g.round - (p.heroMem.locasFrom ?? 1))), // 10 at the start, and again after each use
     locked: (g, p) => (!p.shop.length ? 'The Shop is empty' : p.hand.length >= CONFIG.handSize ? 'Your hand is full' : null),
     use: (g, p) => {
       for (const u of [...p.shop]) {
@@ -140,7 +140,7 @@ export const HEROES: HeroDef[] = [
         p.shop.splice(p.shop.indexOf(u), 1);
         gainCard(g, p, u);
       }
-      p.heroMem.locasFrom = g.round + 1; // back to 7 next turn
+      p.heroMem.locasFrom = g.round + 1; // back to 10 next turn
       log(p, 'Locas cleaned out the Shop!');
     },
   },

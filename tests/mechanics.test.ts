@@ -204,18 +204,18 @@ describe('heroes', () => {
     expect(p.goldNextTurn).toBe(1);
   });
 
-  it('Locas Clare steals the whole Tavern, then resets to 7', async () => {
+  it('Locas Clare steals the whole Tavern, then resets to 10', async () => {
     const { useHeroPower, powerCost, heroDef } = await import('../src/engine/heroes');
     const { g, p } = withPower('locas_clare');
     g.round = 5;
     p.gold = 10;
-    expect(powerCost(g, p, heroDef('locas_clare')!)).toBe(3);
+    expect(powerCost(g, p, heroDef('locas_clare')!)).toBe(6);
     const n = p.shop.length;
     expect(useHeroPower(g, p, undefined, 'locas_clare')).toBe(true);
     expect(p.shop.length).toBe(0); // the Spell too
     expect(p.hand.length).toBe(n);
     g.round = 6;
-    expect(powerCost(g, p, heroDef('locas_clare')!)).toBe(7);
+    expect(powerCost(g, p, heroDef('locas_clare')!)).toBe(10);
   });
 
   it('Omar Evans: every 4 units sold Discovers a Cloister unit', () => {

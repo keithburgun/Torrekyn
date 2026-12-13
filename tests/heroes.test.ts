@@ -145,12 +145,12 @@ describe('hero powers', () => {
     for (const id of p.discovers[0].options as string[]) expect(ids).toContain(id);
   });
 
-  it('Locas Clare: steals every card in the Tavern (the Spell too), then the cost resets to 7 and drops by 1 each turn', () => {
+  it('Locas Clare: steals every card in the Tavern (the Spell too), then the cost resets to 10 and drops by 1 each turn', () => {
     const { g, p } = setup('locas_clare');
     const h = heroDef('locas_clare')!;
-    expect(powerCost(g, p, h)).toBe(7);
+    expect(powerCost(g, p, h)).toBe(10);
     g.round += 3;
-    expect(powerCost(g, p, h)).toBe(4);
+    expect(powerCost(g, p, h)).toBe(7);
     p.hand = [];
     const n = p.shop.length;
     expect(p.shop.some((u) => def(u.cardId).spell)).toBe(true);
@@ -159,9 +159,9 @@ describe('hero powers', () => {
     expect(p.hand.length).toBe(n);
     expect(p.hand.some((u) => def(u.cardId).spell)).toBe(true);
     g.round += 1;
-    expect(powerCost(g, p, h)).toBe(7);
+    expect(powerCost(g, p, h)).toBe(10);
     g.round += 2;
-    expect(powerCost(g, p, h)).toBe(5);
+    expect(powerCost(g, p, h)).toBe(8);
   });
 
   it('Venice Gorn: a seed sprouts 2 turns later into a unit 1 Tier above your Tavern', () => {

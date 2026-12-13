@@ -2,6 +2,10 @@
 
 Newest first. The version shows on the title screen.
 
+## 0.16.284 — 2026-12-13
+
+- Locas Clare's Stealing A Boat starts at 10 Gold (was 7) and resets to 10 after use; still 1 less each turn.
+
 ## 0.16.283 — 2026-12-13
 
 - Card Viewer: more room above the first row of cards, so Tier 5-7's top row of stars isn't cut off (phones especially).
