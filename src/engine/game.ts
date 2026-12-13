@@ -1,6 +1,5 @@
 import {
-  ALL_TRIBES, CARDS, CONFIG, SPELLS, TMP_KW, addEnch, addKw, applyShopBuffs, tavernAura, cloneUnit, ownerBonus, def, displayName, effStats, handUnits, isSpell, isTribe, log, makeUnit, mult, pick, rand, randInt, sample, shuffle,
-} from './core';
+  ALL_TRIBES, CARDS, CONFIG, SPELLS, TMP_KW, addEnch, addKw, applyShopBuffs, tavernAura, cloneUnit, ownerBonus, def, displayName, effStats, handUnits, isSpell, isTribe, log, makeUnit, mult, pick, rand, randInt, sample, shuffle, handLimit } from './core';
 import { EFFECTS, GEMS, battlecryTimes, gemTimes, hasBattlecry, withSpellBonus, spendGold, spellOnUnit, flushDice } from './effects';
 import { Combat, runCombat, triggerDeathrattleInShop } from './combat';
 import { aiTakeTurn, aiChooseDiscover, finalSort } from './ai';
@@ -8,6 +7,7 @@ import { setFxPhase, withFx, heroPing, peebSync, lakeCheck } from './fx';
 import { ANOMALIES, ANOMALY_CHANCE, anom, onlyFaction } from './anomalies';
 import { PERSONAS, matchPersonas, personaProfile } from './personas';
 import { TRINKETS, HEROES, freshPowers, heroHealth, buyCost, gainPower, heroDef, heroEndTurn, heroHooks, hasTrinket, trinketCount, offerTrinkets, shopBonus, GREATER_TRINKET_TURN, LESSER_TRINKET_TURN } from './heroes';
+import type { DailySetup } from './daily';
 import type { Discover, GameState, Keyword, Player, Tribe, Unit } from './types';
 
 export const SAVE_VERSION = 6; // 6: Spells (Gems and Banners stopped being units); older games in progress are dropped
@@ -26,15 +26,21 @@ export function newPlayer(id: number, name: string, human: boolean, avatar: numb
   };
 }
 
-export function newGame(seed: number, humanName = 'You', tribes?: Tribe[], opts: { rating?: number; anomalies?: boolean; anomaly?: string } = {}): GameState {
+export function newGame(seed: number, humanName = 'You', tribes?: Tribe[], opts: { rating?: number; anomalies?: boolean; anomaly?: string; daily?: DailySetup } = {}): GameState {
   const g: GameState = {
     version: SAVE_VERSION, seed, rng: seed | 0, round: 0, phase: 'shop', players: [], pool: {},
     tribes: [], nextUid: 1, lastCombats: [], deadOrder: [], rating: opts.rating,
   };
   g.tribes = tribes ?? sample(g, ALL_TRIBES, CONFIG.tribesPerGame);
+  // a Daily Challenge: its factions, hero and Rule, and no Anomaly
+  const daily = opts.daily;
+  if (daily) {
+    g.tribes = [...daily.tribes];
+    g.daily = { date: daily.date, hero: daily.hero, rule: daily.rule, ...(daily.turns ? { turns: daily.turns } : {}) };
+  }
   // an Anomaly (about one game in three, when they're on): a rule for the whole game
   if (opts.anomaly) g.anomaly = opts.anomaly;
-  else if (opts.anomalies && rand(g) < ANOMALY_CHANCE) {
+  else if (!daily && opts.anomalies && rand(g) < ANOMALY_CHANCE) {
     const a = pick(g, ANOMALIES)!;
     g.anomaly = a.id === 'only_faction' ? `only_${pick(g, g.tribes)}` : a.id;
   }
@@ -56,8 +62,9 @@ export function newGame(seed: number, humanName = 'You', tribes?: Tribe[], opts:
   // heroes: the human is offered a choice, bots take random others
   // heroes tied to a tribe are left out when that tribe is banned (as in Battlegrounds)
   const heroIds = shuffle(g, HEROES.filter((h) => !h.needsTribe || g.tribes.includes(h.needsTribe)).map((h) => h.id));
-  g.players[0].heroOffer = heroIds.slice(0, CONFIG.heroChoices);
-  const rest = heroIds.slice(CONFIG.heroChoices);
+  g.players[0].heroOffer = daily ? [daily.hero] : heroIds.slice(0, CONFIG.heroChoices);
+  if (daily) g.players[0].dailyRule = daily.rule;
+  const rest = daily ? heroIds.filter((h) => h !== daily.hero) : heroIds.slice(CONFIG.heroChoices);
   // rivals: personas near your rating when one is given (matchmaking), otherwise any; each plays a random champion
   const rivals = opts.rating !== undefined ? matchPersonas(opts.rating, g.players.length - 1, () => rand(g)) : sample(g, PERSONAS, g.players.length - 1);
   for (let i = 1; i < g.players.length; i++) {
@@ -80,7 +87,9 @@ export function selectHero(g: GameState, heroId: string) {
   p.avatar = heroDef(heroId)?.avatar ?? 0;
   p.heroOffer = undefined;
   for (const pl of g.players) if (pl.hero) {
-    pl.health = pl.maxHealth = anom(g, 'half_health') ? Math.ceil(heroHealth(pl.hero) / 2) : heroHealth(pl.hero);
+    pl.health = pl.maxHealth = anom(g, 'half_health') || pl.dailyRule === 'tiny_health' ? Math.ceil(heroHealth(pl.hero) / 2) : heroHealth(pl.hero);
+    // Always Tier 4 (Daily Challenge): a Tier 4 Shop from the start
+    if (pl.dailyRule === 'always_t4') pl.tier = 4;
     gainPower(g, pl, pl.hero);
     if (anom(g, 'alchemy')) gainNew(g, pl, 'alchemy');
   }
@@ -332,8 +341,10 @@ export function rollShop(g: GameState, p: Player, tribe?: Tribe) {
   for (const u of p.shop) returnToPool(g, u);
   p.shop = [];
   const extra = itemShopExtra(p);
-  const base = (anom(p, 'all_factions') ? 6 : CONFIG.shopSize[p.tier]) + shopBonus(p);
-  for (let i = 0; i < base + extra.units; i++) {
+  // (1 Unit, 3 Spells, a Daily Challenge: always just the one unit)
+  const one = p.dailyRule === 'one_unit';
+  const base = one ? 1 : (anom(p, 'all_factions') ? 6 : CONFIG.shopSize[p.tier]) + shopBonus(p);
+  for (let i = 0; i < base + (one ? 0 : extra.units); i++) {
     const u = newShopUnit(g, p, tribe);
     if (!u) continue;
     if (i >= base) u.mem.tavernExtra = 1; // there because of Item Shop
@@ -343,7 +354,7 @@ export function rollShop(g: GameState, p: Player, tribe?: Tribe) {
   // and the Spells, on the right (any Spell up to your Tavern Tier; they never run out): one, or more with Item Shop,
   // all different
   const pool = SPELLS.filter((c) => c.tier <= p.tier);
-  const sps = !extra.spells ? [pick(g, pool)].filter((x) => !!x) as typeof pool : sample(g, pool, 1 + extra.spells);
+  const sps = one ? sample(g, pool, 3) : !extra.spells ? [pick(g, pool)].filter((x) => !!x) as typeof pool : sample(g, pool, 1 + extra.spells);
   sps.forEach((sp, i) => { const s = makeUnit(g, sp.id); if (i) s.mem.tavernExtra = 1; p.shop.push(s); });
 }
 
@@ -352,6 +363,7 @@ export function rollShop(g: GameState, p: Player, tribe?: Tribe) {
  * when it leaves (sold) the ones it added go again (unless another Item Shop still covers them).
  */
 export function fitItemShop(g: GameState, p: Player) {
+  if (p.dailyRule === 'one_unit') return; // (1 Unit, 3 Spells: no extras)
   const want = itemShopExtra(p);
   const extras = p.shop.filter((u) => u.mem.tavernExtra);
   const eu = extras.filter((u) => !isSpell(u)), es = extras.filter((u) => isSpell(u));
@@ -380,7 +392,7 @@ export function fitItemShop(g: GameState, p: Player) {
 
 // ---------------- gaining cards ----------------
 export function gainCard(g: GameState, p: Player, u: Unit, how: 'buy' | 'gain' = 'gain'): boolean {
-  if (p.hand.length >= CONFIG.handSize) {
+  if (p.hand.length >= handLimit(p)) {
     // hand full: the card is lost (a unit's copy goes back to the pool)
     if (!isSpell(u)) returnToPool(g, u);
     log(p, `Your hand is full: ${def(u.cardId).name} was lost.`);
@@ -438,7 +450,7 @@ function completeQuest(g: GameState, p: Player, kind: 'devotion' | 'bill', rewar
 /** move waiting cards into the hand while it has room (they count as gained then). Only cards saved by older
  *  versions still wait here: a card gained with a full hand is now lost (gainCard). */
 export function drainOverflow(g: GameState, p: Player) {
-  while (p.overflow?.length && p.hand.length < CONFIG.handSize) gainCard(g, p, p.overflow.shift()!);
+  while (p.overflow?.length && p.hand.length < handLimit(p)) gainCard(g, p, p.overflow.shift()!);
 }
 
 export function checkTriples(g: GameState, p: Player) {
@@ -571,7 +583,7 @@ export function buy(g: GameState, p: Player, shopIdx: number): ActionResult {
   if (isSpell(u)) return buySpell(g, p, shopIdx);
   const cost = buyCost(p, u.cardId);
   if (p.gold < cost) return fail('Not enough gold');
-  if (p.hand.length >= CONFIG.handSize) return fail('Your hand is full');
+  if (p.hand.length >= handLimit(p)) return fail('Your hand is full');
   spendGold(g, p, cost);
   p.shop.splice(shopIdx, 1);
   delete u.mem.tavernExtra;
@@ -605,7 +617,7 @@ function buySpell(g: GameState, p: Player, shopIdx: number): ActionResult {
   const d = def(u.cardId);
   const cost = d.healthCost ? d.cost ?? 0 : buyCost(p, u.cardId); // (Platinum makes Spells cheaper too)
   if (d.healthCost ? p.health <= cost : p.gold < cost) return fail(d.healthCost ? 'Not enough Health' : 'Not enough gold');
-  if (p.hand.length >= CONFIG.handSize) return fail('Your hand is full');
+  if (p.hand.length >= handLimit(p)) return fail('Your hand is full');
   if (d.healthCost) p.health -= cost; else spendGold(g, p, cost);
   p.shop.splice(shopIdx, 1);
   gainCard(g, p, u, 'buy');
@@ -915,11 +927,11 @@ export function move(p: Player, from: number, to: number): ActionResult {
 }
 
 /** can this player Refresh the Shop? (Revolving Door: no) */
-export const canReroll = (p: Player) => !anom(p, 'shop_churn');
+export const canReroll = (p: Player) => !anom(p, 'shop_churn') && p.dailyRule !== 'no_refresh';
 
 export function reroll(g: GameState, p: Player): ActionResult {
   if (busy(p)) return fail('Choose a card first');
-  if (!canReroll(p)) return fail("The Shop can't be Refreshed this game");
+  if (!canReroll(p)) return fail(p.dailyRule ? "No Refreshes in today's challenge" : "The Shop can't be Refreshed this game");
   if (p.freeRerolls) p.freeRerolls--; // Gambler's free Refreshes are used first
   else {
     if (p.gold < CONFIG.rerollCost) return fail('Not enough gold');
@@ -958,13 +970,13 @@ export function toggleFreeze(p: Player): ActionResult {
 }
 
 /** can this player upgrade the Shop themselves? (Escalator: no, it does it on its own) */
-export const canUpgrade = (p: Player) => !anom(p, 'escalator');
+export const canUpgrade = (p: Player) => !anom(p, 'escalator') && p.dailyRule !== 'always_t4';
 /** the top Shop Tier for this player (Low Ceiling: 4) */
-export const maxTierOf = (p: Player) => (anom(p, 'low_tiers') ? 4 : CONFIG.maxTier);
+export const maxTierOf = (p: Player) => (anom(p, 'low_tiers') || p.dailyRule === 'always_t4' ? 4 : CONFIG.maxTier);
 
 export function upgrade(g: GameState, p: Player): ActionResult {
   if (busy(p)) return fail('Choose a card first');
-  if (!canUpgrade(p)) return fail('The Shop upgrades itself this game');
+  if (!canUpgrade(p)) return fail(p.dailyRule ? "Your Shop stays Tier 4 in today's challenge" : 'The Shop upgrades itself this game');
   if (p.tier >= maxTierOf(p)) return fail('Already at max tier');
   if (p.gold < p.upgradeCost) return fail('Not enough gold');
   spendGold(g, p, p.upgradeCost);
@@ -1134,6 +1146,15 @@ export function endTurn(g: GameState): CombatResult[] {
   }
   g.lastCombats = results;
   const alive = alivePlayers(g);
+  // Be #1 in X Turns (a Daily Challenge): after Turn X the game ends, placed by Health
+  if (g.daily?.turns && g.round >= g.daily.turns && human(g).alive && alive.length > 1) {
+    g.phase = 'over';
+    const h = human(g);
+    // (a tie goes your way)
+    const ranked = [...alive].sort((a, b) => (b.health - a.health) || (a === h ? -1 : b === h ? 1 : 0));
+    ranked.forEach((p, i) => { p.placement = i + 1; });
+    return results;
+  }
   if (alive.length <= 1 || (!human(g).alive && !g.simulateAll)) {
     g.phase = 'over';
     if (alive.length === 1) alive[0].placement = 1;

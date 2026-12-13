@@ -205,6 +205,19 @@ export function recordCombat(g: GameState, info: CombatInfo) {
   evaluate(g, { combat: info });
 }
 
+/** has today's (or that day's) Daily Challenge been won? */
+export const dailyWonOn = (date: string) => (saved.stats[`dailyWin:${date}`] ?? 0) > 0;
+export const dailyTriesOn = (date: string) => saved.stats[`dailyTry:${date}`] ?? 0;
+
+/** a Daily Challenge finished: one more try, and a win counts once per day however many times you win it */
+export function recordDaily(g: GameState) {
+  if (!g.daily) return;
+  const d = g.daily.date;
+  bump('dailyTries');
+  bump(`dailyTry:${d}`);
+  if (g.players[0].placement === 1 && !dailyWonOn(d)) { bump('dailyWins'); bump(`dailyWin:${d}`); }
+}
+
 export function recordGameEnd(g: GameState) {
   const p = g.players[0];
   bump('games');

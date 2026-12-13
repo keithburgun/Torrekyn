@@ -99,6 +99,8 @@ export interface Player {
   health: number;
   /** this game's Anomaly (a copy of GameState.anomaly; see anomalies.ts) */
   anomaly?: string;
+  /** a Daily Challenge's Rule (the human's only; see daily.ts) */
+  dailyRule?: import('./daily').DailyRuleId;
   /** Gambler's rolls not shown yet (the human's; the screen rolls a die for each, then empties this) */
   dieRolls?: number[];
   /** Gambler's rolls whose effects wait for the screen's die to finish rolling (only when DICE.defer is on: the app) */
@@ -292,6 +294,8 @@ export interface GameState {
   tribes: Tribe[];
   /** this game's Anomaly, if it has one (anomalies.ts) */
   anomaly?: string;
+  /** a Daily Challenge (daily.ts): the date, its hero, Rule and (Be #1) Turn limit */
+  daily?: { date: string; hero: string; rule: import('./daily').DailyRuleId; turns?: number };
   /** Common Ground (Anomaly): the Tier 5 units everyone Discovers from */
   sharedT5?: string[];
   nextUid: number;

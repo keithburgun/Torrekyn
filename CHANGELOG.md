@@ -2,6 +2,10 @@
 
 Newest first. The version shows on the title screen.
 
+## 0.16.288 — 2026-12-13
+- **Daily Challenges.** A new challenge every day (the same for everyone), from Daily Challenge on the title screen: a hero you must play, the factions in the game (usually 5; sometimes just 1, sometimes all of them) and one Rule: Always Tier 4, Hand of 1, No Refreshes, Be #1 in 8/10/12 Turns, 1 Unit 3 Spells, or Tiny Health. Finish 1st to win. No Anomalies, unrated, and you can try as often as you like.
+- The results screen has Share (copies your result, or opens the share sheet on phones) and Try Again. Stats count Daily Challenges won (once per day) and attempts.
+
 ## 0.16.287 — 2026-12-13
 
 - Returner reworked: Whenever you summon a Neverending unit, gain +3/+3 permanently. (+9/+9 if it didn't fit!) Golden: +6/+6 (+18/+18). No longer has Reborn or its Deathrattle. Coming back with Reborn counts as a summon.

@@ -6,7 +6,7 @@
  *  - `blunder`: chance each turn of an outright mistake.
  * The Expert bot has every switch on and no noise.
  */
-import { ALL_TRIBES, CONFIG, def, effStats, handUnits, isSpell, isTribe, rand, shuffle, tribeOf } from './core';
+import { ALL_TRIBES, CONFIG, def, effStats, handUnits, isSpell, isTribe, rand, shuffle, tribeOf, handLimit } from './core';
 import { Combat } from './combat';
 import { EFFECTS, GEMS, gemLevel, hasBattlecry, scoutTier, eggGives } from './effects';
 import { buy, play, reroll, sell, upgrade, chooseDiscover, validTargets, move, toggleFreeze, handLocked, maxGoldFor, startTurn, endTurnEffects, activate, activateBlocked, activateTargets, activation, canReroll, canUpgrade, maxTierOf } from './game';
@@ -252,7 +252,7 @@ export function spellScore(g: GameState | undefined, p: Player, id: string): num
     case 'silver_banner': v = 3 + 3 * p.tier; break; // a unit of your Tier or lower
     case 'gold_banner': v = 2 * (3 + 3 * p.tier) + (n ? 2 : 0); break; // two copies (a step toward a triple)
     case 'blessin': v = W(2, 2) * Math.max(0, ...p.board.map((t) => p.board.filter((u) => u === t || ALL_TRIBES.some((x) => isTribe(t, x) && isTribe(u, x))).length)); break;
-    case 'egg_of_eggs': { const [a, h] = eggGives(p); v = (p.hand.length <= CONFIG.handSize - 4 ? 4 * W(a, h) * 0.7 : -Infinity); break; } // (4 Eggs, 2 turns later)
+    case 'egg_of_eggs': { const [a, h] = eggGives(p); v = (p.hand.length <= handLimit(p) - 4 ? 4 * W(a, h) * 0.7 : -Infinity); break; } // (4 Eggs, 2 turns later)
     case 'crystal_egg': { const [a, h] = eggGives(p); v = W(a, h) + 4; break; } // (free)
     case 'gem_siphon': v = Math.max(0, ...p.board.map((_, i) => siphonGain(p, i))) > 6 ? 4 : -Infinity; break; // (moving stats around gains little)
     default: v = 3;
@@ -265,7 +265,7 @@ export function spellScore(g: GameState | undefined, p: Player, id: string): num
 
 /** cards the bot keeps in hand for now: Larva hatches there, Green Ninja joins from there, Scout grows before it's sold */
 function holdInHand(p: Player, u: Unit): boolean {
-  if (!on(p, 'hold') || p.hand.length >= CONFIG.handSize - 1) return false;
+  if (!on(p, 'hold') || p.hand.length >= handLimit(p) - 1) return false;
   if ((u.cardId === 'larva' && !u.mem.done) || u.cardId === 'orange_ninja') return true;
   if (u.cardId === 'scout') return scoutTier(u) < Math.min(CONFIG.maxTier, p.tier + 1);
   return false;
@@ -325,7 +325,7 @@ function wantsCast(p: Player, u: Unit): boolean {
   if (u.cardId === 'devour') return p.board.length >= 3;
   if (u.cardId === 'heal_up') return p.health < 20;
   // a Discover with a full hand would be wasted
-  if (['growth_sprout', 'last_of_our_kind', 'potential', 'omni_gem'].includes(u.cardId)) return p.hand.length < CONFIG.handSize;
+  if (['growth_sprout', 'last_of_our_kind', 'potential', 'omni_gem'].includes(u.cardId)) return p.hand.length < handLimit(p);
   return true;
 }
 
@@ -610,7 +610,7 @@ export function aiTakeTurn(g: GameState, p: Player) {
         hunts++;
       }
       const spell = bi >= 0 && isSpell(p.shop[bi]);
-      if (bi >= 0 && !picky && (spell ? bs > 0 : !full || bs > worstScore + 4 + knob(p, 'keep')) && p.hand.length < CONFIG.handSize) {
+      if (bi >= 0 && !picky && (spell ? bs > 0 : !full || bs > worstScore + 4 + knob(p, 'keep')) && p.hand.length < handLimit(p)) {
         buy(g, p, bi);
         continue;
       }
@@ -648,7 +648,7 @@ function useActivations(g: GameState, p: Player) {
   for (const u of [...p.board]) {
     const a = activation(u.cardId);
     if (!a || activateBlocked(g, p, u)) continue;
-    const room = p.hand.length < CONFIG.handSize;
+    const room = p.hand.length < handLimit(p);
     const best = (us: Unit[]) => [...us].sort((x, y) => unitScore(p, y, 'board') - unitScore(p, x, 'board'))[0];
     const ts = activateTargets(p, u);
     let target: Unit | undefined;
@@ -672,8 +672,8 @@ function useHeroPowers(g: GameState, p: Player) {
     if (h.passive || !canUseHeroPower(g, p, h.id)) continue;
     if (on(p, 'hero')) {
       // Locas: only when it's a real steal
-      if (h.id === 'locas_clare' && (p.shop.length * CONFIG.buyCost < powerCost(g, p, h) + 3 || CONFIG.handSize - p.hand.length < p.shop.length)) continue;
-    } else if (h.id === 'locas_clare' && (p.shop.length < 3 || CONFIG.handSize - p.hand.length < 2)) continue;
+      if (h.id === 'locas_clare' && (p.shop.length * CONFIG.buyCost < powerCost(g, p, h) + 3 || handLimit(p) - p.hand.length < p.shop.length)) continue;
+    } else if (h.id === 'locas_clare' && (p.shop.length < 3 || handLimit(p) - p.hand.length < 2)) continue;
     const weakest = [...p.board].filter((u) => !u.mem.locked).sort((a, b) => unitScore(p, a, 'board') - unitScore(p, b, 'board'))[0];
     // Doom Bauble: load the hardest-hitting unit in the Tavern
     const shopPick = !h.targetShop ? undefined

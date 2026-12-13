@@ -6,8 +6,9 @@ import { ACHIEVEMENTS, allStats, isUnlocked, progress, statValue, unlockedCount 
 import { getRating } from './rating';
 import { historyBody, type MatchMeta } from './replays';
 import { abilityTags, bigCardHtml, cardArt, esc, heroArt } from './view';
-import { HEROES, TRINKETS, heroHealth } from '../engine/heroes';
+import { HEROES, TRINKETS, heroDef, heroHealth } from '../engine/heroes';
 import { anomalyDef, anomalyList } from '../engine/anomalies';
+import { dailyRuleName, dailyRuleText, type DailySetup } from '../engine/daily';
 
 /** a sprite for each tribe on the announcement screen (no backdrop: the tribe's colour is on its name) */
 const TRIBE_FACE = import.meta.glob('../assets/tribes/*.png', { eager: true, import: 'default' }) as Record<string, string>;
@@ -48,6 +49,25 @@ export function anomalyAnnounceHtml(g: GameState, flash = true) {
     <div class="anomaly-text">${esc(a?.text ?? '')}</div>
     <div class="hint anomaly-note">This rule holds for the whole game, for every player.</div>
     <button class="btn big primary an-go" data-act="to-hero">Choose Your Hero</button>
+  </div>`;
+}
+
+/** today's Daily Challenge, before you start it: the Rule, the hero you must play and the factions in the game */
+export function dailyAnnounceHtml(d: DailySetup, won: boolean, tries: number) {
+  const h = heroDef(d.hero)!;
+  const when = new Date(`${d.date}T12:00:00`).toLocaleDateString(undefined, { weekday: 'long', month: 'long', day: 'numeric' });
+  const badge = (t: Tribe) => `<div class="tribe-badge in t-${t}"><div class="tb-face" style="background-image:url('${tribeFace(t)}');${faceSize(t)}"></div><div class="tb-name">${esc(TRIBE_NAMES[t])}</div></div>`;
+  return `<div class="announce daily-announce">
+    <h2 class="an-title">Daily Challenge</h2>
+    <div class="dc-date">${esc(when)}${won ? ' · <span class="dc-won">Won!</span>' : tries ? ` · ${tries} ${tries === 1 ? 'try' : 'tries'}` : ''}</div>
+    <div class="dc-rule"><div class="anomaly-name">${esc(dailyRuleName(d))}</div><div class="anomaly-text">${esc(dailyRuleText(d))}</div></div>
+    <div class="dc-hero">
+      <div class="hero-portrait" style="background-image:url('${heroArt(h.id)}')"><div class="hp">${d.rule === 'tiny_health' ? Math.ceil(heroHealth(h.id) / 2) : heroHealth(h.id)}</div></div>
+      <div class="dc-hero-txt"><div class="dc-hn">${esc(h.name)}</div><div class="dc-pw">${esc(h.power)}: ${esc(h.text)}</div></div>
+    </div>
+    <div class="an-row small${d.tribes.length > 5 ? ' many' : ''}">${d.tribes.map(badge).join('')}</div>
+    <div class="hint dc-note">Finish 1st to win${d.rule === 'turns' ? ` (the most Health after Turn ${d.turns})` : ''}. No Anomalies. Unrated: try it as often as you like.</div>
+    <div class="row dc-actions"><button class="btn big primary" data-act="daily-go">Start</button><button class="btn big" data-act="title">Back</button></div>
   </div>`;
 }
 
@@ -240,6 +260,9 @@ function statsBody() {
       ${box('Games played', n('games'))}${box('1st places', n('firsts'), pct('firsts'))}${box('Top 3 finishes', n('top3'), pct('top3'))}
       ${box('Average place', avg, places.length ? `over ${places.length} rated game${places.length === 1 ? '' : 's'}` : '')}
       ${box('Rating', String(r.rating), `peak ${r.peak}`)}
+    </div>
+    <h3 class="ach-group">Daily Challenges</h3><div class="st-grid">
+      ${box('Daily Challenges won', n('dailyWins'))}${box('Daily attempts', n('dailyTries'))}
     </div>
     <h3 class="ach-group">Battles</h3><div class="st-grid">
       ${box('Battles won', n('combatWins'), battles ? `${Math.round(((s.combatWins ?? 0) / battles) * 100)}% of battles` : '')}${box('Battles lost', n('combatLosses'))}${box('Damage dealt', n('damage'))}

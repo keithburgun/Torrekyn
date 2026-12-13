@@ -4,7 +4,7 @@
  * Each hook is called from game.ts / combat.ts.
  */
 import { anom } from './anomalies';
-import { addKw, def, effStats, handUnits, isSpell, isTribe, log, makeUnit, pick, rand, sample, CONFIG } from './core';
+import { addKw, def, effStats, handUnits, isSpell, isTribe, log, makeUnit, pick, rand, sample, CONFIG, handLimit } from './core';
 import type { GameState, Player, Tribe, Unit } from './types';
 import type { CUnit, Side, Combat } from './combat';
 import { EFFECTS, GEMS, hasBattlecry, spendGold } from './effects';
@@ -133,10 +133,10 @@ export const HEROES: HeroDef[] = [
     id: 'locas_clare', name: 'Locas Clare', title: 'Prankster and lockpick', power: 'Stealing A Boat', avatar: 6, health: 70,
     text: 'Steal every card in the Shop (they go to your hand), then this resets to 10. Costs 1 less each turn.', // the Spell too
     costFn: (g, p) => Math.max(0, 10 - (g.round - (p.heroMem.locasFrom ?? 1))), // 10 at the start, and again after each use
-    locked: (g, p) => (!p.shop.length ? 'The Shop is empty' : p.hand.length >= CONFIG.handSize ? 'Your hand is full' : null),
+    locked: (g, p) => (!p.shop.length ? 'The Shop is empty' : p.hand.length >= handLimit(p) ? 'Your hand is full' : null),
     use: (g, p) => {
       for (const u of [...p.shop]) {
-        if (p.hand.length >= CONFIG.handSize) break;
+        if (p.hand.length >= handLimit(p)) break;
         p.shop.splice(p.shop.indexOf(u), 1);
         gainCard(g, p, u);
       }
@@ -396,12 +396,12 @@ export const TRINKETS: TrinketDef[] = [
   { id: 'gem_time', name: 'It is Officially Gem Time', cost: 2, greater: true, text: 'Fill your hand with random Gems.',
     onGain: (g, p) => {
       const gems = [...GEMS];
-      while (p.hand.length < CONFIG.handSize && gems.length) gainNew(g, p, pick(g, gems)!);
+      while (p.hand.length < handLimit(p) && gems.length) gainNew(g, p, pick(g, gems)!);
     } },
   // greater (offered at the start of turn 9)
   { id: 'dont_even_know', name: "I don't even KNOW", cost: 5, greater: true, text: 'Fill your hand with random units.',
     onGain: (g, p) => {
-      while (p.hand.length < CONFIG.handSize) {
+      while (p.hand.length < handLimit(p)) {
         const id = drawFromPool(g, (cid) => def(cid).tier <= p.tier);
         if (!id) break;
         gainNew(g, p, id);

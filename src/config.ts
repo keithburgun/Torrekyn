@@ -3,6 +3,9 @@
  * The release workflow publishes version.json here together with the web build and the Windows installer.
  * If you host the game somewhere else, change this URL.
  */
+/** a link added to shared Daily Challenge results (where people can play); empty: no link */
+export const SHARE_URL = '';
+
 export const UPDATE_BASE_URL = 'https://keithburgun.github.io/Torrekyn/';
 
 /**

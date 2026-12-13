@@ -1,4 +1,5 @@
-import { CONFIG, def, has, isSpell, isTribe, TRIBE_NAMES } from '../engine/core';
+import { CONFIG, def, displayName, has, isSpell, isTribe, TRIBE_NAMES } from '../engine/core';
+import { SHARE_URL } from '../config';
 import { store } from '../save/store';
 import { provider as cloudProvider, state as cloudState, statusText as cloudStatus, sync, syncNow, takeCombined } from '../save/sync';
 import { friendly, supabase } from '../save/providers/supabase';
@@ -21,7 +22,7 @@ import { handCursor, setHandCursor } from './cursor';
 import { checkForUpdates, versionLabel } from './update';
 import { isMuted, setMuted, sfx, soundStatus } from './sfx';
 import { rollDie } from './dice';
-import { statsPanelHtml, type StatsTab, cardViewerHtml, tribesAnnounceHtml, anomalyAnnounceHtml, viewerCount, viewerGridHtml, type ViewerState } from './screens';
+import { statsPanelHtml, type StatsTab, cardViewerHtml, tribesAnnounceHtml, anomalyAnnounceHtml, dailyAnnounceHtml, viewerCount, viewerGridHtml, type ViewerState } from './screens';
 import { playTriple } from './ceremony';
 import { placeBoardBg, placeHud } from './hud';
 import { dust } from './fx';
@@ -29,7 +30,8 @@ import type { FxEvent } from '../engine/fx';
 import { battleIntro, recruitWipe, fadeOut, fadeClear, fadeIn } from './transitions';
 import { getRating, isProvisional, rateGame, seatRating, setRatingDebug } from './rating';
 import { EXPERT_ELO, PERSONAS, personaById, personaElo } from '../engine/personas';
-import { bump, evaluate, newGameStarted, noteGame, onUnlock, recordCombat, recordGameEnd, type AchievementDef } from './achievements';
+import { bump, dailyTriesOn, dailyWonOn, evaluate, newGameStarted, noteGame, onUnlock, recordCombat, recordDaily, recordGameEnd, type AchievementDef } from './achievements';
+import { dailyRuleName, dailyRuleText, dailySetup, todayStr, type DailySetup } from '../engine/daily';
 import { currentLayout, getMode, LANDSCAPE, setMode, type Layout, type LayoutMode } from './layout';
 import { ALL_TRIBES } from '../engine/core';
 import { anomalyDef } from '../engine/anomalies';
@@ -92,7 +94,7 @@ const PIX_ICON = {
 export class App {
   stage: HTMLElement;
   g: GameState | null = null;
-  screen: 'title' | 'rules' | 'tribes' | 'anomaly' | 'hero' | 'shop' | 'combat' | 'over' | 'replay' = 'title';
+  screen: 'title' | 'rules' | 'daily' | 'tribes' | 'anomaly' | 'hero' | 'shop' | 'combat' | 'over' | 'replay' = 'title';
   sel: Sel | null = null;
   hover: Sel | null = null;
   press: Press | null = null;
@@ -204,7 +206,7 @@ export class App {
     L = currentLayout();
     this.stage.classList.toggle('portrait', L.portrait);
     this.stage.classList.toggle('tall', !!L.tall);
-    this.stage.classList.toggle('menu-bg', this.screen === 'title' || this.screen === 'rules' || this.screen === 'hero' || this.screen === 'tribes' || this.screen === 'anomaly');
+    this.stage.classList.toggle('menu-bg', this.screen === 'title' || this.screen === 'rules' || this.screen === 'hero' || this.screen === 'tribes' || this.screen === 'anomaly' || this.screen === 'daily');
     this.stage.classList.toggle('title-bg', this.screen === 'title');
     // one night-sky backdrop for every screen, drawn once, very large and blurred (styles.css #stage::before)
     // made absolute: a url() inside a CSS variable is read relative to the stylesheet that uses it (assets/), not the page
@@ -213,7 +215,7 @@ export class App {
     placeBoardBg(this.stage, L, null);
     // the gameplay screens (shop, battle, replays, results), Choose Your Hero and This Match have Keith's pixel-art backdrop
     // behind them (set before the battle's early return below, so a battle or replay entered from a menu still gets it)
-    this.stage.classList.toggle('game-bg', ['shop', 'combat', 'replay', 'over', 'hero', 'tribes', 'anomaly'].includes(this.screen));
+    this.stage.classList.toggle('game-bg', ['shop', 'combat', 'replay', 'over', 'hero', 'tribes', 'anomaly', 'daily'].includes(this.screen));
     if ((this.screen === 'combat' || this.screen === 'replay') && this.combat) { this.renderOverlays(); return; } // the battle is playing on this screen; leave it be (but Options can open over it)
     this.stage.classList.toggle('in-battle', this.screen === 'combat');
     // a new screen fades in quickly (shop and battle also fade out first; see afterEndTurn / startCombat)
@@ -226,6 +228,7 @@ export class App {
     if (this.screen === 'title') html = this.titleHtml();
     else if (this.screen === 'rules') html = this.rulesHtml();
     else if (this.screen === 'hero') html = this.heroSelectHtml();
+    else if (this.screen === 'daily') { const d = this.dailyNext ?? dailySetup(); html = dailyAnnounceHtml(d, dailyWonOn(d.date), dailyTriesOn(d.date)); }
     else if (this.screen === 'tribes') html = tribesAnnounceHtml(this.g!);
     else if (this.screen === 'anomaly') { html = anomalyAnnounceHtml(this.g!, !this.anomalyFlashed); this.anomalyFlashed = true; }
     else if (this.screen === 'shop') { this.tutSync(); html = this.shopHtml(); }
@@ -523,6 +526,7 @@ export class App {
       <div class="menu">
         ${canContinue ? `<div class="continue-row"><button class="btn big primary" data-act="continue">Continue</button>${this.savePeekHtml(saved!)}<span class="rb-portrait">${this.ratingBadge()}</span></div>` : ''}
         <div class="new-row"><button class="btn big ${canContinue ? '' : 'primary'}" data-act="new">New Game</button>${this.ratingBadge()}</div>
+        <button class="btn big daily-btn" data-act="daily">Daily Challenge${dailyWonOn(todayStr()) ? ' <span class="dc-check">· Won</span>' : ''}</button>
         <button class="btn big" data-act="rules">How to Play</button>
         <button class="btn big" data-act="stats">Stats</button>
       </div>
@@ -612,6 +616,63 @@ export class App {
 
   /** "New Game" with a match in progress asks first */
   private confirmNew = false;
+  /** the abandon question was asked for a Daily Challenge (Abandon it starts the challenge) */
+  private pendingDaily = false;
+  /** the Daily Challenge shown on its screen (today's, fixed when the screen opened: it doesn't change at midnight under you) */
+  private dailyNext: DailySetup | null = null;
+
+  /** today's Daily Challenge: its screen first (the Rule, the hero and the factions), then Start */
+  openDaily() {
+    this.dailyNext = dailySetup();
+    this.screen = 'daily';
+    this.render();
+  }
+
+  /** start the Daily Challenge: its factions and hero, no Anomaly, unrated; straight to the Shop */
+  startDaily() {
+    const d = this.dailyNext ?? dailySetup();
+    this.toBattle = false;
+    this.tut = null;
+    this.seen = null;
+    this.lbFrozen = null;
+    this.lastRating = null;
+    this.g = newGame(d.seed, 'You', d.tribes, { rating: getRating().rating, daily: d });
+    this.sel = null;
+    this.targeting = null;
+    this.seenBoards.clear();
+    newGameStarted();
+    selectHero(this.g, d.hero);
+    this.screen = 'shop';
+    this.commit();
+  }
+
+  /** the result of a Daily Challenge as text to share */
+  dailyShareText() {
+    const g = this.g!, d = g.daily!, p = this.me;
+    const place = p.placement || 1;
+    const when = new Date(`${d.date}T12:00:00`).toLocaleDateString(undefined, { month: 'short', day: 'numeric', year: 'numeric' });
+    const r = p.record ?? { w: 0, l: 0, d: 0 };
+    const army = p.board.map((u) => (u.golden ? '★' : '') + displayName(u)).join(', ');
+    return [
+      `Torrekin Daily Challenge · ${when}`,
+      `${dailyRuleName(d)} · ${heroDef(d.hero)?.name ?? ''}`,
+      place === 1 ? `🏆 Won! 1st place on Turn ${g.round}` : `${ordinal(place)} place on Turn ${g.round}`,
+      `⚔️ ${r.w} won · ${r.l} lost${r.d ? ` · ${r.d} tied` : ''} · ❤️ ${Math.max(0, p.health)} Health left`,
+      army ? `Army: ${army}` : '',
+      SHARE_URL,
+    ].filter(Boolean).join('\n');
+  }
+
+  async shareDaily() {
+    const text = this.dailyShareText();
+    try {
+      if (navigator.share && L.portrait) { await navigator.share({ text }); return; }
+    } catch (e) { if ((e as Error)?.name === 'AbortError') return; }
+    try { await navigator.clipboard.writeText(text); this.toast('Result copied: paste it anywhere to share.'); }
+    catch { this.shareFallback = text; this.render(); }
+  }
+  /** (no clipboard here) the result shown in a box to copy by hand */
+  private shareFallback: string | null = null;
 
   /** the match you'd continue (shown while hovering Continue): your hero, Health, turn and army */
   savePeekHtml(g: GameState) {
@@ -1118,7 +1179,9 @@ export class App {
       return `<div class="trow ${on ? 'on' : 'off'}"><span class="tdot t-${t}"></span>${esc(TRIBE_NAMES[t])}<span class="tstate">${on ? 'In' : 'Out'}</span></div>`;
     }).join('');
     const an = anomalyDef(g.anomaly);
-    const anChip = an ? `<div class="tribes-chip anomaly-chip" title="${esc(an.name)}: ${esc(an.text)}"><span class="tlabel">Anomaly:</span> ${esc(an.name)}</div>` : '';
+    const d = g.daily;
+    const anChip = an ? `<div class="tribes-chip anomaly-chip" title="${esc(an.name)}: ${esc(an.text)}"><span class="tlabel">Anomaly:</span> ${esc(an.name)}</div>`
+      : d ? `<div class="tribes-chip anomaly-chip daily-chip" title="Daily Challenge: ${esc(dailyRuleName(d))}. ${esc(dailyRuleText(d))} Finish 1st to win."><span class="tlabel">Daily:</span> ${esc(d.rule === 'turns' ? `Turn ${g.round} of ${d.turns}` : dailyRuleName(d))}</div>` : '';
     return `${anChip}<div class="tribes-chip ${this.showTribes ? 'open' : ''}" data-act="tribes" style="left:${b.x}px;top:${b.y}px;width:${b.w}px">
       <span class="tlabel">Factions</span><span class="tdots">${dots}</span>
       <div class="tribes-tip"><b>Factions this game</b>${rows}</div>
@@ -1436,8 +1499,10 @@ export class App {
 
   /** The game is over for you: achievements and your rating (once per game). */
   gameEnded(g: GameState) {
+    recordDaily(g);
     recordGameEnd(g);
-    const c = rateGame(g);
+    // (a Daily Challenge is unrated)
+    const c = g.daily ? null : rateGame(g);
     if (c) { this.lastRating = c; save(g); }
     void recordEnd(g, c ?? this.lastRating).then(() => { if (this.screen === 'over') this.render(); });
   }
@@ -1450,7 +1515,9 @@ export class App {
         <span class="rc-label">Rating</span><span class="rc-from">${c.before}</span><span class="rc-arrow">→</span><span class="rc-to">${c.after}</span>
         <span class="rc-delta">${c.delta >= 0 ? '+' : ''}${c.delta}</span></div>` : '';
     // the top half (top 3 of 6) is a win
-    const won = place <= Math.floor(this.g!.players.length / 2);
+    // (a Daily Challenge is won only by finishing 1st)
+    const daily = this.g!.daily;
+    const won = daily ? place === 1 : place <= Math.floor(this.g!.players.length / 2);
     const r = p.record ?? { w: 0, l: 0, d: 0 };
     const stat = (n: number, label: string, cls = '') => `<div class="over-stat ${cls}"><b>${n}</b><span>${label}</span></div>`;
     // your final army, whole cards (what they had at the end, with every bonus)
@@ -1462,15 +1529,21 @@ export class App {
         ${row(m.ltKills, 'Units killed')}${row(m.ltDeaths, 'Times died')}${m.ltDr ? row(m.ltDr, 'Deathrattles triggered') : ''}</div>`;
     };
     const army = p.board.map((u, i) => `<div class="over-card">${bigCardHtml(unitView(p, u, 'board', i), '', p)}${lt(u)}</div>`).join('');
-    return `<div class="modal over-modal"><h2 class="${won ? 'over-win' : 'over-lose'}">${won ? 'Victory!' : 'Defeat'}</h2>
+    const dailyLine = daily ? `<div class="dc-over">Daily Challenge · ${esc(dailyRuleName(daily))}${won ? '' : ' · finish 1st to win'}</div>` : '';
+    return `<div class="modal over-modal"><h2 class="${won ? 'over-win' : 'over-lose'}">${daily ? (won ? 'Challenge Won!' : 'Challenge Failed') : won ? 'Victory!' : 'Defeat'}</h2>
       <div class="hint lead" style="font-size:26px">You finished ${ordinal(place)}</div>
-      ${rating}
+      ${dailyLine}${rating}
       <div class="over-stats">${stat(this.g!.round, this.g!.round === 1 ? 'Turn played' : 'Turns played')}${stat(r.w, r.w === 1 ? 'Battle won' : 'Battles won', 'w')}${stat(r.l, r.l === 1 ? 'Battle lost' : 'Battles lost', 'l')}${r.d ? stat(r.d, r.d === 1 ? 'Tie' : 'Ties') : ''}</div>
       <div class="over-army-wrap"><div class="over-label">Your final army</div>
         <div class="over-army">${army || '<div class="hint">(no army)</div>'}</div></div>
-      <div class="over-actions" style="display:flex;gap:14px;flex-wrap:wrap;justify-content:center"><button class="btn big primary" data-act="new">Play Again</button>
+      <div class="over-actions" style="display:flex;gap:14px;flex-wrap:wrap;justify-content:center">${daily
+        ? `<button class="btn big primary" data-act="daily-share">Share</button><button class="btn big" data-act="daily-again">Try Again</button>`
+        : '<button class="btn big primary" data-act="new">Play Again</button>'}
         ${liveMatch(this.g)?.battles.length ? '<button class="btn big" data-act="over-replay">Watch Replay</button>' : ''}
-        <button class="btn big" data-act="history">Match History</button><button class="btn big" data-act="title">Title</button></div></div>`;
+        <button class="btn big" data-act="history">Match History</button><button class="btn big" data-act="title">Title</button></div></div>
+      ${this.shareFallback !== null ? `<div class="confirm-veil"><div class="panel confirm-box share-box"><p>Copy your result:</p>
+        <textarea class="share-text" readonly rows="7">${esc(this.shareFallback)}</textarea>
+        <div class="row"><button class="btn big" data-act="share-close">Close</button></div></div></div>` : ''}`;
   }
 
   updateDetail() {
@@ -2268,8 +2341,22 @@ export class App {
         if (s && s.phase !== 'over') { this.confirmNew = true; this.render(); break; }
         clearSave(); this.startNew(); break;
       }
-      case 'new-yes': this.confirmNew = false; clearSave(); if (this.pendingTut) { this.pendingTut = false; this.startTutorial(); } else this.startNew(); break;
-      case 'new-no': this.confirmNew = false; this.pendingTut = false; this.render(); break;
+      case 'daily': {
+        const s = loadSave();
+        if (s && s.phase !== 'over') { this.pendingDaily = true; this.confirmNew = true; this.screen = 'title'; this.render(); break; }
+        this.openDaily(); break;
+      }
+      case 'daily-go': {
+        const s = loadSave();
+        if (s && s.phase !== 'over') { this.pendingDaily = true; this.confirmNew = true; this.screen = 'title'; this.render(); break; }
+        sfx.click(); clearSave(); this.startDaily(); break;
+      }
+      case 'daily-share': void this.shareDaily(); break;
+      // (the same challenge again, from the results: its screen, then Start)
+      case 'daily-again': { const d = this.g?.daily; this.dailyNext = d ? dailySetup(d.date) : dailySetup(); this.screen = 'daily'; this.render(); break; }
+      case 'share-close': this.shareFallback = null; this.render(); break;
+      case 'new-yes': this.confirmNew = false; clearSave(); if (this.pendingDaily) { this.pendingDaily = false; this.openDaily(); } else if (this.pendingTut) { this.pendingTut = false; this.startTutorial(); } else this.startNew(); break;
+      case 'new-no': this.confirmNew = false; this.pendingTut = false; this.pendingDaily = false; this.render(); break;
       case 'tut-played': store.set('torrekin-tutorial', 'seen'); this.askTut = false; this.newGame(); break;
       case 'tut-start': this.startTutorial(); break;
       case 'tutorial': {

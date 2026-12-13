@@ -22,6 +22,9 @@ export const CONFIG = {
   maxGoldCap: 20,
   heroChoices: 4,
 };
+/** how many cards this player's hand holds (Daily Challenge, Hand of 1: just one) */
+export const handLimit = (p: Pick<Player, 'dailyRule'>) => (p.dailyRule === 'hand_1' ? 1 : CONFIG.handSize);
+
 
 export const TRIBE_NAMES: Record<Tribe, string> = cardData.tribes as Record<Tribe, string>;
 export const ALL_TRIBES: Tribe[] = ['neverending', 'azure', 'kindred', 'brambor', 'cloister', 'alcove', 'demons', 'dragons', 'monsters'];
