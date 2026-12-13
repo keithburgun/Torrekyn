@@ -175,7 +175,7 @@ describe('every ability changes something', () => {
     const [p, o] = g.players;
     const w = U(g, 'locas', 0, 100);
     p.board = [w];
-    const c = new Combat(g, { p, board: p.board, tier: 1, persistent: true }, { p: o, board: [U(g, 'memory', 1, 1)].map((x) => { x.keywords = ['taunt']; return x; }), tier: 1, persistent: false });
+    const c = new Combat(g, { p, board: p.board, tier: 1, persistent: true }, { p: o, board: [U(g, 'memory', 1, 1)], tier: 1, persistent: false });
     c.run();
     expect(w.atk).toBe(0);
     const w2 = U(g, 'locas', 0, 100), mine = U(g, 'farmer', 0, 1);
