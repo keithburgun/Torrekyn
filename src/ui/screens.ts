@@ -190,7 +190,7 @@ export function cardViewerHtml(v: ViewerState, g: GameState | null) {
     </div>` : '';
   const filters = cards ? `${factions}
     <div class="cv-filters">
-      ${chip('cv-tier', '0', 'All tiers', !v.tier)}${[1, 2, 3, 4, 5, 6].map((t) => chip('cv-tier', String(t), `Tier ${t}`, v.tier === t)).join('')}
+      ${chip('cv-tier', '0', 'All tiers', !v.tier)}${[1, 2, 3, 4, 5, 6, 7].map((t) => chip('cv-tier', String(t), `Tier ${t}`, v.tier === t)).join('')}
       <span class="cv-sep"></span>
       ${chip('cv-ab', '', 'Any ability', !v.ability)}${abilitiesFor(v).map(([n]) => chip('cv-ab', n, n, v.ability === n)).join('')}
     </div>` : tab === 'trinkets' ? `

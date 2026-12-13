@@ -2,6 +2,11 @@
 
 Newest first. The version shows on the title screen.
 
+## 0.16.277 — 2026-12-13
+
+- The Card Viewer has a Tier 7 filter.
+- New game icon: Bully, everywhere (browser tab, home-screen and installed web app, PC/Mac app, Android and iOS). The source is tools/icon-master.png.
+
 ## 0.16.276 — 2026-12-13
 
 **Tier 6 Shop, secret Tier 7 (Battlegrounds style)**
