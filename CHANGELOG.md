@@ -2,6 +2,10 @@
 
 Newest first. The version shows on the title screen.
 
+## 0.16.278 — 2026-12-13
+
+- Bonker's Rally: its Crystal Eggs land on all your units at once instead of one unit at a time.
+
 ## 0.16.277 — 2026-12-13
 
 - The Card Viewer has a Tier 7 filter.

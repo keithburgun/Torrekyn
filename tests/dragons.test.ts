@@ -252,3 +252,18 @@ describe('"Get a random ..." stays at or below your Tier', () => {
     expect(got).toBeGreaterThan(80); // (they did give cards)
   });
 });
+
+describe('Bonker', () => {
+  it('Rally: its Crystal Eggs land on every friendly unit at once (one step of the battle)', () => {
+    const { g, p, o } = setup();
+    const b = makeUnit(g, 'bonker'); b.atk = 1; b.hp = 99;
+    const mates = [makeUnit(g, 'skel'), makeUnit(g, 'skel'), makeUnit(g, 'skel')];
+    for (const m of mates) { m.atk = 0; m.hp = 50; }
+    const c = fight(g, p, o, [b, ...mates], [Object.assign(makeUnit(g, 'skel'), { atk: 0, hp: 999, kw: [] })]);
+    const before = c.frames.length;
+    c.attackNow(c.sides[0].units[0]);
+    const eggFrames = c.frames.slice(before).filter((f) => (f.fx ?? []).some((x: { k: string }) => x.k === 'gem'));
+    expect(eggFrames).toHaveLength(1);
+    expect(eggFrames[0].fx!.filter((x: { k: string }) => x.k === 'gem')).toHaveLength(4);
+  });
+});

@@ -264,7 +264,7 @@ function eggOnUnit(t: Body, inCombat: boolean) {
  * A unit plays `n` Crystal Eggs on `target` (in a battle they last for the battle, unless `lasting`: Razorfin). Eggs are
  * Spells: Ghostmage, Academic and Seance add to them, Garland grows, and Planner counts them.
  */
-export function playEggs(c: Ctx, target: Body | undefined, n: number, forGood = false) {
+export function playEggs(c: Ctx, target: Body | undefined, n: number, forGood = false, quiet = false) {
   const source = c.combat ? (c.self as CUnit) : undefined;
   for (let i = 0; i < n; i++) {
     if (!target || target.hp <= 0) return;
@@ -277,7 +277,8 @@ export function playEggs(c: Ctx, target: Body | undefined, n: number, forGood = 
     spellOnUnit(c.g, c.p, target, c.combat);
     if (c.combat) c.combat.gemFx([(target as CUnit).id], source?.id, c.side!);
   }
-  if (c.combat && n > 0) c.combat.snap('trigger', { source: source?.id, note: `${source ? def(source.cardId).name + ': ' : ''}${n > 1 ? `${n} Crystal Eggs` : 'Crystal Egg'}` });
+  // (quiet: the caller shows several at once, as one step)
+  if (c.combat && n > 0 && !quiet) c.combat.snap('trigger', { source: source?.id, note: `${source ? def(source.cardId).name + ': ' : ''}${n > 1 ? `${n} Crystal Eggs` : 'Crystal Egg'}` });
 }
 
 // ---------------- Monsters: Beetles ----------------
@@ -1555,7 +1556,13 @@ export const EFFECTS: Record<string, Effect> = {
   wizened_bird: { deathrattle: (c) => { if (c.side.persistent) improveEggs(c.p, c.m, 0); } },
   planner: {}, // Mission: counted in spellOnUnit (castSpell, playGemOn, playEggs)
   bonker: {
-    rally: (c) => { const cc = cctx(c); for (const u of [...cc.board]) playEggs(cc, u, c.m); },
+    // Crystal Eggs on every friendly unit, all landing at once (one step of the battle, not one per unit)
+    rally: (c) => {
+      const cc = cctx(c);
+      const to = [...cc.board];
+      for (const u of to) playEggs(cc, u, c.m, false, true);
+      if (to.length) c.c.snap('trigger', { source: c.self.id, note: `Bonker: ${c.m > 1 ? `${c.m} Crystal Eggs` : 'a Crystal Egg'} on each friendly unit` });
+    },
     rallyShop: (c) => { for (const u of [...c.p.board]) playEggs(c, u, c.m); },
   },
   platinum: {
