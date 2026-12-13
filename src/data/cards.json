@@ -1700,8 +1700,19 @@
    "tier": 7,
    "atk": 25,
    "hp": 30,
-   "text": "Rally: Gain a random Tier 5 unit.",
-   "goldenText": "Rally: Gain 2 random Tier 5 units.",
+   "text": "When you buy a unit, add its Health value to its Attack.",
+   "goldenText": "When you buy a unit, add twice its Health value to its Attack.",
+   "keywords": []
+  },
+  {
+   "id": "authorant_venn",
+   "name": "Authorant Venn",
+   "tribe": "neutral",
+   "tier": 7,
+   "atk": 19,
+   "hp": 19,
+   "text": "Arrive, Deathrattle and Rally: Gain a random Tier 6 unit.",
+   "goldenText": "Arrive, Deathrattle and Rally: Gain 2 random Tier 6 units.",
    "keywords": []
   },
   {

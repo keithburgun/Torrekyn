@@ -1492,8 +1492,15 @@ export const EFFECTS: Record<string, Effect> = {
     onAttackKill: (c, _dead, atk, maxHp) => buff(pick(c.g, handUnits(c.p)), atk * c.m, maxHp * c.m),
   },
   potato_lord: {
-    rallyShop: (c) => { for (let i = 0; i < c.m; i++) gain(c, randomTier(c, 5)); },
-    rally: (c) => { for (let i = 0; i < c.m; i++) gain(c, randomTier(c, 5)); },
+    // whenever you buy a unit, its Health is added to its Attack (Golden: twice)
+    onBuy: (c, u) => { if (!def(u.cardId).spell) u.atk += u.hp * c.m; },
+  },
+  authorant_venn: {
+    // Arrive, Deathrattle and Rally: gain a random Tier 6 unit (Golden: 2)
+    battlecry: (c) => { for (let i = 0; i < c.m; i++) gain(c, randomTier(c, 6)); },
+    deathrattle: (c) => { for (let i = 0; i < c.m; i++) gain(c, randomTier(c, 6)); },
+    rally: (c) => { for (let i = 0; i < c.m; i++) gain(c, randomTier(c, 6)); },
+    rallyShop: (c) => { for (let i = 0; i < c.m; i++) gain(c, randomTier(c, 6)); },
   },
   blue_dragon: {
     // Avenge (2): Bubble to a random friendly unit without one (Golden: 2)

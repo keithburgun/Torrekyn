@@ -100,4 +100,33 @@ describe('Tier 6 Shop, secret Tier 7', () => {
       expect(c.sides[1].units[0].hp).toBe(50); // (the one that already had Taunt is never picked)
     }
   });
+
+  it('Potato Lord: when you buy a unit, its Health is added to its Attack (Golden: twice)', async () => {
+    const { buy } = await import('../src/engine/game');
+    for (const golden of [false, true]) {
+      const { g, p } = setup();
+      p.gold = 20; p.hand = [];
+      p.board = [u(g, 'potato_lord', undefined, undefined, golden)];
+      p.shop = [u(g, 'skel', 2, 5)];
+      expect(buy(g, p, 0).ok).toBe(true);
+      expect([p.hand[0].atk, p.hand[0].hp]).toEqual([2 + 5 * (golden ? 2 : 1), 5]);
+    }
+  });
+
+  it('Authorant Venn: a Tier 7 Neutral 19/19; Arrive, Deathrattle and Rally each gain a random Tier 6 unit (Golden: 2)', async () => {
+    const { triggerDeathrattleInShop, triggerRallyInShop } = await import('../src/engine/combat');
+    expect([def('authorant_venn').tier, def('authorant_venn').tribe, def('authorant_venn').atk, def('authorant_venn').hp]).toEqual([7, 'neutral', 19, 19]);
+    for (const golden of [false, true]) {
+      const n = golden ? 2 : 1;
+      const { g, p } = setup();
+      p.gold = 20; p.board = []; p.hand = [u(g, 'authorant_venn', undefined, undefined, golden)];
+      play(g, p, 0, 0);
+      const t6 = () => p.hand.filter((x) => def(x.cardId).tier === 6).length;
+      expect(t6()).toBe(n); // Arrive
+      triggerDeathrattleInShop(g, p, p.board[0]);
+      expect(t6()).toBe(2 * n); // Deathrattle
+      triggerRallyInShop(g, p, p.board[0]);
+      expect(t6()).toBe(3 * n); // Rally
+    }
+  });
 });

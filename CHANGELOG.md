@@ -2,6 +2,11 @@
 
 Newest first. The version shows on the title screen.
 
+## 0.16.280 — 2026-12-13
+
+- Potato Lord: When you buy a unit, add its Health value to its Attack (Golden: twice).
+- New Tier 7 Neutral unit, Authorant Venn (19/19): Arrive, Deathrattle and Rally: Gain a random Tier 6 unit (Golden: 2). Placeholder art for now.
+
 ## 0.16.279 — 2026-12-13
 
 Tier 2 thinned out (towards Battlegrounds' shape):
