@@ -2,6 +2,10 @@
 
 Newest first. The version shows on the title screen.
 
+## 0.16.282 — 2026-12-13
+
+- Tier stars from Tier 5 sit in two rows (5: 3 over 2, 6: 3 over 3, 7: 4 over 3), packed on the star art's own pixel grid: a 1 px gap between stars, the lower row nested half a step over where it's shorter.
+
 ## 0.16.281 — 2026-12-13
 
 - Phones: Shop units whose stats were changed (Potato Gem, Root, Dwelling...) show them in green like everywhere else (a phone-only rule kept them beige).

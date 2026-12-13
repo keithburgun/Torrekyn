@@ -159,6 +159,15 @@ export interface CardViewOpts {
   id?: number | string;
 }
 
+/** a card's tier stars: one row up to Tier 4; from Tier 5, two staggered rows (5: 3 over 2, 6: 3 over 3, 7: 4 over 3) */
+const STAR_ROWS: Record<number, [number, number]> = { 5: [3, 2], 6: [3, 3], 7: [4, 3] };
+function tierStars(tier: number, titled = false): string {
+  const t = titled ? ` title="Tier ${tier}"` : '';
+  const rows = STAR_ROWS[tier];
+  if (!rows) return `<div class="tier"${t}>${'<i></i>'.repeat(tier)}</div>`;
+  return `<div class="tier two"${t}>${rows.map((n) => `<b class="tr">${'<i></i>'.repeat(n)}</b>`).join('')}</div>`;
+}
+
 export function cardHtml(u: { cardId: string; golden: boolean; atk: number; hp: number; kw: Keyword[]; mem?: Record<string, number> }, o: CardViewOpts): string {
   const d = def(u.cardId);
   const atk = o.atk ?? u.atk;
@@ -174,7 +183,7 @@ export function cardHtml(u: { cardId: string; golden: boolean; atk: number; hp: 
   <div class="face"></div>
   <div class="art" style="background-image:url('${cardArt(u.cardId)}')"></div>
   <div class="chrome"></div>
-  <div class="tier${d.tier >= 6 ? ` t${d.tier}` : ''}">${'<i></i>'.repeat(d.tier)}</div>
+  ${tierStars(d.tier)}
   <div class="kws">${icons}</div>
   <div class="abil">${tags}</div>
   <div class="name">${esc(d.name)}</div>
@@ -305,7 +314,7 @@ export function bigCardHtml(u: { cardId: string; golden: boolean; atk: number; h
   const kwExtra = u.kw.filter((k) => !d.keywords.includes(k) && KW_ICON[k]).map((k) => KW_ICON[k][1]);
   const bA = d.atk * (u.golden ? 2 : 1), bH = d.hp * (u.golden ? 2 : 1);
   return `<div class="bigcard ${d.spell ? 't-spell spell' : `t-${d.tribe}`} ${d.allTribes ? 't-all' : ''} ${u.golden ? 'golden' : ''} ${extra}">
-  <div class="tier${d.tier >= 6 ? ` t${d.tier}` : ''}" title="Tier ${d.tier}">${'<i></i>'.repeat(d.tier)}</div>
+  ${tierStars(d.tier, true)}
   <div class="name ${d.name.length > 15 ? 'long' : ''}">${esc(d.name)}</div>
   <div class="art-wrap"><div class="art" style="background-image:url('${cardArt(u.cardId)}')"></div></div>
   <div class="text ${((n) => n > 100 ? 'dense xdense' : n > 78 ? 'dense' : '')((text?.length ?? 0) + kwExtra.join(', ').length)}"><div>${text ? formatText(text) : kwExtra.length ? '' : '<i>No ability.</i>'}${kwExtra.length ? `${text ? '<br>' : ''}<i class="kw-extra">${kwExtra.join(', ')}</i>` : ''}</div></div>
