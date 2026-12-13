@@ -359,7 +359,7 @@ describe('full hand and triples', () => {
     const { gainCard } = await import('../src/engine/game');
     const g = newGame(8); const p = g.players[0];
     p.discovers = []; p.trinketOffer = null; p.board = [];
-    const ids = CARDS.filter((c) => !c.token && c.tier === 1).map((c) => c.id);
+    const ids = CARDS.filter((c) => !c.token && !c.spell && c.tier === 1 && g.pool[c.id] !== undefined).map((c) => c.id);
     p.hand = Array.from({ length: 10 }, (_, i) => makeUnit(g, ids[i % 2]));
     const extra = makeUnit(g, ids[2]);
     const before = g.pool[extra.cardId];

@@ -139,8 +139,6 @@ function playGemOn(c: Ctx, gemId: string, target: Body | undefined) {
   for (const b of c.board) if (b.cardId === 'gem_wizard_kindred' && b.hp > 0) buff(b, 5 * mult(b), 5 * mult(b));
   for (const b of c.board) if (b.cardId === 'crystal_hollow' && b.hp > 0) buff(b, 0, 3 * mult(b));
   for (const b of [...c.board]) if (b.cardId === 'invisible_hand' && b.hp > 0) { const t = pick(c.g, c.board.filter((u) => u.hp > 0)); if (t) buff(t, 10 * mult(b), 10 * mult(b)); }
-  // Garland: a Gem played on it is a Spell played on it: +1/+1 (Golden +2/+2; for this battle, in one)
-  if (target.cardId === 'assassin' && target.hp > 0) buff(target, mult(target), mult(target));
   spellOnUnit(c.g, c.p, target, c.combat); // (Planner)
   for (let i = 0; i < times; i++) {
     const before = c.combat ? new Map(c.board.map((u) => [u, `${u.atk}/${u.hp}/${u.kw.join()}`])) : null;
@@ -257,6 +255,11 @@ export function spellOnUnit(g: GameState, p: Player, target: Body | undefined, c
   }
 }
 
+/** Growl: a Crystal Egg played on it gives it Reborn until next turn */
+function eggOnUnit(t: Body, inCombat: boolean) {
+  if (t.cardId === 'growl' && t.hp > 0) addTempKw(t, 'reborn', inCombat);
+}
+
 /**
  * A unit plays `n` Crystal Eggs on `target` (in a battle they last for the battle, unless `lasting`: Razorfin). Eggs are
  * Spells: Ghostmage, Academic and Seance add to them, Garland grows, and Planner counts them.
@@ -270,7 +273,7 @@ export function playEggs(c: Ctx, target: Body | undefined, n: number, forGood = 
       const ea = a + (c.p.spellAtk ?? 0), eh = h + (c.p.spellHp ?? 0);
       c.combat.perm(target as CUnit, (u) => { u.atk += ea; u.hp += eh; }, ea, eh);
     } else withSpellBonus(c.p, [...c.board], () => buff(target, a, h));
-    if (target.cardId === 'assassin') buff(target, mult(target), mult(target)); // Garland
+    eggOnUnit(target, !!c.combat);
     spellOnUnit(c.g, c.p, target, c.combat);
     if (c.combat) c.combat.gemFx([(target as CUnit).id], source?.id, c.side!);
   }
@@ -299,6 +302,16 @@ export function spendGold(g: GameState, p: Player, n: number) {
   p.gold -= n;
   if (n <= 0) return;
   for (const b of [...p.board]) {
+    // Drill Sgt.: every 8 Gold spent (while it's in your army), a random Gem (Golden: 2)
+    if (b.cardId === 'drill_sgt') {
+      b.mem.spent8 = (b.mem.spent8 ?? 0) + n;
+      while (b.mem.spent8 >= 8) {
+        b.mem.spent8 -= 8;
+        const gems = GEMS.filter((id) => { const t = def(id).tribe; return t === 'neutral' || g.tribes.includes(t); });
+        withFx(g, p, { unit: b }, 'Ability', () => { for (let i = 0; i < mult(b); i++) gainNew(g, p, pick(g, gems)); });
+      }
+      continue;
+    }
     if (b.cardId !== 'courier') continue;
     b.mem.spent = (b.mem.spent ?? 0) + n;
     while (b.mem.spent >= 5) {
@@ -380,7 +393,11 @@ export const EFFECTS: Record<string, Effect> = {
     },
   },
   wishing_well: {
-    activate: { cost: 1, target: 'other', run: (c) => buff(c.target, 3 * c.m, 3 * c.m) },
+    activate: { cost: 1, target: 'other', run: (c) => buff(c.target, 10 * c.m, 10 * c.m) },
+  },
+  ash: {
+    // Reborn. Deathrattle: your Neverending units +2/+4 (Golden +4/+8), for this battle
+    deathrattle: (c) => { for (const u of c.side.units) if (u.hp > 0 && u !== c.self && isTribe(u, 'neverending')) buff(u, 2 * c.m, 4 * c.m); },
   },
   mausoleum: {
     // destroy another Neverending unit; a copy of it (its stats and keywords too) goes to your hand (Golden: 2 copies)
@@ -446,7 +463,8 @@ export const EFFECTS: Record<string, Effect> = {
     deathrattle: (c) => c.c.spawnMany(c.side, 'skel', false, c.m === 2 ? 4 : 2, c.pos),
   },
   buzz_boink: {
-    deathrattle: (c) => c.c.spawnMany(c.side, 'robo', false, c.m, c.pos),
+    // Bzbznq#: End of Turn: your Spells give an extra +1/+1 this game (Golden +2/+2)
+    endTurn: (c) => { c.p.spellAtk = (c.p.spellAtk ?? 0) + c.m; c.p.spellHp = (c.p.spellHp ?? 0) + c.m; },
   },
   ashlie: {
     battlecry: (c) => {
@@ -625,23 +643,9 @@ export const EFFECTS: Record<string, Effect> = {
   },
   // ===== Kindred Society =====
   doctor: {
-    rallyShop: (c) => {
-      const ids = CARDS.filter((d) => !d.token && !d.spell && d.tier === 1 && inPlay(c.g, d.id)).map((d) => d.id);
-      for (let i = 0; i < c.m; i++) {
-        const id = pick(c.g, ids);
-        if (!id || c.p.board.length >= CONFIG.boardSize) return;
-        c.p.board.splice(c.p.board.indexOf(c.self as Unit) + 1 + i, 0, makeUnit(c.g, id));
-      }
-    },
-    // Fighter: Rally summons random Tier 1 units
-    rally: (c) => {
-      const ids = CARDS.filter((d) => !d.token && !d.spell && d.tier === 1 && inPlay(c.g, d.id)).map((d) => d.id);
-      for (let i = 0; i < c.m; i++) {
-        const id = pick(c.g, ids);
-        if (!id || !c.c.spawn(c.side, id, false, c.side.units.indexOf(c.self) + 1 + i)) return;
-        c.c.snap('trigger', i === 0 ? { note: `Summon ${def(id).name}` } : {});
-      }
-    },
+    // Fighter: Rally: play 2 Pink Gems on this (Golden: 4)
+    rally: (c) => { for (let i = 0; i < 2 * c.m; i++) playGemOn(cctx(c), 'pink_gem', c.self); },
+    rallyShop: (c) => { for (let i = 0; i < 2 * c.m; i++) playGemOn(c, 'pink_gem', c.self); },
   },
   librarian: {
     battlecry: (c) => {
@@ -722,7 +726,7 @@ export const EFFECTS: Record<string, Effect> = {
   gem_wizard_kindred: {}, // Gem Wizard (Kindred): +5/+5 whenever you play a Gem (game.ts castSpell; playGemOn in battle)
   honeysuckle_kindred: {
     // Deathrattle: Gain a random Kindred unit (Golden: 2)
-    deathrattle: (c) => { for (let i = 0; i < c.m; i++) gain(c, randomTribeUpTo(c, 'kindred')); }, // (up to your Tier, like every "random" card)
+    deathrattle: (c) => { for (let i = 0; i < 2 * c.m; i++) gain(c, randomTribeUpTo(c, 'kindred')); }, // 2 (Golden: 4), up to your Tier like every "random" card
   },
   devotion: {
     // When you sell this (like Exploit): the Quest starts
@@ -800,7 +804,14 @@ export const EFFECTS: Record<string, Effect> = {
     // Arrive: Discover a Spell, any up to your Tier (Golden: 2)
     battlecry: (c) => discoverFrom(c, SPELLS.filter((d) => d.tier <= c.p.tier).map((d) => d.id), 'Researcher: Discover a Spell', c.m),
   },
-  assassin: {}, // Garland: a Spell played on it gives it +1/+1 (game.ts castSpell; playGemOn here)
+  assassin: {
+    // Garland: whenever a friendly unit loses Bubble, your Spells give an extra +2 Attack this game (Golden +4)
+    onShieldLost: (c, u) => { if (u.side === c.self.side && c.side.persistent) c.p.spellAtk = (c.p.spellAtk ?? 0) + 2 * c.m; },
+  },
+  oddity: {
+    // when it takes damage, all your units +12 Attack (Golden +24), for this battle
+    onDamaged: (c) => { for (const u of c.side.units) if (u.hp > 0) u.atk += 12 * c.m; },
+  },
   // ===== Cloister =====
   green_gem: {
     // +3 Attack for good (+1 per improvement), and Flurry until next turn
@@ -819,7 +830,10 @@ export const EFFECTS: Record<string, Effect> = {
     onSell: (c) => { for (let i = 0; i < c.m; i++) gain(c, randomTribeUpTo(c, 'cloister')); },
   },
   disciple: {
-    deathrattle: (c) => { for (let i = 0; i < c.m; i++) c.c.damage(c.c.randomEnemy(c.side), 1, c.self); },
+    // Deathrattle: up to 2 enemy units lose Reborn (Golden: 4)
+    deathrattle: (c) => {
+      for (const t of sample(c.g, c.c.enemy(c.side).units.filter((u) => u.hp > 0 && has(u, 'reborn')), 2 * c.m)) removeKw(t, 'reborn');
+    },
   },
   hunter: {
     soc: (c) => {
@@ -872,11 +886,10 @@ export const EFFECTS: Record<string, Effect> = {
     },
   },
   omar_evans: {
-    // Avenge (3): Doomstrike again (Golden: and Bubble), then it attacks at once
-    avenge: [3, 3],
+    // Shinobi: Avenge (3) (Golden: 2): Bubble, then it attacks at once
+    avenge: [3, 2],
     avengeFn: (c) => {
-      addKw(c.self, 'venomous');
-      if (c.m === 2) addKw(c.self, 'divineShield');
+      addKw(c.self, 'divineShield');
       c.c.attackNow(c.self);
     },
   },
@@ -1019,10 +1032,7 @@ export const EFFECTS: Record<string, Effect> = {
   },
 
   // ===== Business Demons =====
-  drill_sgt: {
-    // Start of Combat: gain a random Tier 1 Spell (Golden: 2)
-    soc: (c) => { for (let i = 0; i < c.m; i++) gain(c, pick(c.g, SPELLS.filter((d) => d.tier === 1).map((d) => d.id))); },
-  },
+  drill_sgt: {}, // whenever you've spent 8 Gold, a random Gem (Golden: 2): spendGold
   shopkeep: {
     // Soda Truck: Arrive: get a Soda (Golden: 2)
     battlecry: (c) => { for (let k = 0; k < c.m; k++) gain(c, 'scope'); },
@@ -1075,8 +1085,8 @@ export const EFFECTS: Record<string, Effect> = {
   },
 
   bill_milton: {
-    // +1/+1 per maximum Gold (Golden: +2/+2)
-    endTurn: (c) => { const n = maxGoldFor(c.g, c.p) * c.m; buff(c.self, n, n); },
+    // +2/+2 per maximum Gold (Golden: +4/+4)
+    endTurn: (c) => { const n = 2 * maxGoldFor(c.g, c.p) * c.m; buff(c.self, n, n); },
   },
   gem_wizard: {}, // see gemTimes
   library: {}, // see gemTimes
@@ -1295,7 +1305,7 @@ export const EFFECTS: Record<string, Effect> = {
         if (!t) continue;
         const tier = def(t.cardId).tier;
         const pool = (at: number) => CARDS.filter((d) => !d.token && !d.spell && !d.hidden && d.tier === at && (d.tribe === 'neutral' || c.g.tribes.includes(d.tribe))).map((d) => d.id);
-        const ids = c.m === 2 && pool(tier + 2).length ? pool(tier + 2) : pool(tier + 1);
+        const ids = c.m === 2 && tier + 2 <= 6 && pool(tier + 2).length ? pool(tier + 2) : tier + 1 <= 6 ? pool(tier + 1) : []; // (never into the secret Tier 7)
         const id = pick(c.g, ids);
         if (!id) continue;
         const nd = def(id), m = t.golden ? 2 : 1;
@@ -1494,15 +1504,12 @@ export const EFFECTS: Record<string, Effect> = {
   crystal_egg: {
     // +1/+1, plus this game's extras (eggGives)
     target: 'friendly',
-    battlecry: (c) => { const t = gemTarget(c); if (!t) return; const [a, h] = eggGives(c.p); buff(t, a, h); },
+    battlecry: (c) => { const t = gemTarget(c); if (!t) return; const [a, h] = eggGives(c.p); buff(t, a, h); eggOnUnit(t, !!c.combat); },
   },
   egg_of_eggs: {}, // hatches at the start of your turn (startTurn); can't be cast
   wyvern: { battlecry: (c) => summonBeside(c, 'pepper', c.m === 2) },
   dweller: { battlecry: (c) => { for (let i = 0; i < c.m; i++) gain(c, 'crystal_egg'); } },
-  growl: {
-    rally: (c) => playEggs(cctx(c), c.self, c.m),
-    rallyShop: (c) => playEggs(c, c.self, c.m),
-  },
+  growl: {}, // a Crystal Egg played on it gives it Reborn until next turn: eggOnUnit
   bristleback: {
     // Avenge (2): 2 Crystal Eggs on each of your Dragons (Golden: 4)
     avenge: [2, 2],

@@ -11,7 +11,7 @@ import { unitCounter } from '../src/engine/fx';
 import { arrange } from '../src/engine/ai';
 import type { GameState, Player, Unit } from '../src/engine/types';
 
-const FILL = ['ash', 'command', 'knight', 'doctor', 'hug', 'sapling', 'hunter', 'mod', 'pyro'];
+const FILL = ['shield_azure', 'command', 'knight', 'doctor', 'hug', 'sapling', 'hunter', 'mod', 'pyro'];
 
 function setup(seed: number) {
   const g = newGame(seed);
@@ -98,7 +98,7 @@ describe('every ability changes something', () => {
   }
 
   it('every card with ability text has an ability', () => {
-    const PASSIVE = new Set(['remember', 'vulnerability', 'root', 'larva', 'orange_ninja', 'pyro', 'treasure', 'warmech', 'gem_wizard', 'sarinee', 'tom_judith', 'horseman', 'shield_azure', 'roll_guard', 'ash', 'white_ninja', 'peebnup_bubber', 'owl', 'memory', 'tree_man', 'different_power_time', 'corn_snail', 'deathberry_bush', 'igloo_tank', 'shotgun', 'trapdoor', 'gem_wizard_kindred', 'consumer', 'trained_drake', 'dwelling', 'library', 'chosen_name', 'invisible_hand', 'assassin', 'starchmage', 'lake', 'planner', 'courier', 'devilsaur', 'pit_dog', 'egg_of_eggs', 'crystal_hollow', 'white_worm', 'rust_angel', 't_rex']);
+    const PASSIVE = new Set(['remember', 'vulnerability', 'root', 'larva', 'orange_ninja', 'pyro', 'treasure', 'warmech', 'gem_wizard', 'sarinee', 'tom_judith', 'horseman', 'shield_azure', 'roll_guard', 'white_ninja', 'peebnup_bubber', 'owl', 'memory', 'tree_man', 'different_power_time', 'corn_snail', 'deathberry_bush', 'igloo_tank', 'shotgun', 'trapdoor', 'gem_wizard_kindred', 'consumer', 'trained_drake', 'dwelling', 'library', 'chosen_name', 'invisible_hand', 'drill_sgt', 'growl', 'starchmage', 'lake', 'planner', 'courier', 'devilsaur', 'pit_dog', 'egg_of_eggs', 'crystal_hollow', 'white_worm', 'rust_angel', 't_rex']);
     const missing = CARDS.filter((c) => !c.token && c.text && !PASSIVE.has(c.id) && !Object.keys(EFFECTS[c.id] ?? {}).length).map((c) => c.id);
     expect(missing).toEqual([]);
     expect(def('skel').text).toBe('');
@@ -125,11 +125,11 @@ describe('every ability changes something', () => {
 
   it('bots line up big, Rally and Flurry units on the left, Avenge units on the right', () => {
     const { g, p } = setup(32);
-    const green = makeUnit(g, 'ash'); green.kw.push('windfury');
-    p.board = [makeUnit(g, 'sapling'), makeUnit(g, 'ash'), makeUnit(g, 'doctor'), green, makeUnit(g, 'splashmaster')];
+    const green = makeUnit(g, 'amalgam'); green.kw.push('windfury');
+    p.board = [makeUnit(g, 'honeysuckle_brambor'), makeUnit(g, 'amalgam'), makeUnit(g, 'doctor'), green, makeUnit(g, 'splashmaster')];
     arrange(p);
     const ids = p.board.map((u) => (u === green ? 'double' : u.cardId));
-    expect(ids[ids.length - 1]).toBe('sapling'); // Avenge waits on the right
+    expect(ids[ids.length - 1]).toBe('honeysuckle_brambor'); // Avenge waits on the right
     expect(ids.slice(0, 3).sort()).toEqual(['doctor', 'double', 'splashmaster'].sort()); // the big one, Rally and Flurry lead
   });
 
@@ -139,10 +139,10 @@ describe('every ability changes something', () => {
     const { g } = setup(33);
     g.rating = 1500; g.round = 10;
     const bot = g.players.find((x) => !x.human)!;
-    const big = makeUnit(g, 'ash'); big.atk = 30;
-    const bub = makeUnit(g, 'ash'); bub.kw = ['divineShield'];
-    const av = makeUnit(g, 'sapling');
-    const small = makeUnit(g, 'ash');
+    const big = makeUnit(g, 'amalgam'); big.atk = 30;
+    const bub = makeUnit(g, 'amalgam'); bub.kw = ['divineShield'];
+    const av = makeUnit(g, 'honeysuckle_brambor');
+    const small = makeUnit(g, 'amalgam');
     bot.board = [av, small, bub, big];
     const before = [av, small, bub, big].map((u) => u.atk);
     endTurnEffects(g, bot); // (End of Turn effects, then the bot bonus)
@@ -162,7 +162,7 @@ describe('every ability changes something', () => {
     const { g, p, o } = setup(5);
     // Funeral: a Reborn happens; Bramble: a Neverending unit dies; Vampire: a Deathrattle unit dies; Locas: a Taunt dies
     const funeral = U(g, 'funeral', 0, 100), bramble = U(g, 'bramble', 0, 100), vamp = U(g, 'vampire', 0, 100), locas = U(g, 'locas', 0, 100);
-    p.board = [U(g, 'horseman', 1, 1), U(g, 'skeleton', 1, 1), U(g, 'ash', 1, 1), funeral, bramble, vamp, locas];
+    p.board = [U(g, 'horseman', 1, 1), U(g, 'skeleton', 1, 1), U(g, 'memory', 1, 1), funeral, bramble, vamp, locas];
     const c = fightOf(g, p, o, p.board, [U(g, 'skel', 1, 400)]);
     c.run();
     expect(funeral.hp).toBeGreaterThan(100);
@@ -185,18 +185,22 @@ describe('every ability changes something', () => {
     expect(b.atk).toBeGreaterThan(1);
   });
 
-  it('Drill Sgt.: Start of Combat gains a Tier 1 Spell; Farmer: Arrive gains a Potato Gem', () => {
-    const { g, p, o } = setup(7);
-    p.hand = [];
-    const truck = U(g, 'shopkeep'), farmer = U(g, 'farmer'), sgt = U(g, 'drill_sgt'), pal = U(g, 'skel');
-    for (const x of [truck, farmer, sgt, pal]) { x.atk = 1; x.hp = 99; x.kw = []; }
-    const foe = U(g, 'skel'); foe.atk = 0; foe.hp = 999; foe.kw = [];
-    const c = new Combat(g, { p, board: [truck, farmer, sgt, pal], tier: 1, persistent: true }, { p: o, board: [foe], tier: 1, persistent: false });
-    c.run();
-    expect(p.hand.some((u) => u.cardId === 'ancient_name_brambor')).toBe(false); // (Farmer no longer Rallies)
-    const spells = p.hand.filter((u) => def(u.cardId).spell && def(u.cardId).tier === 1 && u.cardId !== 'ancient_name_brambor');
-    expect(spells.length).toBeGreaterThanOrEqual(1);
+  it('Drill Sgt.: every 8 Gold you spend gets a random Gem (Golden: 2)', async () => {
+    const { spendGold, GEMS } = await import('../src/engine/effects');
+    for (const golden of [false, true]) {
+      const { g, p } = setup(7);
+      p.hand = []; p.gold = 30;
+      p.board = [makeUnit(g, 'drill_sgt', golden)];
+      spendGold(g, p, 5);
+      expect(p.hand).toHaveLength(0);
+      spendGold(g, p, 3); // 8 in all
+      expect(p.hand).toHaveLength(golden ? 2 : 1);
+      expect(p.hand.every((u) => GEMS.includes(u.cardId))).toBe(true);
+      spendGold(g, p, 16); // two more lots of 8
+      expect(p.hand).toHaveLength(golden ? 6 : 3);
+    }
   });
+
 
   it('Farmer: Arrive gains a Potato Gem (Golden: 2)', () => {
     for (const golden of [false, true]) {

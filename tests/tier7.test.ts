@@ -1,0 +1,86 @@
+/** The Tier 6 Shop and the secret Tier 7 (December rework), and the units changed with it */
+import { describe, it, expect } from 'vitest';
+import { newGame, play, rollShop } from '../src/engine/game';
+import { CARDS, CONFIG, def, makeUnit } from '../src/engine/core';
+import { Combat } from '../src/engine/combat';
+import type { GameState, Player, Unit } from '../src/engine/types';
+
+function setup(seed = 31) {
+  const g = newGame(seed);
+  for (const p of g.players) { p.hero = undefined; p.powers = []; p.trinkets = []; p.discovers = []; p.trinketOffer = null; }
+  return { g, p: g.players[0], o: g.players[1] };
+}
+const u = (g: GameState, id: string, atk?: number, hp?: number, golden = false): Unit => {
+  const x = makeUnit(g, id, golden);
+  if (atk !== undefined) x.atk = atk;
+  if (hp !== undefined) x.hp = hp;
+  return x;
+};
+const fight = (g: GameState, p: Player, o: Player, mine: Unit[], theirs: Unit[]) =>
+  new Combat(g, { p, board: mine, tier: p.tier, persistent: true }, { p: o, board: theirs, tier: 1, persistent: false });
+
+describe('Tier 6 Shop, secret Tier 7', () => {
+  it('a Tier 6 Shop offers Tier 6 units but never Tier 7 ones', () => {
+    const { g, p } = setup();
+    p.tier = 6;
+    let six = 0;
+    for (let r = 0; r < 40; r++) {
+      rollShop(g, p);
+      for (const x of p.shop) { expect(def(x.cardId).tier).toBeLessThanOrEqual(6); if (def(x.cardId).tier === 6) six++; }
+    }
+    expect(six).toBeGreaterThan(0);
+    expect(CARDS.filter((c) => c.tier === 7 && !c.token).length).toBeGreaterThanOrEqual(13);
+  });
+
+  it('the pool holds 15/15/13/11/9/7/5 copies of each unit by Tier', () => {
+    const { g } = setup();
+    for (const [id, n] of Object.entries(g.pool)) expect(n).toBe(CONFIG.copiesPerTier[def(id).tier]);
+  });
+
+  it('Disciple: Deathrattle removes Reborn from up to 2 enemy units (Golden: 4)', () => {
+    for (const golden of [false, true]) {
+      const { g, p, o } = setup();
+      const foes = Array.from({ length: 5 }, () => { const f = u(g, 'skel', 0, 99); f.kw = ['reborn']; return f; });
+      const d = u(g, 'disciple', 0, 1, golden);
+      const c = fight(g, p, o, [d], foes);
+      c.damage(c.sides[0].units[0], 5); c.resolveDeaths();
+      expect(c.sides[1].units.filter((x) => x.kw.includes('reborn')).length).toBe(5 - (golden ? 4 : 2));
+    }
+  });
+
+  it('Growl: a Crystal Egg played on it gives it Reborn until next turn', async () => {
+    const { startTurn } = await import('../src/engine/game');
+    const { g, p } = setup();
+    p.gold = 10;
+    const gr = u(g, 'growl'); p.board = [gr]; p.hand = [u(g, 'crystal_egg')];
+    play(g, p, 0, 0, gr.uid);
+    expect(gr.kw).toContain('reborn');
+    startTurn(g, p);
+    expect(gr.kw).not.toContain('reborn');
+  });
+
+  it('Oddity: a Tier 6 Monsters 0/60; when it takes damage, all your units +12 Attack (Golden +24)', () => {
+    expect([def('oddity').tier, def('oddity').tribe, def('oddity').atk, def('oddity').hp, !!def('oddity').allTribes]).toEqual([6, 'monsters', 0, 60, false]);
+    for (const golden of [false, true]) {
+      const { g, p, o } = setup();
+      const c = fight(g, p, o, [u(g, 'oddity', 0, 60, golden), u(g, 'skel', 1, 10)], [u(g, 'skel', 1, 99)]);
+      c.damage(c.sides[0].units[0], 1);
+      expect(c.sides[0].units.map((x) => x.atk)).toEqual(golden ? [24, 25] : [12, 13]);
+    }
+  });
+
+  it('Shinobi: Avenge (3): gains Bubble and attacks at once (Golden: Avenge (2))', async () => {
+    const { EFFECTS } = await import('../src/engine/effects');
+    expect(EFFECTS.omar_evans.avenge).toEqual([3, 2]);
+    expect([def('omar_evans').tier, def('omar_evans').atk, def('omar_evans').hp]).toEqual([6, 25, 25]);
+    const { g, p, o } = setup();
+    const sh = u(g, 'omar_evans', 0, 99);
+    const mates = Array.from({ length: 3 }, () => u(g, 'skel', 0, 1));
+    const c = fight(g, p, o, [...mates, sh], [u(g, 'skel', 0, 999)]);
+    for (const m of c.sides[0].units.slice(0, 3)) c.damage(m, 5);
+    c.resolveDeaths();
+    const s = c.sides[0].units.find((x) => x.cardId === 'omar_evans')!;
+    expect(s.kw).toContain('divineShield');
+    expect(s.kw).not.toContain('venomous');
+  });
+});

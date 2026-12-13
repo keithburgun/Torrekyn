@@ -412,6 +412,16 @@ html, body { background: #202125; }
 #stage .card .tier i, #stage .bigcard .tier i, #stage .pip { width: calc(11 * var(--u)); height: calc(11 * var(--u)); }
 #stage .card .tier i + i, #stage .bigcard .tier i + i, #stage .tk-tier .pip + .pip { margin-left: calc(-2 * var(--u)); }
 #stage .card .tier, #stage .bigcard .tier { top: calc(-5 * var(--u)); }
+/* Tiers 6 and 7: the stars overlap more, so the row is no wider than Tier 5's */
+#stage .card .tier.t6 i, #stage .bigcard .tier.t6 i { width: calc(9 * var(--u)); height: calc(9 * var(--u)); }
+#stage .card .tier.t7 i, #stage .bigcard .tier.t7 i { width: calc(8 * var(--u)); height: calc(8 * var(--u)); }
+#stage .card .tier.t6, #stage .card .tier.t7, #stage .bigcard .tier.t6, #stage .bigcard .tier.t7 { top: calc(-4 * var(--u)); }
+/* phones: the army's (and a crowded Shop's) smaller cards get smaller stars, so even seven stay on the card */
+#stage.portrait .card.small .tier i { width: calc(8 * var(--u)); height: calc(8 * var(--u)); }
+#stage.portrait .card.small .tier i + i { margin-left: calc(-1.5 * var(--u)); }
+#stage.portrait .card.small .tier.t6 i { width: calc(7 * var(--u)); height: calc(7 * var(--u)); }
+#stage.portrait .card.small .tier.t7 i { width: calc(6.5 * var(--u)); height: calc(6.5 * var(--u)); }
+#stage.portrait .card.small .tier { top: calc(-3.5 * var(--u)); }
 #stage .leader .pip { width: calc(9 * var(--u)); height: calc(9 * var(--u)); }
 /* win streak: a tiny pixel flame */
 #stage .flame { display: inline-block; width: calc(5 * var(--u)); height: calc(6 * var(--u)); background: url('../assets/ui/flame.png') center / 100% 100% no-repeat; vertical-align: 0; }

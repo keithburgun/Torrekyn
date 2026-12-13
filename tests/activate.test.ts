@@ -21,13 +21,13 @@ const U = (g: GameState, id: string, atk?: number, hp?: number) => {
 };
 
 describe('Activate', () => {
-  it('Wishing Well: pay 1 Gold to give another unit +3/+3, once per turn', () => {
+  it('Wishing Well: pay 1 Gold to give another unit +10/+10, once per turn', () => {
     const { g, p } = setup();
     const well = U(g, 'wishing_well'), other = U(g, 'skel', 2, 2);
     p.board = [well, other];
     expect(activateTargets(p, well)).toEqual([other]);
     expect(activate(g, p, 0, other.uid).ok).toBe(true);
-    expect([other.atk, other.hp]).toEqual([5, 5]);
+    expect([other.atk, other.hp]).toEqual([12, 12]);
     expect(p.gold).toBe(9);
     expect(activate(g, p, 0, other.uid).ok).toBe(false); // once per turn
     expect(activateBlocked(g, p, well)).toMatch(/Already/);
@@ -37,7 +37,7 @@ describe('Activate', () => {
     expect(activateBlocked(g, p, well)).toMatch(/Gold/);
   });
 
-  it('Golden Wishing Well gives +6/+6; it can\'t target itself', () => {
+  it('Golden Wishing Well gives +20/+20; it can\'t target itself', () => {
     const { g, p } = setup();
     const well = makeUnit(g, 'wishing_well', true);
     p.board = [well];
@@ -45,7 +45,7 @@ describe('Activate', () => {
     const o = U(g, 'skel', 1, 1);
     p.board.push(o);
     activate(g, p, 0, o.uid);
-    expect([o.atk, o.hp]).toEqual([7, 7]);
+    expect([o.atk, o.hp]).toEqual([21, 21]);
   });
 
   it('Mausoleum: destroys another Neverending unit and puts a copy (with its stats) in your hand', () => {

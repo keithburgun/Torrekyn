@@ -408,9 +408,20 @@ describe('v0.11.6 changes', () => {
     if (p.health <= 0) expect(p.alive).toBe(false);
   });
 
-  it('Ash is a 3/3 with Taunt', () => {
-    expect([def('ash').atk, def('ash').hp]).toEqual([3, 3]);
-    expect(def('ash').keywords).toContain('taunt');
+  it('Ash is a Tier 5 8/12 with Reborn; Deathrattle: your Neverending units +2/+4 (Golden +4/+8)', () => {
+    expect([def('ash').tier, def('ash').atk, def('ash').hp]).toEqual([5, 8, 12]);
+    expect(def('ash').keywords).toEqual(['reborn']);
+    for (const golden of [false, true]) {
+      const { g, p, o } = setup();
+      const ne = U(g, 'ashlie', 1, 50), other = U(g, 'conjurer', 1, 50);
+      const ash = U(g, 'ash', 0, 1, golden); ash.kw = [];
+      const c = fight(g, p, o, [ash, ne, other], [U(g, 'skel', 5, 999)]);
+      c.attackNow(c.sides[1].units[0]); // it hits Ash, which dies
+      const m = golden ? 2 : 1;
+      const cn = c.sides[0].units.find((x) => x.cardId === 'ashlie')!, co = c.sides[0].units.find((x) => x.cardId === 'conjurer')!;
+      expect([cn.atk, cn.hp]).toEqual([1 + 2 * m, 50 + 4 * m]);
+      expect([co.atk, co.hp]).toEqual([1, 50]); // not Neverending
+    }
   });
 });
 
@@ -469,22 +480,20 @@ describe('v0.12 card changes', () => {
   });
 });
 
-describe('Buzz-Boink', () => {
-  it('a Tier 1 Alcove 1/1 with Bubble; Deathrattle summons a 1/1 Robo (Golden: 2)', () => {
-    expect([def('buzz_boink').tier, def('buzz_boink').tribe, def('buzz_boink').atk, def('buzz_boink').hp]).toEqual([1, 'alcove', 1, 1]);
-    expect(def('buzz_boink').keywords).toContain('divineShield');
-    expect(def('robo').token).toBe(true);
+describe('Bzbznq#', () => {
+  it('a Tier 5 Alcove 11/11; End of Turn: your Spells give an extra +1/+1 this game (Golden: +2/+2)', async () => {
+    const { endTurnEffects } = await import('../src/engine/game');
+    expect([def('buzz_boink').tier, def('buzz_boink').tribe, def('buzz_boink').atk, def('buzz_boink').hp]).toEqual([5, 'alcove', 11, 11]);
+    expect(def('buzz_boink').keywords).toEqual([]);
     for (const golden of [false, true]) {
-      const { g, p, o } = setup();
-      const c = fight(g, p, o, [U(g, 'buzz_boink', 1, 1, golden)], [U(g, 'skel', 1, 999)]);
-      c.run();
-      const robos = Math.max(...c.frames.map((f) => f.sides[0].filter((u) => u.cardId === 'robo').length));
-      expect(robos).toBe(golden ? 2 : 1);
-      const r = c.frames.flatMap((f) => f.sides[0]).find((u) => u.cardId === 'robo')!;
-      expect([r.atk, r.hp]).toEqual([1, 1]);
+      const { g, p } = setup();
+      p.board = [U(g, 'buzz_boink', undefined, undefined, golden)];
+      endTurnEffects(g, p); endTurnEffects(g, p);
+      expect([p.spellAtk, p.spellHp]).toEqual(golden ? [4, 4] : [2, 2]);
     }
   });
 });
+
 
 it('Intern: in battle its card shows the Gold it now sells for (1 + its bonus)', async () => {
   const { frameUnitView, bigCardHtml } = await import('../src/ui/view').catch(() => ({ frameUnitView: undefined, bigCardHtml: undefined }));
@@ -545,24 +554,24 @@ describe('v0.12.3 Kindred', () => {
       expect([k.atk, k.hp, n.atk, n.hp]).toEqual([2 + m, 2 + m, 2 + m, 2 + m]); // stats are for good
       expect(k.kw).not.toContain('divineShield'); expect(n.kw).not.toContain('divineShield');
     }
-    expect(def('honeysuckle_kindred').tier).toBe(4);
+    expect(def('honeysuckle_kindred').tier).toBe(5);
   });
 
-  it('Honeysuckle: Deathrattle gains a random Kindred unit (Golden: 2)', () => {
+  it('Honeysuckle: Deathrattle gains 2 random Kindred units (Golden: 4)', () => {
     for (const golden of [false, true]) {
       const { g, p, o } = setup();
       p.hand = [];
       fight(g, p, o, [U(g, 'honeysuckle_kindred', 1, 1, golden)], [U(g, 'skel', 5, 999)]).run();
       const got = p.hand.filter((u) => def(u.cardId).tribe === 'kindred');
-      expect(got.length).toBe(golden ? 2 : 1);
+      expect(got.length).toBe(golden ? 4 : 2);
     }
   });
 
-  it('Elemental: Tier 6 Kindred 10/10; selling a Kindred unit gives it that unit\'s stats (Golden: double)', () => {
+  it('Elemental: Tier 7 Kindred 10/10; selling a Kindred unit gives it that unit\'s stats (Golden: double)', () => {
     for (const golden of [false, true]) {
       const { g, p } = setup();
       const e = U(g, 'elemental', undefined, undefined, golden);
-      expect([def('elemental').tier, def('elemental').tribe, def('elemental').atk, def('elemental').hp]).toEqual([6, 'kindred', 10, 10]);
+      expect([def('elemental').tier, def('elemental').tribe, def('elemental').atk, def('elemental').hp]).toEqual([7, 'kindred', 10, 10]);
       p.board = [e, U(g, 'therapist', 3, 5), U(g, 'ash', 4, 4)];
       sell(g, p, 1);
       const m = golden ? 2 : 1;
@@ -642,7 +651,7 @@ describe('v0.12.3 Kindred', () => {
   it("Purple Gem's Reborn only lasts until next turn, even if that unit is tripled into a Golden one", async () => {
     const { startTurn, checkTriples } = await import('../src/engine/game');
     const { g, p } = setup();
-    const a = U(g, 'doctor', 1, 1), b = U(g, 'doctor', 1, 1), c = U(g, 'doctor', 1, 1);
+    const a = U(g, 'architect', 1, 1), b = U(g, 'architect', 1, 1), c = U(g, 'architect', 1, 1);
     p.board = [a]; p.hand = [U(g, 'purple_gem')];
     play(g, p, 0, 1, a.uid);
     expect(a.kw).toContain('reborn');
@@ -652,7 +661,7 @@ describe('v0.12.3 Kindred', () => {
     expect(gold.kw).toContain('reborn'); // still has it for this combat
     startTurn(g, p);
     expect(gold.kw).not.toContain('reborn'); // ...and not after
-    expect(gold.atk).toBe(def('doctor').atk * 2 + 1); // but the +1/+1 stays
+    expect(gold.atk).toBe(def('architect').atk * 2 + 1); // but the +1/+1 stays
   });
 
   it('Golden Brass keeps what the unit remembers (a locked unit stays locked)', () => {
@@ -711,26 +720,18 @@ describe('v0.12.4 cards', () => {
     }
   });
 
-  it('Stuffie Magic: Kindred units in the Tavern have +2/+2 from now on (Golden +4/+4)', async () => {
+  it('Stuffie Magic (from older saved games): Kindred units in the Shop get the bonus', async () => {
     const { rollShop } = await import('../src/engine/game');
-    for (const golden of [false, true]) {
-      const { g, p } = setup();
-      p.tier = 6;
+    const { g, p } = setup();
+    p.tier = 6; p.stuffieBonus = 2;
+    let seen = 0;
+    for (let r = 0; r < 20; r++) {
       rollShop(g, p);
-      const before = p.shop.map((u) => [u.cardId, u.atk, u.hp] as const);
-      p.hand = [U(g, 'hug', undefined, undefined, golden)];
-      play(g, p, 0, 0);
-      const n = golden ? 4 : 2;
-      p.shop.forEach((u, i) => {
-        const k = def(u.cardId).tribe === 'kindred' || def(u.cardId).allTribes;
-        expect([u.atk, u.hp]).toEqual([before[i][1] + (k ? n : 0), before[i][2] + (k ? n : 0)]);
-      });
-      for (let r = 0; r < 20; r++) {
-        rollShop(g, p);
-        for (const u of p.shop) if (def(u.cardId).tribe === 'kindred') expect([u.atk, u.hp]).toEqual([def(u.cardId).atk + n, def(u.cardId).hp + n]);
-      }
+      for (const u of p.shop) if (def(u.cardId).tribe === 'kindred') { seen++; expect([u.atk, u.hp]).toEqual([def(u.cardId).atk + 2, def(u.cardId).hp + 2]); }
     }
+    expect(seen).toBeGreaterThan(0);
   });
+
 
   it('Owl: 2/4, +1/+2 for each Owl summoned this game; Owl Summoner (Tier 5, Reborn) summons Owls', async () => {
     const { effStats } = await import('../src/engine/core');
@@ -949,7 +950,7 @@ describe('new trinkets (v0.12.12)', () => {
   it('Incense: left-most and right-most Neverending units get Reborn at Start of Combat', () => {
     const { g, p, o } = setup();
     p.trinkets = ['incense'];
-    const c = fight(g, p, o, [U(g, 'skel', 1, 1), U(g, 'ash', 1, 1), U(g, 'skel', 1, 1), U(g, 'doctor', 1, 1)], [U(g, 'skel', 0, 99)]);
+    const c = fight(g, p, o, [U(g, 'skel', 1, 1), U(g, 'ashlie', 1, 1), U(g, 'skel', 1, 1), U(g, 'doctor', 1, 1)], [U(g, 'skel', 0, 99)]);
     c.run();
     const f = c.frames[afterSoc(c)].sides[0];
     expect(f.map((u) => u.kw.includes('reborn'))).toEqual([true, false, true, false]);

@@ -4,17 +4,17 @@ import type { Body, CardDef, GameState, Keyword, Player, Tribe, Unit } from './t
 export const CONFIG = {
   players: 6,
   startHealth: 58,
-  /** the Tavern's top Tier; Tier 6 units exist but only come from special effects (like Tier 7 in Battlegrounds) */
-  maxTier: 5,
+  /** the Shop's top Tier; Tier 7 units exist but only come from special effects (the secret tier, like Battlegrounds') */
+  maxTier: 6,
   boardSize: 7,
   handSize: 10,
   buyCost: 3,
   sellValue: 1,
   rerollCost: 1,
   /** cost to upgrade TO tier n (index n) */
-  upgradeCost: [0, 0, 5, 8, 10, 13], // to reach Tier 2, 3, 4, 5 (each drops 1 gold per turn until bought)
-  shopSize: [0, 3, 4, 4, 4, 5],
-  copiesPerTier: [0, 15, 13, 11, 9, 7, 5], // Tier 6: never in the Tavern
+  upgradeCost: [0, 0, 5, 7, 8, 11, 10], // to reach Tier 2-6, as in Battlegrounds (each drops 1 gold per turn until bought)
+  shopSize: [0, 3, 4, 4, 4, 5, 6],
+  copiesPerTier: [0, 15, 15, 13, 11, 9, 7, 5], // as in Battlegrounds; Tier 7 is never in the Shop
   /** 7 tribes exist; 3 are banned each match, so 4 are in play (plus Neutral) */
   tribesPerGame: 5,
   maxGold: 10,
@@ -232,10 +232,10 @@ export function ownerBonus(p: Player, b: Body): { atk: number; hp: number } {
   return { atk, hp };
 }
 
-/** Dwelling: while it's in play, Brambor units in the Tavern have +2/+2 (Golden +4/+4); baked in when bought */
+/** Dwelling: while it's in play, Brambor units in the Shop have +6/+6 (Golden +12/+12); baked in when bought */
 export function tavernAura(p: Player, u: Body): number {
   if (isSpell(u.cardId) || !isTribe(u, 'brambor')) return 0;
-  return p.board.reduce((s, b) => s + (b.cardId === 'dwelling' ? 2 * mult(b) : 0), 0);
+  return p.board.reduce((s, b) => s + (b.cardId === 'dwelling' ? 6 * mult(b) : 0), 0);
 }
 /** Stats a unit shows / brings into combat, including auras that are not baked in. */
 export function effStats(p: Player, u: Unit, zone: 'board' | 'hand' | 'shop', index = -1) {

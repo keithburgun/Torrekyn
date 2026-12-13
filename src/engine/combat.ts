@@ -789,12 +789,12 @@ export function runCombat(g: GameState, a: Player, b: Player, bIsGhost: boolean)
           withFx(g, s.owner, { unit: u }, 'Mission done!', () => { for (let k = 0; k < 5 * mult(u); k++) gainNew(g, s.owner, 'white_gem'); });
         }
       }
-      // Devilsaur's Mission: once it has dealt 60 damage (over its battles), a random Tier 6 unit (Golden: 2)
+      // Devilsaur's Mission: once it has dealt 60 damage (over its battles), a random Tier 7 unit (Golden: 2)
       if (u.cardId === 'devilsaur' && !u.mem.mDone) {
         u.mem.mission = Math.min(60, u.mem.ltDealt ?? 0);
         if (u.mem.mission >= 60) {
           u.mem.mDone = 1;
-          const t6 = CARDS.filter((d) => d.tier === 6 && !d.token && !d.spell).map((d) => d.id);
+          const t6 = CARDS.filter((d) => d.tier === 7 && !d.token && !d.spell).map((d) => d.id); // (the secret Tier)
           withFx(g, s.owner, { unit: u }, 'Mission done!', () => { for (let k = 0; k < mult(u); k++) gainNew(g, s.owner, pick(g, t6)); });
         }
       }

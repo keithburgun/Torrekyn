@@ -129,21 +129,23 @@ describe('rework', () => {
     expect(def('hug').name).toBe('Dancer');
   });
 
-  it('Garland: a Tier 1 Neutral 4/2; a Spell played on it gives it +1/+1 (Golden +2/+2)', () => {
-    expect([def('assassin').name, def('assassin').tier, def('assassin').tribe, def('assassin').atk, def('assassin').hp]).toEqual(['Garland', 1, 'neutral', 4, 2]);
+  it('Garland: a Tier 6 Neutral 20/20 with Bubble; a friendly unit losing Bubble makes your Spells give +2 Attack more (Golden +4)', () => {
+    expect([def('assassin').name, def('assassin').tier, def('assassin').tribe, def('assassin').atk, def('assassin').hp]).toEqual(['Garland', 6, 'neutral', 20, 20]);
+    expect(def('assassin').keywords).toEqual(['divineShield']);
     for (const golden of [false, true]) {
-      const { g, p } = setup();
-      const gar = u(g, 'assassin'); gar.golden = golden;
-      const other = u(g, 'skel');
-      p.board = [gar, other]; p.hand = [u(g, 'pink_gem'), u(g, 'pink_gem')];
-      const [a0, h0] = [gar.atk, gar.hp];
-      play(g, p, 0, 0, gar.uid);
-      expect([gar.atk - a0, gar.hp - h0]).toEqual(golden ? [2, 2 + 3] : [1, 1 + 3]); // (+ the Pink Gem's own 3 Health)
-      const [a1, h1] = [gar.atk, gar.hp];
-      play(g, p, 0, 0, other.uid);
-      expect([gar.atk, gar.hp]).toEqual([a1, h1]); // (not when it's on another unit)
+      const { g, p, o } = setup();
+      p.spellAtk = 0;
+      const gar = u(g, 'assassin', 0, 100); gar.golden = golden; gar.kw = [];
+      const sh = u(g, 'skel', 0, 100); sh.kw = ['divineShield'];
+      const foeSh = u(g, 'skel', 1, 999); foeSh.kw = ['divineShield'];
+      const c = fight(g, p, o, [sh, gar], [foeSh]);
+      c.damage(c.sides[1].units[0], 1); // an enemy's Bubble: nothing
+      expect(p.spellAtk).toBe(0);
+      c.damage(c.sides[0].units[0], 1); // a friendly one
+      expect(p.spellAtk).toBe(golden ? 4 : 2);
     }
   });
+
 
   it('Computer: Start of Turn plays a White Gem (Golden: two)', () => {
     for (const golden of [false, true]) {
@@ -259,7 +261,7 @@ describe('Sniper', () => {
 });
 
 describe('rework 2', () => {
-  it('Bill Milton (card): end of turn gains +1/+1 per maximum gold', async () => {
+  it('CEO (card): end of turn gains +2/+2 per maximum gold', async () => {
     const { EFFECTS } = await import('../src/engine/effects');
     const { maxGoldFor } = await import('../src/engine/game');
     const { g, p } = setup();
@@ -267,7 +269,7 @@ describe('rework 2', () => {
     p.board = [b];
     const before = [b.atk, b.hp];
     EFFECTS.bill_milton.endTurn!({ g, p, self: b, m: 1, board: p.board });
-    expect([b.atk, b.hp]).toEqual([before[0] + maxGoldFor(g, p), before[1] + maxGoldFor(g, p)]);
+    expect([b.atk, b.hp]).toEqual([before[0] + 2 * maxGoldFor(g, p), before[1] + 2 * maxGoldFor(g, p)]);
   });
 
   it('Bulldozer: Rally gets and plays a Red Gem, on a random friendly unit; none kept (twice with Gem Wizard)', () => {
@@ -284,13 +286,19 @@ describe('rework 2', () => {
     expect(c.sides[0].units.reduce((t, x) => t + x.atk, 0) - before).toBe(2);
   });
 
-  it('Fighter: Rally summons a random Tier 1 unit', () => {
-    const { g, p, o } = setup();
-    const c = fight(g, p, o, [u(g, 'doctor', 1, 100)], [u(g, 'skel', 0, 1000)]);
-    c.attackNow(c.sides[0].units[0]);
-    expect(c.sides[0].units.length).toBe(2);
-    expect(def(c.sides[0].units[1].cardId).tier).toBe(1);
+  it('Fighter: Rally plays 2 Pink Gems on itself (Golden: 4)', () => {
+    for (const golden of [false, true]) {
+      const { g, p, o } = setup();
+      p.spellAtk = 0; p.spellHp = 0;
+      const f = u(g, 'doctor', 1, 100); f.golden = golden;
+      const c = fight(g, p, o, [f], [u(g, 'skel', 0, 1000)]);
+      const before = c.sides[0].units[0].hp;
+      c.attackNow(c.sides[0].units[0]);
+      expect(c.sides[0].units).toHaveLength(1);
+      expect(c.sides[0].units[0].hp).toBeGreaterThanOrEqual(before + (golden ? 4 : 2)); // (each Pink Gem gives Health)
+    }
   });
+
 
   // ===== Workbook 3: Tier 6, Poisonous, reworks =====
   it('Poisonous kills every unit it damages (Doomstrike only the first)', () => {
@@ -369,16 +377,19 @@ describe('rework 2', () => {
     expect(got[3]).toBe(false);
   });
 
-  it('Tier 6 units: the Tavern stops at 5, the Summit trinkets Discover Tier 6 units', async () => {
+  it('Tier 7 units: the Shop stops at 6, Secret Guy Discovers Tier 7 units', async () => {
     const { CONFIG } = await import('../src/engine/core');
     const { TRINKETS } = await import('../src/engine/heroes');
-    expect(CONFIG.maxTier).toBe(5);
+    expect(CONFIG.maxTier).toBe(6);
+    expect(CONFIG.copiesPerTier).toEqual([0, 15, 15, 13, 11, 9, 7, 5]);
+    expect(CONFIG.upgradeCost).toEqual([0, 0, 5, 7, 8, 11, 10]);
     const { g, p } = setup();
     p.human = false;
     p.hand = [];
     TRINKETS.find((t) => t.id === 'summit_vault')!.onGain!(g, p);
-    expect(p.hand.map((x) => def(x.cardId).tier)).toEqual([6, 6]);
+    expect(p.hand.map((x) => def(x.cardId).tier)).toEqual([7, 7]);
   });
+
 
   it('Left Twinbot (0 Attack) still attacks, so its Rally happens', () => {
     const { g, p, o } = setup();
@@ -451,10 +462,10 @@ describe('Caravan', () => {
     c.spawnUnit = (...a: Parameters<typeof c.spawnUnit>) => { const r = orig(...a); if (r) summoned.push(r.cardId); return r; };
     c.run();
     expect(def('abandon').name).toBe('Caravan');
-    const got = p.hand.filter((x) => isTribe(x.cardId, 'neverending'));
+    const got = p.hand.filter((x) => isTribe(x.cardId, 'neverending') && !def(x.cardId).spell); // (units: what it summons may leave Gems)
     expect(got.length).toBe(1); // 6 deaths: one Avenge (4)
     expect(summoned).toEqual([got[0].cardId]); // summoned from hand when Caravan died
-    expect(p.hand.length).toBe(1); // still in hand afterwards
+    expect(p.hand.filter((x) => !def(x.cardId).spell).length).toBe(1); // still in hand afterwards
   });
 });
 

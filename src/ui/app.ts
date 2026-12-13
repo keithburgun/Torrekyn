@@ -55,13 +55,17 @@ const boardCardX = (i: number) => L.slotX(i) + (L.slotW - L.cardW) / 2;
 
 /** where the Tavern's Spells start (they come after its units), set each render: they sit a little apart */
 let shopSpellFrom = -1;
+/** a phone's Shop with 7 cards or more (Tier 6: 6 units and the Spell) uses the army's smaller cards, so they all fit side by side */
+const shopCrowded = (n: number) => L.portrait && n >= 7;
+const shopW = (n: number) => (shopCrowded(n) ? L.cardW : L.shopCardW);
 function shopX(i: number, n: number) {
   // a full Tavern (units plus the Spell) overlaps its cards a little rather than run off the screen
-  const room = L.portrait ? L.W - 12 : L.W - 560;
-  const step = Math.min(L.shopStep, Math.floor((room - L.shopCardW) / Math.max(1, n - 1)));
-  const total = (n - 1) * step + L.shopCardW;
-  // a gap between the units and the Spells, so the Spells read as a different kind of card
   const gap = shopSpellFrom > 0 && shopSpellFrom < n ? (L.portrait ? 14 : 8) : 0;
+  const w = shopW(n);
+  const room = (L.portrait ? L.W - 12 : L.W - 560) - gap;
+  const step = Math.min(shopCrowded(n) ? w + 6 : L.shopStep, Math.floor((room - w) / Math.max(1, n - 1)));
+  const total = (n - 1) * step + w;
+  // a gap between the units and the Spells, so the Spells read as a different kind of card
   return L.cx - total / 2 + i * step + (i >= shopSpellFrom ? gap / 2 : -gap / 2);
 }
 function handX(i: number, n: number) {
@@ -760,7 +764,8 @@ export class App {
       const v = unitView(p, u, 'shop', i);
       const have = owned.get(u.cardId) ?? 0;
       const hint = have >= 2 ? 'triple-hint' : have === 1 ? 'pair-hint' : '';
-      h += cardHtml(v, { zone: 'shop', idx: i, id: u.uid, x: shopX(i, p.shop.length), y: L.shopY, small: L.small && !L.shopBig, large: L.shopBig, extraClass: `${sel} ${hint} ${!this.canAfford(u.cardId) ? 'unaffordable' : ''} ${p.frozen ? 'frozen' : ''} ${targetUids?.has(u.uid) ? 'targetable' : ''}`,
+      const crowd = shopCrowded(p.shop.length);
+      h += cardHtml(v, { zone: 'shop', idx: i, id: u.uid, x: shopX(i, p.shop.length), y: L.shopY + (crowd ? (L.shopCardH - L.cardH) / 2 : 0), small: crowd ? L.small : L.small && !L.shopBig, large: !crowd && L.shopBig, extraClass: `${sel} ${hint} ${!this.canAfford(u.cardId) ? 'unaffordable' : ''} ${p.frozen ? 'frozen' : ''} ${targetUids?.has(u.uid) ? 'targetable' : ''}`,
         badge: have >= 2 ? '<div class="trip-tag">TRIPLE!</div>' : '' });
     });
     const skipping = p.heroMem.skipRound === this.g!.round;
@@ -1279,7 +1284,7 @@ export class App {
     let actionsTop = false;
     if (L.popover === 'stack') {
       // portrait: shop cards show it over the army, army cards over the shop, hand cards above the hand
-      const cx = s.zone === 'shop' ? shopX(s.idx, p.shop.length) + L.shopCardW / 2
+      const cx = s.zone === 'shop' ? shopX(s.idx, p.shop.length) + shopW(p.shop.length) / 2
         : s.zone === 'hand' ? handX(s.idx, p.hand.length) + L.handCardW / 2 : L.slotX(s.idx) + L.slotW / 2;
       x = kwBeside ? 8 : Math.max(8, Math.min(L.W - W - 8, cx - W / 2));
       y = s.zone === 'shop' ? L.shopY + L.shopCardH + 14 : s.zone === 'board' ? L.slotTop - H - 6 : L.handY - H - 12;

@@ -10,8 +10,8 @@ export const TUT_TRIBES: Tribe[] = ['neverending', 'azure', 'kindred', 'brambor'
 export const TUT_HERO = 'abragail';
 /** the Shop on each of the first three turns: units, then the Spell */
 export const TUT_SHOPS: Record<number, { units: string[]; spell?: string }> = {
-  1: { units: ['ash', 'skeleton', 'storyteller'], spell: 'coin' },
-  2: { units: ['doctor', 'lake', 'disciple'], spell: 'shield_neutral' },
+  1: { units: ['memory', 'skeleton', 'storyteller'], spell: 'coin' },
+  2: { units: ['architect', 'lake', 'gunner'], spell: 'shield_neutral' },
   3: { units: ['hug', 'message', 'skeleton', 'thicket'], spell: 'sword' },
 };
 
@@ -35,20 +35,20 @@ export const TUT_STEPS: TutStep[] = [
     next: 'Next',
   },
   {
-    text: "Each turn starts in the <b>Shop</b>, which shows some randomly drawn units from your <b>Shop Tier</b> (shown at the top). You start at Tier 1 and can go up to Tier 5.",
+    text: "Each turn starts in the <b>Shop</b>, which shows some randomly drawn units from your <b>Shop Tier</b> (shown at the top). You start at Tier 1 and can go up to Tier 6.",
     next: 'Next',
     hi: (g, p) => [...shopIdx(p, (i) => !isSpell(p.shop[i])), '.tavern-keeper'],
     pos: 'mid',
   },
   {
-    text: "For now, let's buy <b>Ash</b>. Drag it down to your hand to buy it. Units cost 3 Gold, and you have 3.",
-    done: (g, p) => owns(p, 'ash'),
-    hi: (g, p) => [...shopIdx(p, (i) => p.shop[i].cardId === 'ash'), '.gold-display'],
+    text: "For now, let's buy <b>Memory</b>. Drag it down to your hand to buy it. Units cost 3 Gold, and you have 3.",
+    done: (g, p) => owns(p, 'memory'),
+    hi: (g, p) => [...shopIdx(p, (i) => p.shop[i].cardId === 'memory'), '.gold-display'],
     pos: 'mid',
   },
   {
-    text: 'Now drag Ash from your hand up into play, onto your army here.',
-    done: (g, p) => p.board.some((u) => u.cardId === 'ash'),
+    text: 'Now drag Memory from your hand up into play, onto your army here.',
+    done: (g, p) => p.board.some((u) => u.cardId === 'memory'),
     hi: () => ['.card[data-zone="hand"]', '.slot-plate'],
     pos: 'top',
   },
@@ -89,7 +89,7 @@ export const TUT_STEPS: TutStep[] = [
     pos: 'mid',
   },
   {
-    text: 'Now use it: drag the Sword onto Ash to give it +4 Attack.',
+    text: 'Now use it: drag the Sword onto Memory to give it +4 Attack.',
     done: (g, p) => (p.spellsCast ?? 0) > 0,
     hi: () => ['.card[data-zone="hand"]', '.card[data-zone="board"]', '.target-bar'],
     pos: 'top',

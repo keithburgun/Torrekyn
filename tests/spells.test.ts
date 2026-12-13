@@ -297,12 +297,12 @@ describe('Spells', () => {
     expect(unitCounter(makeUnit(g, 'lake'))).toBeNull(); // (Lake no longer counts anything)
   });
 
-  it('the Tavern shows 3 units at Tier 1, 4 at Tiers 2-4 and 5 at Tier 5 (plus the Spell)', async () => {
+  it('the Shop shows 3 units at Tier 1, 4 at Tiers 2-4, 5 at Tier 5 and 6 at Tier 6 (plus the Spell)', async () => {
     const { reroll } = await import('../src/engine/game');
     const { CONFIG } = await import('../src/engine/core');
-    expect(CONFIG.shopSize).toEqual([0, 3, 4, 4, 4, 5]);
+    expect(CONFIG.shopSize).toEqual([0, 3, 4, 4, 4, 5, 6]);
     const { g, p } = setup();
-    for (const t of [1, 2, 5]) { p.tier = t; reroll(g, p); expect(p.shop.filter((u) => !isSpell(u)).length).toBe(t === 1 ? 3 : t === 5 ? 5 : 4); }
+    for (const t of [1, 2, 5, 6]) { p.tier = t; reroll(g, p); expect(p.shop.filter((u) => !isSpell(u)).length).toBe(t === 1 ? 3 : t === 5 ? 5 : t === 6 ? 6 : 4); }
   });
 
   it('Sapling: Arrive: Gain 1 Gold next turn (Golden: 2)', () => {
@@ -440,7 +440,7 @@ describe('Spells', () => {
     expect([def('hack_factory').tribe, def('hack_factory').tier, def('hack_factory').atk, def('hack_factory').hp]).toEqual(['alcove', 2, 2, 3]);
     for (let seed = 1; seed < 40; seed++) {
       const { g, p } = setup(seed);
-      const l = makeUnit(g, 'ash'), hf = makeUnit(g, 'hack_factory'), r = makeUnit(g, 'skeleton');
+      const l = makeUnit(g, 'memory'), hf = makeUnit(g, 'hack_factory'), r = makeUnit(g, 'skeleton');
       const t0 = def(l.cardId).tier;
       p.board = [l, hf, r];
       endTurnEffects(g, p);
@@ -454,7 +454,7 @@ describe('Spells', () => {
     // Golden: two Tiers higher
     for (let seed = 1; seed < 30; seed++) {
       const { g, p } = setup(seed);
-      const l = makeUnit(g, 'ash'), hf = makeUnit(g, 'hack_factory', true), r = makeUnit(g, 'skeleton');
+      const l = makeUnit(g, 'memory'), hf = makeUnit(g, 'hack_factory', true), r = makeUnit(g, 'skeleton');
       const t0 = def(l.cardId).tier;
       p.board = [l, hf, r];
       endTurnEffects(g, p);

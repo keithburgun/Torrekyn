@@ -25,7 +25,7 @@ const fight = (g: GameState, p: Player, o: Player, a: Unit[], b: Unit[]) =>
 describe('Cloister hand units', () => {
   it('stats as given', () => {
     expect(['assassin_bug', 'teacher', 'trapdoor', 'rumbler', 'peridot'].map((id) => [def(id).tier, def(id).atk, def(id).hp]))
-      .toEqual([[2, 5, 3], [3, 2, 6], [4, 6, 6], [5, 4, 5], [6, 6, 6]]);
+      .toEqual([[2, 5, 3], [3, 2, 6], [4, 6, 6], [6, 4, 5], [7, 6, 6]]);
     expect(def('rumbler').keywords).toContain('divineShield');
   });
 

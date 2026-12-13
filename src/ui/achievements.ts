@@ -96,7 +96,7 @@ for (const t of ALL_TRIBES) {
 // ---- Feats in a single game ----
 const board = (c: Ctx) => c.p?.board ?? [];
 const stat = (c: Ctx, i: number) => effStats(c.p!, c.p!.board[i], 'board', i);
-feat('tier5', 'Top Shelf', 'Reach Shop Tier 5.', 'Feats', (c) => !!c.p && c.p.tier >= 5);
+feat('tier5', 'Top Shelf', 'Reach Shop Tier 6.', 'Feats', (c) => !!c.p && c.p.tier >= 6);
 feat('tier5fast', 'Fast Climber', 'Reach Shop Tier 5 by turn 8.', 'Feats', (c) => !!c.p && c.p.tier >= 5 && c.g!.round <= 8);
 feat('gold3', 'Gilded Army', 'Have 3 Golden units in your army at once.', 'Feats', (c) => board(c).filter((u) => u.golden).length >= 3);
 feat('gold7', 'Solid Gold', 'Have 7 Golden units in your army at once.', 'Feats', (c) => board(c).filter((u) => u.golden).length >= 7);
@@ -113,7 +113,7 @@ feat('bc50', 'Grand Entrance', 'Trigger 50 Arrive effects in one game.', 'Feats'
 feat('disc5', 'Curious Mind', 'Discover 5 units in one game.', 'Feats', (c) => c.game.discovers >= 5);
 feat('hpgame10', 'Power Trip', 'Use your Hero Power 10 times in one game.', 'Feats', (c) => c.game.heroPowers >= 10);
 feat('earlytri', 'Early Gold', 'Make a Golden unit before turn 5.', 'Feats', (c) => c.game.firstTripleRound !== null && c.game.firstTripleRound < 5);
-feat('goldt5', 'Crown Jewel', 'Have a Golden Tier 5 or 6 unit.', 'Feats', (c) => !!c.p && [...c.p.board, ...c.p.hand].some((u) => u.golden && def(u.cardId).tier >= 5));
+feat('goldt5', 'Crown Jewel', 'Have a Golden unit of Tier 5 or higher.', 'Feats', (c) => !!c.p && [...c.p.board, ...c.p.hand].some((u) => u.golden && def(u.cardId).tier >= 5));
 // combat feats
 feat('max15', 'Maximum Damage', 'Deal 12 damage in a single combat.', 'Combat', (c) => !!c.combat?.won && c.combat.damage >= 12);
 feat('lone', 'Last One Standing', 'Win a combat with only 1 unit left.', 'Combat', (c) => !!c.combat?.won && c.combat.survivors === 1);

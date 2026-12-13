@@ -22,10 +22,10 @@ const U = (g: GameState, id: string, atk?: number, hp?: number) => {
 describe('Brambor: Dwelling, Vacummer, Quina', () => {
   it('stats', () => {
     expect(['dwelling', 'enforcer', 'quina'].map((id) => [def(id).tribe, def(id).tier, def(id).atk, def(id).hp]))
-      .toEqual([['brambor', 1, 3, 3], ['brambor', 4, 4, 5], ['brambor', 4, 3, 5]]);
+      .toEqual([['brambor', 3, 3, 3], ['brambor', 4, 4, 5], ['brambor', 6, 12, 12]]);
   });
 
-  it('Dwelling: while in play, Brambor in the Tavern have +2/+2 (Golden +4/+4); a bought one keeps it', () => {
+  it('Dwelling: while in play, Brambor in the Shop have +6/+6 (Golden +12/+12); a bought one keeps it', () => {
     const { g, p } = setup();
     p.board = []; p.hand = [U(g, 'dwelling')]; p.tier = 4;
     play(g, p, 0, 0);
@@ -34,17 +34,17 @@ describe('Brambor: Dwelling, Vacummer, Quina', () => {
     expect(br).toBeGreaterThanOrEqual(0);
     const u = p.shop[br];
     expect(u.atk).toBe(def(u.cardId).atk); // not baked in while it sits there
-    expect(effStats(p, u, 'shop').atk).toBe(u.atk + 2);
+    expect(effStats(p, u, 'shop').atk).toBe(u.atk + 6);
     p.board[0].golden = true;
-    expect(effStats(p, u, 'shop').hp).toBe(u.hp + 4);
+    expect(effStats(p, u, 'shop').hp).toBe(u.hp + 12);
     p.board[0].golden = false;
     const other = p.shop.find((x) => !isSpell(x) && !isTribe(x, 'brambor'));
     if (other) expect(effStats(p, other, 'shop').atk).toBe(other.atk);
     const base = u.hp;
     p.gold = 99; buy(g, p, br);
-    expect(u.hp).toBe(base + 2);
+    expect(u.hp).toBe(base + 6);
     p.board = [];
-    expect(effStats(p, u, 'hand').hp).toBe(base + 2); // keeps it once bought
+    expect(effStats(p, u, 'hand').hp).toBe(base + 6); // keeps it once bought
   });
 
   it('Vacummer: End of Turn, the highest-Health Tavern unit is vacuumed up and its stats gained', () => {
@@ -65,7 +65,7 @@ describe('Brambor: Dwelling, Vacummer, Quina', () => {
     p.board = [q, d, other];
     p.shop = [U(g, 'skel', 4, 6)];
     expect(activate(g, p, 0).ok).toBe(true);
-    expect([q.atk, q.hp, d.atk, d.hp, other.atk]).toEqual([7, 11, 5, 7, 1]);
+    expect([q.atk, q.hp, d.atk, d.hp, other.atk]).toEqual([16, 18, 5, 7, 1]);
     expect(p.shop.length).toBe(1);
     expect(p.gold).toBe(18);
   });

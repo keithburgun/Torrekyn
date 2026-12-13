@@ -2,6 +2,34 @@
 
 Newest first. The version shows on the title screen.
 
+## 0.16.276 — 2026-12-13
+
+**Tier 6 Shop, secret Tier 7 (Battlegrounds style)**
+- The Shop now goes up to Tier 6 (6 units at Tier 6). Tier 7 is the secret tier: never in the Shop, only from special effects (Secret Guy now Discovers two Tier 7 units; Devilsaur's Mission gets a Tier 7 unit). Hack Factory still stops at Tier 6.
+- Copies of each unit in the pool, as in Battlegrounds: 15 / 15 / 13 / 11 / 9 / 7 / 5 (Tiers 1-7).
+- Upgrade costs, as in Battlegrounds: 5 / 7 / 8 / 11 / 10 Gold to reach Tiers 2-6 (each drops 1 a turn).
+- Every former Tier 6 unit is now Tier 7.
+- Phones: a Shop of 7 cards uses the army's card size so they all fit; Tier 6 and 7 cards show smaller stars.
+- Bots now aim for Tier 6 around turn 11.
+
+**Units**
+- Ash: Tier 5, 8/12, Reborn (no Taunt). Deathrattle: Give your Neverending units +2/+4.
+- Wishing Well: Tier 4, 10/10. Activate (1): Give another unit +10/+10.
+- Fighter: Tier 5, 9/9. Rally: Play 2 Pink Gems on this.
+- Dwelling: Tier 3. Taunt. Brambor in the Shop have +6/+6.
+- Disciple: Tier 5, 12/3. Deathrattle: Remove Reborn from up to 2 enemy units.
+- Bzbznq#: Tier 5, 11/11 (no Bubble). End of Turn: Your spells give an extra +1/+1 this game.
+- Drill Sgt.: Tier 6, 13/2. Whenever you spend 8 Gold, get a random Gem.
+- Growl: Tier 6, 17/17. When you play a Crystal Egg on this, it gains Reborn until next turn.
+- Garland: Tier 6, 20/20. Bubble. Whenever a friendly unit loses Bubble, your spells give an extra +2 Attack this game.
+- Oddity: Tier 6 Monsters (no longer every faction), 0/60. When this takes damage, give all your units +12 Attack.
+- Honeysuckle: Tier 5. Deathrattle: Gain 2 random Kindred units.
+- Shinobi: Tier 6, 25/25. Avenge (3): This gains Bubble and attacks immediately.
+- CEO: Tier 6. End of Turn: Gain +2/+2 for each maximum Gold you have.
+- Quina: Tier 6, 12/12. Frost Beast: Tier 6, 10/10.
+- Now Tier 6: Caravan, Ocean Sky, Barton, The Rumbler, WARMECH, Black Thatch. Now Tier 5: Chosen Name.
+- The tutorial uses Memory, Architect and Leafbug where it used Ash, Fighter and Disciple.
+
 ## 0.16.275 — 2026-12-12
 
 - Phones: turning the phone sideways and back no longer leaves black bars around the game. It measures the screen again as the rotation settles (the first resize often comes before the new size is known).
