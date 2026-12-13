@@ -1109,7 +1109,7 @@ html.hand-cursor input[type="text"], html.hand-cursor input[type="search"], html
 #stage .daily-announce .dc-rule { text-align: center; }
 #stage .daily-announce .anomaly-name { font-family: var(--display); color: var(--gold, #e8c56a); font-size: calc(22 * var(--u)); text-align: center; }
 #stage .daily-announce .anomaly-text { color: var(--body); font-size: calc(13 * var(--u)); line-height: 1.5; max-width: 560px; text-align: center; margin: calc(4 * var(--u)) auto 0; }
-#stage .daily-announce .dc-hero { display: flex; gap: 16px; align-items: center; max-width: 600px; }
+#stage .daily-announce .dc-hero { display: flex; gap: 44px; align-items: center; max-width: 600px; }
 #stage .daily-announce .dc-hero .hero-portrait { width: 110px; height: 110px; flex: none; }
 #stage .daily-announce .dc-hn { font-family: var(--display); font-size: calc(18 * var(--u)); color: #fff; }
 #stage .daily-announce .dc-pw { color: var(--body); font-size: calc(11 * var(--u)); line-height: 1.15; margin-top: 6px; }
@@ -1119,3 +1119,4 @@ html.hand-cursor input[type="text"], html.hand-cursor input[type="search"], html
 #stage .dc-over { color: var(--gold, #e8c56a); font-size: 20px; text-align: center; margin-top: -4px; }
 #stage .tribes-chip.daily-chip { color: #e8f0c0; }
 #stage .share-box .share-text { width: min(520px, 80vw); font: inherit; font-size: 16px; background: rgba(0, 0, 0, .35); color: #fff; border: 0; padding: 10px; resize: none; }
+#stage .daily-announce .dc-elo { color: #fff; font-size: calc(13 * var(--u)); text-shadow: 0 2px 0 rgba(0, 0, 0, .6); margin-top: calc(-6 * var(--u)); }

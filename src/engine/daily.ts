@@ -18,6 +18,8 @@ export interface DailySetup {
   rule: DailyRuleId;
   /** Be #1 in X Turns: X */
   turns?: number;
+  /** the rivals' rating (Elo): 1200 to 1800 */
+  rating: number;
 }
 
 export const DAILY_RULES: Record<DailyRuleId, { name: string; text: (d: { turns?: number }) => string }> = {
@@ -67,8 +69,10 @@ export function dailySetup(date = todayStr()): DailySetup {
   // a hero that can be in this game (a faction's hero needs that faction)
   const heroes = HEROES.filter((h) => !h.needsTribe || tribes.includes(h.needsTribe));
   const hero = pick(heroes).id;
+  // the rivals' rating: one of 1200, 1300 … 1800
+  const rating = pick([1200, 1300, 1400, 1500, 1600, 1700, 1800]);
   const seed = hash(`torrekyn-daily-seed-${date}`) & 0x7fffffff;
-  return { date, seed, hero, tribes, rule, ...(turns ? { turns } : {}) };
+  return { date, seed, hero, tribes, rule, rating, ...(turns ? { turns } : {}) };
 }
 
 /** this player's Daily Challenge Rule (only the human has one) */

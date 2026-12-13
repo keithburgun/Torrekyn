@@ -2,6 +2,10 @@
 
 Newest first. The version shows on the title screen.
 
+## 0.16.289 — 2026-12-13
+- Daily Challenges: each day's rivals are rated 1200, 1300 … or 1800 (picked by the day, shown on the challenge screen), instead of your own rating.
+- The Daily Challenge screen: more room between the hero's Health and its power text.
+
 ## 0.16.288 — 2026-12-13
 - **Daily Challenges.** A new challenge every day (the same for everyone), from Daily Challenge on the title screen: a hero you must play, the factions in the game (usually 5; sometimes just 1, sometimes all of them) and one Rule: Always Tier 4, Hand of 1, No Refreshes, Be #1 in 8/10/12 Turns, 1 Unit 3 Spells, or Tiny Health. Finish 1st to win. No Anomalies, unrated, and you can try as often as you like.
 - The results screen has Share (copies your result, or opens the share sheet on phones) and Try Again. Stats count Daily Challenges won (once per day) and attempts.

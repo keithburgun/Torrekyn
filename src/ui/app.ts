@@ -636,7 +636,7 @@ export class App {
     this.seen = null;
     this.lbFrozen = null;
     this.lastRating = null;
-    this.g = newGame(d.seed, 'You', d.tribes, { rating: getRating().rating, daily: d });
+    this.g = newGame(d.seed, 'You', d.tribes, { rating: d.rating, daily: d });
     this.sel = null;
     this.targeting = null;
     this.seenBoards.clear();

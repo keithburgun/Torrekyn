@@ -60,6 +60,7 @@ export function dailyAnnounceHtml(d: DailySetup, won: boolean, tries: number) {
   return `<div class="announce daily-announce">
     <h2 class="an-title">Daily Challenge</h2>
     <div class="dc-date">${esc(when)}${won ? ' · <span class="dc-won">Won!</span>' : tries ? ` · ${tries} ${tries === 1 ? 'try' : 'tries'}` : ''}</div>
+    <div class="dc-elo">Rivals rated ${d.rating}</div>
     <div class="dc-rule"><div class="anomaly-name">${esc(dailyRuleName(d))}</div><div class="anomaly-text">${esc(dailyRuleText(d))}</div></div>
     <div class="dc-hero">
       <div class="hero-portrait" style="background-image:url('${heroArt(h.id)}')"><div class="hp">${d.rule === 'tiny_health' ? Math.ceil(heroHealth(h.id) / 2) : heroHealth(h.id)}</div></div>

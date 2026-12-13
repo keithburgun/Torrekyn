@@ -24,6 +24,7 @@ describe('Daily Challenge setup', () => {
       const h = HEROES.find((x) => x.id === d.hero)!;
       expect(!h.needsTribe || d.tribes.includes(h.needsTribe)).toBe(true);
       if (d.rule === 'turns') expect([8, 10, 12]).toContain(d.turns);
+      expect([1200, 1300, 1400, 1500, 1600, 1700, 1800]).toContain(d.rating);
     }
     expect(Object.keys(counts).sort()).toEqual(['1', '5', String(ALL_TRIBES.length)].sort());
     expect(counts[5]).toBeGreaterThan(700);
