@@ -2,6 +2,10 @@
 
 Newest first. The version shows on the title screen.
 
+## 0.16.285 — 2026-12-13
+
+- Tinker: after a Refresh, once the new Shop has landed, a little white dot flies from the Tinker to each unit it gives a keyword, and the keyword appears as it arrives.
+
 ## 0.16.284 — 2026-12-13
 
 - Locas Clare's Stealing A Boat starts at 10 Gold (was 7) and resets to 10 after use; still 1 less each turn.

@@ -944,7 +944,8 @@ function afterRefresh(g: GameState, p: Player, byYou: boolean) {
   if (roots) withFx(g, p, { unit: target, name: 'Root' }, 'Refresh', () => { target.atk += 6 * roots; target.hp += 6 * roots; addEnch(target, 'Root', 6 * roots, 6 * roots); });
   if (byYou) for (const b of [...p.board]) {
     const e = EFFECTS[b.cardId]?.onRefresh;
-    if (e) e({ g, p, self: b, m: mult(b), board: p.board, target });
+    // (through withFx: on screen a dot flies from the Tinker to each unit it gives a keyword, once the new Shop has landed)
+    if (e) withFx(g, p, { unit: b }, 'Refresh', () => e({ g, p, self: b, m: mult(b), board: p.board, target }));
   }
 }
 

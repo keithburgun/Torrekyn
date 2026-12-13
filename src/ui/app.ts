@@ -38,6 +38,8 @@ const anomaliesOn = () => store.get('torrekin-anomalies') !== 'off';
 /** Quick Casting (Options, on by default): a targeted Spell dropped right on a unit it can take is cast on it at once */
 const quickCastOn = () => store.get('torrekin-quickcast') !== 'off';
 import { deleteMatch, exportJson, exportName, finalBattleHtml, getMatch, importJson, listMatches, liveMatch, recordBattle, recordEnd, replayGame, replayHtml, saveFile, type MatchMeta, type MatchRecord } from './replays';
+/** Tinker's keyword gifts fly as a little white dot rather than the usual glowing orb */
+const TINKER_NAME = def('tinker').name;
 
 declare const __NO_UPDATES__: boolean;
 
@@ -1756,7 +1758,7 @@ export class App {
           if (t.kind === 'gain') { this.flyCard(t.uid, src, el, dur, delay, stale); return; }
           if (!el) return;
           const to = this.centre(el);
-          this.orb(src, to, dur, delay);
+          this.orb(src, to, dur, delay, e.name === TINKER_NAME ? 'dot' : '');
           setTimeout(() => {
             if (t.kind === 'summon') {
               el.style.visibility = '';
@@ -1804,9 +1806,9 @@ export class App {
     }
   }
 
-  private orb(from: { x: number; y: number }, to: { x: number; y: number }, dur: number, delay: number) {
+  private orb(from: { x: number; y: number }, to: { x: number; y: number }, dur: number, delay: number, variant = '') {
     const o = document.createElement('div');
-    o.className = 'fx-orb';
+    o.className = `fx-orb${variant ? ` ${variant}` : ''}`;
     o.style.left = `${from.x}px`;
     o.style.top = `${from.y}px`;
     this.stage.appendChild(o);
