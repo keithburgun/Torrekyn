@@ -343,7 +343,7 @@ describe('Spells', () => {
     expect(p.shop.map((u) => [u.uid, u.atk])).toEqual(before);
   });
 
-  it('Root: every Root lands on the same Shop unit (each Tinker picks its own), all at once, with no effects played one by one', async () => {
+  it('Root: every Root lands on the same Shop unit (each Tinker picks its own), all at once, shown as one Root effect', async () => {
     const { reroll } = await import('../src/engine/game');
     const { g, p } = setup();
     p.tier = 3; p.board = [makeUnit(g, 'tinker')]; p.hand = [];
@@ -354,7 +354,10 @@ describe('Spells', () => {
     expect(buffed.length).toBe(1);
     expect(buffed[0].atk - def(buffed[0].cardId).atk).toBe(36);
     expect(p.shop.some((x) => x.kw.some((k) => ['venomous', 'divineShield', 'reborn'].includes(k) && !def(x.cardId).keywords.includes(k)))).toBe(true);
-    expect(p.fx.length).toBe(0);
+    // one effect on screen for all the Roots, after the deal: the unit's +36/+36 floats up (the old "no effects" rule had it there from the start)
+    const roots = p.fx.filter((e) => e.name === 'Root');
+    expect(roots).toHaveLength(1);
+    expect(roots[0].buffs).toEqual([{ uid: buffed[0].uid, atk: 36, hp: 36, kw: [] }]);
   });
 
   it('Sword (T1 Spell, 1): +4 Attack on a unit; Swordfactory (T4, 2): 3 Swords; Favor (T4, 2): that faction +3/+3 in the Tavern for good', async () => {

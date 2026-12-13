@@ -932,7 +932,7 @@ export function reroll(g: GameState, p: Player): ActionResult {
 /**
  * The Tavern was just refreshed. Root (played this game) works on every refresh, the start-of-turn one included;
  * Tinker only when you Refresh it yourself. Root's bonus lands on one random Shop unit; each Tinker picks its own
- * random unit. All of it is already there when the new Shop is dealt (no effects played one by one).
+ * random unit. On screen they land once the new Shop has been dealt.
  */
 function afterRefresh(g: GameState, p: Player, byYou: boolean) {
   const roots = p.rootRefresh ?? 0;
@@ -940,7 +940,8 @@ function afterRefresh(g: GameState, p: Player, byYou: boolean) {
   if (!roots && !tinkers) return;
   const target = pick(g, p.shop.filter((x) => !isSpell(x)));
   if (!target) return;
-  if (roots) { target.atk += 6 * roots; target.hp += 6 * roots; addEnch(target, 'Root', 6 * roots, 6 * roots); }
+  // (through withFx: on screen it lands a beat after the new Shop is dealt, with its +6/+6 floating up)
+  if (roots) withFx(g, p, { unit: target, name: 'Root' }, 'Refresh', () => { target.atk += 6 * roots; target.hp += 6 * roots; addEnch(target, 'Root', 6 * roots, 6 * roots); });
   if (byYou) for (const b of [...p.board]) {
     const e = EFFECTS[b.cardId]?.onRefresh;
     if (e) e({ g, p, self: b, m: mult(b), board: p.board, target });

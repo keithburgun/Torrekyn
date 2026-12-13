@@ -2,6 +2,11 @@
 
 Newest first. The version shows on the title screen.
 
+## 0.16.281 — 2026-12-13
+
+- Phones: Shop units whose stats were changed (Potato Gem, Root, Dwelling...) show them in green like everywhere else (a phone-only rule kept them beige).
+- Root: after a Refresh, the new Shop is dealt first; a beat later the chosen unit lights up and its +6/+6 floats up as the numbers change. Shop cards being dealt no longer flash their final stats first (Tinker too).
+
 ## 0.16.280 — 2026-12-13
 
 - Potato Lord: When you buy a unit, add its Health value to its Attack (Golden: twice).

@@ -1675,15 +1675,13 @@ export class App {
     this.fxHurry = false;
     const hurry = () => { this.fxHurry = true; };
     this.stage.addEventListener('pointerdown', hurry);
-    // a Refresh deals its cards out first; effects on them (Tinker) start once they've landed
-    const dealLeft = this.dealUntil - performance.now();
-    if (dealLeft > 0) await new Promise((r) => setTimeout(r, dealLeft));
     let speed = 1; // 0.5 for a run of repeated Arrive effects
     const wait = (ms: number) => new Promise<void>((r) => setTimeout(r, this.fxHurry ? ms * 0.2 : ms * speed));
     const card = (uid: number) => this.stage.querySelector(`.card[data-id="${uid}"]:not(.ghost)`) as HTMLElement | null;
     // new cards stay hidden until they arrive
     for (const e of events) for (const uid of [...e.gains, ...e.summons]) { const el = card(uid); if (el) el.style.visibility = 'hidden'; }
     // the screen already shows the final stats: wind them back, so each buff's number changes as its float lands
+    // (before the wait for a Refresh's deal: a card being dealt shows its stats from before the effect, e.g. Root's)
     if (!stale) {
       for (const e of events) for (const b of e.buffs) {
         const el = card(b.uid);
@@ -1695,6 +1693,9 @@ export class App {
         for (const k of b.kw) { el?.classList.remove(`kw-${k}`); const sp = el?.querySelector(`.kws .kw-${k}`) as HTMLElement | null; if (sp) sp.style.visibility = 'hidden'; }
       }
     }
+    // a Refresh deals its cards out first; effects on them (Root, Tinker) start a beat after they've landed
+    const dealLeft = this.dealUntil - performance.now();
+    if (dealLeft > 0) await new Promise((r) => setTimeout(r, dealLeft + 250));
     try {
       if (stale) {
         // end of turn: say so, then go through the effects one by one

@@ -143,8 +143,9 @@ html, body { background: #202125; }
 #stage .card .stat.atk, #stage.portrait .card.large .stat.atk { left: calc(1 * var(--u)); }
 #stage .card .stat.hp, #stage.portrait .card.large .stat.hp { right: calc(1 * var(--u)); }
 #stage .card .stat > span, #stage .bigcard .stat > span { transform: none !important; display: block; }
-#stage .card .stat.buffed, #stage .bigcard .stat.buffed { color: var(--good-c); }
-#stage .card .stat.hp.hurt, #stage .bigcard .stat.hp.hurt { color: var(--hp-num); }
+/* (the phone Shop's big cards too: their own colour rule above was more specific, so changed stats stayed beige there) */
+#stage .card .stat.buffed, #stage .bigcard .stat.buffed, #stage.portrait .card.large .stat.buffed { color: var(--good-c); }
+#stage .card .stat.hp.hurt, #stage .bigcard .stat.hp.hurt, #stage.portrait .card.large .stat.hp.hurt { color: var(--hp-num); }
 #stage .card .stat[data-n="3"], #stage .card .stat[data-n="4"], #stage .card .stat[data-n="5"], #stage .card .stat[data-n="6"] { letter-spacing: calc(-1 * var(--u)) !important; }
 /* Spell price: a coin (or a red orb when paid with Health) in the top-left corner */
 #stage .spell-cost { top: calc(-3 * var(--u)); left: calc(-3 * var(--u)); width: calc(14 * var(--u)); height: calc(14 * var(--u)); border-radius: 0; box-shadow: none;
