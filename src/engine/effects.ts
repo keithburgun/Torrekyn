@@ -1174,8 +1174,9 @@ export const EFFECTS: Record<string, Effect> = {
     },
   },
   locas: {
+    // Warrior: whenever a friendly unit with Taunt dies
     onDeathAny: (c, dead) => {
-      if (!has(dead, 'taunt')) return;
+      if (dead.side !== c.self.side || dead === c.self || !has(dead, 'taunt')) return;
       c.c.perm(c.self, (u) => buff(u, 2 * c.m, c.m), 2 * c.m, c.m);
     },
   },

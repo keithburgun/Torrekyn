@@ -27,6 +27,7 @@ export const ANOMALIES: AnomalyDef[] = [
   { id: 'free_first', name: "First One's Free", text: 'The first unit you buy each turn is free.' },
   { id: 'low_tiers', name: 'Low Ceiling', text: 'Only Shop Tiers 1 to 4 exist.' },
   { id: 'specialists', name: 'Specialists', text: 'After you upgrade the Shop, it refreshes with units of your most common faction.' },
+  { id: 'no_trinkets', name: 'No Trinkets', text: 'There are no Trinkets this game.' },
   { id: 'alchemy', name: 'Alchemy', text: 'Start with an Alchemy Spell: make a friendly unit Golden.' },
 ];
 

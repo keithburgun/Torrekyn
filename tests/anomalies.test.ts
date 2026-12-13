@@ -24,6 +24,20 @@ describe('Anomalies', () => {
     expect(anomalyList().length).toBe(ANOMALIES.length - 1 + ALL_TRIBES.length);
   });
 
+  it('No Trinkets: no Trinket choices, for anyone, all game', () => {
+    const g = newGame(11, 'You', undefined, { anomaly: 'no_trinkets' });
+    g.simulateAll = true;
+    for (const p of g.players) p.bot = undefined;
+    selectHero(g, human(g).heroOffer![0]);
+    let guard = 0;
+    while (g.phase !== 'over' && guard++ < 60) {
+      expect(g.players.every((p) => !p.trinketOffer)).toBe(true);
+      endTurn(g);
+    }
+    expect(g.round).toBeGreaterThan(9);
+    expect(g.players.every((p) => p.trinkets.length === 0)).toBe(true);
+  });
+
   it('none unless asked; about a third of games when on', () => {
     expect(newGame(3).anomaly).toBeUndefined();
     let n = 0;

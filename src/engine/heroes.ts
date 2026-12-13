@@ -486,6 +486,7 @@ export function shopBonus(p: Player): number {
 
 /** Offer a Trinket choice (free: Devotion's). If one is already open, this one waits and comes up after it. */
 export function offerTrinkets(g: GameState, p: Player, greater: boolean, free = false) {
+  if (anom(g, 'no_trinkets')) return; // (No Trinkets, an Anomaly)
   if (p.trinketOffer) { (p.trinketQueue ??= []).push({ greater, free }); return; }
   p.trinketFree = free;
   const pool = TRINKETS.filter((t) => !!t.greater === greater && !p.trinkets.includes(t.id) && (!t.needsTribe || g.tribes.includes(t.needsTribe)));

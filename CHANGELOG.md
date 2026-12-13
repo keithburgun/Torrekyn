@@ -2,6 +2,11 @@
 
 Newest first. The version shows on the title screen.
 
+## 0.16.290 — 2026-12-13
+- New Anomaly, **No Trinkets**: there are no Trinkets this game.
+- Farmer has Taunt.
+- Warrior: "Whenever a friendly unit with Taunt dies" (an enemy's Taunt units no longer count).
+
 ## 0.16.289 — 2026-12-13
 - Daily Challenges: each day's rivals are rated 1200, 1300 … or 1800 (picked by the day, shown on the challenge screen), instead of your own rating.
 - The Daily Challenge screen: more room between the hero's Health and its power text.

@@ -168,6 +168,20 @@ describe('every ability changes something', () => {
     expect(funeral.hp).toBeGreaterThan(100);
     expect(vamp.hp).toBeGreaterThan(100);
     expect(locas.atk).toBeGreaterThan(0);
+  });
+
+  it("Warrior grows only when a friendly unit with Taunt dies (not an enemy's)", () => {
+    const g = newGame(5);
+    const [p, o] = g.players;
+    const w = U(g, 'locas', 0, 100);
+    p.board = [w];
+    const c = new Combat(g, { p, board: p.board, tier: 1, persistent: true }, { p: o, board: [U(g, 'memory', 1, 1)].map((x) => { x.keywords = ['taunt']; return x; }), tier: 1, persistent: false });
+    c.run();
+    expect(w.atk).toBe(0);
+    const w2 = U(g, 'locas', 0, 100), mine = U(g, 'farmer', 0, 1);
+    p.board = [mine, w2];
+    new Combat(g, { p, board: p.board, tier: 1, persistent: true }, { p: o, board: [U(g, 'horseman', 5, 50)], tier: 1, persistent: false }).run();
+    expect(w2.atk).toBe(2);
     const cb = c.frames.at(-1)!.sides[0].find((x) => x.cardId === 'bramble');
     if (cb) expect(cb.atk).toBeGreaterThan(0);
   });

@@ -596,9 +596,11 @@
    "tier": 1,
    "atk": 1,
    "hp": 1,
-   "text": "Arrive: Gain a Potato Gem.",
-   "goldenText": "Arrive: Gain 2 Potato Gems.",
-   "keywords": []
+   "text": "Taunt. Arrive: Gain a Potato Gem.",
+   "goldenText": "Taunt. Arrive: Gain 2 Potato Gems.",
+   "keywords": [
+    "taunt"
+   ]
   },
   {
    "id": "starchmage",
@@ -1432,8 +1434,8 @@
    "tier": 3,
    "atk": 15,
    "hp": 5,
-   "text": "Whenever a unit with Taunt dies, this gains +2/+1 permanently.",
-   "goldenText": "Whenever a unit with Taunt dies, this gains +4/+2 permanently.",
+   "text": "Whenever a friendly unit with Taunt dies, this gains +2/+1 permanently.",
+   "goldenText": "Whenever a friendly unit with Taunt dies, this gains +4/+2 permanently.",
    "keywords": []
   },
   {
