@@ -895,7 +895,9 @@ export function activate(g: GameState, p: Player, boardIdx: number, targetUid?: 
   }
   spendGold(g, p, a.cost);
   u.mem.actRound = g.round;
-  withFx(g, p, { unit: u }, 'Activate', () => a.run({ g, p, self: u, m: mult(u), board: p.board, target }));
+  // Slinger: on screen it's the chosen unit's Rally that goes off (it lights up, and what it does flies from it)
+  if (a.target === 'rally' && target) withFx(g, p, { unit: target }, 'Rally (Slinger)', () => a.run({ g, p, self: u, m: mult(u), board: p.board, target }));
+  else withFx(g, p, { unit: u }, 'Activate', () => a.run({ g, p, self: u, m: mult(u), board: p.board, target }));
   log(p, `Activated ${def(u.cardId).name}.`);
   checkTriples(g, p);
   drainOverflow(g, p);

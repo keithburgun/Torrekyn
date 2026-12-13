@@ -2,6 +2,10 @@
 
 Newest first. The version shows on the title screen.
 
+## 0.16.286 — 2026-12-13
+
+- Slinger: on screen, the chosen unit's Rally is what goes off: it lights up labelled "Rally (Slinger)" and its effects fly from it (e.g. Bulldozer's Red Gem landing on a unit), instead of a plain "Slinger: Activate".
+
 ## 0.16.285 — 2026-12-13
 
 - Tinker: after a Refresh, once the new Shop has landed, a little white dot flies from the Tinker to each unit it gives a keyword, and the keyword appears as it arrives.
