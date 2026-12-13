@@ -129,4 +129,26 @@ describe('Tier 6 Shop, secret Tier 7', () => {
       expect(t6()).toBe(3 * n); // Rally
     }
   });
+
+  it('Returner: whenever you summon a Neverending unit, +3/+3 for good; +9/+9 if it didn\'t fit (Golden doubles)', () => {
+    expect(def('returner').keywords).toEqual([]);
+    for (const golden of [false, true]) {
+      const m = golden ? 2 : 1;
+      const { g, p, o } = setup();
+      const ret = u(g, 'returner', 1, 50, golden);
+      p.board = [ret];
+      const c = fight(g, p, o, [ret], [u(g, 'skel', 0, 999)]);
+      const s = c.sides[0];
+      const cr = s.units[0];
+      c.spawn(s, 'skel', false, 1); // a Neverending token
+      expect([cr.atk, cr.hp]).toEqual([1 + 3 * m, 50 + 3 * m]);
+      expect([ret.atk, ret.hp]).toEqual([1 + 3 * m, 50 + 3 * m]); // for good
+      c.spawn(s, 'beetle', false, 1); // not Neverending: nothing
+      expect(cr.atk).toBe(1 + 3 * m);
+      while (s.units.filter((x) => x.hp > 0).length < 7) c.spawn(s, 'beetle', false, 1);
+      c.spawn(s, 'skel', false, 1); // no room
+      expect([cr.atk, cr.hp]).toEqual([1 + 12 * m, 50 + 12 * m]);
+      expect([ret.atk, ret.hp]).toEqual([1 + 12 * m, 50 + 12 * m]);
+    }
+  });
 });

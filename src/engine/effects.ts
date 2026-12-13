@@ -293,7 +293,10 @@ function summonBeside(c: Ctx, id: string, golden: boolean) {
     if (c.combat.spawn(c.side, id, golden, c.side.units.indexOf(c.self as CUnit) + 1)) c.combat.snap('trigger', { note: `${def(c.self.cardId).name}: Summon ${def(id).name}` });
     return;
   }
-  if (c.p.board.length >= CONFIG.boardSize) return;
+  const fits = c.p.board.length < CONFIG.boardSize;
+  // Returner, in the Shop: +3/+3 (+9/+9 if it didn't fit) for each Neverending unit summoned
+  if (isTribe(id, 'neverending')) for (const r of c.p.board) if (r.cardId === 'returner') { const n = (fits ? 3 : 9) * mult(r); buff(r, n, n); }
+  if (!fits) return;
   const i = c.p.board.indexOf(c.self as Unit);
   c.p.board.splice(i < 0 ? c.p.board.length : i + 1, 0, makeUnit(c.g, id, golden));
 }
@@ -526,13 +529,7 @@ export const EFFECTS: Record<string, Effect> = {
       if (c.side.persistent) for (const u of handUnits(c.p)) buff(u, 3 * c.m, 3 * c.m);
     },
   },
-  returner: {
-    deathrattle: (c) => {
-      const adj = [c.side.units[c.pos - 1], c.side.units[c.pos]].filter((u) => u && hasBattlecry(u.cardId));
-      const t = pick(c.g, adj as CUnit[]);
-      if (t) for (let i = 0; i < c.m; i++) c.c.triggerBattlecry(c.side, t);
-    },
-  },
+  returner: {}, // whenever you summon a Neverending unit: +3/+3 for good, +9/+9 if it didn't fit (combat.ts returnerGrow; summonBeside)
   abandon: {
     // Caravan (id kept as 'abandon' so saves still load). Avenge (4): get a random Neverending unit (Golden: 2);
     // Deathrattle: summon every one it got this battle from your hand, for this battle only (the cards stay in hand)

@@ -180,11 +180,9 @@
    "tier": 5,
    "atk": 9,
    "hp": 10,
-   "text": "Reborn. Deathrattle: Trigger an adjacent unit's Arrive.",
-   "goldenText": "Reborn. Deathrattle: Trigger an adjacent unit's Arrive twice.",
-   "keywords": [
-    "reborn"
-   ]
+   "text": "Whenever you summon a Neverending unit, gain +3/+3 permanently. (+9/+9 if it didn't fit!)",
+   "goldenText": "Whenever you summon a Neverending unit, gain +6/+6 permanently. (+18/+18 if it didn't fit!)",
+   "keywords": []
   },
   {
    "id": "abandon",

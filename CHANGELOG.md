@@ -2,6 +2,10 @@
 
 Newest first. The version shows on the title screen.
 
+## 0.16.287 — 2026-12-13
+
+- Returner reworked: Whenever you summon a Neverending unit, gain +3/+3 permanently. (+9/+9 if it didn't fit!) Golden: +6/+6 (+18/+18). No longer has Reborn or its Deathrattle. Coming back with Reborn counts as a summon.
+
 ## 0.16.286 — 2026-12-13
 
 - Slinger: on screen, the chosen unit's Rally is what goes off: it lights up labelled "Rally (Slinger)" and its effects fly from it (e.g. Bulldozer's Red Gem landing on a unit), instead of a plain "Slinger: Activate".

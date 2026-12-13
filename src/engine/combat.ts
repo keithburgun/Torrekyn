@@ -222,7 +222,8 @@ export class Combat {
    * A summon that doesn't fit in the army: The Tree Man gives all your units +2/+4 (Golden +4/+8) for each unit that
    * didn't fit (a summon effect that runs out of room for 2 units buffs twice).
    */
-  noRoom(s: Side): null {
+  noRoom(s: Side, cardId?: string): null {
+    if (cardId) this.returnerGrow(s, cardId, false);
     const trees = s.units.filter((u) => u.cardId === 'tree_man' && u.hp > 0);
     if (!trees.length) return null;
     for (const t of trees) for (const u of s.units) if (u.hp > 0) { u.atk += 2 * mult(t); u.hp += 4 * mult(t); }
@@ -231,7 +232,7 @@ export class Combat {
   }
 
   spawn(s: Side, cardId: string, golden: boolean, pos: number): CUnit | null {
-    if (s.units.filter((u) => u.hp > 0).length >= CONFIG.boardSize) return this.noRoom(s);
+    if (s.units.filter((u) => u.hp > 0).length >= CONFIG.boardSize) return this.noRoom(s, cardId);
     const d = def(cardId);
     const m = golden ? 2 : 1;
     if (cardId === 'owl') {
@@ -262,7 +263,7 @@ export class Combat {
   }
 
   spawnCopy(s: Side, d: CUnit, pos: number): CUnit | null {
-    if (s.units.filter((u) => u.hp > 0).length >= CONFIG.boardSize) return this.noRoom(s);
+    if (s.units.filter((u) => u.hp > 0).length >= CONFIG.boardSize) return this.noRoom(s, d.cardId);
     const cu = this.makeCU(s.idx, d.cardId, d.golden, d.startAtk, d.startHp, d.startKw, null, { ...d.mem });
     s.units.splice(Math.max(0, Math.min(pos, s.units.length)), 0, cu);
     this.addFx({ k: 'summon', to: cu.id });
@@ -280,7 +281,7 @@ export class Combat {
 
   spawnUnit(s: Side, u: Unit, pos: number, scale = 1): CUnit | null {
     if (this.usedFromHand.has(u.uid)) return null;
-    if (s.units.filter((x) => x.hp > 0).length >= CONFIG.boardSize) return this.noRoom(s);
+    if (s.units.filter((x) => x.hp > 0).length >= CONFIG.boardSize) return this.noRoom(s, u.cardId);
     this.usedFromHand.add(u.uid);
     const st = effStats(s.owner, u, 'hand');
     const cu = this.makeCU(s.idx, u.cardId, u.golden, st.atk * scale, st.hp * scale, st.kw, null, { ...u.mem, fromHand: 1 });
@@ -291,9 +292,18 @@ export class Combat {
     return cu;
   }
 
+  /** Returner: whenever you summon a Neverending unit, +3/+3 for good (+9/+9 if it didn't fit; Golden doubles) */
+  returnerGrow(s: Side, cardId: string, fits: boolean, summoned?: CUnit) {
+    if (!isTribe(cardId, 'neverending')) return;
+    const rs = s.units.filter((w) => w.cardId === 'returner' && w.hp > 0 && w !== summoned);
+    for (const w of rs) { const n = (fits ? 3 : 9) * mult(w); this.perm(w, (u) => { u.atk += n; u.hp += n; }, n, n); }
+    if (rs.length) this.snap('trigger', { source: rs[0].id, note: fits ? 'Returner: +3/+3' : "Returner: it didn't fit! +9/+9" });
+  }
+
   /** a unit was summoned during battle: hero powers, Alabaster, then friendly units that care (Faris) */
   private onSummoned(s: Side, cu: CUnit) {
     heroHooks.onSummon(this, s, cu);
+    this.returnerGrow(s, cu.cardId, true, cu);
     // Alabaster (from Start of Combat): Reborn for the next friendly summons; not a unit coming back from Reborn
     // (that would loop, and Battlegrounds doesn't either)
     if ((s.alabaster ?? 0) > 0 && !has(cu, 'reborn') && !cu.mem.wasReborn) { s.alabaster!--; addKw(cu, 'reborn'); }
@@ -505,7 +515,7 @@ export class Combat {
             // coming back counts as being summoned (as in Battlegrounds): Faris, Alabaster, hero powers, Deathberry Bush
             this.onSummoned(s, r);
             this.snap('trigger', { source: r.id, note: `${d.name}: Reborn` });
-          }
+          } else this.returnerGrow(s, u.cardId, false); // (no room to come back)
         }
       }
       // Secret: when your last unit dies, spawn a regular Beastoid (id white_ninja); a Golden Secret does the same
