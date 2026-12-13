@@ -159,7 +159,7 @@ function playGemOn(c: Ctx, gemId: string, target: Body | undefined) {
 export function balloonRally(c: CCtx, m: number) {
   const t = pick(c.g, c.side.units.filter((u) => u !== c.self && u.hp > 0 && isTribe(u, 'azure')));
   if (!t) return;
-  buff(t, m, m);
+  buff(t, 2 * m, 2 * m); // +2/+2 (Golden +4/+4)
   t.mem[`balloon${m}`] = (t.mem[`balloon${m}`] ?? 0) + 1;
 }
 
@@ -658,7 +658,7 @@ export const EFFECTS: Record<string, Effect> = {
     endTurn: (c) => { c.self.hp += 2 * c.m; },
   },
   patchwork: {
-    onGain: (c, u) => { if (isTribe(u, 'kindred')) buff(c.self, c.m, 4 * c.m); },
+    onGain: (c, u) => { if (isTribe(u, 'kindred')) buff(c.self, 5 * c.m, 5 * c.m); },
   },
   hug: {
     // Dancer (was Stuffie Magic): Start of Combat: your Kindred units +3/+3 for this battle (Golden +6/+6)
@@ -837,10 +837,11 @@ export const EFFECTS: Record<string, Effect> = {
     },
   },
   hunter: {
+    // Start of Combat: 10 damage to an enemy unit without Taunt, then it gains Taunt (Golden: 2 of them)
     soc: (c) => {
-      for (const t of sample(c.g, c.c.enemy(c.side).units, c.m)) {
-        addKw(t, 'taunt');
-        c.c.damage(t, 1, c.self);
+      for (const t of sample(c.g, c.c.enemy(c.side).units.filter((u) => u.hp > 0 && !has(u, 'taunt')), c.m)) {
+        c.c.damage(t, 10, c.self);
+        if (t.hp > 0) addKw(t, 'taunt');
       }
     },
   },
@@ -932,10 +933,10 @@ export const EFFECTS: Record<string, Effect> = {
     },
   },
   sniper: {
-    // 2 damage to a random enemy, once more for each other Alcove unit you have (Golden: all of it twice)
+    // 6 damage to a random enemy, once more for each other Alcove unit you have (Golden: all of it twice)
     soc: (c) => {
       const shots = 1 + c.side.units.filter((u) => u.hp > 0 && u !== c.self && isTribe(u, 'alcove')).length;
-      for (let i = 0; i < shots * c.m; i++) c.c.damage(c.c.randomEnemy(c.side), 2, c.self);
+      for (let i = 0; i < shots * c.m; i++) c.c.damage(c.c.randomEnemy(c.side), 6, c.self);
     },
   },
   mod: {
@@ -1288,7 +1289,7 @@ export const EFFECTS: Record<string, Effect> = {
   },
   tree_man: {}, // its ability lives in Combat.noRoom (a summon that doesn't fit)
   ballooneer: {
-    rallyShop: (c) => buff(pick(c.g, c.board.filter((u) => u !== c.self && isTribe(u, 'azure'))), c.m, c.m), // (not the Rally itself: that's for a battle)
+    rallyShop: (c) => buff(pick(c.g, c.board.filter((u) => u !== c.self && isTribe(u, 'azure'))), 2 * c.m, 2 * c.m), // (not the Rally itself: that's for a battle)
     rally: (c) => balloonRally(c, c.m),
   },
   deathberry_bush: {}, // see Combat.spawn: summons happen 2x (Golden 3x)
@@ -1316,7 +1317,7 @@ export const EFFECTS: Record<string, Effect> = {
       }
     },
   },
-  shotgun: {}, // see castSpell (game.ts): other units +1 Attack per Spell
+  shotgun: {}, // see castSpell (game.ts): other units +2 Attack per Spell
   corn_snail: {}, // see castSpell (game.ts): grows after 3 Spells, once
   medic: {
     // Arrive: +1 Health (Golden +2) for each Health your hero is missing, for good (Health was doubled: 1 keeps it as strong)

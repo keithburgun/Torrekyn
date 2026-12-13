@@ -121,14 +121,14 @@ describe('cards rewritten without slots', () => {
     expect(ar.hp).toBe(3);
   });
 
-  it('Patchwork gains +1/+4 whenever you gain a Kindred unit', () => {
+  it('Patchwork gains +5/+5 whenever you gain a Kindred unit', () => {
     const { g, p } = setup();
     const pw = U(g, 'patchwork', 2, 2);
     p.board = [pw];
     p.shop = [U(g, 'doctor')];
     expect(def('doctor').tribe).toBe('kindred');
     buy(g, p, 0);
-    expect([pw.atk, pw.hp]).toEqual([3, 6]);
+    expect([pw.atk, pw.hp]).toEqual([7, 7]);
   });
 
   it('Builder: End of Turn discards a random card from your hand for 2 random Gems (Golden: 4)', async () => {
@@ -699,7 +699,7 @@ describe('v0.12.4 cards', () => {
   it('Googa (was Amalgam) is a Tier 2 Neutral 3/2 of every faction; Beast Vine (Tier 5 Brambor 50/50) too', async () => {
     const { isTribe } = await import('../src/engine/core');
     const { g } = setup();
-    expect([def('amalgam').tier, def('amalgam').tribe, def('amalgam').atk, def('amalgam').hp]).toEqual([2, 'neutral', 3, 2]);
+    expect([def('amalgam').tier, def('amalgam').tribe, def('amalgam').atk, def('amalgam').hp]).toEqual([4, 'neutral', 7, 7]);
     for (const t of ['kindred', 'brambor', 'cloister', 'alcove', 'demons', 'azure', 'neverending'] as const) {
       expect(isTribe(U(g, 'amalgam'), t)).toBe(true);
       expect(isTribe(U(g, 'beast_vine'), t)).toBe(true);

@@ -2,6 +2,18 @@
 
 Newest first. The version shows on the title screen.
 
+## 0.16.279 — 2026-12-13
+
+Tier 2 thinned out (towards Battlegrounds' shape):
+- Sniper: Tier 4; deals 6 damage (was 2).
+- Ballooneer: Tier 4; gives +2/+2 (was +1/+1; Golden +4/+4).
+- Patchwork: Tier 5; gains +5/+5 (was +1/+4; Golden +10/+10).
+- Shotgun: Tier 5; gives +2 Attack (Golden +4).
+- Hunter: Tier 5. Start of Combat: Deal 10 damage to an enemy unit without Taunt and give it Taunt (Golden: 2 units).
+- Roll Guard: Tier 4, 6/6. Pyro: Tier 4, 9 Attack. Lemon: Tier 5, 3/14. Pit Dog: Tier 5, 2/12. Googa: Tier 4, 7/7.
+- Now Tier 4: Earthen Husk, Charlie, Incubator, Faris. Now Tier 5: Yip Kite.
+- The tutorial's third Shop shows Bramble instead of Earthen Husk.
+
 ## 0.16.278 — 2026-12-13
 
 - Bonker's Rally: its Crystal Eggs land on all your units at once instead of one unit at a time.

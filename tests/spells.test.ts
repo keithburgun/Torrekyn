@@ -163,17 +163,17 @@ describe('Spells', () => {
   it('Banners: Silver gets a random unit of the chosen unit\'s faction; Gold gets 2 copies of one', () => {
     const { g, p } = setup();
     p.tier = 3;
-    const t = U(g, 'ash', 1, 1); // (Ash: Brambor)
+    const t = U(g, 'sapling', 1, 1); // (Sapling: Brambor, in this game)
     p.board = [t]; p.hand = [];
     expect(cast(g, p, 'silver_banner', t).ok).toBe(true);
     expect(p.hand.length).toBe(1);
-    expect(isTribe(p.hand[0], def('ash').tribe)).toBe(true);
+    expect(isTribe(p.hand[0], def('sapling').tribe)).toBe(true);
     expect(def(p.hand[0].cardId).tier).toBeLessThanOrEqual(3);
     p.hand = [];
     expect(cast(g, p, 'gold_banner', t).ok).toBe(true);
     expect(p.hand.length).toBe(2);
     expect(p.hand[0].cardId).toBe(p.hand[1].cardId);
-    expect(isTribe(p.hand[0], def('ash').tribe)).toBe(true);
+    expect(isTribe(p.hand[0], def('sapling').tribe)).toBe(true);
   });
 
   it('Banners never give the chosen unit\'s own card', () => {
@@ -268,8 +268,8 @@ describe('Spells', () => {
     }
   });
 
-  it('Ballooneer (Tier 2 Azure 2/2): Rally gives another Azure unit +1/+1 and the Rally, which then spreads', () => {
-    expect([def('ballooneer').tribe, def('ballooneer').tier, def('ballooneer').atk, def('ballooneer').hp]).toEqual(['azure', 2, 2, 2]);
+  it('Ballooneer (Tier 4 Azure 2/2): Rally gives another Azure unit +2/+2 and the Rally, which then spreads', () => {
+    expect([def('ballooneer').tribe, def('ballooneer').tier, def('ballooneer').atk, def('ballooneer').hp]).toEqual(['azure', 4, 2, 2]);
     const { g, p } = setup();
     const o = g.players[1];
     const b = U(g, 'ballooneer', 1, 100), k1 = U(g, 'knight', 1, 100), k2 = U(g, 'knight', 1, 100);
@@ -575,7 +575,7 @@ describe('Enchantments: where a unit\'s gains came from', () => {
 });
 
 describe('Shotgun', () => {
-  it('whenever you play a Spell, your other units get +1 Attack (Golden +2)', () => {
+  it('whenever you play a Spell, your other units get +2 Attack (Golden +4)', () => {
     for (const golden of [false, true]) {
       const { g, p } = setup();
       const s = makeUnit(g, 'shotgun', golden), a = U(g, 'skel', 1, 1), b = U(g, 'skel', 1, 1);
@@ -583,9 +583,9 @@ describe('Shotgun', () => {
       p.hand = [makeUnit(g, 'red_gem')];
       play(g, p, 0, 0, a.uid); // (the Red Gem: +1 Attack to a)
       const m = golden ? 2 : 1;
-      expect([a.atk, b.atk]).toEqual([1 + 1 + m, 1 + m]);
+      expect([a.atk, b.atk]).toEqual([1 + 1 + 2 * m, 1 + 2 * m]);
       expect(s.atk).toBe(def('shotgun').atk * m);
-      expect(a.ench?.find((e) => e.s === 'Shotgun')).toMatchObject({ a: m });
+      expect(a.ench?.find((e) => e.s === 'Shotgun')).toMatchObject({ a: 2 * m });
     }
   });
 });

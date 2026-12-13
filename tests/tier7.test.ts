@@ -83,4 +83,21 @@ describe('Tier 6 Shop, secret Tier 7', () => {
     expect(s.kw).toContain('divineShield');
     expect(s.kw).not.toContain('venomous');
   });
+
+  it('Hunter: Start of Combat deals 10 damage to an enemy unit without Taunt and gives it Taunt (Golden: 2 units)', async () => {
+    const { EFFECTS } = await import('../src/engine/effects');
+    expect([def('hunter').tier, def('hunter').atk, def('hunter').hp]).toEqual([5, 10, 1]);
+    for (const golden of [false, true]) {
+      const { g, p, o } = setup();
+      const foes = [u(g, 'skel', 1, 50), u(g, 'skel', 1, 50), u(g, 'skel', 1, 50), u(g, 'skel', 1, 50)];
+      foes.forEach((f, i) => { f.kw = i === 0 ? ['taunt'] : []; });
+      const c = fight(g, p, o, [u(g, 'hunter', 1, 50, golden)], foes);
+      const s = c.sides[0];
+      EFFECTS.hunter.soc!({ g, c, side: s, self: s.units[0], m: golden ? 2 : 1, p, pos: 0 });
+      const hit = c.sides[1].units.filter((x) => x.hp === 40);
+      expect(hit).toHaveLength(golden ? 2 : 1);
+      expect(hit.every((x) => x.kw.includes('taunt'))).toBe(true);
+      expect(c.sides[1].units[0].hp).toBe(50); // (the one that already had Taunt is never picked)
+    }
+  });
 });

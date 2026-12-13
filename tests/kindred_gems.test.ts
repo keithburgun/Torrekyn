@@ -25,7 +25,7 @@ const fight = (g: GameState, p: Player, o: Player, a: Unit[], b: Unit[]) =>
 
 describe('Kindred and Gems', () => {
   it('names and stats', () => {
-    expect([def('charlie').tier, def('charlie').atk, def('charlie').hp, def('charlie').tribe]).toEqual([2, 5, 3, 'kindred']);
+    expect([def('charlie').tier, def('charlie').atk, def('charlie').hp, def('charlie').tribe]).toEqual([4, 5, 3, 'kindred']);
     expect([def('gem_wizard_kindred').name, def('gem_wizard_kindred').tier, def('gem_wizard_kindred').atk, def('gem_wizard_kindred').hp]).toEqual(['Gem Wizard', 3, 1, 10]);
     expect(def('gem_wizard').name).toBe('Specialist');
     expect(def('life').name).toBe('Crystal Gem');

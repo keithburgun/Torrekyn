@@ -12,7 +12,7 @@ export const TUT_HERO = 'abragail';
 export const TUT_SHOPS: Record<number, { units: string[]; spell?: string }> = {
   1: { units: ['memory', 'skeleton', 'storyteller'], spell: 'coin' },
   2: { units: ['architect', 'lake', 'gunner'], spell: 'shield_neutral' },
-  3: { units: ['hug', 'message', 'skeleton', 'thicket'], spell: 'sword' },
+  3: { units: ['hug', 'message', 'skeleton', 'bramble'], spell: 'sword' },
 };
 
 export interface TutStep {
