@@ -647,7 +647,7 @@ b { font-weight: 800; }
 .chip.on { background: var(--pink); color: #fff; border-color: #ffb6dc; }
 .chip.banned { opacity: 0.5; }
 .chip .tdot { width: 12px; height: 12px; }
-.cv-grid { flex: 1; overflow-y: auto; display: flex; flex-wrap: wrap; gap: 26px 18px; align-content: flex-start; padding: 16px 6px 30px; touch-action: pan-y; }
+.cv-grid { flex: 1; overflow-y: auto; display: flex; flex-wrap: wrap; gap: 26px 18px; align-content: flex-start; padding: 20px 6px 30px; touch-action: pan-y; }
 .cv-cell { width: 177px; height: 255px; flex: none; }
 .cv-cell .bigcard { transform: scale(0.75); transform-origin: top left; }
 .ach-scroll { flex: 1; overflow-y: auto; touch-action: pan-y; padding-right: 6px; }
@@ -922,7 +922,7 @@ button.trinket-orb { appearance: none; border: 0; padding: 0; cursor: pointer; }
 #stage.portrait .cv-filters::-webkit-scrollbar { display: none; }
 #stage.portrait .chip { font-size: 26px; min-height: 80px; padding: 0 24px; flex: none; white-space: nowrap; }
 #stage.portrait .chip .tdot { width: 22px; height: 22px; }
-#stage.portrait .cv-grid { gap: 30px 24px; justify-content: center; }
+#stage.portrait .cv-grid { gap: 30px 24px; justify-content: center; padding-top: 40px; } /* (room for Tier 5-7's top row of stars on the first row of cards) */
 #stage.portrait .cv-cell { width: 378px; height: 544px; }
 #stage.portrait .cv-cell .bigcard { transform: scale(1.6); }
 #stage.portrait .ach-grid { grid-template-columns: 1fr; gap: 14px; }

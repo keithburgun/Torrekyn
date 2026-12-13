@@ -2,6 +2,10 @@
 
 Newest first. The version shows on the title screen.
 
+## 0.16.283 — 2026-12-13
+
+- Card Viewer: more room above the first row of cards, so Tier 5-7's top row of stars isn't cut off (phones especially).
+
 ## 0.16.282 — 2026-12-13
 
 - Tier stars from Tier 5 sit in two rows (5: 3 over 2, 6: 3 over 3, 7: 4 over 3), packed on the star art's own pixel grid: a 1 px gap between stars, the lower row nested half a step over where it's shorter.
