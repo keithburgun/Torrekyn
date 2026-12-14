@@ -2,6 +2,9 @@
 
 Newest first. The version shows on the title screen.
 
+## 0.16.303 — 2026-12-14
+- New sprites: Frost Beast, Incubator.
+
 ## 0.16.302 — 2026-12-14 (artifact only)
 - Results screen: a Share button takes a screenshot and copies it to the clipboard (a Daily Challenge's result goes along as text too). Where the clipboard can't take pictures, the screenshot is shown to copy or save by hand.
 

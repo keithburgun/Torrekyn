@@ -2143,6 +2143,14 @@
     "copy": "L/white_worm.png"
    },
    "clear": true
+  },
+  "incubator": {
+   "src": "L/incubator.png",
+   "px": true,
+   "retro": {
+    "copy": "L/incubator.png"
+   },
+   "clear": true
   }
  }
 }
