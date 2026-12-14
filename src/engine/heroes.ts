@@ -4,7 +4,7 @@
  * Each hook is called from game.ts / combat.ts.
  */
 import { anom } from './anomalies';
-import { addKw, def, effStats, handUnits, isSpell, isTribe, log, makeUnit, noteHave, pick, rand, sample, ALL_TRIBES, CONFIG, handLimit } from './core';
+import { addKw, def, effStats, handUnits, isSpell, isTribe, log, makeUnit, noteHave, ownerBonus, pick, rand, sample, ALL_TRIBES, CONFIG, handLimit } from './core';
 import type { GameState, Player, Tribe, Unit } from './types';
 import type { CUnit, Side, Combat } from './combat';
 import { EFFECTS, GEMS, hasBattlecry, playEggs, spendGold } from './effects';
@@ -43,6 +43,8 @@ export interface HeroDef {
   /** gold off the price of this card */
   discount?(p: Player, cardId: string): number;
   onBuy?(g: GameState, p: Player, u: Unit): void;
+  /** any card bought (a unit or a Spell) */
+  onBuyCard?(g: GameState, p: Player, cardId: string): void;
   onPlay?(g: GameState, p: Player, u: Unit): void;
   onSell?(g: GameState, p: Player, u: Unit): void;
   /** Arrive effects trigger this many times (multiplies with other effects) */
@@ -62,6 +64,10 @@ export interface HeroDef {
 }
 
 const BATTLECRIES_FOR_COFFEE = 5;
+/** Vesper's Reflection starts on this Turn */
+export const VESPER_TURN = 7;
+/** Kayasha's Big Spender: a Triple Reward per this many Tiers of cards bought */
+const KAYASHA_TIERS = 20;
 const SALES_FOR_LEAVES = 4;
 const ZUZUNI_FOR_RESEARCH = 3;
 const POT_SIZE = 3;
@@ -317,6 +323,29 @@ export const HEROES: HeroDef[] = [
       }
     },
   },
+  {
+    id: 'kerrick', name: 'Kerrick', title: 'The plain king', power: 'No Ability', avatar: 21, health: 100, passive: true,
+    text: 'No ability.',
+  },
+  {
+    id: 'vesper', name: 'Vesper', title: 'The pale prince', power: 'Reflection', avatar: 22, health: 50, passive: true,
+    text: `When you have room in combat, summon a copy of your highest-Attack unit. (Once each battle; unlocks on Turn ${VESPER_TURN}.)`,
+    // see Combat.fireBaubles
+    progress: (g) => (g.round >= VESPER_TURN ? 'Ready' : `Turn ${VESPER_TURN}`),
+  },
+  {
+    id: 'kayasha', name: 'Kayasha', title: 'The undying bookkeeper', power: 'Big Spender', avatar: 23, health: 60, passive: true,
+    text: `After you buy ${KAYASHA_TIERS} Tiers' worth of cards, get a Triple Reward (Discover a unit from a Tier higher). (Repeats.)`,
+    onBuyCard: (g, p, cardId) => {
+      p.heroMem.kayasha = (p.heroMem.kayasha ?? 0) + (def(cardId).tier ?? 1);
+      while (p.heroMem.kayasha >= KAYASHA_TIERS) {
+        p.heroMem.kayasha -= KAYASHA_TIERS;
+        const tier = Math.min(CONFIG.maxTier, p.tier + 1);
+        queueDiscover(g, p, discoverOptions(g, (id) => def(id).tier === tier), `Big Spender: Triple Reward! Discover a Tier ${tier} unit`);
+      }
+    },
+    progress: (g, p) => `${p.heroMem.kayasha ?? 0}/${KAYASHA_TIERS}`,
+  },
 ];
 
 export interface TrinketDef {
@@ -516,6 +545,16 @@ export const TRINKETS: TrinketDef[] = [
         else if (fx?.rally) shopHooks.rallyInShop?.(g, p, u);
       }
     } },
+  { id: 'strike_from_the_dark', name: 'Strike from the Dark', cost: 6, greater: true, needsTribe: 'cloister',
+    text: 'Start of Combat: Give your Cloister units the Attack of the highest-Attack unit in your hand.',
+    soc: (c, s) => {
+      const p = s.owner;
+      const n = Math.max(0, ...p.hand.filter((u) => !isSpell(u)).map((u) => u.atk + ownerBonus(p, u).atk));
+      if (!n) return;
+      let any = false;
+      for (const u of s.units) if (u.hp > 0 && isTribe(u, 'cloister')) { u.atk += n; any = true; }
+      if (any) c.snap('trigger', { note: `Strike from the Dark: Cloister units +${n} Attack`, noteSide: s.idx });
+    } },
   { id: 'summit_vault', name: 'Secret Guy', cost: 4, greater: true, text: 'Discover two Tier 7 units.',
     onGain: (g, p) => {
       for (let i = 0; i < 2; i++) queueDiscover(g, p, discoverOptions(g, (id) => def(id).tier === 7), `${trinketDef('summit_vault').name}: Discover a Tier 7 unit`);
@@ -637,6 +676,7 @@ const trinketsOf = (p: Player) => (p.trinkets ?? []).map((id) => TRINKETS.find((
 export const heroHooks = {
   discount: (p: Player, cardId: string) => powersOf(p).reduce((s, h) => s + (h.discount?.(p, cardId) ?? 0), 0),
   onBuy: (g: GameState, p: Player, u: Unit) => { for (const h of powersOf(p)) if (h.onBuy) heroFx(g, p, h, () => h.onBuy!(g, p, u)); },
+  onBuyCard: (g: GameState, p: Player, cardId: string) => { for (const h of powersOf(p)) if (h.onBuyCard) heroFx(g, p, h, () => h.onBuyCard!(g, p, cardId)); },
   onPlay: (g: GameState, p: Player, u: Unit) => {
     for (const h of powersOf(p)) if (h.onPlay) heroFx(g, p, h, () => h.onPlay!(g, p, u));
     for (const t of trinketsOf(p)) if (t.onPlay) trinketFx(g, p, t, () => t.onPlay!(g, p, u));

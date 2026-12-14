@@ -402,7 +402,7 @@ export class CombatPlayer {
         hpb.textContent = String(Math.max(0, Math.round(from - ((from - Math.max(to, 0)) * i) / steps)));
         hpb.classList.remove('tick'); void hpb.offsetWidth; hpb.classList.add('tick');
       }
-      sfx.click();
+      // (no click per point lost: it ticks down silently)
       await sleep(ms(Math.max(45, 700 / steps)));
     }
     if (hpb) hpb.textContent = String(Math.max(0, to));

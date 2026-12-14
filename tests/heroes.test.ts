@@ -35,8 +35,43 @@ describe('hero powers', () => {
   it('covers every hero', () => {
     const tested = ['andromeda_robin', 'gelf_lanz', 'derby_pocket', 'bunny_wizard', 'croh_vosh', 'may_danaris', 'locas_clare', 'venice_gorn',
       'omar_evans', 'eve_williams', 'abragail', 'bill_milton', 'clover', 'trevor_l', 'mazrael_bettencourt',
-      'lori_ann_davis', 'robot_boy_hero', 'zara', 'marn_torf', 'oren_bark', 'tom_judith_hero']; // zara..oren_bark: tests/noslots.test.ts
+      'lori_ann_davis', 'robot_boy_hero', 'zara', 'marn_torf', 'oren_bark', 'tom_judith_hero', 'kerrick', 'vesper', 'kayasha']; // zara..oren_bark: tests/noslots.test.ts
     expect(HEROES.map((h) => h.id).sort()).toEqual([...tested].sort());
+  });
+
+  it('Kerrick: 100 Health, no ability', () => {
+    const { p } = setup('kerrick');
+    expect(p.health).toBe(100);
+    expect(heroDef('kerrick')!.passive).toBe(true);
+  });
+
+  it('Vesper: from Turn 7, once a battle, with room: a copy of the highest-Attack unit', () => {
+    const { g, p } = setup('vesper');
+    expect(p.health).toBe(50);
+    const mine = () => [unit(g, 'skel', 3, 50), unit(g, 'skel', 9, 50)];
+    g.round = 6;
+    let c = combat(g, p, mine(), [unit(g, 'skel', 1, 500)]);
+    c.run();
+    expect(c.frames.some((f) => f.note?.startsWith('Reflection'))).toBe(false);
+    g.round = 7;
+    c = combat(g, p, mine(), [unit(g, 'skel', 1, 500)]);
+    c.run();
+    const notes = c.frames.filter((f) => f.note?.startsWith('Reflection'));
+    expect(notes.length).toBe(1);
+    expect(notes[0].sides[0].filter((u) => u.atk === 9).length).toBe(2);
+  });
+
+  it('Kayasha: every 20 Tiers of cards bought, a Triple Reward (Discover from a Tier higher)', () => {
+    const { g, p } = setup('kayasha');
+    expect(p.health).toBe(60);
+    p.tier = 3;
+    for (let i = 0; i < 6; i++) { p.shop = [unit(g, firstOf((id) => def(id).tier === 3 && !def(id).spell))]; p.hand = []; buy(g, p, 0); }
+    expect(p.discovers.length).toBe(0);
+    expect(p.heroMem.kayasha).toBe(18);
+    p.shop = [unit(g, firstOf((id) => def(id).tier === 3 && !def(id).spell))]; p.hand = []; buy(g, p, 0);
+    expect(p.discovers.length).toBe(1);
+    expect(p.discovers[0].options.every((id) => def(id).tier === 4)).toBe(true);
+    expect(p.heroMem.kayasha).toBe(1);
   });
 
   it('Tom Judith: the left-most and right-most units gain +2/+1 and attack before Start of Combat', () => {

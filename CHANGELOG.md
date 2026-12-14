@@ -2,6 +2,11 @@
 
 Newest first. The version shows on the title screen.
 
+## 0.16.298 — 2026-12-14 (artifact only)
+- New heroes: Kerrick (100 Health, no ability), Vesper (50 Health; Reflection: from Turn 7, once each battle, when you have room, summon a copy of your highest-Attack unit) and Kayasha (60 Health; Big Spender: every 20 Tiers' worth of cards you buy, a Triple Reward), with Keith's portraits.
+- New Greater Trinket: Strike from the Dark (6): Start of Combat: your Cloister units gain the Attack of the highest-Attack unit in your hand.
+- A hero's Health ticking down after a lost battle no longer clicks.
+
 ## 0.16.297 — 2026-12-14 (artifact only)
 - Platinum: Spells in the Shop show their lowered price after its Activate (the discount always applied; the coin kept showing the printed cost). Haste, paid with Health, isn't affected.
 

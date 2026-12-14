@@ -8,7 +8,7 @@
 import { CARDS, addEnch, addKw, addTempKw, cloneUnit, def, effStats, has, isTribe, makeUnit, mult, ownerBonus, pick, rand, removeKw, sample, tribeOf, CONFIG } from './core';
 import { EFFECTS, balloonRally, hasBattlecry, battlecryTimes, type CCtx } from './effects';
 import { gainNew, combatDamage, drawFromPool, baseDamage, DAMAGE_PER_UNIT, onBattlecryTriggered } from './game';
-import { heroHooks, heroSoc, trinketCount } from './heroes';
+import { heroHooks, heroSoc, powersOf, trinketCount, VESPER_TURN } from './heroes';
 import { withFx } from './fx';
 import { anom } from './anomalies';
 import { shopHooks } from './hooks';
@@ -44,6 +44,8 @@ export interface Side {
   alabaster?: number;
   /** The Owl Trinket's Owls already summoned this battle */
   owlsOut?: number;
+  /** Vesper's Reflection has made its copy this battle */
+  vesperOut?: number;
   /** Beetle Basket: Taunt Beetles still waiting for room in this battle (taken from the player when the battle starts) */
   basket?: number;
 }
@@ -585,6 +587,19 @@ export class Combat {
       s.owlsOut = (s.owlsOut ?? 0) + 1;
       if (!this.spawn(s, 'owl', false, s.units.length)) break;
       this.snap('trigger', { note: 'The Owl Trinket: Summon an Owl' });
+    }
+    // Vesper's Reflection (from Turn 7): once each battle, when there's room, a copy of your highest-Attack unit
+    if (!s.vesperOut && this.g.round >= VESPER_TURN && powersOf(s.owner).some((h) => h.id === 'vesper')
+      && s.units.filter((u) => u.hp > 0).length < CONFIG.boardSize && this.enemy(s).units.some((u) => u.hp > 0)) {
+      const best = s.units.filter((u) => u.hp > 0).reduce<CUnit | null>((b, u) => (!b || u.atk > b.atk ? u : b), null);
+      if (best) {
+        s.vesperOut = 1;
+        const cu = this.spawn(s, best.cardId, best.golden, s.units.indexOf(best) + 1);
+        if (cu) {
+          cu.atk = best.atk; cu.hp = best.hp; cu.kw = [...best.kw];
+          this.snap('trigger', { source: cu.id, note: `Reflection: a copy of ${def(best.cardId).name}`, noteSide: s.idx });
+        }
+      }
     }
     // Beetle Basket: Taunt Beetles join as soon as there's room
     while ((s.basket ?? 0) > 0 && s.units.filter((u) => u.hp > 0).length < CONFIG.boardSize && this.enemy(s).units.some((u) => u.hp > 0)) {

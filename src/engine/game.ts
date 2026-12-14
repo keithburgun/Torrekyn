@@ -590,6 +590,7 @@ export function buy(g: GameState, p: Player, shopIdx: number): ActionResult {
   const aura = tavernAura(p, u); // Dwelling: the Tavern bonus comes with it
   if (aura) { u.atk += aura; u.hp += aura; addEnch(u, 'Dwelling', aura, aura); }
   heroHooks.onBuy(g, p, u);
+  heroHooks.onBuyCard(g, p, u.cardId);
   // Gold Compass: the next Azure unit you buy is Golden (it takes two more copies from the pool, if there are any)
   if (p.heroMem.gold_compass && isTribe(u, 'azure') && !u.golden && !def(u.cardId).token) {
     p.heroMem.gold_compass--;
@@ -630,6 +631,7 @@ function buySpell(g: GameState, p: Player, shopIdx: number): ActionResult {
   if (d.healthCost) p.health -= cost; else spendGold(g, p, cost);
   p.shop.splice(shopIdx, 1);
   gainCard(g, p, u, 'buy');
+  heroHooks.onBuyCard(g, p, u.cardId);
   return OK;
 }
 

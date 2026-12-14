@@ -983,7 +983,7 @@ const TRINKET_GAIN: Record<string, number> = {
 };
 const TRINKET_TRIBE: Record<string, Tribe> = { bronze_compass: 'neverending', incense: 'neverending', whetstone: 'brambor', blood_heart: 'monsters',
   dragon_tear: 'dragons', monster_magic: 'monsters', monster_kibble: 'monsters', eggstravaganza: 'dragons', creature_of_egg: 'dragons',
-  sack_of_potatoes: 'brambor', gold_compass: 'azure' };
+  sack_of_potatoes: 'brambor', gold_compass: 'azure', strike_from_the_dark: 'cloister' };
 function trinketGain(p: Player, id: string): number {
   let v = TRINKET_GAIN[id] ?? 0.1;
   const t = TRINKET_TRIBE[id];

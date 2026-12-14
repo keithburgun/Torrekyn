@@ -162,6 +162,30 @@
    "px": true,
    "scale": 1.4,
    "dy": 0.1
+  },
+  "kerrick": {
+   "src": "L/kerrick.png",
+   "crop": [
+    0.48,
+    0.2,
+    0.55
+   ]
+  },
+  "vesper": {
+   "src": "L/vesper_hero.png",
+   "crop": [
+    0.56,
+    0.29,
+    0.55
+   ]
+  },
+  "kayasha": {
+   "src": "L/kayasha.png",
+   "crop": [
+    0.47,
+    0.24,
+    0.55
+   ]
   }
  },
  "cards": {

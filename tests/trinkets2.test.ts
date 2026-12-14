@@ -180,3 +180,18 @@ describe('Platinum', () => {
     expect(p.gold).toBe(4 - Math.max(0, (def('coin').cost ?? 0) - 1));
   });
 });
+
+describe('Strike from the Dark', () => {
+  it('Start of Combat: Cloister units gain the Attack of the highest-Attack unit in your hand', () => {
+    const { g, p, o } = setup('strike_from_the_dark');
+    const big = makeUnit(g, 'beetle'); big.atk = 12;
+    p.hand = [big, makeUnit(g, 'coin')];
+    const ninja = makeUnit(g, 'orange_ninja'); ninja.atk = 1; ninja.hp = 100; ninja.kw = [];
+    const other = makeUnit(g, 'beetle'); other.atk = 1; other.hp = 100; other.kw = [];
+    p.board = [ninja, other];
+    const c = new Combat(g, { p, board: p.board, tier: 4, persistent: true }, { p: o, board: [makeUnit(g, 'beetle')], tier: 1, persistent: false });
+    c.run();
+    const f = c.frames.find((x) => x.note?.startsWith('Strike from the Dark'))!;
+    expect(f.sides[0].map((u) => u.atk)).toEqual([1 + 12 + ownerBonus(p, big).atk * 0, 1]);
+  });
+});
