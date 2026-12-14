@@ -1690,3 +1690,15 @@ svg.aim-arrow.locked .aim-ring { opacity: 0.9; animation: aim-ring 0.9s ease-in-
 
 /* Airfrog's Deathrattle hopping to its next host */
 .frog-hop { position: absolute; z-index: 41; pointer-events: none; background-size: 100% 100%; image-rendering: pixelated; filter: drop-shadow(0 3px 0 rgba(0, 0, 0, 0.45)); }
+
+/* Options: Sound Effects / Music: on-off, then a volume stepper */
+.vol-row { display: flex; gap: 10px; align-items: center; flex-wrap: wrap; }
+.seg.vol { align-items: center; }
+.seg.vol .vol-val { min-width: 64px; text-align: center; font-family: var(--display); font-size: 20px; }
+.seg.vol .btn[disabled] { opacity: 0.4; pointer-events: none; }
+.seg.vol .btn { min-width: 44px; }
+/* the − and + drawn as pixel bars (the font's own are tiny) */
+.seg.vol .pm { position: relative; display: inline-block; vertical-align: middle; width: 14px; height: 4px; background: currentColor; }
+.seg.vol .pm.plus::after { content: ''; position: absolute; left: 5px; top: -5px; width: 4px; height: 14px; background: currentColor; }
+#stage.portrait .seg.vol .pm { width: 20px; height: 6px; }
+#stage.portrait .seg.vol .pm.plus::after { left: 7px; top: -7px; width: 6px; height: 20px; }

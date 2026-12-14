@@ -1,4 +1,4 @@
-import { CONFIG, def, displayName, has, isSpell, isTribe, TRIBE_NAMES } from '../engine/core';
+import { CARDS, CONFIG, def, displayName, has, isSpell, isTribe, TRIBE_NAMES } from '../engine/core';
 import { SHARE_URL } from '../config';
 import { store } from '../save/store';
 import { provider as cloudProvider, state as cloudState, statusText as cloudStatus, sync, syncNow, takeCombined } from '../save/sync';
@@ -20,7 +20,7 @@ import { clearSave, loadSave, save } from './save';
 import { debugOn, setDebug } from './debug';
 import { handCursor, setHandCursor } from './cursor';
 import { checkForUpdates, versionLabel } from './update';
-import { isMuted, setMuted, sfx, soundStatus } from './sfx';
+import { audioPrefs, isMuted, setAudioPrefs, setMuted, setMusic, sfx, soundStatus, unitSfx } from './sfx';
 import { rollDie } from './dice';
 import { statsPanelHtml, type StatsTab, cardViewerHtml, tribesAnnounceHtml, anomalyAnnounceHtml, dailyAnnounceHtml, viewerCount, viewerGridHtml, type ViewerState } from './screens';
 import { playTriple } from './ceremony';
@@ -90,6 +90,10 @@ const PIX_ICON = {
   freeze: pixSvg(14, 14, '7,0,1 7,1,1 2,2,2 6,2,2 10,2,2 2,3,2 6,3,2 10,3,2 4,4,6 4,5,2 7,5,3 0,6,6 9,6,3 2,7,3 8,7,6 4,8,3 8,8,2 4,9,6 2,10,2 6,10,2 10,10,2 2,11,2 6,11,2 10,11,2 6,12,1 6,13,1'),
 };
 
+
+/** a card's id from its name (Shop effects name the unit that did them) */
+const idByName = new Map(Object.values(CARDS).map((c) => [c.name, c.id]));
+const cardIdByName = (name: string) => idByName.get(name);
 
 export class App {
   stage: HTMLElement;
@@ -208,6 +212,8 @@ export class App {
     this.stage.classList.toggle('tall', !!L.tall);
     this.stage.classList.toggle('menu-bg', this.screen === 'title' || this.screen === 'rules' || this.screen === 'hero' || this.screen === 'tribes' || this.screen === 'anomaly' || this.screen === 'daily');
     this.stage.classList.toggle('title-bg', this.screen === 'title');
+    // the title theme loops on the title screen (and How to Play, opened from it)
+    setMusic(this.screen === 'title' || this.screen === 'rules' ? 'title' : null);
     // one night-sky backdrop for every screen, drawn once, very large and blurred (styles.css #stage::before)
     // made absolute: a url() inside a CSS variable is read relative to the stylesheet that uses it (assets/), not the page
     this.stage.style.setProperty('--bg', `url('${new URL(art('art/bg.png'), document.baseURI).href}')`);
@@ -1194,12 +1200,17 @@ export class App {
     const seg = (act: string, items: [string, string][], cur: string, key = 'mode') => `<div class="seg">${items.map(([v, label]) =>
       `<button class="btn ${cur === v ? 'on' : ''}" data-act="${act}" data-${key}="${v}">${label}</button>`).join('')}</div>`;
     // a grid of small cells (two columns; one on phones): each a label, its choices, and a note if it needs one
+    const ap = audioPrefs();
+    // a volume: − 70% + (steps of 10)
+    const vol = (act: string, v: number) => `<div class="seg vol"><button class="btn" data-act="${act}" data-d="-10" aria-label="Quieter" ${v <= 0 ? 'disabled' : ''}><i class="pm"></i></button><b class="vol-val">${v}%</b><button class="btn" data-act="${act}" data-d="10" aria-label="Louder" ${v >= 100 ? 'disabled' : ''}><i class="pm plus"></i></button></div>`;
     const cell = (label: string, ctl: string, hint = '') => `<div class="opt-cell"><span class="opt-label">${label}</span>${ctl}${hint ? `<div class="hint">${hint}</div>` : ''}</div>`;
     return `<div class="modal" style="z-index:80"><div class="panel options">
       <h2 style="font-size:34px">Options</h2>
       <div class="opt-grid">
         ${cell('Screen layout', seg('layout', [['auto', 'Auto'], ['landscape', 'Landscape'], ['portrait', 'Portrait']], mode), 'Auto: portrait when the window is taller than wide.')}
         ${cell('Sound', seg('sound', [['on', 'On'], ['off', 'Off'], ['test', 'Test']], isMuted() ? 'off' : 'on'), `<span class="sound-status">Sound engine: ${esc(soundStatus())}</span>`)}
+        ${cell('Sound Effects', `<div class="vol-row">${seg('sfx-onoff', [['on', 'On'], ['off', 'Off']], ap.sfxOn ? 'on' : 'off')}${vol('sfx-vol', ap.sfxVol)}</div>`)}
+        ${cell('Music', `<div class="vol-row">${seg('music-onoff', [['on', 'On'], ['off', 'Off']], ap.musicOn ? 'on' : 'off')}${vol('music-vol', ap.musicVol)}</div>`)}
         ${cell('Battle speed', seg('speed', SPEEDS.map((s) => [String(s.v), s.label]), String(speed), 'v'))}
         ${cell('Quick Casting', seg('quickcast', [['on', 'On'], ['off', 'Off']], quickCastOn() ? 'on' : 'off'), 'Drop a Spell on a unit to cast it there.')}
         ${cell('Anomalies (new games)', seg('anomalies', [['on', 'On'], ['off', 'Off']], anomaliesOn() ? 'on' : 'off'))}
@@ -1815,7 +1826,8 @@ export class App {
           sfx.heroFx();
           await wait(e.buffs.length || e.gains.length || e.summons.length ? 450 : 700);
         } else {
-          sfx.click();
+          // the unit's own sound if it has one (Soda Truck, Blacksmith...), else a click
+          if (!unitSfx.ability(cardIdByName(e.name))) sfx.click();
           await wait(300);
         }
         // 2. orbs fly to each target; buffs, new units and new cards land
@@ -2339,12 +2351,12 @@ export class App {
       case 'new': {
         const s = loadSave();
         if (s && s.phase !== 'over') { this.confirmNew = true; this.render(); break; }
-        clearSave(); this.startNew(); break;
+        unitSfx.menuGo(); clearSave(); this.startNew(); break;
       }
       case 'daily': {
         const s = loadSave();
         if (s && s.phase !== 'over') { this.pendingDaily = true; this.confirmNew = true; this.screen = 'title'; this.render(); break; }
-        this.openDaily(); break;
+        unitSfx.menuGo(); this.openDaily(); break;
       }
       case 'daily-go': {
         const s = loadSave();
@@ -2367,12 +2379,16 @@ export class App {
       }
       case 'tut-next': if (this.tut) { this.tut.step++; if (this.tut.step >= TUT_STEPS.length) this.tut = null; } sfx.click(); this.render(); break;
       case 'tut-skip': this.tut = null; sfx.click(); this.render(); break;
-      case 'continue': this.continueGame(); break;
+      case 'continue': unitSfx.menuGo(); this.continueGame(); break;
       case 'rules': this.screen = 'rules'; this.render(); break;
       case 'title': this.screen = 'title'; this.render(); break;
       case 'menu': this.options = false; this.screen = 'title'; this.render(); break;
-      case 'options': this.options = true; this.render(); break;
-      case 'close-options': this.options = false; this.render(); break;
+      case 'options': unitSfx.panelOpen(); this.options = true; this.render(); break;
+      case 'close-options': unitSfx.panelClose(); this.options = false; this.render(); break;
+      case 'sfx-onoff': setAudioPrefs({ sfxOn: el.dataset.mode === 'on' }); if (el.dataset.mode === 'on') sfx.buy(); this.render(); break;
+      case 'music-onoff': setAudioPrefs({ musicOn: el.dataset.mode === 'on' }); this.render(); break;
+      case 'sfx-vol': setAudioPrefs({ sfxVol: audioPrefs().sfxVol + Number(el.dataset.d) }); sfx.buy(); this.render(); break;
+      case 'music-vol': setAudioPrefs({ musicVol: audioPrefs().musicVol + Number(el.dataset.d) }); this.render(); break;
       case 'account': this.account = { msg: '' }; this.render(); (this.stage.querySelector('#acc-email') as HTMLInputElement | null)?.focus(); break;
       case 'acc-close': this.account = null; this.render(); break;
       case 'acc-signin': void this.accountAction('signin'); break;

@@ -58,7 +58,7 @@ html, body { background: #202125; }
   .tribe-badge .tb-name, .tb-stamp, .ach-group, .ach-name, .at-name, .triple-sub, .pchip .tag, .pchip .place, .pchip .hpn, .power-pill, #rotate-prompt .rp-title,
   .scene-tx.battle .tx-hp, .scene-tx.battle .tx-round, .scene-tx.battle .tx-go, .scene-tx.recruit .tx-round, .scene-tx.recruit .tx-go, .rating-badge .rb-num,
   .rating-change, .fx-label b, .fx-label .fx-count, .hero-count, .eot-banner, .ko-banner span, .rb-health, .rb-heart, .result-banner p.rb-lead, .card .avenge-count,
-  .enemy-keeper .tk-portrait .hp, .enemy-keeper .tk-name, .rating-adjust .rating-val, .kw-panel b, .spell-cost, .cv-trinket .pc, .rel-count, .mh-title, .rp-rn,
+  .enemy-keeper .tk-portrait .hp, .enemy-keeper .tk-name, .rating-adjust .rating-val, .seg.vol .vol-val, .kw-panel b, .spell-cost, .cv-trinket .pc, .rel-count, .mh-title, .rp-rn,
   .rp-ftitle, .rp-sp, .st-v, .st-hn, .ench-title, .over-stat b, .over-label, .stat, .ip-name, .sheet-title, .lh-title, .tk-tier) {
   font-family: var(--display); font-size: var(--fs-head) !important; line-height: calc(13 * var(--u));
 }

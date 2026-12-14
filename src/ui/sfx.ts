@@ -1,11 +1,45 @@
+import spriteIndex from './sfx-sprite.json';
 /**
- * Small synthesized sound effects (Web Audio, no files). Audio starts only after the player's
- * first tap/click, as browsers require. Mute is remembered per device.
+ * Sound: recorded effects (public/sfx, .mp3) with small synthesized ones (Web Audio) where there's no recording,
+ * and music (public/music). Audio starts only after the player's first tap/click, as browsers require.
+ * Mute (the corner button), and Sound Effects and Music each on/off with their own volume, are remembered per device.
+ *
+ *   speakers <- out (mute) <- sfxBus (effects volume) <- synth, samples
+ *                          <- musicBus (music volume) <- the music
  */
 let ctx: AudioContext | null = null;
+/** the synthesized sounds' level (into the effects bus) */
 let master: GainNode | null = null;
+let out: GainNode | null = null;
+let sfxBus: GainNode | null = null;
+let musicBus: GainNode | null = null;
+let sampleBus: GainNode | null = null;
 let muted = false;
 try { muted = localStorage.getItem('torrekin-muted') === '1'; } catch { /* storage unavailable */ }
+
+/** Options: Sound Effects and Music, each on/off and a volume (0-100) */
+export interface AudioPrefs { sfxOn: boolean; sfxVol: number; musicOn: boolean; musicVol: number }
+let prefs: AudioPrefs = { sfxOn: true, sfxVol: 80, musicOn: true, musicVol: 60 };
+try { prefs = { ...prefs, ...JSON.parse(localStorage.getItem('torrekin-audio') ?? '{}') }; } catch { /* default */ }
+export const audioPrefs = () => ({ ...prefs });
+export function setAudioPrefs(p: Partial<AudioPrefs>) {
+  prefs = { ...prefs, ...p };
+  prefs.sfxVol = Math.max(0, Math.min(100, Math.round(prefs.sfxVol)));
+  prefs.musicVol = Math.max(0, Math.min(100, Math.round(prefs.musicVol)));
+  try { localStorage.setItem('torrekin-audio', JSON.stringify(prefs)); } catch { /* ignore */ }
+  applyLevels();
+  if (!muted) wake();
+  syncMusic();
+}
+/** volume as heard: a curve, so the low end of the scale isn't all near-silent */
+const level = (v: number) => (v / 100) ** 1.6;
+function applyLevels() {
+  if (!ctx) return;
+  const at = ctx.currentTime;
+  out?.gain.setTargetAtTime(muted ? 0 : 1, at, 0.02);
+  sfxBus?.gain.setTargetAtTime(prefs.sfxOn ? level(prefs.sfxVol) : 0, at, 0.02);
+  musicBus?.gain.setTargetAtTime(prefs.musicOn ? level(prefs.musicVol) * 0.7 : 0, at, 0.05);
+}
 
 const listeners = new Set<(m: boolean) => void>();
 type AnyState = AudioContextState | 'interrupted';
@@ -18,10 +52,23 @@ function create() {
   if (!AC) return;
   try { void ctx?.close(); } catch { /* already closed */ }
   ctx = new AC();
+  out = ctx.createGain();
+  out.gain.value = muted ? 0 : 1;
+  out.connect(ctx.destination);
+  sfxBus = ctx.createGain();
+  sfxBus.gain.value = prefs.sfxOn ? level(prefs.sfxVol) : 0;
+  sfxBus.connect(out);
+  musicBus = ctx.createGain();
+  musicBus.gain.value = prefs.musicOn ? level(prefs.musicVol) * 0.7 : 0;
+  musicBus.connect(out);
   master = ctx.createGain();
-  master.gain.value = muted ? 0 : 0.32;
-  master.connect(ctx.destination);
+  master.gain.value = 0.32;
+  master.connect(sfxBus);
+  sampleBus = ctx.createGain();
+  sampleBus.gain.value = 0.55;
+  sampleBus.connect(sfxBus);
   noiseBuf = null; voiceEnds = [];
+  buffers.clear(); music = null; musicSrc = null;
   stats.made++;
   // if the browser pauses it (another tab or app took the audio, the device changed), start it again at once
   const c = ctx;
@@ -76,6 +123,8 @@ function wake() {
   if (muted) return;
   if (!ctx || (ctx.state as AnyState) === 'closed') create();
   if (ctx && ctx.state !== 'running') void ctx.resume().catch(() => undefined);
+  if (ctx && !preloaded) { preloaded = true; void load('sprite'); }
+  syncMusic();
 }
 for (const ev of ['pointerdown', 'pointerup', 'keydown', 'touchend']) window.addEventListener(ev, wake, { capture: true, passive: true });
 document.addEventListener('visibilitychange', () => { if (!document.hidden && ctx && ctx.state !== 'running') void ctx.resume().catch(() => undefined); });
@@ -95,8 +144,9 @@ export function soundStatus(): string {
 export function setMuted(m: boolean) {
   muted = m;
   try { localStorage.setItem('torrekin-muted', m ? '1' : '0'); } catch { /* ignore */ }
-  if (master) master.gain.value = m ? 0 : 0.32;
-  if (!m) wake(); // unmuting is a click: start the sound here, where the browser allows it
+  applyLevels();
+  if (!m) wake();
+  syncMusic(); // unmuting is a click: start the sound here, where the browser allows it
   listeners.forEach((f) => f(m));
 }
 export function onMuteChange(f: (m: boolean) => void) { listeners.add(f); }
@@ -105,6 +155,7 @@ interface Tone { f: number; f2?: number; t?: number; d: number; type?: Oscillato
 
 function tone(o: Tone) { try { toneRaw(o); } catch (e) { stats.errors++; stats.lastError = String((e as Error)?.message ?? e).slice(0, 80); } }
 function toneRaw({ f, f2, t = 0, d, type = 'triangle', v = 0.5, a = 0.008 }: Tone) {
+  if (!prefs.sfxOn) return;
   const c = ensure();
   if (!c || !master || !room()) return;
   const now = c.currentTime + 0.01 + t;
@@ -125,6 +176,7 @@ function toneRaw({ f, f2, t = 0, d, type = 'triangle', v = 0.5, a = 0.008 }: Ton
 type Noise = { t?: number; d: number; v?: number; lp?: number; hp?: number };
 function noise(o: Noise) { try { noiseRaw(o); } catch (e) { stats.errors++; stats.lastError = String((e as Error)?.message ?? e).slice(0, 80); } }
 function noiseRaw({ t = 0, d, v = 0.4, lp = 2000, hp = 0 }: Noise) {
+  if (!prefs.sfxOn) return;
   const c = ensure();
   if (!c || !master || !room()) return;
   const now = c.currentTime + 0.01 + t;
@@ -145,6 +197,114 @@ function noiseRaw({ t = 0, d, v = 0.4, lp = 2000, hp = 0 }: Noise) {
   src.start(now, Math.random() * Math.max(0, 2 - d - 0.05), d + 0.02);
 }
 
+// ---------------- recorded sounds ----------------
+
+/** the recordings: all in one file, public/sfx/sprite.mp3, at the times in sfx-sprite.json (tools/build_sfx.py makes both) */
+export const SAMPLES = ['click', 'buy', 'sell', 'deploy', 'refresh', 'upgrade', 'power', 'hero_fx', 'deal', 'battle', 'to_shop', 'summon',
+  'panel_open', 'panel_close', 'menu_go', 'reveal', 'achievement', 'win', 'lose', 'triple', 'ban', 'anomaly', 'hit', 'destroy', 'zap',
+  'shield_break', 'taunt', 'reborn', 'gem', 'gem_land', 'frog_jump', 'tank', 'slash', 'slash2', 'bulldoze', 'mech_hit', 'robot', 'rev',
+  'engine', 'bite', 'metal_whack', 'smash', 'whack', 'laser', 'arrow', 'catapult', 'throw', 'fire', 'chain', 'explosion', 'bomb', 'hack',
+  'hack2', 'tech', 'soda', 'oil', 'heal', 'chest', 'door', 'scary', 'scary_face', 'skeleton', 'dark', 'phoenix', 'energy_shield', 'hammer',
+  'till', 'winchip', 'eat', 'water', 'water_force', 'rain', 'servo', 'teleport', 'weird', 'weird2', 'weird3', 'caravan', 'drill', 'bounce',
+  'fork', 'note_a', 'note_b', 'note_c', 'note_d', 'note_e', 'note_f', 'note_g', 'octave'] as const;
+export type SampleName = (typeof SAMPLES)[number];
+const SPRITE = spriteIndex as unknown as Record<SampleName, [number, number]>;
+/** some recordings are louder or quieter than the rest */
+const SAMPLE_VOL: Partial<Record<SampleName, number>> = { deal: 0.35, click: 0.8, hit: 0.8, battle: 0.9, win: 0.9, lose: 0.9, refresh: 0.7, gem_land: 0.7 };
+const buffers = new Map<string, AudioBuffer | 'loading' | 'failed'>();
+let preloaded = false;
+const base = () => (import.meta.env.BASE_URL ?? './');
+async function load(name: string) {
+  const c = ctx;
+  if (!c || buffers.has(name)) return;
+  buffers.set(name, 'loading');
+  try {
+    const data = await (await fetch(`${base()}sfx/${name}.mp3`)).arrayBuffer();
+    const buf = await new Promise<AudioBuffer>((res, rej) => { const r = c.decodeAudioData(data, res, rej); if (r && typeof (r as Promise<AudioBuffer>).then === 'function') (r as Promise<AudioBuffer>).then(res, rej); });
+    if (c === ctx) buffers.set(name, buf);
+  } catch { if (c === ctx) buffers.set(name, 'failed'); }
+}
+
+/** the same recording isn't started again within this long (so ten hits at once are one sound, not a roar) */
+const SAME_SOUND_GAP = 100;
+const sampleLast: Record<string, number> = {};
+/** play a recording; false if it isn't loaded (yet) or effects are off, so the caller can fall back to a synth sound */
+export function play(name: SampleName, o: { v?: number; rate?: number; t?: number } = {}): boolean {
+  if (!prefs.sfxOn) return true; // (off: nothing plays, and nothing falls back either)
+  const c = ensure();
+  if (!c || !sampleBus) return false;
+  const b = buffers.get('sprite');
+  if (!b) { void load('sprite'); return false; }
+  if (b === 'loading' || b === 'failed') return false;
+  const now = performance.now();
+  if (now - (sampleLast[name] ?? -1e9) < SAME_SOUND_GAP) return true;
+  if (!room()) return true;
+  sampleLast[name] = now;
+  try {
+    const [at, len] = SPRITE[name];
+    const dur = len + 0.06; // (a little past its end: the gap after it is silent, and decoders may shift it a few ms)
+    const src = c.createBufferSource();
+    src.buffer = b;
+    if (o.rate) src.playbackRate.value = o.rate;
+    const g = c.createGain();
+    g.gain.value = (o.v ?? 1) * (SAMPLE_VOL[name] ?? 1);
+    src.connect(g).connect(sampleBus);
+    track(src, [src, g], dur / (o.rate ?? 1) + (o.t ?? 0));
+    src.start(c.currentTime + 0.005 + (o.t ?? 0), at, dur);
+  } catch (e) { stats.errors++; stats.lastError = String((e as Error)?.message ?? e).slice(0, 80); }
+  return true;
+}
+
+// ---------------- music ----------------
+
+let music: AudioBuffer | 'loading' | 'failed' | null = null;
+let musicSrc: AudioBufferSourceNode | null = null;
+let musicGain: GainNode | null = null;
+/** what should be playing now (set by the screens): the title theme, or nothing */
+let musicWanted: 'title' | null = null;
+export function setMusic(m: 'title' | null) {
+  if (musicWanted === m) return;
+  musicWanted = m;
+  syncMusic();
+}
+function syncMusic() {
+  const c = ctx;
+  const want = musicWanted && !muted && prefs.musicOn;
+  if (!want) {
+    if (musicSrc && musicGain && c) {
+      const s = musicSrc, g = musicGain;
+      g.gain.setTargetAtTime(0, c.currentTime, 0.25);
+      setTimeout(() => { try { s.stop(); s.disconnect(); g.disconnect(); } catch { /* gone */ } }, 1500);
+    }
+    musicSrc = null; musicGain = null;
+    return;
+  }
+  if (!c || !musicBus || musicSrc) return;
+  if (music === null) {
+    music = 'loading';
+    void (async () => {
+      try {
+        const data = await (await fetch(`${base()}music/title.mp3`)).arrayBuffer();
+        const buf = await new Promise<AudioBuffer>((res, rej) => { const r = c.decodeAudioData(data, res, rej); if (r && typeof (r as Promise<AudioBuffer>).then === 'function') (r as Promise<AudioBuffer>).then(res, rej); });
+        if (c !== ctx) return;
+        music = buf;
+        syncMusic();
+      } catch { if (c === ctx) music = 'failed'; }
+    })();
+    return;
+  }
+  if (music === 'loading' || music === 'failed') return;
+  const src = c.createBufferSource();
+  src.buffer = music;
+  src.loop = true;
+  const g = c.createGain();
+  g.gain.setValueAtTime(0, c.currentTime);
+  g.gain.setTargetAtTime(1, c.currentTime, 0.4);
+  src.connect(g).connect(musicBus);
+  src.start();
+  musicSrc = src; musicGain = g;
+}
+
 let lastPlayed: Record<string, number> = {};
 /** avoid stacking the same sound many times in one instant */
 function throttle(name: string, ms: number) {
@@ -154,7 +314,7 @@ function throttle(name: string, ms: number) {
   return true;
 }
 
-export const sfx = {
+const synth = {
   /** a card lands on the board */
   deploy() {
     if (!throttle('deploy', 60)) return;
@@ -310,3 +470,78 @@ export const sfx = {
     [392, 330, 262, 196].forEach((f, i) => tone({ f, t: i * 0.12, d: 0.4, type: 'triangle', v: 0.25 }));
   },
 };
+
+/** each sound's recording (a synthesized one plays until it has loaded, or if there's none) */
+const USE: Partial<Record<keyof typeof synth, SampleName>> = {
+  deploy: 'deploy', puff: 'summon', battle: 'battle', whoosh: 'to_shop', buy: 'buy', sell: 'sell', click: 'click', refresh: 'refresh',
+  upgrade: 'upgrade', power: 'power', frogJump: 'frog_jump', deal: 'deal', heroFx: 'hero_fx', destroy: 'destroy', hit: 'hit', zap: 'zap',
+  shieldBreak: 'shield_break', lightning: 'anomaly', reborn: 'reborn', triple: 'triple', achievement: 'achievement', ban: 'ban',
+  reveal: 'reveal', win: 'win', lose: 'lose',
+};
+const callLast: Record<string, number> = {};
+type Synth = typeof synth;
+/** every sound: its recording if there is one (else the synthesized one), and never the same sound twice within 0.1 s */
+export const sfx = Object.fromEntries(Object.entries(synth).map(([k, fn]) => [k, (...a: unknown[]) => {
+  const now = performance.now();
+  if (now - (callLast[k] ?? -1e9) < SAME_SOUND_GAP) return;
+  callLast[k] = now;
+  if (k === 'slam' && play('taunt', { t: (a[0] as number) ?? 0 })) return;
+  const rec = USE[k as keyof Synth];
+  if (rec && play(rec)) return;
+  (fn as (...x: unknown[]) => void)(...a);
+}])) as Synth;
+
+// ---------------- units' own sounds ----------------
+
+/** a unit's attack (otherwise the usual hit) */
+const ATTACK: Record<string, SampleName> = {
+  tank: 'tank', igloo_tank: 'tank', omar_evans: 'slash', assassin: 'slash', orange_ninja: 'slash2', sickle: 'slash2', miner: 'bulldoze',
+  warmech: 'mech_hit', robo: 'robot', robolo: 'robot', robot_boy: 'robot', robot_boy_buddy: 'robot', left_twinbot: 'robot', right_twinbot: 'robot',
+  mining_robot: 'robot', biker: 'rev', rumbler: 'engine', t_rex: 'bite', pit_dog: 'bite', growl: 'bite', howler: 'bite', spider: 'bite',
+  assassin_bug: 'bite', razorfin: 'bite', devilsaur: 'bite', knight: 'metal_whack', royal_guard: 'metal_whack', locas: 'metal_whack',
+  bully: 'smash', bonker: 'whack',
+};
+/** a unit's shot at an enemy (otherwise the usual zap) */
+const SHOT: Record<string, SampleName> = {
+  sniper: 'laser', longbow: 'arrow', catapult: 'catapult', peebnup_bubber: 'throw', pyro: 'fire', hunter: 'chain', poison: 'explosion', bomb: 'bomb',
+};
+/** a unit's ability going off (in battle, or in the Shop) */
+const ABILITY: Record<string, SampleName> = {
+  poison: 'explosion', bomb: 'bomb', hack_factory: 'hack', stat_hacker: 'hack2', virus: 'hack2', exploit: 'hack2', computer: 'tech',
+  scientist: 'tech', shopkeep: 'soda', scope: 'soda', strike_oil: 'oil', heal_up: 'heal', medic: 'heal', restore: 'heal', treasure: 'chest',
+  item_shop: 'chest', trapdoor: 'door', mausoleum: 'door', ambush: 'scary', grover: 'scary_face', skeleton: 'skeleton', necromancer: 'dark',
+  lich: 'dark', witch: 'dark', phoenix: 'phoenix', shield_azure: 'energy_shield', shield_neutral: 'energy_shield', jeweler: 'hammer',
+  builder: 'hammer', architect: 'hammer', the_mayor: 'till', bill_milton: 'till', investor: 'till', invest: 'till', coin: 'till',
+  free_marketeer: 'till', front_and_center: 'winchip', devour: 'eat', pepper: 'eat', splashmaster: 'water', lake: 'water',
+  red_sea_snake: 'water_force', frost_beast: 'water_force', ocean_sky: 'rain', aerial_drone: 'servo', secret: 'teleport', paradox: 'weird',
+  chaos: 'weird', mod: 'weird2', oddity: 'weird3', abandon: 'caravan', drill_sgt: 'drill', ballooneer: 'bounce', potato_lord: 'fork',
+  ancient_name_brambor: 'fork', dj: 'octave', tom_judith: 'octave', warmech: 'mech_hit', miner: 'bulldoze', catapult: 'catapult',
+  sniper: 'laser', hunter: 'chain', pyro: 'fire',
+};
+const NOTES: SampleName[] = ['note_c', 'note_d', 'note_e', 'note_f', 'note_g', 'note_a', 'note_b'];
+const unitLast: Record<string, number> = {};
+const gap = (k: string) => { const now = performance.now(); if (now - (unitLast[k] ?? -1e9) < SAME_SOUND_GAP) return false; unitLast[k] = now; return true; };
+export const unitSfx = {
+  /** an attack lands: this unit's own sound, or the usual hit */
+  attack(cardId: string | undefined) { const s = cardId ? ATTACK[cardId] : undefined; if (s && play(s)) return; sfx.hit(); },
+  /** a shot fired: true if this unit has its own sound (played) */
+  shot(cardId: string | undefined) { const s = cardId ? SHOT[cardId] : undefined; return !!s && play(s); },
+  /** an ability goes off: true if this unit has its own sound (played) */
+  ability(cardId: string | undefined) {
+    if (!cardId || !gap(`a:${cardId}`)) return false;
+    // Songstress sings a note
+    if (cardId === 'songstress') return play(NOTES[Math.floor(Math.random() * NOTES.length)]);
+    const s = ABILITY[cardId];
+    return !!s && play(s);
+  },
+  /** a Gem flies to its unit, and lands */
+  gem() { if (!play('gem')) sfx.buy(); },
+  gemLand() { play('gem_land'); },
+  /** menus */
+  panelOpen() { play('panel_open'); },
+  panelClose() { play('panel_close'); },
+  menuGo() { if (!play('menu_go')) sfx.click(); },
+};
+
+/** (for checking the sound from the browser console) */
+(window as unknown as { torrekinSound: unknown }).torrekinSound = { play, setMusic, soundStatus, prefs: audioPrefs, loaded: () => [...buffers.entries()].map(([k, v]) => `${k}:${typeof v === 'string' ? v : 'ok'}`), music: () => (music && typeof music !== 'string' ? 'ok' : music) + (musicSrc ? ' playing' : '') };

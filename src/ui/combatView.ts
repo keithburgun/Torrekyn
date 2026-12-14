@@ -2,7 +2,7 @@ import { heroDef } from '../engine/heroes';
 import { store } from '../save/store';
 import type { CombatFrame, CombatFrameUnit, CombatFx, CombatResult, GameState } from '../engine/types';
 import { bigCardHtml, cardHtml, esc, frameUnitView, heroArt, keywordPanelsHtml, relatedCards, relatedCardHtml } from './view';
-import { sfx } from './sfx';
+import { sfx, unitSfx } from './sfx';
 import { currentLayout, type Layout } from './layout';
 import { placeBoardBg, placeHud } from './hud';
 import { dust, puff } from './fx';
@@ -592,7 +592,12 @@ export class CombatPlayer {
     await this.gemShots(fx);
     const shots = fx.filter((e) => (e.k === 'hit' || e.k === 'kill') && (e.from !== undefined || e.fromSide !== undefined));
     if (!shots.length) return;
-    if (shots.some((e) => !['longbow', 'sniper'].includes(this.units.get(e.from ?? -1)?.cardId ?? ''))) sfx.zap();
+    // each shooter's own sound (Pyro's fire, Catapult...), or the usual zap
+    const others = shots.filter((e) => !['longbow', 'sniper'].includes(this.units.get(e.from ?? -1)?.cardId ?? ''));
+    if (others.length) {
+      const own = [...new Set(others.map((e) => this.units.get(e.from ?? -1)?.cardId))].map((id) => unitSfx.shot(id)).some(Boolean);
+      if (!own || others.some((e) => e.from === undefined)) sfx.zap();
+    }
     const flight = this.t(560);
     const anims: Promise<unknown>[] = [];
     shots.slice(0, 12).forEach((e, i) => {
@@ -611,7 +616,7 @@ export class CombatPlayer {
         b.style.top = `${from.y}px`;
         this.fxLayer.appendChild(b);
         const delay = i * this.t(110);
-        setTimeout(() => { sfx.shot(); this.spot('muzzle', from.x, from.y, this.t(260)); }, delay);
+        setTimeout(() => { if (!unitSfx.shot(shooter)) sfx.shot(); this.spot('muzzle', from.x, from.y, this.t(260)); }, delay);
         const a = b.animate(
           [
             { transform: `translate(-50%, -50%) rotate(${ang}deg)` },
@@ -712,7 +717,7 @@ export class CombatPlayer {
   private async gemShots(fx: CombatFx[]) {
     const gems = fx.filter((e) => e.k === 'gem');
     if (!gems.length) return;
-    sfx.buy();
+    unitSfx.gem();
     const anims: Promise<unknown>[] = [];
     gems.slice(0, 12).forEach((e, i) => {
       const from = (e.from !== undefined ? this.center(e.from) : null) ?? this.heroCenter(e.fromSide ?? 0);
@@ -733,7 +738,7 @@ export class CombatPlayer {
         ],
         { duration: this.t(520), delay: i * this.t(90), easing: 'ease-in-out', fill: 'forwards' },
       );
-      anims.push(a.finished.then(() => { p.remove(); this.spot('gem-pop', to.x, to.y, this.t(500)); }).catch(() => p.remove()));
+      anims.push(a.finished.then(() => { p.remove(); unitSfx.gemLand(); this.spot('gem-pop', to.x, to.y, this.t(500)); }).catch(() => p.remove()));
     });
     await Promise.all(anims);
   }
@@ -761,6 +766,8 @@ export class CombatPlayer {
     const fx = f.fx ?? [];
     if (!instant) {
       // 1. the unit whose ability is happening lights up, then any bolts fly
+      // (an ability with its own sound plays it: Exploding Barrel, Hack Factory, Songstress...)
+      if (f.kind === 'trigger' && f.source !== undefined) unitSfx.ability(this.units.get(f.source)?.cardId);
       if (f.kind === 'trigger' && this.flashSource(f.source)) await sleep(this.t(220));
       await this.projectiles(fx);
     }
@@ -865,8 +872,9 @@ export class CombatPlayer {
           [{ transform: 'none' }, { transform: `translate(${dx * 0.12}px, ${dy * 0.12 - (dy > 0 ? 14 : -14)}px) scale(1.1)`, offset: 0.4 },
             { transform: `translate(${dx * 0.82}px, ${dy * 0.82}px) scale(1.06)`, offset: 0.7 }, { transform: 'none' }],
           { duration: this.t(DUR.attack + 140), easing: 'ease-in-out' });
+        const attackerCard = this.units.get(f.attacker)?.cardId;
         setTimeout(() => {
-          sfx.hit();
+          unitSfx.attack(attackerCard);
           this.spot('impact big', parseFloat(t.style.left) + this.L.cardW / 2, parseFloat(t.style.top) + this.L.cardH / 2, this.t(380));
           // Tank / Sickle: the units next to the target are struck in the same instant
           for (const id of f.splash ?? []) { const c = this.center(id); if (c) this.spot('impact', c.x, c.y, this.t(380)); }
