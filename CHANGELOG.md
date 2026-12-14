@@ -2,6 +2,9 @@
 
 Newest first. The version shows on the title screen.
 
+## 0.16.305 — 2026-12-14
+- New sprite: Platinum.
+
 ## 0.16.304 — 2026-12-14
 - New sprite: Bristleback.
 

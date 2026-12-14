@@ -2159,6 +2159,14 @@
     "copy": "L/bristleback.png"
    },
    "clear": true
+  },
+  "platinum": {
+   "src": "L/platinum.png",
+   "px": true,
+   "retro": {
+    "copy": "L/platinum.png"
+   },
+   "clear": true
   }
  }
 }
