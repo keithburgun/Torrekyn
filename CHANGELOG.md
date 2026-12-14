@@ -2,6 +2,10 @@
 
 Newest first. The version shows on the title screen.
 
+## 0.16.294 — 2026-12-14 (artifact only)
+- Locas Clare: Stealing A Boat shows 10 Gold when you choose your hero and right after you use it (it said 11).
+- More sounds: Bomb's blast, Coin, a heavy thud when units die, a "can't do that" buzz, a fanfare for finishing 1st, a sound when a unit gains Bubble, Locas Clare laughing, a jump for Airfrog, and new sounds for many units (Lich, Frost Beast, Igloo Tank, Blue Dragon, The Rumbler, Yip Kite, Slime, Demon Bear, Howler, Librarian/Teacher/Academic, Orbo Pet, Bonker, Crystal Egg, Ash, Vampire, Owl Summoner, Earthen Husk, Haste, Royal Guard, Roll Guard, Dancer, Romance, Aerial Drone, Chosen Name, Ancient Name, Blessin', Cursed Vines, Vulnerability, Bzbznq#, Archnode, Big Pepper, Splashmaster, Turtlepult, Pyro, T-Rex, Growl, Devilsaur, Razorfin, Beetle, Googa, Miniboss). Spells play their own sound when cast; achievements chime.
+
 ## 0.16.293 — 2026-12-14 (artifact only)
 - Music: the title theme loops on the title screen.
 - Recorded sound effects replace most of the synthesized ones (buying, selling, Refresh, tiering up, hits, deaths, Reborn, Bubble breaking, Taunt, wins and losses...), and many units have their own: Sniper's laser, Longbow's arrow, Tank, the ninjas' slashes, Bulldozer, robots, Exploding Barrel, Hack Factory, Soda Truck, Blacksmith's hammering, Songstress singing a note, and more. Sounds with no recording keep their synthesized ones.

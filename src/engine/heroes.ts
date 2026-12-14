@@ -132,7 +132,7 @@ export const HEROES: HeroDef[] = [
   {
     id: 'locas_clare', name: 'Locas Clare', title: 'Prankster and lockpick', power: 'Stealing A Boat', avatar: 6, health: 70,
     text: 'Steal every card in the Shop (they go to your hand), then this resets to 10. Costs 1 less each turn.', // the Spell too
-    costFn: (g, p) => Math.max(0, 10 - (g.round - (p.heroMem.locasFrom ?? 1))), // 10 at the start, and again after each use
+    costFn: (g, p) => Math.max(0, Math.min(10, 10 - (g.round - (p.heroMem.locasFrom ?? 1)))), // 10 at the start (the hero choice, before Turn 1, too), and again after each use (the rest of that turn too)
     locked: (g, p) => (!p.shop.length ? 'The Shop is empty' : p.hand.length >= handLimit(p) ? 'Your hand is full' : null),
     use: (g, p) => {
       for (const u of [...p.shop]) {

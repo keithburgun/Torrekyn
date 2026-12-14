@@ -847,7 +847,7 @@ export class CombatPlayer {
           this.spot('buff-glow', x + this.L.cardW / 2, y + this.L.cardH / 2, this.t(700));
         } else if (u.atk < before.atk) this.float(x, y, `${u.atk - before.atk} atk`, 'dmg');
         if (before.kw.includes('divineShield') && !u.kw.includes('divineShield')) this.shatter(x + this.L.cardW / 2, y + this.L.cardH / 2);
-        if (!before.kw.includes('divineShield') && u.kw.includes('divineShield')) this.spot('shield-gain', x + this.L.cardW / 2, y + this.L.cardH / 2, this.t(650));
+        if (!before.kw.includes('divineShield') && u.kw.includes('divineShield')) unitSfx.bubble(), this.spot('shield-gain', x + this.L.cardW / 2, y + this.L.cardH / 2, this.t(650));
         if (!before.kw.includes('taunt') && u.kw.includes('taunt')) this.spot('kw-gain', x + this.L.cardW / 2, y + 30, this.t(800), '🛡');
         if (!before.kw.includes('reborn') && u.kw.includes('reborn')) this.spot('kw-gain', x + this.L.cardW / 2, y + 30, this.t(800), '☥');
         if (!before.kw.includes('venomous') && u.kw.includes('venomous')) this.spot('kw-gain', x + this.L.cardW / 2, y + 30, this.t(800), '☠');

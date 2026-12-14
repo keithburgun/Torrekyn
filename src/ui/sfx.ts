@@ -206,7 +206,9 @@ export const SAMPLES = ['click', 'buy', 'sell', 'deploy', 'refresh', 'upgrade', 
   'engine', 'bite', 'metal_whack', 'smash', 'whack', 'laser', 'arrow', 'catapult', 'throw', 'fire', 'chain', 'explosion', 'bomb', 'hack',
   'hack2', 'tech', 'soda', 'oil', 'heal', 'chest', 'door', 'scary', 'scary_face', 'skeleton', 'dark', 'phoenix', 'energy_shield', 'hammer',
   'till', 'winchip', 'eat', 'water', 'water_force', 'rain', 'servo', 'teleport', 'weird', 'weird2', 'weird3', 'caravan', 'drill', 'bounce',
-  'fork', 'bump', 'stat_up', 'note_a', 'note_b', 'note_c', 'note_d', 'note_e', 'note_f', 'note_g', 'octave'] as const;
+  'fork', 'bump', 'stat_up', 'coin', 'fail', 'fanfare', 'laugh', 'barrier', 'gale', 'earthquake', 'slime', 'squid', 'squid_pop', 'roast',
+  'lich_sap', 'chill', 'ice_wall', 'ice', 'scream', 'learn_spell', 'orb', 'back', 'brute', 'troggle', 'bomb_lay', 'blazing', 'bat', 'crush',
+  'rush', 'guardian', 'kiss', 'rocket', 'rune', 'curse', 'abomination', 'current', 'note_a', 'note_b', 'note_c', 'note_d', 'note_e', 'note_f', 'note_g', 'octave'] as const;
 export type SampleName = (typeof SAMPLES)[number];
 const SPRITE = spriteIndex as unknown as Record<SampleName, [number, number]>;
 /** some recordings are louder or quieter than the rest */
@@ -497,8 +499,8 @@ export const sfx = Object.fromEntries(Object.entries(synth).map(([k, fn]) => [k,
 const ATTACK: Record<string, SampleName> = {
   tank: 'tank', igloo_tank: 'tank', omar_evans: 'slash', assassin: 'slash', orange_ninja: 'slash2', sickle: 'slash2',
   warmech: 'mech_hit', robo: 'robot', robolo: 'robot', robot_boy: 'robot', robot_boy_buddy: 'robot', left_twinbot: 'robot', right_twinbot: 'robot',
-  mining_robot: 'robot', biker: 'rev', miner: 'rev', rumbler: 'engine', t_rex: 'bite', pit_dog: 'bite', growl: 'bite', howler: 'bite', spider: 'bite',
-  assassin_bug: 'bite', razorfin: 'bite', devilsaur: 'bite', knight: 'metal_whack', royal_guard: 'metal_whack', locas: 'metal_whack',
+  mining_robot: 'robot', biker: 'rev', miner: 'rev', rumbler: 'engine', t_rex: 'brute', pit_dog: 'bite', growl: 'brute', howler: 'bite', spider: 'bite',
+  assassin_bug: 'bite', razorfin: 'squid', devilsaur: 'brute', beetle: 'troggle', amalgam: 'abomination', miniboss: 'abomination', knight: 'metal_whack', royal_guard: 'metal_whack', locas: 'metal_whack',
   bully: 'smash', bonker: 'whack',
 };
 /** a unit's shot at an enemy (otherwise the usual zap) */
@@ -510,14 +512,20 @@ const ABILITY: Record<string, SampleName> = {
   poison: 'explosion', bomb: 'bomb', hack_factory: 'hack', stat_hacker: 'hack2', virus: 'hack2', exploit: 'hack2', computer: 'tech',
   scientist: 'tech', shopkeep: 'soda', scope: 'soda', strike_oil: 'oil', heal_up: 'heal', medic: 'heal', restore: 'heal', treasure: 'chest',
   item_shop: 'chest', trapdoor: 'door', mausoleum: 'door', ambush: 'scary', grover: 'scary_face', skeleton: 'skeleton', necromancer: 'dark',
-  lich: 'dark', witch: 'dark', phoenix: 'phoenix', shield_azure: 'energy_shield', shield_neutral: 'energy_shield', jeweler: 'hammer',
-  builder: 'hammer', architect: 'hammer', the_mayor: 'till', bill_milton: 'till', investor: 'till', invest: 'till', coin: 'till',
-  free_marketeer: 'till', front_and_center: 'winchip', devour: 'eat', pepper: 'eat', splashmaster: 'water', lake: 'water',
-  red_sea_snake: 'water_force', frost_beast: 'water_force', ocean_sky: 'rain', aerial_drone: 'servo', secret: 'teleport', paradox: 'weird',
+  lich: 'lich_sap', witch: 'dark', phoenix: 'phoenix', shield_azure: 'guardian', shield_neutral: 'energy_shield', jeweler: 'hammer',
+  builder: 'hammer', architect: 'hammer', the_mayor: 'till', bill_milton: 'till', investor: 'till', invest: 'till',
+  free_marketeer: 'till', coin: 'coin', front_and_center: 'winchip', devour: 'eat', pepper: 'eat', wyvern: 'roast', splashmaster: 'water', lake: 'water',
+  red_sea_snake: 'water_force', frost_beast: 'chill', igloo_tank: 'ice_wall', blue_dragon: 'ice', ocean_sky: 'rain', secret: 'teleport', paradox: 'weird',
   chaos: 'weird', mod: 'weird2', oddity: 'weird3', abandon: 'caravan', drill_sgt: 'drill', ballooneer: 'bounce', potato_lord: 'fork',
   ancient_name_brambor: 'fork', dj: 'octave', tom_judith: 'octave', warmech: 'mech_hit', miner: 'rev', catapult: 'catapult',
-  sniper: 'laser', hunter: 'chain', pyro: 'fire',
+  sniper: 'laser', hunter: 'chain', pyro: 'fire', rumbler: 'earthquake', yip_kite: 'gale', larva: 'slime', avenger: 'squid_pop',
+  howler: 'scream', librarian: 'learn_spell', teacher: 'learn_spell', academic: 'learn_spell', orbo_pet: 'orb', bonker: 'bomb_lay',
+  crystal_egg: 'bomb_lay', ash: 'blazing', vampire: 'bat', owl_summoner: 'bat', thicket: 'crush', haste: 'rush', royal_guard: 'guardian',
+  roll_guard: 'guardian', hug: 'kiss', romance: 'kiss', aerial_drone: 'rocket', chosen_name: 'rune', ancient_name_neverending: 'rune',
+  blessin: 'rune', cursed_vines: 'curse', vulnerability: 'curse', buzz_boink: 'current', archnode: 'current',
 };
+/** a hero's own power sound (otherwise the usual) */
+const HERO_POWER: Record<string, SampleName> = { locas_clare: 'laugh' };
 const NOTES: SampleName[] = ['note_c', 'note_d', 'note_e', 'note_f', 'note_g', 'note_a', 'note_b'];
 const unitLast: Record<string, number> = {};
 const gap = (k: string) => { const now = performance.now(); if (now - (unitLast[k] ?? -1e9) < SAME_SOUND_GAP) return false; unitLast[k] = now; return true; };
@@ -534,6 +542,16 @@ export const unitSfx = {
     const s = ABILITY[cardId];
     return !!s && play(s);
   },
+  /** a hero power used */
+  heroPower(id: string | undefined) { const s = id ? HERO_POWER[id] : undefined; if (s && play(s)) return; sfx.power(); },
+  /** a Spell cast: its own sound (Coin, Soda...), else the usual */
+  cast(cardId: string) { if (!this.ability(cardId)) sfx.power(); },
+  /** something you tried can't be done (not enough Gold...) */
+  fail() { play('fail'); },
+  /** a unit gains Bubble */
+  bubble() { play('barrier'); },
+  /** first place! */
+  fanfare() { play('fanfare'); },
   /** you get a Spell */
   spell() { play('gem'); },
   /** stats go up (from a Spell or an effect): Quest's jingle, at most every 0.4 s */
@@ -543,7 +561,7 @@ export const unitSfx = {
   gemLand() { play('gem_land'); },
   /** menus */
   panelOpen() { play('panel_open'); },
-  panelClose() { play('panel_close'); },
+  panelClose() { if (!play('back')) play('panel_close'); },
   menuGo() { if (!play('menu_go')) sfx.click(); },
 };
 

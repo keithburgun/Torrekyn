@@ -1510,6 +1510,7 @@ export class App {
 
   /** The game is over for you: achievements and your rating (once per game). */
   gameEnded(g: GameState) {
+    if (g.players[0].placement === 1) unitSfx.fanfare(); // (first place!)
     recordDaily(g);
     recordGameEnd(g);
     // (a Daily Challenge is unrated)
@@ -1866,8 +1867,9 @@ export class App {
               if (h && b.hp) { setStat(h, statOf(h) + b.hp); h.classList.remove('stat-bump'); void (h as HTMLElement).offsetWidth; h.classList.add('stat-bump'); }
               restat(a); restat(h);
             }
-            // stats going up: Quest's jingle
-            if (b.atk > 0 || b.hp > 0) unitSfx.statUp(); else sfx.zap();
+            // stats going up: Quest's jingle (and Bubble's own sound)
+            if (b.kw.includes('divineShield')) unitSfx.bubble();
+            if (b.atk > 0 || b.hp > 0) unitSfx.statUp(); else if (!b.kw.length) sfx.zap();
           }, dur + delay);
         });
         if (e.gold || e.goldNext) {
@@ -2058,7 +2060,7 @@ export class App {
   result(r: { ok: boolean; reason?: string }, sound?: () => void, stat?: string) {
     if (r.ok) sound?.();
     if (r.ok && stat) bump(stat);
-    if (!r.ok && r.reason) this.toast(r.reason);
+    if (!r.ok && r.reason) { unitSfx.fail(); this.toast(r.reason); }
   }
 
   newGame(tutorial = false) {
@@ -2176,7 +2178,8 @@ export class App {
       this.render();
       return;
     }
-    this.result(play(this.g!, p, handIdx, 0, targetUid), sfx.power, 'cast');
+    const castId = u.cardId;
+    this.result(play(this.g!, p, handIdx, 0, targetUid), () => unitSfx.cast(castId), 'cast');
     this.sel = null;
     this.commit();
   }
@@ -2502,7 +2505,7 @@ export class App {
           // D6 Potion: the die rolls across the screen; the Gold counter catches up when it lands
           const before = p!.gold, fx0 = p!.fx?.length ?? 0;
           if (!useHeroPower(g!, p!, undefined, h.id)) { this.commit(); break; }
-          sfx.power(); bump('heroPowers'); noteGame('heroPower');
+          unitSfx.heroPower(h.id); bump('heroPowers'); noteGame('heroPower');
           p!.fx?.splice(fx0); // (the die shows it instead of the usual hero-power effect)
           const roll = p!.heroMem.potionWait ?? p!.gold - before;
           this.commit();
@@ -2515,7 +2518,7 @@ export class App {
             if (t) t.textContent = String(p!.gold);
             g2?.classList.remove('count-pop'); void g2?.offsetWidth; g2?.classList.add('count-pop');
           });
-        } else { if (useHeroPower(g!, p!, undefined, h.id)) { sfx.power(); bump('heroPowers'); noteGame('heroPower'); } this.commit(); }
+        } else { if (useHeroPower(g!, p!, undefined, h.id)) { unitSfx.heroPower(h.id); bump('heroPowers'); noteGame('heroPower'); } this.commit(); }
         break;
       }
       case 'no-target': if (this.targeting?.kind === 'play') {
@@ -2849,7 +2852,7 @@ export class App {
       const u = this.boardUnitAt(pt);
       if (t?.kind === 'play' && u && validTargets(p, p.hand[t.handIdx]?.cardId ?? '').includes(u)) {
         this.targeting = null;
-        this.result(play(g, p, t.handIdx, t.pos, u.uid), sfx.deploy, 'played');
+        { const pid = p.hand[t.handIdx]?.cardId ?? ''; this.result(play(g, p, t.handIdx, t.pos, u.uid), isSpell(pid) ? () => unitSfx.cast(pid) : sfx.deploy, 'played'); }
         this.commit();
       }
       return;
@@ -2861,7 +2864,7 @@ export class App {
         if (press.zone !== 'shop') return;
         const t = this.targeting;
         this.targeting = null;
-        if (useHeroPower(g, p, p.shop[press.idx], t.id)) { sfx.power(); bump('heroPowers'); noteGame('heroPower'); }
+        if (useHeroPower(g, p, p.shop[press.idx], t.id)) { unitSfx.heroPower(t.id); bump('heroPowers'); noteGame('heroPower'); }
         this.commit();
         return;
       }
@@ -2881,7 +2884,7 @@ export class App {
         if (t.kind === 'play') {
           if (!validTargets(p, p.hand[t.handIdx].cardId).includes(u)) return;
           this.targeting = null;
-          this.result(play(g, p, t.handIdx, t.pos, u.uid), sfx.deploy, 'played');
+          { const pid = p.hand[t.handIdx]?.cardId ?? ''; this.result(play(g, p, t.handIdx, t.pos, u.uid), isSpell(pid) ? () => unitSfx.cast(pid) : sfx.deploy, 'played'); }
         } else if (t.kind === 'act') {
           const src = p.board.findIndex((b) => b.uid === t.uid);
           if (src < 0 || !activateTargets(p, p.board[src]).includes(u)) return;
@@ -2889,7 +2892,7 @@ export class App {
           this.result(activate(g, p, src, u.uid), sfx.power, 'activated');
         } else {
           this.targeting = null;
-          if (useHeroPower(g, p, u, t.id)) { sfx.power(); bump('heroPowers'); noteGame('heroPower'); }
+          if (useHeroPower(g, p, u, t.id)) { unitSfx.heroPower(t.id); bump('heroPowers'); noteGame('heroPower'); }
         }
         this.commit();
         return;

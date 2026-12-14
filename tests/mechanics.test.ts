@@ -214,7 +214,12 @@ describe('heroes', () => {
     expect(useHeroPower(g, p, undefined, 'locas_clare')).toBe(true);
     expect(p.shop.length).toBe(0); // the Spell too
     expect(p.hand.length).toBe(n);
+    expect(powerCost(g, p, heroDef('locas_clare')!)).toBe(10); // (straight after: 10, not 11)
     g.round = 6;
+    expect(powerCost(g, p, heroDef('locas_clare')!)).toBe(10);
+    // before Turn 1 (choosing your hero) it says 10 too
+    g.round = 0;
+    delete p.heroMem.locasFrom;
     expect(powerCost(g, p, heroDef('locas_clare')!)).toBe(10);
   });
 
