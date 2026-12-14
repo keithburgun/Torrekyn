@@ -835,7 +835,7 @@ export class App {
       const hint = have >= 2 ? 'triple-hint' : have === 1 ? 'pair-hint' : '';
       const crowd = shopCrowded(p.shop.length);
       h += cardHtml(v, { zone: 'shop', idx: i, id: u.uid, x: shopX(i, p.shop.length), y: L.shopY + (crowd ? (L.shopCardH - L.cardH) / 2 : 0), small: crowd ? L.small : L.small && !L.shopBig, large: !crowd && L.shopBig, extraClass: `${sel} ${hint} ${!this.canAfford(u.cardId) ? 'unaffordable' : ''} ${p.frozen ? 'frozen' : ''} ${targetUids?.has(u.uid) ? 'targetable' : ''}`,
-        badge: have >= 2 ? '<div class="trip-tag">TRIPLE!</div>' : '' });
+        badge: have >= 2 ? '<div class="trip-tag">TRIPLE!</div>' : '', ...(isSpell(u) ? { price: buyCost(p, u.cardId) } : {}) });
     });
     const skipping = p.heroMem.skipRound === this.g!.round;
     if (!p.shop.length) h += `<div class="hint abs" style="left:${L.cx - 240}px;top:${L.shopY + 70}px;width:480px">${skipping ? 'You skip your first turn. The Shop opens next turn.' : 'The Shop is empty. Refresh for new units.'}</div>`;

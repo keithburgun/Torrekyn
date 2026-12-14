@@ -161,3 +161,22 @@ describe('new Trinkets', () => {
     for (const id of ['blood_heart', 'monster_kibble', 'arcade_fire']) expect(trinketDef(id)).toBeTruthy();
   });
 });
+
+describe('Platinum', () => {
+  it('Activate: Spells in the Shop cost 1 less this turn (a 1-cost Spell is free)', async () => {
+    const { activate, buy } = await import('../src/engine/game');
+    const { buyCost } = await import('../src/engine/heroes');
+    const g = newGame(5);
+    selectHero(g, g.players[0].heroOffer![0]);
+    const p = g.players[0];
+    p.discovers = []; p.trinketOffer = null; p.hand = [];
+    p.board = [makeUnit(g, 'platinum')];
+    p.gold = 5;
+    p.shop = [makeUnit(g, 'coin')];
+    expect(activate(g, p, 0).ok).toBe(true);
+    expect(p.gold).toBe(4);
+    expect(buyCost(p, 'coin')).toBe(Math.max(0, (def('coin').cost ?? 0) - 1));
+    expect(buy(g, p, 0).ok).toBe(true);
+    expect(p.gold).toBe(4 - Math.max(0, (def('coin').cost ?? 0) - 1));
+  });
+});

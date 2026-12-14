@@ -157,6 +157,8 @@ export interface CardViewOpts {
   hp?: number;
   kw?: Keyword[];
   id?: number | string;
+  /** a Spell in the Shop: what it costs you now (Platinum makes it cheaper), if not its printed cost */
+  price?: number;
 }
 
 /** a card's tier stars: one row up to Tier 4; from Tier 5, two staggered rows (5: 3 over 2, 6: 3 over 3, 7: 4 over 3) */
@@ -190,14 +192,15 @@ export function cardHtml(u: { cardId: string; golden: boolean; atk: number; hp: 
   ${d.tribe === 'neutral' && !d.allTribes && !d.spell ? '' /* Neutral isn't a faction: no banner */ : `<div class="tribe-plate ${(TRIBE_SHORT[d.tribe] ?? d.tribe).length > 8 && !d.allTribes && !d.spell ? 'long' : ''}">${d.spell ? 'Spell' : d.allTribes ? 'All Types' : TRIBE_SHORT[d.tribe] ?? d.tribe}</div>`}${o.badge ?? ''}
   ${(u as { avenge?: string }).avenge ? `<div class="avenge-count" title="Avenge: friendly units died / needed">${(u as { avenge?: string }).avenge}</div>` : ''}
   ${(() => { const c = (u as { note?: string }).note ?? (u.mem && (o.zone === "board" || o.zone === "combat" || o.zone === "hand") ? unitCounter(u as Unit) : null); return c ? `<div class="counter">${c}</div>` : ''; })()}
-  ${d.spell ? spellCost(d) : `<div class="stat atk ${atk !== baseAtk ? 'buffed' : ''}" data-base="${baseAtk}" data-v="${atk}" ${statInner(atk)}</div>
+  ${d.spell ? spellCost(d, o.price) : `<div class="stat atk ${atk !== baseAtk ? 'buffed' : ''}" data-base="${baseAtk}" data-v="${atk}" ${statInner(atk)}</div>
   <div class="stat hp ${hp > baseHp ? 'buffed' : hp < baseHp ? 'hurt' : ''}" data-base="${baseHp}" data-v="${hp}" ${statInner(hp)}</div>`}
 </div>`;
 }
 
 /** a Spell's price badge (a gold coin; a red orb for one paid with Health) */
-function spellCost(d: { cost?: number; healthCost?: boolean }) {
-  return `<div class="spell-cost ${d.healthCost ? 'in-hp' : ''}" title="Costs ${d.cost ?? 0} ${d.healthCost ? 'Health' : 'Gold'}"><span>${d.cost ?? 0}</span></div>`;
+function spellCost(d: { cost?: number; healthCost?: boolean }, price?: number) {
+  const n = d.healthCost || price === undefined ? d.cost ?? 0 : price;
+  return `<div class="spell-cost ${d.healthCost ? 'in-hp' : ''} ${n < (d.cost ?? 0) ? 'cheaper' : ''}" title="Costs ${n} ${d.healthCost ? 'Health' : 'Gold'}"><span>${n}</span></div>`;
 }
 
 /** a stat as shown on a card: up to 999 as is, then 1.2k / 12.9k (rounded down, so it never overstates), 123k, 1.2M */

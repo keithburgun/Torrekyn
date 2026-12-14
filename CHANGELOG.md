@@ -2,6 +2,9 @@
 
 Newest first. The version shows on the title screen.
 
+## 0.16.297 — 2026-12-14 (artifact only)
+- Platinum: Spells in the Shop show their lowered price after its Activate (the discount always applied; the coin kept showing the printed cost). Haste, paid with Health, isn't affected.
+
 ## 0.16.296 — 2026-12-14 (artifact only)
 - Discovering a card plays the activate sound.
 - Green Ninja jumps from your hand into its place in the battle (with a squash as it lands), to SlimeLaunch.

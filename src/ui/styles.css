@@ -1702,3 +1702,4 @@ svg.aim-arrow.locked .aim-ring { opacity: 0.9; animation: aim-ring 0.9s ease-in-
 .seg.vol .pm.plus::after { content: ''; position: absolute; left: 5px; top: -5px; width: 4px; height: 14px; background: currentColor; }
 #stage.portrait .seg.vol .pm { width: 20px; height: 6px; }
 #stage.portrait .seg.vol .pm.plus::after { left: 7px; top: -7px; width: 6px; height: 20px; }
+
