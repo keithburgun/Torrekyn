@@ -2,6 +2,9 @@
 
 Newest first. The version shows on the title screen.
 
+## 0.16.309 — 2026-12-14
+- Casting a Spell plays Learn_Spell (Spells with their own sound, like Coin and Soda, keep it).
+
 ## 0.16.308 — 2026-12-14
 - Options redesigned to always fit with no scrolling: a row per option (label, then choices), Sound, Effects and Music together, lower buttons with their text centred, longer notes as tooltips, and all the buttons in one row at the bottom.
 - Fix: Remember now keeps a Bubble for good when a Blue Gem's "until next turn" Bubble was also there in the battle (Bubble Charm); Gem Siphon on a neighbour no longer takes it away.
