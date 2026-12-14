@@ -911,6 +911,8 @@ export class CombatPlayer {
 
     // 5. ability label
     if (f.kind === 'trigger' && f.note) {
+      // your Hero Power just did something here: its counter on your hero can catch up (Clover's next Hellcat)
+      if (f.noteSide === this.me && !this.replay) window.dispatchEvent(new CustomEvent('torrekin-power-fired', { detail: f.note }));
       const src = f.source !== undefined ? this.els.get(f.source) : undefined;
       const n = document.createElement('div');
       n.className = 'trigger-note';

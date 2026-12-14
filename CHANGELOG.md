@@ -2,6 +2,9 @@
 
 Newest first. The version shows on the title screen.
 
+## 0.16.315 — 2026-12-14
+- Clover: during a battle the Hellcats counter on your hero now matches the Hellcats being summoned. It starts at what it was going in and goes up by 1 as each one arrives (it used to show the number from after the battle the whole time).
+
 ## 0.16.314 — 2026-12-14
 - Units with 0 Attack now attack in turn like everyone else (they take the defender's hit back). A battle where neither side can deal damage still ends at once in a draw.
 - New Tier 4 Monster: Coconut Crab (12/1). Whenever you summon a unit during combat, double its Attack (Golden: quadruple).

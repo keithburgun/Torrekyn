@@ -126,6 +126,9 @@ export class App {
   seenBoards = new Map<number, CombatResult['frames'][number]['sides'][number]>();
   combat: CombatPlayer | null = null;
   /** the battle being shown on the shop screen: who you're fighting, and everyone's Health before it */
+  /** your hero's counters from before the battle being shown (see endTurn) */
+  private memBefore: Player['heroMem'] | null = null;
+  private powerFiredHooked = false;
   battle: { r: CombatResult; meSide: 0 | 1; oppId: number; ghost: boolean; before: (id: number) => number; round?: number } | null = null;
 
   constructor(stage: HTMLElement) {
@@ -1101,7 +1104,7 @@ export class App {
   powerStatus(h: HeroDef): { ready: boolean; note: string } {
     const g = this.g!;
     const p = this.me;
-    const raw = h.progress?.(g, p) ?? null;
+    const raw = h.progress?.(g, this.battle && this.memBefore ? { ...p, heroMem: this.memBefore } : p) ?? null;
     // (a power still to be switched on says so: "Not active yet (2/3)"; then "Active")
     const prog = h.unlocks && raw && raw !== 'Active' ? `Not active yet (${raw})` : raw;
     if (h.passive) return { ready: false, note: prog ?? '' };
@@ -1116,7 +1119,7 @@ export class App {
    *  portrait. Once it's on, neither shows: the hero's tooltip / sheet says it's Active */
   heroCountHtml() {
     const g = this.g!;
-    const p = this.me;
+    const p = this.battle && this.memBefore ? { ...this.me, heroMem: this.memBefore } : this.me;
     for (const h of powersOf(p)) {
       const t = h.progress?.(g, p);
       if (!t || t === 'Active') continue;
@@ -2250,8 +2253,22 @@ export class App {
     this.lbFrozen = this.leaderboardRaw();
     for (const t of this.stage.querySelectorAll('.toast')) t.remove(); // shop messages don't follow you into battle
     this.toBattle = true; // (a Discover won in this battle waits until the battle has been shown)
+    // the battle is worked out in full before it's shown: hero counters (Clover's Hellcats) show what they were going in
+    this.memBefore = JSON.parse(JSON.stringify(this.me.heroMem)) as typeof this.me.heroMem;
     const results = endTurn(g);
     save(g);
+    if (!this.powerFiredHooked) {
+      this.powerFiredHooked = true;
+      // Broodmother summoned a Hellcat in the battle being shown: the next one is +1/+1 (counted on the before-copy)
+      window.addEventListener('torrekin-power-fired', (e) => {
+        const m = this.memBefore;
+        if (!this.battle || !m || !String((e as CustomEvent).detail).startsWith('Broodmother')) return;
+        m.brood = (m.brood ?? 0) + 1;
+        const el = this.stage.querySelector('.hero-count');
+        const fresh = this.heroCountHtml().match(/<div class="hero-count"[^>]*>([^<]*)<\/div>/);
+        if (el && fresh) el.textContent = fresh[1].replace(/&amp;/g, '&');
+      });
+    }
     // end-of-turn effects play on the shop before the battle; the rest wait until you're back
     const all = p.fx?.splice(0) ?? [];
     const endFx = all.filter((e) => e.phase === 'end');
