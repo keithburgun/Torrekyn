@@ -16,7 +16,7 @@ SOUNDS = {
     'triple': ('rescue', 2.3), 'ban': ('metalwhack', None), 'anomaly': ('lightning', 2.5),
     # battle
     'hit': ('punch', None), 'destroy': ('heavy_land', None), 'zap': ('magicarrow', None), 'shield_break': ('glassbreak', None),
-    'taunt': ('armor', None), 'reborn': ('undead', 1.6), 'gem': ('gem', None), 'gem_land': ('gem-catch', None),
+    'taunt': ('armor', None), 'reborn': ('Rush', None), 'gem': ('gem', None), 'gem_land': ('gem-catch', None),
     'frog_jump': ('Skill_Jump', None), 'bump': ('bump', None), 'stat_up': ('quest', 1.2),
     # unit attacks, shots and abilities
     'tank': ('tank', None), 'slash': ('ninjaslash', None), 'slash2': ('ninjaslash2', None), 'bulldoze': ('bulldoze', 1.3),
