@@ -544,7 +544,9 @@ export class Combat {
     if (!t) return;
     t.atk += n; t.hp += n;
     t.mem.leap = (t.mem.leap ?? 0) + 1;
-    this.snap('trigger', { source: t.id, note: `Airfrog: +${n}/+${n} and its Deathrattle` });
+    // (a little frog hops from the one that died to this one)
+    this.addFx({ k: 'frog', to: t.id, from: from.id });
+    this.snap('trigger', { source: from.id, note: `Airfrog: +${n}/+${n} and its Deathrattle` });
   }
 
   /** a living unit's Deathrattle, triggered without it dying (Frost Beast) */

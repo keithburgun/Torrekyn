@@ -2,6 +2,9 @@
 
 Newest first. The version shows on the title screen.
 
+## 0.16.291 — 2026-12-14
+- Airfrog: when its Deathrattle passes on, a little frog hops from the unit that died to the one that gets it (and on again when that one dies), with a boing as it jumps and a ribbit as it lands.
+
 ## 0.16.290 — 2026-12-13
 - New Anomaly, **No Trinkets**: there are no Trinkets this game.
 - Farmer has Taunt.

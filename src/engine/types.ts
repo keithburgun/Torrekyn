@@ -241,7 +241,7 @@ export interface CombatFrameUnit {
 
 /** Visual effects attached to a combat frame (for animation only). */
 export interface CombatFx {
-  k: 'hit' | 'kill' | 'shield' | 'venom' | 'reborn' | 'summon' | 'gem' | 'splash'; // splash: hit by the attack's spill-over // gem: a Gem played in battle lands on this unit
+  k: 'hit' | 'kill' | 'shield' | 'venom' | 'reborn' | 'summon' | 'gem' | 'splash' | 'frog'; // frog: Airfrog's Deathrattle hops from a dying unit to this one // splash: hit by the attack's spill-over // gem: a Gem played in battle lands on this unit
   to: number;
   from?: number; // source unit id
   fromSide?: 0 | 1; // a hero/trinket on this side caused it

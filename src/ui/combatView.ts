@@ -6,6 +6,7 @@ import { sfx } from './sfx';
 import { currentLayout, type Layout } from './layout';
 import { placeBoardBg, placeHud } from './hud';
 import { dust, puff } from './fx';
+import frogArt from '../assets/fx/airfrog-hop.png';
 
 
 /** battle speeds: Normal, then > (1.5x as fast) and >> (2.5x as fast); Normal itself runs 15% faster than the old ×1 */
@@ -587,6 +588,7 @@ export class CombatPlayer {
 
   /** Fly glowing bolts from the sources of ability damage to their targets. */
   private async projectiles(fx: CombatFx[]) {
+    await this.frogHops(fx);
     await this.gemShots(fx);
     const shots = fx.filter((e) => (e.k === 'hit' || e.k === 'kill') && (e.from !== undefined || e.fromSide !== undefined));
     if (!shots.length) return;
@@ -649,6 +651,58 @@ export class CombatPlayer {
         }).catch(() => p.remove());
         if (!j) anims.push(done);
       });
+    });
+    await Promise.all(anims);
+  }
+
+  /** Airfrog's Deathrattle: a little frog hops from the unit that died to the one that gets the Deathrattle (it
+   *  faces where it's going), crouching before the jump and squashing as it lands, with a boing and a ribbit */
+  private async frogHops(fx: CombatFx[]) {
+    const hops = fx.filter((e) => e.k === 'frog');
+    if (!hops.length) return;
+    const anims: Promise<unknown>[] = [];
+    // (the same pixel size as the card art: its 32-pixel picture is ~85% of the card's width; this frog is 26 pixels wide)
+    const w = Math.round(((this.L.cardW * 0.85) / 32) * 26);
+    hops.slice(0, 8).forEach((e, i) => {
+      const from = this.center(e.from);
+      const to = this.center(e.to);
+      if (!from || !to) return;
+      const f = document.createElement('div');
+      f.className = 'frog-hop';
+      f.style.backgroundImage = `url('${frogArt}')`;
+      f.style.width = `${w}px`;
+      f.style.height = `${Math.round((w * 21) / 26)}px`;
+      f.style.left = `${from.x}px`;
+      f.style.top = `${from.y}px`;
+      this.fxLayer.appendChild(f);
+      const dx = to.x - from.x;
+      const dy = to.y - from.y;
+      const lift = -Math.max(70, Math.min(170, Math.hypot(dx, dy) * 0.45));
+      const face = dx > 0 ? -1 : 1; // (the sprite faces left)
+      const at = (x: number, y: number, sx: number, sy: number, rot = 0) =>
+        `translate(calc(-50% + ${x}px), calc(-50% + ${y}px)) scale(${sx * face}, ${sy}) rotate(${rot * face}deg)`;
+      const delay = i * this.t(160);
+      const dur = this.t(620);
+      setTimeout(() => sfx.frogJump(), delay + this.t(120));
+      const a = f.animate(
+        [
+          { transform: at(0, 0, 0.6, 0.6), opacity: 0 },
+          { transform: at(0, 6, 1.15, 0.75), opacity: 1, offset: 0.18 },
+          { transform: at(dx * 0.25, dy * 0.25 + lift * 0.8, 0.9, 1.15, 12), offset: 0.36 },
+          { transform: at(dx * 0.5, dy * 0.5 + lift, 1, 1, 0), offset: 0.55 },
+          { transform: at(dx * 0.82, dy * 0.82 + lift * 0.55, 0.95, 1.1, -14), offset: 0.78 },
+          { transform: at(dx, dy + 6, 1.2, 0.72), offset: 0.9 },
+          { transform: at(dx, dy, 1, 1), opacity: 1 },
+        ],
+        { duration: dur, delay, easing: 'linear', fill: 'forwards' },
+      );
+      anims.push(a.finished.then(async () => {
+        sfx.ribbit();
+        this.spot('buff-glow', to.x, to.y, this.t(500));
+        const out = f.animate([{ opacity: 1, transform: at(dx, dy, 1, 1) }, { opacity: 0, transform: at(dx, dy - 10, 0.8, 0.8) }], { duration: this.t(220), fill: 'forwards' });
+        await out.finished.catch(() => {});
+        f.remove();
+      }).catch(() => f.remove()));
     });
     await Promise.all(anims);
   }

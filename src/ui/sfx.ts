@@ -207,6 +207,21 @@ export const sfx = {
     tone({ f: 330, f2: 990, d: 0.25, type: 'sine', v: 0.35 });
     tone({ f: 1320, t: 0.12, d: 0.3, type: 'triangle', v: 0.15 });
   },
+  /** a frog takes off (Airfrog): a quick rising boing */
+  frogJump() {
+    if (!throttle('frogJump', 60)) return;
+    tone({ f: 260, f2: 820, d: 0.14, type: 'sine', v: 0.3 });
+    tone({ f: 520, f2: 1300, d: 0.1, type: 'triangle', v: 0.08 });
+  },
+  /** a frog lands (Airfrog): a croaky two-note ribbit */
+  ribbit() {
+    if (!throttle('ribbit', 60)) return;
+    [0, 0.11].forEach((t, i) => {
+      tone({ f: 150 + i * 30, f2: 95 + i * 20, t, d: 0.075, type: 'sawtooth', v: 0.2, a: 0.004 });
+      tone({ f: 300 + i * 60, f2: 190 + i * 40, t, d: 0.06, type: 'square', v: 0.07, a: 0.004 });
+      noise({ t, d: 0.05, v: 0.12, lp: 900, hp: 150 });
+    });
+  },
   /** a gunshot (Longbow, Sniper) */
   shot() {
     noise({ d: 0.09, v: 0.35, lp: 3000, hp: 600 });

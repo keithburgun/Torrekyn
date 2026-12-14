@@ -1687,3 +1687,6 @@ svg.aim-arrow.locked .aim-ring { opacity: 0.9; animation: aim-ring 0.9s ease-in-
 .over-card .lt-panel .lt-title { font-family: var(--display); color: #fff; font-size: 20px; margin-bottom: 4px; }
 .over-card .lt-panel div:not(.lt-title) { display: flex; justify-content: space-between; gap: 16px; line-height: 1.5; }
 .over-card .lt-panel b { color: #fff; order: 2; }
+
+/* Airfrog's Deathrattle hopping to its next host */
+.frog-hop { position: absolute; z-index: 41; pointer-events: none; background-size: 100% 100%; image-rendering: pixelated; filter: drop-shadow(0 3px 0 rgba(0, 0, 0, 0.45)); }
