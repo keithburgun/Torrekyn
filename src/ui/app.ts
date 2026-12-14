@@ -689,8 +689,9 @@ export class App {
       const { toBlob } = await import('html-to-image');
       // at the size it's on screen, in the screen's own pixels (the stage is drawn scaled to fit the window)
       const scale = stage.getBoundingClientRect().width / (stage.offsetWidth || 1);
-      const pixelRatio = Math.max(1, scale * (window.devicePixelRatio || 1));
-      const blob = await toBlob(stage, { pixelRatio, filter: (n) => !(n instanceof HTMLElement && (n.classList.contains('no-shot') || n.id === 'mute-btn')) });
+      const pixelRatio = scale * (window.devicePixelRatio || 1);
+      // (the copy is drawn unscaled: the stage's own fit-to-window scaling would shrink it into a frame of empty space)
+      const blob = await toBlob(stage, { pixelRatio, style: { transform: 'none' }, filter: (n) => !(n instanceof HTMLElement && (n.classList.contains('no-shot') || n.id === 'mute-btn')) });
       if (!blob) throw new Error('no picture');
       return blob;
     })();

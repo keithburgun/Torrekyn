@@ -2,6 +2,9 @@
 
 Newest first. The version shows on the title screen.
 
+## 0.16.312 — 2026-12-14
+- Share screenshots no longer have empty space around them: the image is exactly the game as it appears on screen, at your screen's resolution.
+
 ## 0.16.311 — 2026-12-14
 - Sorrow Cave is Tier 5.
 - In battle, zooming a card (a Crystal Egg or Gem in your hand, or a unit) shows what it gives now, with its improvements (it showed the printed +1/+1).
