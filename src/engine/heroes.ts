@@ -429,7 +429,7 @@ export const TRINKETS: TrinketDef[] = [
       const nv = s.units.filter((u) => u.hp > 0 && isTribe(u, 'neverending'));
       for (const u of new Set([nv[0], nv[nv.length - 1]])) if (u) addKw(u, 'reborn');
     } },
-  { id: 'blood_heart', name: 'Blood Heart', cost: 2, needsTribe: 'monsters', text: 'After 8 friendly units die, get a random Monster. (It counts on.)',
+  { id: 'blood_heart', name: 'Blood Heart', cost: 2, needsTribe: 'monsters', text: 'After 8 friendly units die, get a random Monster.',
     onFriendlyDeath: (c, s) => {
       if (!s.persistent) return;
       const p = s.owner;

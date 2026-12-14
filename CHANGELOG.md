@@ -2,6 +2,9 @@
 
 Newest first. The version shows on the title screen.
 
+## 0.16.316 — 2026-12-14
+- Blood Heart's text no longer ends with "(It counts on.)".
+
 ## 0.16.315 — 2026-12-14
 - Clover: during a battle the Hellcats counter on your hero now matches the Hellcats being summoned. It starts at what it was going in and goes up by 1 as each one arrives (it used to show the number from after the battle the whole time).
 
