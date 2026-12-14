@@ -1259,8 +1259,8 @@
    "tier": 6,
    "atk": 40,
    "hp": 40,
-   "text": "End of Turn: Gain +2/+2 for each maximum Gold you have.",
-   "goldenText": "End of Turn: Gain +4/+4 for each maximum Gold you have.",
+   "text": "End of Turn: Gain +1/+1 for each Gold you spent this turn.",
+   "goldenText": "End of Turn: Gain +2/+2 for each Gold you spent this turn.",
    "keywords": []
   },
   {
@@ -2524,8 +2524,8 @@
    "tier": 6,
    "atk": 17,
    "hp": 17,
-   "text": "When you play a Crystal Egg on this, it gains Reborn until next turn.",
-   "goldenText": "When you play a Crystal Egg on this, it gains Reborn until next turn.",
+   "text": "When you play a Crystal Egg on this, it plays Crystal Eggs on 3 friendly units.",
+   "goldenText": "When you play a Crystal Egg on this, it plays 2 Crystal Eggs each on 3 friendly units.",
    "keywords": []
   },
   {
@@ -2715,8 +2715,8 @@
    "tier": 4,
    "atk": 0,
    "hp": 0,
-   "text": "After 2 turns in your hand, this turns into 4 Crystal Eggs.",
-   "goldenText": "After 2 turns in your hand, this turns into 4 Crystal Eggs.",
+   "text": "Gain 3 Crystal Eggs.\nAfter 2 turns in your hand, this changes to Gain 6 Crystal Eggs.",
+   "goldenText": "Gain 3 Crystal Eggs.\nAfter 2 turns in your hand, this changes to Gain 6 Crystal Eggs.",
    "keywords": [],
    "spell": true,
    "cost": 2

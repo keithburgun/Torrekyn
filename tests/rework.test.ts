@@ -261,15 +261,36 @@ describe('Sniper', () => {
 });
 
 describe('rework 2', () => {
-  it('CEO (card): end of turn gains +2/+2 per maximum gold', async () => {
-    const { EFFECTS } = await import('../src/engine/effects');
-    const { maxGoldFor } = await import('../src/engine/game');
+  it('Sickle: Rally deals 4 to the units next to its target, however big Sickle is (Golden: 8)', () => {
+    for (const [golden, k] of [[false, 4], [true, 8]] as const) {
+      for (const atk of [7, 60]) {
+        const { g, p, o } = setup();
+        const sk = u(g, 'sickle', atk, 500);
+        sk.golden = golden;
+        const left = u(g, 'skel', 0, 100), mid = u(g, 'skel', 0, 1000), right = u(g, 'skel', 0, 100);
+        mid.kw = ['taunt'];
+        const c = fight(g, p, o, [sk, u(g, 'skel', 0, 999)], [left, mid, right]);
+        const [lid, , rid] = c.sides[1].units.map((x) => x.id);
+        c.run();
+        // the first time the side units are hurt, it's Sickle's Rally: each loses exactly k
+        const f = c.frames.find((fr) => fr.sides[1].some((x) => x.id === lid && x.hp < 100))!;
+        expect(f.sides[1].filter((x) => x.id === lid || x.id === rid).map((x) => 100 - x.hp)).toEqual([k, k]);
+      }
+    }
+  });
+
+  it('CEO (card): end of turn gains +1/+1 per Gold spent this turn', async () => {
+    const { EFFECTS, spendGold } = await import('../src/engine/effects');
     const { g, p } = setup();
     const b = u(g, 'bill_milton');
     p.board = [b];
+    p.gold = 10;
+    p.spentThisTurn = 0;
+    spendGold(g, p, 3);
+    spendGold(g, p, 4);
     const before = [b.atk, b.hp];
     EFFECTS.bill_milton.endTurn!({ g, p, self: b, m: 1, board: p.board });
-    expect([b.atk, b.hp]).toEqual([before[0] + 2 * maxGoldFor(g, p), before[1] + 2 * maxGoldFor(g, p)]);
+    expect([b.atk - before[0], b.hp - before[1]]).toEqual([7, 7]);
   });
 
   it('Bulldozer: Rally gets and plays a Red Gem, on a random friendly unit; none kept (twice with Gem Wizard)', () => {

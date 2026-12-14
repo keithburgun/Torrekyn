@@ -64,7 +64,7 @@ const GROWTH: Record<string, [number, number]> = {
 /** stats a growing unit adds over the turns it will still play, in unit-score points */
 function growthScore(g: GameState, p: Player, u: Unit): number {
   let gr = GROWTH[u.cardId];
-  if (u.cardId === 'bill_milton') gr = [maxGoldFor(g, p), maxGoldFor(g, p)];
+  if (u.cardId === 'bill_milton') gr = [maxGoldFor(g, p) / 2, maxGoldFor(g, p) / 2]; // (about half its Gold spent each turn)
   if (!gr) return 0;
   const m = u.golden ? 2 : 1;
   const turns = Math.max(1, Math.min(knob(p, 'growthTurns'), 15 - g.round));
@@ -252,7 +252,7 @@ export function spellScore(g: GameState | undefined, p: Player, id: string): num
     case 'silver_banner': v = 3 + 3 * p.tier; break; // a unit of your Tier or lower
     case 'gold_banner': v = 2 * (3 + 3 * p.tier) + (n ? 2 : 0); break; // two copies (a step toward a triple)
     case 'blessin': v = W(2, 2) * Math.max(0, ...p.board.map((t) => p.board.filter((u) => u === t || ALL_TRIBES.some((x) => isTribe(t, x) && isTribe(u, x))).length)); break;
-    case 'egg_of_eggs': { const [a, h] = eggGives(p); v = (p.hand.length <= handLimit(p) - 4 ? 4 * W(a, h) * 0.7 : -Infinity); break; } // (4 Eggs, 2 turns later)
+    case 'egg_of_eggs': { const [a, h] = eggGives(p); v = (p.hand.length <= handLimit(p) - 4 ? 6 * W(a, h) * 0.6 : -Infinity); break; } // (6 Eggs, 2 turns later)
     case 'crystal_egg': { const [a, h] = eggGives(p); v = W(a, h) + 4; break; } // (free)
     case 'gem_siphon': v = Math.max(0, ...p.board.map((_, i) => siphonGain(p, i))) > 6 ? 4 : -Infinity; break; // (moving stats around gains little)
     default: v = 3;
@@ -321,7 +321,7 @@ function castSpells(g: GameState, p: Player): boolean {
 
 function wantsCast(p: Player, u: Unit): boolean {
   if (EFFECTS[u.cardId]?.target && !validTargets(p, u.cardId).length) return false;
-  if (u.cardId === 'egg_of_eggs') return false; // (it hatches in hand)
+  if (u.cardId === 'egg_of_eggs') return (u.mem.turns ?? 0) >= 2 && p.hand.length <= handLimit(p) - 5; // (wait for 6 Eggs)
   if (u.cardId === 'devour') return p.board.length >= 3;
   if (u.cardId === 'heal_up') return p.health < 20;
   // a Discover with a full hand would be wasted

@@ -48,15 +48,26 @@ describe('Tier 6 Shop, secret Tier 7', () => {
     }
   });
 
-  it('Growl: a Crystal Egg played on it gives it Reborn until next turn', async () => {
-    const { startTurn } = await import('../src/engine/game');
+  it('Growl: a Crystal Egg played on it plays Crystal Eggs on 3 other friendly units', () => {
     const { g, p } = setup();
     p.gold = 10;
-    const gr = u(g, 'growl'); p.board = [gr]; p.hand = [u(g, 'crystal_egg')];
+    const gr = u(g, 'growl');
+    const others = [0, 1, 2, 3].map(() => u(g, 'skel'));
+    p.board = [gr, ...others]; p.hand = [u(g, 'crystal_egg')];
+    const before = others.map((x) => x.atk);
+    const g0 = gr.atk;
     play(g, p, 0, 0, gr.uid);
-    expect(gr.kw).toContain('reborn');
-    startTurn(g, p);
+    expect(gr.atk - g0).toBe(1);
+    expect(others.filter((x, i) => x.atk > before[i]).length).toBe(3);
     expect(gr.kw).not.toContain('reborn');
+    // two Growls don't pass Eggs back and forth
+    const { g: g2, p: p2 } = setup();
+    p2.gold = 10;
+    const [a, b] = [u(g2, 'growl'), u(g2, 'growl')];
+    p2.board = [a, b]; p2.hand = [u(g2, 'crystal_egg')];
+    const b0 = b.atk;
+    play(g2, p2, 0, 0, a.uid);
+    expect(b.atk - b0).toBe(1);
   });
 
   it('Oddity: a Tier 6 Monsters 0/60; when it takes damage, all your units +12 Attack (Golden +24)', () => {

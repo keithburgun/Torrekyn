@@ -262,9 +262,18 @@ function noteEggs(t: Body, a: number, h: number) {
   t.mem.eggH = (t.mem.eggH ?? 0) + h;
 }
 
-/** Growl: a Crystal Egg played on it gives it Reborn until next turn */
-function eggOnUnit(t: Body, inCombat: boolean) {
-  if (t.cardId === 'growl' && t.hp > 0) addTempKw(t, 'reborn', inCombat);
+/** Growl: a Crystal Egg played on it plays Crystal Eggs on 3 other friendly units (Golden: 2 Eggs each). The Eggs a
+ *  Growl plays don't set off Growls themselves (two Growls would pass Eggs back and forth for ever). */
+let growlBusy = false;
+function eggOnUnit(c: Ctx, t: Body) {
+  if (t.cardId !== 'growl' || t.hp <= 0 || growlBusy) return;
+  const others = sample(c.g, c.board.filter((u) => u !== t && u.hp > 0), 3);
+  if (!others.length) return;
+  growlBusy = true;
+  try {
+    for (const u of others) playEggs({ ...c, self: t }, u, mult(t), false, true);
+  } finally { growlBusy = false; }
+  if (c.combat) c.combat.snap('trigger', { source: (t as CUnit).id, note: `Growl: Crystal Eggs on ${others.length} units` });
 }
 
 /**
@@ -280,7 +289,7 @@ export function playEggs(c: Ctx, target: Body | undefined, n: number, forGood = 
       const ea = a + (c.p.spellAtk ?? 0), eh = h + (c.p.spellHp ?? 0);
       c.combat.perm(target as CUnit, (u) => { u.atk += ea; u.hp += eh; }, ea, eh);
     } else withSpellBonus(c.p, [...c.board], () => buff(target, a, h));
-    eggOnUnit(target, !!c.combat);
+    eggOnUnit(c, target);
     noteEggs(target, a, h);
     spellOnUnit(c.g, c.p, target, c.combat);
     if (c.combat) c.combat.gemFx([(target as CUnit).id], source?.id, c.side!);
@@ -313,6 +322,7 @@ function summonBeside(c: Ctx, id: string, golden: boolean) {
 export function spendGold(g: GameState, p: Player, n: number) {
   p.gold -= n;
   if (n <= 0) return;
+  p.spentThisTurn = (p.spentThisTurn ?? 0) + n;
   for (const b of [...p.board]) {
     // Drill Sgt.: every 8 Gold spent (while it's in your army), a random Gem (Golden: 2)
     if (b.cardId === 'drill_sgt') {
@@ -1092,8 +1102,8 @@ export const EFFECTS: Record<string, Effect> = {
   },
 
   bill_milton: {
-    // +2/+2 per maximum Gold (Golden: +4/+4)
-    endTurn: (c) => { const n = 2 * maxGoldFor(c.g, c.p) * c.m; buff(c.self, n, n); },
+    // +1/+1 per Gold spent this turn (Golden: +2/+2)
+    endTurn: (c) => { const n = (c.p.spentThisTurn ?? 0) * c.m; if (n > 0) buff(c.self, n, n); },
   },
   gem_wizard: {}, // see gemTimes
   library: {}, // see gemTimes
@@ -1516,12 +1526,15 @@ export const EFFECTS: Record<string, Effect> = {
   crystal_egg: {
     // +1/+1, plus this game's extras (eggGives)
     target: 'friendly',
-    battlecry: (c) => { const t = gemTarget(c); if (!t) return; const [a, h] = eggGives(c.p); buff(t, a, h); eggOnUnit(t, !!c.combat); noteEggs(t, a, h); },
+    battlecry: (c) => { const t = gemTarget(c); if (!t) return; const [a, h] = eggGives(c.p); buff(t, a, h); noteEggs(t, a, h); eggOnUnit(c, t); },
   },
-  egg_of_eggs: {}, // hatches at the start of your turn (startTurn); can't be cast
+  egg_of_eggs: {
+    // 3 Crystal Eggs to your hand; once it has spent 2 turns in your hand, 6
+    spell: (c) => { const n = ((c.self as Unit | undefined)?.mem?.turns ?? 0) >= 2 ? 6 : 3; for (let i = 0; i < n; i++) gain(c, 'crystal_egg'); },
+  },
   wyvern: { battlecry: (c) => summonBeside(c, 'pepper', c.m === 2) },
   dweller: { battlecry: (c) => { for (let i = 0; i < c.m; i++) gain(c, 'crystal_egg'); } },
-  growl: {}, // a Crystal Egg played on it gives it Reborn until next turn: eggOnUnit
+  growl: {}, // a Crystal Egg played on it plays Crystal Eggs on 3 other friendly units: eggOnUnit
   bristleback: {
     // Avenge (2): 2 Crystal Eggs on each of your Dragons (Golden: 4)
     avenge: [2, 2],

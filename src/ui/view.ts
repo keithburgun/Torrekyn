@@ -230,7 +230,7 @@ export const statOf = (el: Element) => Number((el as HTMLElement).dataset.v ?? e
 export function formatText(text: string): string {
   let t = esc(text);
   t = t.replace(/(Arrive|Spells?\b|Deathrattle|Rally|Avenge ?\(\d+\)|Start of (Combat|Turn)|End of Turn|Bubble|Taunt|Reborn|Doomstrike|Poisonous|Discover|Quest|Mission|Flurry|Resilient|Merge)/g, '<b>$1</b>');
-  return t;
+  return t.replace(/\n/g, '<br>');
 }
 
 // ---- cards a card's text names (Bulldozer → Red Gem): shown beside it when it's zoomed in ----

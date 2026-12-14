@@ -130,6 +130,8 @@ export interface Player {
   stuffieBonus?: number;
   /** Owls summoned (played or summoned in battle) this game */
   owlsSummoned?: number;
+  /** Gold spent this turn (CEO) */
+  spentThisTurn?: number;
   /** "units in the Tavern have +X/+Y for the rest of the game", by tribe ('all': every unit) — see addShopBuff */
   shopBuff?: { key: string; src: string; a: number; h: number }[];
   /** Root: each Refresh, this many random Tavern units get +6/+6 */

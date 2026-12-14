@@ -19,6 +19,7 @@ function setup(seed: number) {
   const p = g.players[0];
   p.tier = 4;
   p.gold = 20;
+  p.spentThisTurn = 5; // (CEO grows by what you spent)
   p.lastOpponentBoard = ['ash', 'knight', 'mod'].map((id) => makeUnit(g, id));
   p.lastGem = 'tourmaline'; // (Corrivath Harp copies it)
   p.health -= 5; // (Medic: some Health missing)
