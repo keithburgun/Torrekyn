@@ -415,7 +415,7 @@ html, body { background: #202125; }
 #stage .card .tier, #stage .bigcard .tier { top: calc(-5 * var(--u)); }
 /* Tiers 5-7: two rows (5: 3 over 2, 6: 3 over 3, 7: 4 over 3), packed on the star art's own 11 px grid: 8 px apart in a row
    (a 1 px gap between the stars), the lower row 7 px down, staggered by half a step (4 px) where it's shorter */
-#stage .card .tier.two, #stage .bigcard .tier.two { --s: calc(11 * var(--u)); flex-direction: column; align-items: center; top: calc(-12 * var(--u)); }
+#stage .card .tier.two, #stage .bigcard .tier.two { --s: calc(11 * var(--u)); flex-direction: column; align-items: center; top: calc(-12 * var(--u) + var(--s) * 3 / 11); } /* (3 star pixels lower: the rows straddle the card's top bar) */
 #stage .card .tier.two i, #stage .bigcard .tier.two i { width: var(--s); height: var(--s); }
 #stage .card .tier.two .tr, #stage .bigcard .tier.two .tr { display: flex; }
 #stage .card .tier.two i + i, #stage .bigcard .tier.two i + i { margin-left: calc(var(--s) * -3 / 11); }
@@ -424,7 +424,7 @@ html, body { background: #202125; }
 #stage.portrait .card.small .tier i { width: calc(8 * var(--u)); height: calc(8 * var(--u)); }
 #stage.portrait .card.small .tier i + i { margin-left: calc(-1.5 * var(--u)); }
 #stage.portrait .card.small .tier { top: calc(-3.5 * var(--u)); }
-#stage.portrait .card.small .tier.two { --s: calc(8 * var(--u)); top: calc(-3.5 * var(--u) - 8 * var(--u) * 7 / 11); }
+#stage.portrait .card.small .tier.two { --s: calc(8 * var(--u)); top: calc(-3.5 * var(--u) - 8 * var(--u) * 4 / 11); }
 #stage .leader .pip { width: calc(9 * var(--u)); height: calc(9 * var(--u)); }
 /* win streak: a tiny pixel flame */
 #stage .flame { display: inline-block; width: calc(5 * var(--u)); height: calc(6 * var(--u)); background: url('../assets/ui/flame.png') center / 100% 100% no-repeat; vertical-align: 0; }

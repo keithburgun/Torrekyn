@@ -1600,7 +1600,7 @@ export const EFFECTS: Record<string, Effect> = {
     battlecry: (c) => beetleBoost(c, 2 * c.m, c.m),
     deathrattle: (c) => c.c.spawnMany(c.side, 'beetle', false, c.m, c.pos),
   },
-  airfrog: { deathrattle: (c) => { for (let i = 0; i < c.m; i++) c.c.leapfrog(c.side, c.self, c.m); } },
+  airfrog: { deathrattle: (c) => { for (let i = 0; i < c.m; i++) c.c.leapfrog(c.side, c.self, c.m, true); } }, // (quiet: a Golden one's two hop together, shown with its Deathrattle)
   frizzy_bird: { onDamaged: (c) => c.c.spawnMany(c.side, 'fledgeling', false, c.m, c.side.units.indexOf(c.self) + 1) },
   bully: { rally: (c) => { for (let k = 0; k < c.m; k++) for (const u of c.side.units.filter((x) => x !== c.self && x.hp > 0)) c.c.damage(u, 1, c.self); } },
   crystal_mage: {

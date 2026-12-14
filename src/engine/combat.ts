@@ -483,11 +483,6 @@ export class Combat {
           if (s.persistent) s.owner.deathrattlesGame = (s.owner.deathrattlesGame ?? 0) + times;
           for (const w of s.units) if (w.cardId === 'warmech' && w.hp > 0) { w.atk += 2 * mult(w) * times; w.hp += 1 * mult(w) * times; }
         }
-        // Airfrog's Deathrattle, passed on ("give a friendly Monster +1/+1 and this Deathrattle")
-        if (u.mem.leap) {
-          for (let i = 0; i < times * u.mem.leap; i++) this.leapfrog(s, u, 1);
-          if (s.persistent) s.owner.deathrattlesGame = (s.owner.deathrattlesGame ?? 0) + times;
-        }
         this.tally(u, 'ltDeaths');
         if (dr && !pumpkinEmpty) {
           this.tally(u, 'ltDr', times);
@@ -497,6 +492,14 @@ export class Combat {
           if (s.persistent) s.owner.deathrattlesGame = (s.owner.deathrattlesGame ?? 0) + times;
           for (const w of s.units) if (w.cardId === 'warmech' && w.hp > 0) { w.atk += 2 * mult(w) * times; w.hp += 1 * mult(w) * times; }
           this.snap('trigger', { source: u.id, note: `${def(u.cardId).name}: Deathrattle` });
+        }
+        // Airfrog's Deathrattle, passed on ("give a friendly Monster +1/+1 and this Deathrattle"): after the unit's own
+        // Deathrattle (a gained one goes last), and all its copies hop at once
+        if (u.mem.leap) {
+          let hops = 0;
+          for (let i = 0; i < times * u.mem.leap; i++) if (this.leapfrog(s, u, 1, true)) hops++;
+          if (hops) this.snap('trigger', { source: u.id, note: `Airfrog's Deathrattle: +1/+1${hops > 1 ? ` (x${hops})` : ''} and the Deathrattle` });
+          if (s.persistent) s.owner.deathrattlesGame = (s.owner.deathrattlesGame ?? 0) + times;
         }
         // reborn
         if (has(u, 'reborn')) {
@@ -539,14 +542,16 @@ export class Combat {
   }
 
   /** Airfrog: a random other living friendly Monster gets +n/+n and one more Airfrog Deathrattle (for this battle) */
-  leapfrog(s: Side, from: CUnit, n: number) {
+  /** quiet: no frame of its own (several hop at once: the caller shows them together) */
+  leapfrog(s: Side, from: CUnit, n: number, quiet = false) {
     const t = pick(this.g, s.units.filter((x) => x !== from && x.hp > 0 && isTribe(x, 'monsters')));
-    if (!t) return;
+    if (!t) return false;
     t.atk += n; t.hp += n;
     t.mem.leap = (t.mem.leap ?? 0) + 1;
     // (a little frog hops from the one that died to this one)
     this.addFx({ k: 'frog', to: t.id, from: from.id });
-    this.snap('trigger', { source: from.id, note: `Airfrog: +${n}/+${n} and its Deathrattle` });
+    if (!quiet) this.snap('trigger', { source: from.id, note: `Airfrog: +${n}/+${n} and its Deathrattle` });
+    return true;
   }
 
   /** a living unit's Deathrattle, triggered without it dying (Frost Beast) */

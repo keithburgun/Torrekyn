@@ -170,6 +170,22 @@ describe('every ability changes something', () => {
     expect(locas.atk).toBeGreaterThan(0);
   });
 
+  it("Airfrog's Deathrattle passed on: all its copies hop at once (one moment), after the unit's own Deathrattle", () => {
+    const g = newGame(5);
+    const [p, o] = g.players;
+    const carrier = U(g, 'spider', 0, 1);
+    carrier.kw = ['taunt'];
+    carrier.mem.leap = 3;
+    p.board = [carrier];
+    const c = new Combat(g, { p, board: p.board, tier: 1, persistent: true }, { p: o, board: [U(g, 'horseman', 5, 500)], tier: 1, persistent: false });
+    c.run();
+    const hops = c.frames.filter((f) => f.fx?.some((x) => x.k === 'frog'));
+    expect(hops.length).toBeGreaterThan(0);
+    // the first hop: the carrier's three, together, onto the Spiderlings its own Deathrattle summoned
+    expect(hops[0].fx!.filter((x) => x.k === 'frog').length).toBe(3);
+    expect(hops[0].fx!.every((x) => x.k !== 'frog' || x.from === c.frames[0].sides[0][0].id)).toBe(true);
+  });
+
   it("Warrior grows only when a friendly unit with Taunt dies (not an enemy's)", () => {
     const g = newGame(5);
     const [p, o] = g.players;

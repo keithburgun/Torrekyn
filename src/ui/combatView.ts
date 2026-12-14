@@ -681,7 +681,7 @@ export class CombatPlayer {
       const face = dx > 0 ? -1 : 1; // (the sprite faces left)
       const at = (x: number, y: number, sx: number, sy: number, rot = 0) =>
         `translate(calc(-50% + ${x}px), calc(-50% + ${y}px)) scale(${sx * face}, ${sy}) rotate(${rot * face}deg)`;
-      const delay = i * this.t(160);
+      const delay = i * this.t(40); // (several hop together)
       const dur = this.t(620);
       setTimeout(() => sfx.frogJump(), delay + this.t(120));
       const a = f.animate(
