@@ -2,6 +2,9 @@
 
 Newest first. The version shows on the title screen.
 
+## 0.16.301 — 2026-12-14 (artifact only)
+- Buying a Spell plays the same pick-up sound as buying a unit.
+
 ## 0.16.300 — 2026-12-14 (artifact only)
 - Placing a unit (Walk) is half as loud.
 

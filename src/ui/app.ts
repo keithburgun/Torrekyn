@@ -2467,7 +2467,7 @@ export class App {
       case 'end-turn': sfx.click(); this.endTurn(); break;
       // the Buy / Play / Sell buttons ignore taps in the first moments after a card is selected,
       // so the tap that opened the card (or a quick double-tap) can't land on them by accident
-      case 'buy': if (this.sel && !this.justSelected()) { this.lastShopPos = { x: shopX(this.sel.idx, p!.shop.length), y: L.shopY }; const spell = isSpell(p!.shop[this.sel.idx]?.cardId ?? ''); this.result(buy(g!, p!, this.sel.idx), spell ? unitSfx.spell : sfx.buy, 'bought'); this.sel = null; this.commit(); } break;
+      case 'buy': if (this.sel && !this.justSelected()) { this.lastShopPos = { x: shopX(this.sel.idx, p!.shop.length), y: L.shopY }; this.result(buy(g!, p!, this.sel.idx), sfx.buy, 'bought'); /* (itempickup, for a unit or a Spell) */ this.sel = null; this.commit(); } break;
       case 'play': if (this.sel && !this.justSelected()) this.doPlay(this.sel.idx, p!.board.length); break;
       case 'sell': if (this.sel && !this.justSelected()) { this.result(sell(g!, p!, this.sel.idx), sfx.sell, 'sold'); this.sel = null; this.commit(); } break;
       case 'rel-prev': case 'rel-next': this.relTab += act === 'rel-next' ? 1 : -1; this.render(); break;
