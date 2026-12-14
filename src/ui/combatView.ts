@@ -808,6 +808,22 @@ export class CombatPlayer {
             el.classList.add('reborn-in');
             el.style.setProperty('--life', `${this.t(REBORN_FADE)}ms`);
             this.spot('reborn-burst', x + this.L.cardW / 2, y + this.L.cardH / 2, this.t(REBORN_FADE));
+          } else if (u.cardId === 'orange_ninja' && prev) {
+            // Green Ninja jumps out of your hand into its place: a hop up from its card in the hand (or from below), landing with a squash
+            const hand = [...this.handCards.entries()].find(([, c]) => c.cardId === 'orange_ninja');
+            const hel = hand ? this.handEls.get(hand[0]) : undefined;
+            const fx0 = hel ? parseFloat(hel.style.left) : x;
+            const fy0 = hel ? parseFloat(hel.style.top) : y + this.L.cardH * 1.5;
+            const dx = fx0 - x, dy = fy0 - y;
+            const up = -Math.max(120, Math.abs(dy) * 0.6);
+            unitSfx.ninjaJump();
+            el.animate([
+              { translate: `${dx}px ${dy}px`, scale: '0.8 1.15', opacity: 0.6 },
+              { translate: `${dx * 0.5}px ${dy * 0.5 + up}px`, scale: '1 1', rotate: '-8deg', opacity: 1, offset: 0.5 },
+              { translate: '0px 0px', scale: '1.15 0.85', rotate: '0deg', offset: 0.85 },
+              { translate: '0px 0px', scale: '1 1' },
+            ], { duration: this.t(560), easing: 'ease-out' });
+            setTimeout(() => dust(this.fxLayer, x + this.L.cardW / 2, y + this.L.slotTop + this.L.slotH - this.L.boardY, this.L.cardW, this.t(600)), this.t(480));
           } else if (fxFor(id, 'summon') || prev) {
             sfx.puff();
             el.classList.add('summon-in');

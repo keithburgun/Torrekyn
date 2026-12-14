@@ -39,7 +39,7 @@ SOUNDS = {
     'learn_spell': ('Learn_Spell', None), 'orb': ('OrbCollect', None), 'back': ('backButtonPress', None), 'brute': ('brutebump', None),
     'troggle': ('troggleattack', None), 'bomb_lay': ('Bomb_Lay', None), 'blazing': ('Blazing_On', None), 'bat': ('bat_summon', 1.2),
     'crush': ('crush', 1.2), 'rush': ('Rush', None), 'guardian': ('Guardian', None), 'kiss': ('Kiss', None), 'rocket': ('Rocket', None),
-    'rune': ('Rune', None), 'curse': ('cursecandy', None), 'abomination': ('Abomination', None), 'current': ('current', None), 'note_a': ('A', 1.0), 'note_b': ('B', 1.0), 'note_c': ('C', 1.0), 'note_d': ('D', 1.0),
+    'rune': ('Rune', None), 'curse': ('cursecandy', None), 'abomination': ('Abomination', None), 'current': ('current', None), 'ninja_jump': ('SlimeLaunch', None), 'note_a': ('A', 1.0), 'note_b': ('B', 1.0), 'note_c': ('C', 1.0), 'note_d': ('D', 1.0),
     'note_e': ('E', 1.0), 'note_f': ('F', 1.0), 'note_g': ('G', 1.0), 'octave': ('Octave', 1.2),
 }
 

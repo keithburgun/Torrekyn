@@ -208,7 +208,7 @@ export const SAMPLES = ['click', 'buy', 'sell', 'deploy', 'refresh', 'upgrade', 
   'till', 'winchip', 'eat', 'water', 'water_force', 'rain', 'servo', 'teleport', 'weird', 'weird2', 'weird3', 'caravan', 'drill', 'bounce',
   'fork', 'bump', 'stat_up', 'coin', 'fail', 'fanfare', 'laugh', 'barrier', 'gale', 'earthquake', 'slime', 'squid', 'squid_pop', 'roast',
   'lich_sap', 'chill', 'ice_wall', 'ice', 'scream', 'learn_spell', 'orb', 'back', 'brute', 'troggle', 'bomb_lay', 'blazing', 'bat', 'crush',
-  'rush', 'guardian', 'kiss', 'rocket', 'rune', 'curse', 'abomination', 'current', 'note_a', 'note_b', 'note_c', 'note_d', 'note_e', 'note_f', 'note_g', 'octave'] as const;
+  'rush', 'guardian', 'kiss', 'rocket', 'rune', 'curse', 'abomination', 'current', 'ninja_jump', 'note_a', 'note_b', 'note_c', 'note_d', 'note_e', 'note_f', 'note_g', 'octave'] as const;
 export type SampleName = (typeof SAMPLES)[number];
 const SPRITE = spriteIndex as unknown as Record<SampleName, [number, number]>;
 /** some recordings are louder or quieter than the rest */
@@ -542,6 +542,10 @@ export const unitSfx = {
     const s = ABILITY[cardId];
     return !!s && play(s);
   },
+  /** Green Ninja jumps into the battle */
+  ninjaJump() { play('ninja_jump'); },
+  /** you Discover a card: the activate sound */
+  discover() { if (!play('power')) sfx.power(); },
   /** a UI button: a quiet click */
   uiClick() { if (!play('click', { v: 0.5 })) tone({ f: 1800, d: 0.03, type: 'sine', v: 0.06 }); },
   /** a hero power used */

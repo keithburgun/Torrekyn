@@ -2,6 +2,10 @@
 
 Newest first. The version shows on the title screen.
 
+## 0.16.296 — 2026-12-14 (artifact only)
+- Discovering a card plays the activate sound.
+- Green Ninja jumps from your hand into its place in the battle (with a squash as it lands), to SlimeLaunch.
+
 ## 0.16.295 — 2026-12-14 (artifact only)
 - New Lesser Trinkets: Blood Heart (2), Dragon Tear (3), Monster Magic (0), Defensive Shell (1), Pumpkin Kind (0).
 - New Greater Trinkets: Monster Kibble (4), Eggstravaganza (0), Creature of Egg (7, and a new Egg Monster token), Casio Timewatch (5), Sack of Potatoes (2), Arcade Fire (3), Gold Compass (0), Iron Anvil (1), Ruupart's Blade (2).

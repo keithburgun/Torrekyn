@@ -2478,7 +2478,7 @@ export class App {
         this.result(r);
         this.commit();
       } break;
-      case 'discover': { const d0 = p!.discovers[0]; const pickedSpell = !d0?.powers && isSpell(d0?.options[Number(el.dataset.idx)] ?? ''); chooseDiscover(g!, p!, Number(el.dataset.idx)); if (pickedSpell) unitSfx.spell(); else sfx.buy(); } bump('discovers'); noteGame('discover'); this.commit(); break;
+      case 'discover': { const d0 = p!.discovers[0]; const pickedSpell = !d0?.powers && isSpell(d0?.options[Number(el.dataset.idx)] ?? ''); chooseDiscover(g!, p!, Number(el.dataset.idx)); unitSfx.discover(); if (pickedSpell) unitSfx.spell(); } bump('discovers'); noteGame('discover'); this.commit(); break;
       case 'trinket': if (!pickTrinket(g!, p!, el.dataset.id!)) this.toast('Not enough gold'); else { sfx.upgrade(); bump('trinkets'); } this.commit(); break;
       case 'trinket-skip': pickTrinket(g!, p!, null); this.commit(); break;
       case 'hero-info': this.sel = null; this.sheet = { kind: 'hero' }; sfx.click(); this.render(); break;
