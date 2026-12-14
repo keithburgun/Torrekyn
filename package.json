@@ -1,7 +1,7 @@
 {
   "name": "torrekin",
   "private": true,
-  "version": "0.16.301",
+  "version": "0.16.302",
   "type": "module",
   "scripts": {
     "dev": "vite",
@@ -32,6 +32,7 @@
     "@fontsource/amaranth": "^5.3.0",
     "@fontsource/grenze": "^5.3.0",
     "@tauri-apps/api": "^2.12.4",
-    "cannon-es": "^0.20.0"
+    "cannon-es": "^0.20.0",
+    "html-to-image": "^1.11.11"
   }
 }

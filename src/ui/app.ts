@@ -679,6 +679,35 @@ export class App {
   }
   /** (no clipboard here) the result shown in a box to copy by hand */
   private shareFallback: string | null = null;
+  /** (no clipboard for pictures here) the screenshot, shown to copy or save by hand */
+  private shotFallback: string | null = null;
+
+  /** Share (results screen): a screenshot of the screen, copied to the clipboard (a Daily Challenge's result as text with it) */
+  async shareShot() {
+    const stage = this.stage;
+    const shot = (async () => {
+      const { toBlob } = await import('html-to-image');
+      // (the blur behind the results can't be drawn into a picture: a darker veil instead, while it's taken)
+      stage.classList.add('shooting');
+      let blob: Blob | null;
+      try { blob = await toBlob(stage, { pixelRatio: 1, filter: (n) => !(n instanceof HTMLElement && (n.classList.contains('no-shot') || n.id === 'mute-btn')) }); }
+      finally { stage.classList.remove('shooting'); }
+      if (!blob) throw new Error('no picture');
+      return blob;
+    })();
+    const text = this.g?.daily ? this.dailyShareText() : '';
+    try {
+      // (the promise goes straight into the clipboard item: Safari only allows the copy during the click)
+      const item: Record<string, Promise<Blob> | Blob> = { 'image/png': shot };
+      if (text) item['text/plain'] = new Blob([text], { type: 'text/plain' });
+      await navigator.clipboard.write([new ClipboardItem(item)]);
+      this.toast('Screenshot copied! Paste it anywhere to share.');
+    } catch {
+      // no picture clipboard here: show the picture to copy or save by hand
+      try { const b = await shot; this.shotFallback = URL.createObjectURL(b); this.render(); }
+      catch { this.toast("Couldn't take the screenshot here, sorry."); }
+    }
+  }
 
   /** the match you'd continue (shown while hovering Continue): your hero, Health, turn and army */
   savePeekHtml(g: GameState) {
@@ -1549,13 +1578,17 @@ export class App {
       <div class="over-army-wrap"><div class="over-label">Your final army</div>
         <div class="over-army">${army || '<div class="hint">(no army)</div>'}</div></div>
       <div class="over-actions" style="display:flex;gap:14px;flex-wrap:wrap;justify-content:center">${daily
-        ? `<button class="btn big primary" data-act="daily-share">Share</button><button class="btn big" data-act="daily-again">Try Again</button>`
+        ? `<button class="btn big primary" data-act="daily-again">Try Again</button>`
         : '<button class="btn big primary" data-act="new">Play Again</button>'}
+        <button class="btn big no-shot" data-act="share-shot" title="This takes a screenshot and copies it to the clipboard so you can share it with friends.">Share</button>
         ${liveMatch(this.g)?.battles.length ? '<button class="btn big" data-act="over-replay">Watch Replay</button>' : ''}
         <button class="btn big" data-act="history">Match History</button><button class="btn big" data-act="title">Title</button></div></div>
-      ${this.shareFallback !== null ? `<div class="confirm-veil"><div class="panel confirm-box share-box"><p>Copy your result:</p>
+      ${this.shareFallback !== null ? `<div class="confirm-veil no-shot"><div class="panel confirm-box share-box"><p>Copy your result:</p>
         <textarea class="share-text" readonly rows="7">${esc(this.shareFallback)}</textarea>
-        <div class="row"><button class="btn big" data-act="share-close">Close</button></div></div></div>` : ''}`;
+        <div class="row"><button class="btn big" data-act="share-close">Close</button></div></div></div>` : ''}
+      ${this.shotFallback ? `<div class="confirm-veil no-shot"><div class="panel confirm-box share-box"><p>Couldn't copy it here: right-click (or press and hold) the picture to copy or save it.</p>
+        <img class="share-shot" src="${this.shotFallback}" alt="Screenshot of your result">
+        <div class="row"><button class="btn big" data-act="shot-close">Close</button></div></div></div>` : ''}`;
   }
 
   updateDetail() {
@@ -2374,6 +2407,8 @@ export class App {
       // (the same challenge again, from the results: its screen, then Start)
       case 'daily-again': { const d = this.g?.daily; this.dailyNext = d ? dailySetup(d.date) : dailySetup(); this.screen = 'daily'; this.render(); break; }
       case 'share-close': this.shareFallback = null; this.render(); break;
+      case 'share-shot': void this.shareShot(); break;
+      case 'shot-close': if (this.shotFallback) URL.revokeObjectURL(this.shotFallback); this.shotFallback = null; this.render(); break;
       case 'new-yes': this.confirmNew = false; clearSave(); if (this.pendingDaily) { this.pendingDaily = false; this.openDaily(); } else if (this.pendingTut) { this.pendingTut = false; this.startTutorial(); } else this.startNew(); break;
       case 'new-no': this.confirmNew = false; this.pendingTut = false; this.pendingDaily = false; this.render(); break;
       case 'tut-played': store.set('torrekin-tutorial', 'seen'); this.askTut = false; this.newGame(); break;

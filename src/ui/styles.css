@@ -1703,3 +1703,7 @@ svg.aim-arrow.locked .aim-ring { opacity: 0.9; animation: aim-ring 0.9s ease-in-
 #stage.portrait .seg.vol .pm { width: 20px; height: 6px; }
 #stage.portrait .seg.vol .pm.plus::after { left: 7px; top: -7px; width: 6px; height: 20px; }
 
+
+/* Share: the screenshot shown when it can't go to the clipboard */
+.share-box .share-shot { display: block; max-width: min(720px, 80vw); max-height: 55vh; margin: 10px auto; border: 2px solid rgba(255, 255, 255, 0.2); }
+#stage.shooting .modal { background: rgba(16, 14, 20, 0.93); }
