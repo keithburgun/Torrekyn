@@ -2,6 +2,9 @@
 
 Newest first. The version shows on the title screen.
 
+## 0.16.317 — 2026-12-14
+- "One unit of each faction" effects (Eggstravaganza, White Gem, Archnode) pick a different unit for each faction. An All Types unit is used only for a faction no other unit covers, and at most once, so Eggstravaganza no longer gives it 7 Crystal Eggs over and over. Archnode can now pick All Types units too (it skipped them before).
+
 ## 0.16.316 — 2026-12-14
 - Blood Heart's text no longer ends with "(It counts on.)".
 

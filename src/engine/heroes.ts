@@ -4,7 +4,7 @@
  * Each hook is called from game.ts / combat.ts.
  */
 import { anom } from './anomalies';
-import { addKw, def, effStats, handUnits, isSpell, isTribe, log, makeUnit, noteHave, ownerBonus, pick, rand, sample, ALL_TRIBES, CONFIG, handLimit } from './core';
+import { addKw, onePerFaction, def, effStats, handUnits, isSpell, isTribe, log, makeUnit, noteHave, ownerBonus, pick, rand, sample, ALL_TRIBES, CONFIG, handLimit } from './core';
 import type { GameState, Player, Tribe, Unit } from './types';
 import type { CUnit, Side, Combat } from './combat';
 import { EFFECTS, GEMS, hasBattlecry, playEggs, spendGold } from './effects';
@@ -502,10 +502,7 @@ export const TRINKETS: TrinketDef[] = [
     progress: (p) => `+${p.heroMem.kibble ?? 4}` },
   { id: 'eggstravaganza', name: 'Eggstravaganza', cost: 0, greater: true, needsTribe: 'dragons', text: 'End of Turn: Play 7 Crystal Eggs on a friendly unit of each faction.',
     endTurn: (g, p) => {
-      for (const t of ALL_TRIBES) {
-        const u = pick(g, p.board.filter((x) => isTribe(x, t) && !def(x.cardId).allTribes)) ?? pick(g, p.board.filter((x) => isTribe(x, t)));
-        if (u) playEggs({ g, p, self: u, m: 1, board: p.board }, u, 7);
-      }
+      for (const u of onePerFaction(g, p.board)) playEggs({ g, p, self: u, m: 1, board: p.board }, u, 7);
     } },
   { id: 'creature_of_egg', name: 'Creature of Egg', cost: 7, greater: true, needsTribe: 'dragons', text: 'When a friendly Dragon dies, summon an Egg Monster with the stats its Crystal Eggs gave it.',
     onFriendlyDeath: (c, s, dead) => {

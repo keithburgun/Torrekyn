@@ -1,7 +1,8 @@
 /** The Trinkets added in December 2026 */
 import { describe, it, expect } from 'vitest';
 import { buy, castSpell, newGame, play, selectHero, startTurn, endTurnEffects } from '../src/engine/game';
-import { makeUnit, def, isTribe, ownerBonus } from '../src/engine/core';
+import { makeUnit, def, isTribe, ownerBonus, onePerFaction } from '../src/engine/core';
+import { eggGives } from '../src/engine/effects';
 import { pickTrinket, trinketDef, TRINKETS } from '../src/engine/heroes';
 import { Combat } from '../src/engine/combat';
 import type { GameState, Player } from '../src/engine/types';
@@ -32,6 +33,37 @@ describe('new Trinkets', () => {
     for (const [id, cost, greater] of want) {
       const t = TRINKETS.find((x) => x.id === id)!;
       expect([id, t.cost, !!t.greater]).toEqual([id, cost, greater]);
+    }
+  });
+
+  it('"each faction" effects never hit an All Types unit more than once', () => {
+    // Eggstravaganza: alone on the board, Amalgam gets its 7 Crystal Eggs once, not once per faction
+    {
+      const { g, p } = setup('eggstravaganza');
+      const am = makeUnit(g, 'amalgam');
+      p.board = [am];
+      const a0 = am.atk;
+      const [ea] = eggGives(p);
+      endTurnEffects(g, p);
+      expect(am.atk - a0).toBe(7 * ea);
+    }
+    // White Gem: Amalgam beside a Monster gets +4/+4 once (the Monster gets its own)
+    {
+      const { g, p } = setup('eggstravaganza');
+      const am = makeUnit(g, 'amalgam');
+      const mo = makeUnit(g, 'skull_arms');
+      p.board = [am, mo];
+      p.hand = [makeUnit(g, 'white_gem')];
+      const [a0, m0] = [am.atk, mo.atk];
+      play(g, p, 0, 0);
+      expect([am.atk - a0, mo.atk - m0]).toEqual([4, 4]);
+    }
+    // one unit per faction: units of the faction first, All Types ones only for factions nothing else covers, once each
+    {
+      const { g } = setup('eggstravaganza');
+      const am = makeUnit(g, 'amalgam'), mo = makeUnit(g, 'skull_arms');
+      expect(onePerFaction(g, [am, mo]).sort((x, y) => x.uid - y.uid)).toEqual([am, mo].sort((x, y) => x.uid - y.uid));
+      expect(onePerFaction(g, [am])).toEqual([am]);
     }
   });
 

@@ -7,7 +7,7 @@
  * m = 1 for normal, 2 for golden.
  */
 import type { Body, Keyword, Player, Tribe, Unit, GameState } from './types';
-import { ALL_TRIBES, SPELLS, TRIBE_NAMES, addEnch, addKw, addTempKw, TMP_KW, addShopBuff, noteHave, CARDS, cloneUnit, def, effStats, handUnits, has, isSpell, isTribe, log, makeUnit, mult, pick, rand, removeKw, sample, tribeOf, CONFIG } from './core';
+import { ALL_TRIBES, SPELLS, TRIBE_NAMES, addEnch, addKw, addTempKw, TMP_KW, addShopBuff, noteHave, CARDS, cloneUnit, def, effStats, handUnits, has, isSpell, isTribe, log, makeUnit, mult, pick, rand, removeKw, sample, tribeOf, CONFIG, onePerFaction } from './core';
 import type { CUnit, Combat, Side } from './combat';
 import { shopHooks } from './hooks';
 import { anom } from './anomalies';
@@ -1344,14 +1344,7 @@ export const EFFECTS: Record<string, Effect> = {
     // +4/+4 (+1/+1 per improvement; Golden doubles) to one unit of each faction, never the same unit twice
     battlecry: (c) => {
       const n = (4 + gemLevel(c.p, 'white_gem')) * c.m;
-      const done = new Set<Body>();
-      for (const t of ALL_TRIBES) {
-        // each unit at most once (Googa counts for every faction, but is buffed only once)
-        const u = pick(c.g, c.board.filter((x) => isTribe(x, t) && !done.has(x)));
-        if (!u) continue;
-        buff(u, n, n);
-        done.add(u);
-      }
+      for (const u of onePerFaction(c.g, c.board)) buff(u, n, n);
     },
   },
 
@@ -1463,7 +1456,7 @@ export const EFFECTS: Record<string, Effect> = {
   },
   archnode: {
     rallyShop: (c) => {
-      for (const t of ALL_TRIBES) { const u = pick(c.g, c.board.filter((x) => tribeOf(x) === t)); buff(u, 3 * c.m, 3 * c.m); }
+      for (const u of onePerFaction(c.g, c.board)) buff(u, 3 * c.m, 3 * c.m);
     },
     // Rally: one random unit of each tribe in your army (not Neutral: it isn't a tribe) gets +3/+3 (Golden +6/+6) for good
     rally: (c) => {

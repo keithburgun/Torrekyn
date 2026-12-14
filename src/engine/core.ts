@@ -194,6 +194,26 @@ export function isTribe(b: Body | string, t: Tribe): boolean {
   return d.tribe === t || (!!d.allTribes && t !== 'neutral');
 }
 
+/** "One unit of each faction": a different unit for each faction you have. A unit of just that faction is picked
+ *  where there is one; an All Types unit (it counts as every faction) only stands in for a faction nothing else
+ *  covers, and is picked once at most, so it never gets the same thing over and over. */
+export function onePerFaction<T extends Body>(g: GameState, units: T[]): T[] {
+  const used = new Set<T>();
+  const open: Tribe[] = [];
+  for (const t of ALL_TRIBES) {
+    const u = pick(g, units.filter((x) => !used.has(x) && !def(x.cardId).allTribes && isTribe(x, t)));
+    if (u) used.add(u);
+    else open.push(t);
+  }
+  const all = units.filter((x) => !used.has(x) && def(x.cardId).allTribes);
+  for (let i = 0; i < open.length && all.length; i++) {
+    const u = pick(g, all)!;
+    all.splice(all.indexOf(u), 1);
+    used.add(u);
+  }
+  return [...used];
+}
+
 /** Permanent "+Attack for this tribe" bonuses that apply to a card (all of them for allTribes cards). */
 export function tribeHpFor(p: Player, cardId: string): number {
   const d = def(cardId);
