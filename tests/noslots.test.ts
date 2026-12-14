@@ -1210,7 +1210,7 @@ describe('new units (v0.12.39)', () => {
     c.run();
     const f = c.frames.findIndex((x) => (x.note ?? '').startsWith('The Tree Man'));
     expect(f).toBeGreaterThan(0);
-    expect(at(c, f, 'tree_man')!.hp).toBe(50 + 4);
+    expect(at(c, f, 'tree_man')!.hp - at(c, f - 1, 'tree_man')!.hp).toBe(4);
     expect(c.frames.filter((x) => (x.note ?? '').startsWith('The Tree Man')).length).toBe(1);
   });
 });

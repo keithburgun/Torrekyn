@@ -740,10 +740,12 @@ export class Combat {
       for (const s of [this.sides[this.attacking], this.sides[1 - this.attacking]]) this.fireBaubles(s);
       const live = (s: Side) => s.units.filter((u) => u.hp > 0);
       if (!live(A).length || !live(B).length) break;
-      // units with 0 Attack don't attack, except ones with a Rally (Left Twinbot), so their Rally can happen
-      const attacks = (u: CUnit) => u.hp > 0 && (u.atk > 0 || !!EFFECTS[u.cardId]?.rally);
+      // every living unit attacks in turn, 0 Attack ones too (they take the defender's hit back). The battle
+      // ends in a draw only once no unit on either side could ever deal damage (no Attack and no Rally).
+      const attacks = (u: CUnit) => u.hp > 0;
       const canAttack = (s: Side) => s.units.some(attacks);
-      if (!canAttack(A) && !canAttack(B)) break;
+      const canHurt = (s: Side) => s.units.some((u) => u.hp > 0 && (u.atk > 0 || !!EFFECTS[u.cardId]?.rally));
+      if (!canHurt(A) && !canHurt(B)) break;
       const s = this.sides[this.attacking];
       if (!canAttack(s)) {
         this.attacking = (1 - this.attacking) as 0 | 1;

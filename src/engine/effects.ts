@@ -1624,6 +1624,10 @@ export const EFFECTS: Record<string, Effect> = {
   },
   white_worm: {}, // Mission: damage it deals, counted after each battle (combat.ts)
   bomb: { deathrattle: (c) => { if (c.c.tavern) return; for (let k = 0; k < c.m; k++) for (const s of c.c.sides) for (const u of s.units.filter((x) => x.hp > 0)) c.c.damage(u, 1); } },
+  coconut_crab: {
+    // whenever you summon a unit during combat, double its Attack (Golden: quadruple)
+    onSummonFriendly: (c, u) => { if (u.atk > 0) { u.atk *= c.m === 2 ? 4 : 2; c.c.snap('trigger', { source: c.self.id, note: `Coconut Crab: ${def(u.cardId).name}'s Attack doubled` + (c.m === 2 ? ' twice' : '') }); } },
+  },
   skull_arms: { onDamaged: (c) => { const n = c.m; c.c.perm(c.self, (u) => { u.atk += n; u.hp += 3 * n; }, n, 3 * n); } },
   cyanotoad: {
     onSell: (c) => { const t = pick(c.g, c.p.board.filter((u) => u !== c.self)); if (t) buff(t, c.self.atk * c.m, c.self.hp * c.m); },

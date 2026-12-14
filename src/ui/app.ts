@@ -2282,7 +2282,9 @@ export class App {
     const opp = g.players[oppId];
     // the battle plays right here on the shop screen: Health shown is from before this battle's damage
     const loserId = mine.winner === -1 ? -2 : mine.winner === 0 ? mine.b : mine.a;
-    this.battle = { r: mine, meSide, oppId, ghost: mine.b === -1, round, before: (id) => g.players[id].health + (id === loserId ? mine.damage : 0) };
+    this.battle = { r: mine, meSide, oppId, ghost: mine.b === -1, round, before: (id) => id !== loserId ? g.players[id].health
+      // (Another Chance already put them back to 20: what they really had going in is kept on the result)
+      : mine.rescuedFrom !== undefined ? mine.rescuedFrom : g.players[id].health + mine.damage };
     this.sel = null;
     this.hover = null;
     this.busy = true;

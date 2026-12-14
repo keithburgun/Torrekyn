@@ -311,9 +311,9 @@ describe('rework 2', () => {
   it('Adder: a kill gives its Attack and max Health to a unit in hand', () => {
     const { g, p, o } = setup();
     p.hand = [u(g, 'skel', 1, 1)];
-    // the enemy can't attack (0 Attack), so the kill is Adder's own attack
-    fight(g, p, o, [u(g, 'adder', 1, 1000)], [u(g, 'skel', 0, 30)]).run();
-    expect([p.hand[0].atk, p.hand[0].hp]).toEqual([1, 31]);
+    // more units, so this side attacks first: Adder kills the 0/1 with its own attack
+    fight(g, p, o, [u(g, 'adder', 1, 1000), u(g, 'skel', 0, 1000)], [u(g, 'skel', 0, 1)]).run();
+    expect([p.hand[0].atk, p.hand[0].hp]).toEqual([1, 2]);
   });
 
   it('Green Ninja: joins the battle from your hand', () => {
@@ -398,6 +398,18 @@ describe('rework 2', () => {
     c.run();
     expect(p.twinBonus).toBeGreaterThanOrEqual(1);
     expect(c.frames.some((f) => /Left Twinbot/.test(f.note ?? ''))).toBe(true);
+  });
+
+  it('units with 0 Attack still attack (and take the hit back)', () => {
+    const { g, p, o } = setup();
+    const c = fight(g, p, o, [u(g, 'skel', 0, 5)], [u(g, 'skel', 1, 50)]);
+    const myId = c.sides[0].units[0].id;
+    const w = c.run();
+    expect(c.frames.filter((f) => (f as { attacker?: number }).attacker === myId).length).toBeGreaterThan(0);
+    expect(w).toBe(1);
+    // two 0 Attack boards end at once in a draw
+    const { g: g2, p: p2, o: o2 } = setup();
+    expect(fight(g2, p2, o2, [u(g2, 'skel', 0, 5)], [u(g2, 'skel', 0, 5)]).run()).toBe(-1);
   });
 
   it('Gambler: Arrive rolls a D6: 1 nothing, 2 Taunt, 3 a Tier 1 Spell, 4 a Tier 1 unit, 5 +3/+3, 6 all of them', () => {

@@ -2,6 +2,11 @@
 
 Newest first. The version shows on the title screen.
 
+## 0.16.314 — 2026-12-14
+- Units with 0 Attack now attack in turn like everyone else (they take the defender's hit back). A battle where neither side can deal damage still ends at once in a draw.
+- New Tier 4 Monster: Coconut Crab (12/1). Whenever you summon a unit during combat, double its Attack (Golden: quadruple).
+- Another Chance: your Health orb in the battle now starts at the Health you really had (it showed your rescued Health plus the damage, e.g. 35 instead of 1), counts down to 0, then comes back.
+
 ## 0.16.313 — 2026-12-14
 - The title music starts as soon as the game loads wherever that's allowed: the desktop and Android apps, and browsers that let the site play sound. Otherwise it starts on your first click or key press anywhere, and the music file is fetched in advance so it starts straight away.
 

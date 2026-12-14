@@ -2905,6 +2905,17 @@
    "keywords": []
   },
   {
+   "id": "coconut_crab",
+   "name": "Coconut Crab",
+   "tribe": "monsters",
+   "tier": 4,
+   "atk": 12,
+   "hp": 1,
+   "keywords": [],
+   "text": "Whenever you summon a unit during combat, double its Attack.",
+   "goldenText": "Whenever you summon a unit during combat, quadruple its Attack."
+  },
+  {
    "id": "skull_arms",
    "name": "Old Skull-Arms",
    "tribe": "monsters",
