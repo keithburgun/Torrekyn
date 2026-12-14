@@ -2350,6 +2350,8 @@ export class App {
       this.toast(p.discovers.length ? 'Make your Discover choice first' : 'Choose a Trinket (or Skip) first');
       return;
     }
+    // a soft click for every UI button (Options, Card Viewer, menus...); cards and the board make their own sounds
+    if (el.tagName === 'BUTTON' || el.classList.contains('btn')) unitSfx.uiClick();
     switch (act) {
       case 'modal-hide': this.modalHidden = true; this.render(); break;
       case 'modal-show': this.modalHidden = false; this.render(); break;

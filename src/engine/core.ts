@@ -34,6 +34,8 @@ const HERO_TOKENS: CardDef[] = [
   { id: 'pumpkin', name: 'Pumpkin', tribe: 'brambor', tier: 1, atk: 1, hp: 1, keywords: [], token: true,
     text: 'Whenever another friendly unit dies in combat, this gains its Deathrattle.',
     goldenText: 'Whenever another friendly unit dies in combat, this gains its Deathrattle.' },
+  { id: 'egg_monster', name: 'Egg Monster', tribe: 'monsters', tier: 1, atk: 1, hp: 1, keywords: [], token: true,
+    text: '', goldenText: '' }, // (Creature of Egg's: its stats are the Crystal Eggs' a Dragon had)
   { id: 'dragon', name: 'Hellcat', tribe: 'dragons', tier: 1, atk: 1, hp: 1, keywords: [], token: true, text: '', goldenText: '' },
 ];
 

@@ -445,7 +445,7 @@ export class Combat {
           }
         }
         // hero powers that count friendly deaths
-        heroHooks.onFriendlyDeath(this, s);
+        heroHooks.onFriendlyDeath(this, s, u);
         // watchers on both sides
         for (const side of this.sides) for (const w of [...side.units]) {
           if (w.hp > 0) EFFECTS[w.cardId]?.onDeathAny?.(this.ctx(w), u);
@@ -518,6 +518,7 @@ export class Combat {
             // coming back counts as being summoned (as in Battlegrounds): Faris, Alabaster, hero powers, Deathberry Bush
             this.onSummoned(s, r);
             this.snap('trigger', { source: r.id, note: `${d.name}: Reborn` });
+            heroHooks.onReborn(this, s, r); // (Arcade Fire)
           } else this.returnerGrow(s, u.cardId, false); // (no room to come back)
         }
       }
@@ -613,6 +614,7 @@ export class Combat {
     if (!t) return;
     this.tally(a, 'ltAttacks');
     const side = this.sides[a.side];
+    heroHooks.onAttack(this, side, a); // (Monster Kibble)
     const e = EFFECTS[a.cardId];
     // Tank and Sickle: the Rally only hits the units next to the target, so it lands with the attack itself
     const splash = !!(e?.rally && e.splash);

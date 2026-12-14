@@ -4,11 +4,12 @@
  * Each hook is called from game.ts / combat.ts.
  */
 import { anom } from './anomalies';
-import { addKw, def, effStats, handUnits, isSpell, isTribe, log, makeUnit, pick, rand, sample, CONFIG, handLimit } from './core';
+import { addKw, def, effStats, handUnits, isSpell, isTribe, log, makeUnit, noteHave, pick, rand, sample, ALL_TRIBES, CONFIG, handLimit } from './core';
 import type { GameState, Player, Tribe, Unit } from './types';
 import type { CUnit, Side, Combat } from './combat';
-import { EFFECTS, GEMS, hasBattlecry, spendGold } from './effects';
+import { EFFECTS, GEMS, hasBattlecry, playEggs, spendGold } from './effects';
 import { fxHooks, withFx } from './fx';
+import { shopHooks } from './hooks';
 import { discoverOptions, drawFromPool, gainCard, gainNew, queueDiscover, queuePowerDiscover, randomCardOfTier, returnToPool, techUp } from './game';
 
 export interface HeroDef {
@@ -331,9 +332,15 @@ export interface TrinketDef {
   soc?(c: Combat, s: Side): void;
   shopBonus?: number;
   startTurn?(g: GameState, p: Player): void;
-  onPlay?(g: GameState, p: Player): void;
-  /** combat: a friendly unit died (Avenge) */
-  onFriendlyDeath?(c: Combat, s: Side): void;
+  onPlay?(g: GameState, p: Player, u: Unit): void;
+  /** you cast a Spell (in the Shop) */
+  onCast?(g: GameState, p: Player): void;
+  /** combat: a friendly unit died (Avenge); `dead` is the unit */
+  onFriendlyDeath?(c: Combat, s: Side, dead?: CUnit): void;
+  /** combat: a friendly unit attacks */
+  onAttack?(c: Combat, s: Side, a: CUnit): void;
+  /** combat: a friendly unit was Reborn */
+  onReborn?(c: Combat, s: Side, r: CUnit): void;
   /** turn counter shown on the trinket */
   progress?(p: Player): string;
 }
@@ -393,6 +400,26 @@ export const TRINKETS: TrinketDef[] = [
       const nv = s.units.filter((u) => u.hp > 0 && isTribe(u, 'neverending'));
       for (const u of new Set([nv[0], nv[nv.length - 1]])) if (u) addKw(u, 'reborn');
     } },
+  { id: 'blood_heart', name: 'Blood Heart', cost: 2, needsTribe: 'monsters', text: 'After 8 friendly units die, get a random Monster. (It counts on.)',
+    onFriendlyDeath: (c, s) => {
+      if (!s.persistent) return;
+      const p = s.owner;
+      p.heroMem.blood_heart = (p.heroMem.blood_heart ?? 0) + 1;
+      if (p.heroMem.blood_heart < 8) return;
+      p.heroMem.blood_heart = 0;
+      const id = drawFromPool(c.g, (cid) => isTribe(cid, 'monsters') && !def(cid).allTribes && def(cid).tier <= p.tier);
+      if (id) { gainNew(c.g, p, id); c.snap('trigger', { note: `Blood Heart: get ${def(id).name}`, noteSide: s.idx }); }
+    },
+    progress: (p) => `${p.heroMem.blood_heart ?? 0}/8` },
+  { id: 'dragon_tear', name: 'Dragon Tear', cost: 3, needsTribe: 'dragons', text: 'Get a random Dragon. End of Turn: Get another.',
+    onGain: (g, p) => gainNew(g, p, randomOfTribe(g, p, 'dragons')),
+    endTurn: (g, p) => gainNew(g, p, randomOfTribe(g, p, 'dragons')) },
+  { id: 'monster_magic', name: 'Monster Magic', cost: 0, needsTribe: 'monsters', text: 'Whenever you cast a Spell, your Monsters (wherever they are) have +1 Attack this game.',
+    onCast: (g, p) => { p.tribeAtk.monsters = (p.tribeAtk.monsters ?? 0) + 1; noteHave(p, 'tribe:monsters', 'Monster Magic', 1, 0); } },
+  { id: 'defensive_shell', name: 'Defensive Shell', cost: 1, text: 'The first unit you play each turn gains Bubble.',
+    onPlay: (g, p, u) => { if (p.heroMem.shell_turn === g.round) return; p.heroMem.shell_turn = g.round; addKw(u, 'divineShield'); } },
+  { id: 'pumpkin_kind', name: 'Pumpkin Kind', cost: 0, text: 'Get a 1/1 Brambor Pumpkin that gains the Deathrattle of any other friendly unit that dies in combat.',
+    onGain: (g, p) => gainNew(g, p, 'pumpkin') },
   { id: 'gem_time', name: 'It is Officially Gem Time', cost: 2, greater: true, text: 'Fill your hand with random Gems.',
     onGain: (g, p) => {
       const gems = [...GEMS];
@@ -435,11 +462,70 @@ export const TRINKETS: TrinketDef[] = [
     endTurn: (g, p) => { if (everyOther(p, 'golden_lantern', 3)) makeGolden(g, p); },
     progress: (p) => `${p.heroMem.t_golden_lantern ?? 0}/3` },
   { id: 'crown_of_echoes', name: 'Double Crown: Fusion', cost: 5, greater: true, text: 'Your Arrive effects trigger an extra time.' },
+  { id: 'monster_kibble', name: 'Monster Kibble', cost: 4, greater: true, needsTribe: 'monsters', text: 'Whenever a friendly Monster attacks, give it +4 Attack and permanently improve this by 1.',
+    onAttack: (c, s, a) => {
+      if (!isTribe(a, 'monsters')) return;
+      const n = s.owner.heroMem.kibble ?? 4;
+      a.atk += n;
+      if (s.persistent) s.owner.heroMem.kibble = n + 1;
+      c.snap('trigger', { source: a.id, note: `Monster Kibble: +${n} Attack` });
+    },
+    progress: (p) => `+${p.heroMem.kibble ?? 4}` },
+  { id: 'eggstravaganza', name: 'Eggstravaganza', cost: 0, greater: true, needsTribe: 'dragons', text: 'End of Turn: Play 7 Crystal Eggs on a friendly unit of each faction.',
+    endTurn: (g, p) => {
+      for (const t of ALL_TRIBES) {
+        const u = pick(g, p.board.filter((x) => isTribe(x, t) && !def(x.cardId).allTribes)) ?? pick(g, p.board.filter((x) => isTribe(x, t)));
+        if (u) playEggs({ g, p, self: u, m: 1, board: p.board }, u, 7);
+      }
+    } },
+  { id: 'creature_of_egg', name: 'Creature of Egg', cost: 7, greater: true, needsTribe: 'dragons', text: 'When a friendly Dragon dies, summon an Egg Monster with the stats its Crystal Eggs gave it.',
+    onFriendlyDeath: (c, s, dead) => {
+      if (!dead || !isTribe(dead, 'dragons')) return;
+      const a = dead.mem.eggA ?? 0, h = dead.mem.eggH ?? 0;
+      if (a <= 0 && h <= 0) return;
+      const m = c.spawn(s, 'egg_monster', false, Math.min(s.units.indexOf(dead) + 1, s.units.length));
+      if (!m) return;
+      m.atk = Math.max(0, a); m.hp = Math.max(1, h);
+      c.snap('trigger', { source: m.id, note: `Creature of Egg: an Egg Monster (${m.atk}/${m.hp})` });
+    } },
+  { id: 'casio_timewatch', name: 'Casio Timewatch', cost: 5, greater: true, text: 'Start of Combat: Give each of your units Health equal to half its Attack.',
+    soc: (c, s) => { for (const u of s.units) if (u.hp > 0) u.hp += Math.floor(u.atk / 2); } },
+  { id: 'sack_of_potatoes', name: 'Sack of Potatoes', cost: 2, greater: true, needsTribe: 'brambor', text: 'Get 2 random Brambor. At the start of each turn, get 2 more.',
+    onGain: (g, p) => { for (let i = 0; i < 2; i++) gainNew(g, p, randomOfTribe(g, p, 'brambor')); },
+    startTurn: (g, p) => { for (let i = 0; i < 2; i++) gainNew(g, p, randomOfTribe(g, p, 'brambor')); } },
+  { id: 'arcade_fire', name: 'Arcade Fire', cost: 3, greater: true, text: 'After a friendly unit is Reborn, get a plain copy of it. (3 times per battle.)',
+    onReborn: (c, s, r) => {
+      if (!s.persistent || def(r.cardId).token) return;
+      s.heroAvenge.arcade_fire = (s.heroAvenge.arcade_fire ?? 0) + 1;
+      if (s.heroAvenge.arcade_fire > 3) return;
+      gainNew(c.g, s.owner, r.cardId);
+      c.snap('trigger', { source: r.id, note: `Arcade Fire: get a ${def(r.cardId).name}` });
+    } },
+  { id: 'gold_compass', name: 'Gold Compass', cost: 0, greater: true, needsTribe: 'azure', text: 'Make the next Azure unit you buy Golden. Gain 5 free Refreshes.',
+    onGain: (g, p) => { p.heroMem.gold_compass = (p.heroMem.gold_compass ?? 0) + 1; p.freeRerolls = (p.freeRerolls ?? 0) + 5; } }, // see buy (game.ts)
+  { id: 'iron_anvil', name: 'Iron Anvil', cost: 1, greater: true, text: 'Start of Combat: Triple the stats of your Neutral units.',
+    // (Neutral only: units of every faction aren't Neutral)
+    soc: (c, s) => { for (const u of s.units) if (u.hp > 0 && def(u.cardId).tribe === 'neutral' && !def(u.cardId).allTribes) { u.atk *= 3; u.hp *= 3; } } },
+  { id: 'ruuparts_blade', name: "Ruupart's Blade", cost: 2, greater: true, text: 'End of Turn: Trigger all friendly Rallies.',
+    endTurn: (g, p) => {
+      // each unit's Shop version of its Rally if it has one, otherwise its battle Rally (as Slinger does it)
+      for (const u of [...p.board]) {
+        if (!p.board.includes(u)) continue;
+        const fx = EFFECTS[u.cardId];
+        if (fx?.rallyShop) fx.rallyShop({ g, p, self: u, m: u.golden ? 2 : 1, board: p.board });
+        else if (fx?.rally) shopHooks.rallyInShop?.(g, p, u);
+      }
+    } },
   { id: 'summit_vault', name: 'Secret Guy', cost: 4, greater: true, text: 'Discover two Tier 7 units.',
     onGain: (g, p) => {
       for (let i = 0; i < 2; i++) queueDiscover(g, p, discoverOptions(g, (id) => def(id).tier === 7), `${trinketDef('summit_vault').name}: Discover a Tier 7 unit`);
     } },
 ];
+
+/** a random unit of a faction, up to your Tier (not one that's every faction) */
+function randomOfTribe(g: GameState, p: Player, t: Tribe) {
+  return drawFromPool(g, (cid) => isTribe(cid, t) && !def(cid).allTribes && def(cid).tier <= p.tier);
+}
 
 /** counts turns for "every N turns" trinkets (default 2); true on every Nth one */
 function everyOther(p: Player, id: string, n = 2): boolean {
@@ -553,7 +639,10 @@ export const heroHooks = {
   onBuy: (g: GameState, p: Player, u: Unit) => { for (const h of powersOf(p)) if (h.onBuy) heroFx(g, p, h, () => h.onBuy!(g, p, u)); },
   onPlay: (g: GameState, p: Player, u: Unit) => {
     for (const h of powersOf(p)) if (h.onPlay) heroFx(g, p, h, () => h.onPlay!(g, p, u));
-    for (const t of trinketsOf(p)) if (t.onPlay) trinketFx(g, p, t, () => t.onPlay!(g, p));
+    for (const t of trinketsOf(p)) if (t.onPlay) trinketFx(g, p, t, () => t.onPlay!(g, p, u));
+  },
+  onCast: (g: GameState, p: Player) => {
+    for (const t of trinketsOf(p)) if (t.onCast) trinketFx(g, p, t, () => t.onCast!(g, p));
   },
   onSell: (g: GameState, p: Player, u: Unit) => { for (const h of powersOf(p)) if (h.onSell) heroFx(g, p, h, () => h.onSell!(g, p, u)); },
   /** extra Arrive triggers from hero powers (each power's battlecryTimes - 1, added up) */
@@ -565,10 +654,12 @@ export const heroHooks = {
   },
   onTierUp: (g: GameState, p: Player) => { for (const h of powersOf(p)) if (h.onTierUp) heroFx(g, p, h, () => h.onTierUp!(g, p)); },
   onSummon: (c: Combat, s: Side, u: CUnit) => { for (const h of powersOf(s.owner)) h.onSummon?.(c, s, u); },
-  onFriendlyDeath: (c: Combat, s: Side) => {
+  onFriendlyDeath: (c: Combat, s: Side, dead?: CUnit) => {
     for (const h of powersOf(s.owner)) h.onFriendlyDeath?.(c, s);
-    for (const t of trinketsOf(s.owner)) t.onFriendlyDeath?.(c, s);
+    for (const t of trinketsOf(s.owner)) t.onFriendlyDeath?.(c, s, dead);
   },
+  onAttack: (c: Combat, s: Side, a: CUnit) => { for (const t of trinketsOf(s.owner)) t.onAttack?.(c, s, a); },
+  onReborn: (c: Combat, s: Side, r: CUnit) => { for (const t of trinketsOf(s.owner)) t.onReborn?.(c, s, r); },
 };
 
 export function pickTrinket(g: GameState, p: Player, id: string | null): boolean {

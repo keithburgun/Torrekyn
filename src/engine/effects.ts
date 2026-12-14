@@ -255,6 +255,13 @@ export function spellOnUnit(g: GameState, p: Player, target: Body | undefined, c
   }
 }
 
+/** the stats Crystal Eggs have given this unit (Creature of Egg) */
+function noteEggs(t: Body, a: number, h: number) {
+  if (!t.mem) return;
+  t.mem.eggA = (t.mem.eggA ?? 0) + a;
+  t.mem.eggH = (t.mem.eggH ?? 0) + h;
+}
+
 /** Growl: a Crystal Egg played on it gives it Reborn until next turn */
 function eggOnUnit(t: Body, inCombat: boolean) {
   if (t.cardId === 'growl' && t.hp > 0) addTempKw(t, 'reborn', inCombat);
@@ -274,6 +281,7 @@ export function playEggs(c: Ctx, target: Body | undefined, n: number, forGood = 
       c.combat.perm(target as CUnit, (u) => { u.atk += ea; u.hp += eh; }, ea, eh);
     } else withSpellBonus(c.p, [...c.board], () => buff(target, a, h));
     eggOnUnit(target, !!c.combat);
+    noteEggs(target, a, h);
     spellOnUnit(c.g, c.p, target, c.combat);
     if (c.combat) c.combat.gemFx([(target as CUnit).id], source?.id, c.side!);
   }
@@ -1511,7 +1519,7 @@ export const EFFECTS: Record<string, Effect> = {
   crystal_egg: {
     // +1/+1, plus this game's extras (eggGives)
     target: 'friendly',
-    battlecry: (c) => { const t = gemTarget(c); if (!t) return; const [a, h] = eggGives(c.p); buff(t, a, h); eggOnUnit(t, !!c.combat); },
+    battlecry: (c) => { const t = gemTarget(c); if (!t) return; const [a, h] = eggGives(c.p); buff(t, a, h); eggOnUnit(t, !!c.combat); noteEggs(t, a, h); },
   },
   egg_of_eggs: {}, // hatches at the start of your turn (startTurn); can't be cast
   wyvern: { battlecry: (c) => summonBeside(c, 'pepper', c.m === 2) },

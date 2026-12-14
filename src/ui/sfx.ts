@@ -542,6 +542,8 @@ export const unitSfx = {
     const s = ABILITY[cardId];
     return !!s && play(s);
   },
+  /** a UI button: a quiet click */
+  uiClick() { if (!play('click', { v: 0.5 })) tone({ f: 1800, d: 0.03, type: 'sine', v: 0.06 }); },
   /** a hero power used */
   heroPower(id: string | undefined) { const s = id ? HERO_POWER[id] : undefined; if (s && play(s)) return; sfx.power(); },
   /** a Spell cast: its own sound (Coin, Soda...), else the usual */

@@ -590,6 +590,15 @@ export function buy(g: GameState, p: Player, shopIdx: number): ActionResult {
   const aura = tavernAura(p, u); // Dwelling: the Tavern bonus comes with it
   if (aura) { u.atk += aura; u.hp += aura; addEnch(u, 'Dwelling', aura, aura); }
   heroHooks.onBuy(g, p, u);
+  // Gold Compass: the next Azure unit you buy is Golden (it takes two more copies from the pool, if there are any)
+  if (p.heroMem.gold_compass && isTribe(u, 'azure') && !u.golden && !def(u.cardId).token) {
+    p.heroMem.gold_compass--;
+    const d = def(u.cardId);
+    u.golden = true;
+    u.atk += d.atk; u.hp += d.hp;
+    if (g.pool[u.cardId] !== undefined) g.pool[u.cardId] = Math.max(0, g.pool[u.cardId] - 2);
+    log(p, `Gold Compass made ${d.name} Golden!`);
+  }
   if (isTribe(u, 'alcove') && p.tinkerThisTier) {
     u.atk += p.tinkerThisTier;
     u.hp += p.tinkerThisTier;
@@ -803,6 +812,7 @@ export function castSpell(g: GameState, p: Player, handIdx: number, targetUid?: 
     });
   }
   p.spellsCast = (p.spellsCast ?? 0) + 1;
+  heroHooks.onCast(g, p); // (Monster Magic)
   if (target && p.board.includes(target)) withFx(g, p, { unit: target }, 'Ability', () => spellOnUnit(g, p, target)); // (Planner's Mission)
   // Shotgun: whenever you play a Spell, your other units get +2 Attack (Golden +4)
   for (const b of [...p.board]) {

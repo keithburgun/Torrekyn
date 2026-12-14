@@ -981,7 +981,9 @@ const TRINKET_GAIN: Record<string, number> = {
   another_chance: 0.66, summit_vault: 0.32, hourglass_of_plenty: 0.28, aegis_charm: 0.22, bannerlords_standard: 0.2, gravebell: 0.14,
   golden_lantern: 0.13, dont_even_know: 0.11, phoenix_feather: 0.11, crown_of_echoes: 0.06, warlords_horn: 0.03, new_power: -0.03,
 };
-const TRINKET_TRIBE: Record<string, Tribe> = { bronze_compass: 'neverending', incense: 'neverending', whetstone: 'brambor' };
+const TRINKET_TRIBE: Record<string, Tribe> = { bronze_compass: 'neverending', incense: 'neverending', whetstone: 'brambor', blood_heart: 'monsters',
+  dragon_tear: 'dragons', monster_magic: 'monsters', monster_kibble: 'monsters', eggstravaganza: 'dragons', creature_of_egg: 'dragons',
+  sack_of_potatoes: 'brambor', gold_compass: 'azure' };
 function trinketGain(p: Player, id: string): number {
   let v = TRINKET_GAIN[id] ?? 0.1;
   const t = TRINKET_TRIBE[id];

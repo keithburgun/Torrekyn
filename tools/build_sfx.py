@@ -8,7 +8,7 @@ import json, os, subprocess, sys, tempfile, wave
 # game name: (source file, max seconds or None)
 SOUNDS = {
     # interface
-    'click': ('click', None), 'buy': ('itempickup', None), 'sell': ('goldpickup', None), 'deploy': ('itemdrop', None),
+    'click': ('click', None), 'buy': ('itempickup', None), 'sell': ('goldpickup', None), 'deploy': ('Walk', None),
     'refresh': ('pageturn', 0.8), 'upgrade': ('unlocked', 2.0), 'power': ('activate', 1.4), 'hero_fx': ('spell1', None),
     'deal': ('doot', None), 'battle': ('fight', None), 'to_shop': ('warpin', None), 'summon': ('cast-summon', 1.0),
     'panel_open': ('panelopen', None), 'panel_close': ('panelclose', None), 'menu_go': ('select-go', 1.0),

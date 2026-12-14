@@ -2,6 +2,11 @@
 
 Newest first. The version shows on the title screen.
 
+## 0.16.295 — 2026-12-14 (artifact only)
+- New Lesser Trinkets: Blood Heart (2), Dragon Tear (3), Monster Magic (0), Defensive Shell (1), Pumpkin Kind (0).
+- New Greater Trinkets: Monster Kibble (4), Eggstravaganza (0), Creature of Egg (7, and a new Egg Monster token), Casio Timewatch (5), Sack of Potatoes (2), Arcade Fire (3), Gold Compass (0), Iron Anvil (1), Ruupart's Blade (2).
+- A soft click for every UI button; placing a unit plays Walk.
+
 ## 0.16.294 — 2026-12-14 (artifact only)
 - Locas Clare: Stealing A Boat shows 10 Gold when you choose your hero and right after you use it (it said 11).
 - More sounds: Bomb's blast, Coin, a heavy thud when units die, a "can't do that" buzz, a fanfare for finishing 1st, a sound when a unit gains Bubble, Locas Clare laughing, a jump for Airfrog, and new sounds for many units (Lich, Frost Beast, Igloo Tank, Blue Dragon, The Rumbler, Yip Kite, Slime, Demon Bear, Howler, Librarian/Teacher/Academic, Orbo Pet, Bonker, Crystal Egg, Ash, Vampire, Owl Summoner, Earthen Husk, Haste, Royal Guard, Roll Guard, Dancer, Romance, Aerial Drone, Chosen Name, Ancient Name, Blessin', Cursed Vines, Vulnerability, Bzbznq#, Archnode, Big Pepper, Splashmaster, Turtlepult, Pyro, T-Rex, Growl, Devilsaur, Razorfin, Beetle, Googa, Miniboss). Spells play their own sound when cast; achievements chime.
