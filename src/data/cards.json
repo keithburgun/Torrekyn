@@ -2646,7 +2646,7 @@
    "id": "courier",
    "name": "Sorrow Cave",
    "tribe": "dragons",
-   "tier": 4,
+   "tier": 5,
    "atk": 2,
    "hp": 5,
    "text": "Whenever you spend 5 Gold, give your Dragons +3/+1.",

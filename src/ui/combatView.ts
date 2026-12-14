@@ -277,7 +277,10 @@ export class CombatPlayer {
     const fv = frameUnitView(u);
     const kws = keywordPanelsHtml(fv);
     this.zoomEl.classList.toggle('has-kw', !!kws);
-    this.zoomEl.innerHTML = bigCardHtml(fv) + (kws ? `<div class="zoom-kw">${kws}</div>` : '');
+    // (whose card it is: so a Crystal Egg or a Gem in the hand says what it gives now, with its improvements)
+    const side = hc ? this.me : this.r.frames.some((fr) => fr.sides[1].some((x) => x.id === id)) ? 1 : 0;
+    const pid = side === 0 ? this.r.a : this.r.b === -1 ? this.r.ghostOf! : this.r.b;
+    this.zoomEl.innerHTML = bigCardHtml(fv, '', this.g.players[pid]) + (kws ? `<div class="zoom-kw">${kws}</div>` : '');
     // the cards its text names appear beside it after half a second (kept while the same unit stays zoomed)
     if (same && rel) this.zoomEl.appendChild(rel);
     else {
@@ -378,8 +381,9 @@ export class CombatPlayer {
     const loserId = loserIsMe ? 0 : this.oppId;
     const loser = this.g.players[loserId];
     const from = this.hpBefore(loserId);
-    // Another Chance: the Health still runs out here, then comes back below
-    const to = r.rescuedFrom !== undefined ? 0 : loser.health;
+    // plain arithmetic: what they had, less the damage (Another Chance: it runs out at 0 here, then comes back below)
+    const rescued = r.rescuedFrom !== undefined && from - r.damage <= 0;
+    const to = rescued ? 0 : Math.max(0, from - r.damage);
     const av = this.stage.querySelector(loserIsMe ? '#avatar-me' : '#avatar-enemy') as HTMLElement | null;
     const hpb = av?.querySelector('.hpb') as HTMLElement | null;
     const target = this.heroCenter(loserSide);
@@ -408,20 +412,23 @@ export class CombatPlayer {
     if (hpb) hpb.textContent = String(Math.max(0, to));
     av?.classList.remove('hit');
     await sleep(ms(500));
-    if (r.rescuedFrom !== undefined && av) {
-      // Another Chance: back to 10 Health, and 10 Gold next turn
+    if (rescued && av) {
+      // Another Chance: at 0 for a beat, then back up to its Health (20), and 10 Gold next turn
+      await sleep(ms(700));
       sfx.slam?.(0);
+      const back = loser.health;
       const fl2 = document.createElement('div');
       fl2.className = 'float-num heal hero-dmg';
-      fl2.textContent = 'Another Chance! +10 Health, +10 Gold';
+      fl2.textContent = `Another Chance! +${back} Health, +10 Gold`;
       fl2.style.left = `${target.x}px`;
       fl2.style.top = `${target.y + (loserIsMe ? -150 : 40)}px`;
       this.fxLayer.appendChild(fl2);
       setTimeout(() => fl2.remove(), ms(2200));
-      for (let i = 1; i <= 10; i++) {
-        if (hpb) { hpb.textContent = String(i); hpb.classList.remove('tick'); void hpb.offsetWidth; hpb.classList.add('tick'); }
+      const up = Math.min(back, 20);
+      for (let i = 1; i <= up; i++) {
+        if (hpb) { hpb.textContent = String(Math.round((back * i) / up)); hpb.classList.remove('tick'); void hpb.offsetWidth; hpb.classList.add('tick'); }
         sfx.click();
-        await sleep(ms(70));
+        await sleep(ms(50));
       }
       if (hpb) hpb.textContent = String(loser.health);
       await sleep(ms(900));

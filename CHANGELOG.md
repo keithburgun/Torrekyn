@@ -2,6 +2,11 @@
 
 Newest first. The version shows on the title screen.
 
+## 0.16.311 — 2026-12-14
+- Sorrow Cave is Tier 5.
+- In battle, zooming a card (a Crystal Egg or Gem in your hand, or a unit) shows what it gives now, with its improvements (it showed the printed +1/+1).
+- Another Chance: a hero's Health counts down by exactly the damage; only if it reaches 0 does it stay at 0 for a beat and then come back up (to 20, the right number now: it said +10).
+
 ## 0.16.310 — 2026-12-14
 - Howler's ability plays Abomination.
 
