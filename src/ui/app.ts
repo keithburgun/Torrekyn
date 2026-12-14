@@ -1105,8 +1105,8 @@ export class App {
     const g = this.g!;
     const p = this.me;
     const raw = h.progress?.(g, this.battle && this.memBefore ? { ...p, heroMem: this.memBefore } : p) ?? null;
-    // (a power still to be switched on says so: "Not active yet (2/3)"; then "Active")
-    const prog = h.unlocks && raw && raw !== 'Active' ? `Not active yet (${raw})` : raw;
+    // (a power still to be switched on says so: "Not active yet (2/3)"; once on, its state: "(Ready)", "(Used)")
+    const prog = h.unlocks && raw && raw !== 'Active' ? (/^\d+\/\d+$/.test(raw) ? `Not active yet (${raw})` : `(${raw})`) : raw;
     if (h.passive) return { ready: false, note: prog ?? '' };
     if (p.usedPowers.includes(h.id)) return { ready: false, note: 'Used' };
     const lock = h.locked?.(g, p);

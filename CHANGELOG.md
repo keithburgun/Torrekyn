@@ -2,6 +2,9 @@
 
 Newest first. The version shows on the title screen.
 
+## 0.16.321 — 2026-12-14
+- Derby Pocket's tooltip says "(Ready)" or "(Used)" once Coffee Run is on, instead of "Not active yet (Ready)".
+
 ## 0.16.320 — 2026-12-14
 - Kerrick shows "No Ability" once (the repeated "No ability." text is gone).
 - The trinket Pumpkin Kind is now just "Pumpkin".
