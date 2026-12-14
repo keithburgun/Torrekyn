@@ -2,6 +2,9 @@
 
 Newest first. The version shows on the title screen.
 
+## 0.16.319 — 2026-12-14
+- Daily Challenge screen redesigned: Your Hero, Factions and the Special Rule each sit in their own labelled panel, stacked in that order. The date and rating share one line under the title, and the fine print is one quiet line under Start/Back. Text is tightly spaced, and up to 9 factions fit on one row (two rows on phones).
+
 ## 0.16.318 — 2026-12-14
 - Growl: "When you play a Crystal Egg on this, it plays Crystal Eggs on 3 friendly units." (Golden: 2 Eggs each.) It no longer gains Reborn. The Eggs a Growl plays don't set off another Growl.
 - CEO: "End of Turn: Gain +1/+1 for each Gold you spent this turn." (Golden: +2/+2.)

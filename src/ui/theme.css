@@ -1148,3 +1148,59 @@ html.hand-cursor input[type="text"], html.hand-cursor input[type="search"], html
 #stage.portrait .options .opt-label { flex: none; }
 #stage.portrait .options .seg .btn { min-height: 0; font-size: var(--fs-text) !important; }
 #stage.portrait .options .opt-cloud .opt-row { flex-wrap: wrap; }
+
+/* ---- Daily Challenge: stacked panels ---- */
+#stage .dcv { gap: calc(7 * var(--u)); padding: 0 calc(10 * var(--u)); }
+#stage .dcv .dc-head { display: flex; flex-direction: column; align-items: center; gap: calc(2 * var(--u)); }
+#stage .dcv .dc-head .an-title { margin: 0; }
+#stage .dcv .dc-meta { color: var(--body); font-size: calc(11 * var(--u)); opacity: .85; }
+#stage .dcv .dc-dot { opacity: .5; margin: 0 calc(2 * var(--u)); }
+#stage .dcv .dc-panel { background: rgba(20, 18, 28, .62); border: calc(1 * var(--u)) solid rgba(255, 255, 255, .14); box-shadow: 0 calc(2 * var(--u)) 0 rgba(0, 0, 0, .45); padding: calc(7 * var(--u)) calc(10 * var(--u)) calc(8 * var(--u)); }
+#stage .dcv .dc-label { color: #b9a37a; font-size: calc(9 * var(--u)); letter-spacing: .14em; text-transform: uppercase; margin-bottom: calc(4 * var(--u)); }
+#stage .dcv .dc-rn { font-family: var(--display); color: var(--gold, #e8c56a); font-size: calc(20 * var(--u)); line-height: 1; }
+#stage .dcv .dc-rt { color: var(--body); font-size: calc(11 * var(--u)); line-height: 1.35; margin-top: calc(4 * var(--u)); }
+#stage .dcv .dc-hrow { display: flex; gap: calc(9 * var(--u)); align-items: center; }
+#stage .dcv .hero-portrait { width: calc(40 * var(--u)); height: calc(40 * var(--u)); flex: none; }
+#stage .dcv .dc-hn { font-family: var(--display); color: #fff; font-size: calc(16 * var(--u)); line-height: 1; }
+#stage .dcv .dc-pn { color: #c9b4ff; font-size: calc(10 * var(--u)); margin-top: calc(3 * var(--u)); }
+#stage .dcv .dc-pw { color: var(--body); font-size: calc(10 * var(--u)); line-height: 1.3; margin-top: calc(2 * var(--u)); }
+#stage .dcv .dc-facs { display: flex; gap: calc(6 * var(--u)); justify-content: center; flex-wrap: wrap; }
+#stage .dcv .tribe-badge { animation: none; opacity: 1; }
+#stage .dcv .dc-actions { display: flex; gap: calc(6 * var(--u)); margin-top: calc(2 * var(--u)); }
+#stage .dcv .dc-fine { color: var(--body); opacity: .6; font-size: calc(9 * var(--u)); text-align: center; }
+#stage .dcv .dc-panel, #stage .dcv .dc-p-facs { width: calc(230 * var(--u)); text-align: center; }
+#stage .dcv .dc-p-hero .dc-hrow { justify-content: center; text-align: left; }
+/* (TinyComfortable's glyphs sit small in a tall em box: lines need a tight line-height to read as one paragraph) */
+#stage .dcv .dc-rt, #stage .dcv .dc-pw, #stage .dcv .dc-fine, #stage .dcv .dc-meta { line-height: 0.78; }
+#stage .dcv .dc-rt { margin-top: calc(6 * var(--u)); }
+#stage .dcv .dc-pw { margin-top: calc(4 * var(--u)); }
+#stage .dcv .dc-pn { line-height: 0.8; }
+#stage .dcv .an-title { white-space: nowrap; }
+#stage .dcv .tribe-badge { width: auto; gap: calc(2 * var(--u)); }
+#stage .dcv .tribe-badge .tb-face { width: calc(26 * var(--u)); height: calc(26 * var(--u)); filter: none; }
+#stage .dcv .tribe-badge .tb-name { font-size: calc(10 * var(--u)); line-height: 0.85; }
+#stage .dcv .hero-portrait .hp { transform: scale(.8); transform-origin: bottom right; }
+#stage .dcv { gap: calc(5 * var(--u)); }
+#stage .dcv .dc-panel { padding: calc(6 * var(--u)) calc(10 * var(--u)); }
+#stage .dcv .dc-facs { gap: calc(5 * var(--u)) calc(7 * var(--u)); }
+#stage .dcv .dc-facs.n4 .tb-face, #stage .dcv .dc-facs.n5 .tb-face { width: calc(22 * var(--u)); height: calc(22 * var(--u)); }
+#stage .dcv .dc-facs.n6 .tb-face, #stage .dcv .dc-facs.n7 .tb-face, #stage .dcv .dc-facs.n8 .tb-face, #stage .dcv .dc-facs.n9 .tb-face { width: calc(18 * var(--u)); height: calc(18 * var(--u)); }
+#stage .dcv .dc-facs.n4 .tribe-badge, #stage .dcv .dc-facs.n5 .tribe-badge, #stage .dcv .dc-facs.n6 .tribe-badge, #stage .dcv .dc-facs.n7 .tribe-badge, #stage .dcv .dc-facs.n8 .tribe-badge, #stage .dcv .dc-facs.n9 .tribe-badge { width: calc(40 * var(--u)); }
+#stage .dcv .dc-facs.n4 .tb-name, #stage .dcv .dc-facs.n5 .tb-name, #stage .dcv .dc-facs.n6 .tb-name, #stage .dcv .dc-facs.n7 .tb-name, #stage .dcv .dc-facs.n8 .tb-name, #stage .dcv .dc-facs.n9 .tb-name { font-size: calc(8 * var(--u)); }
+#stage.portrait .dcv .dc-panel { width: min(calc(230 * var(--u)), 100%); }
+/* wider panels in landscape: up to 9 factions fit on one row */
+#stage:not(.portrait) .dcv .dc-panel { width: calc(300 * var(--u)); }
+#stage .dcv .dc-facs { flex-wrap: nowrap; }
+#stage.portrait .dcv .dc-facs { flex-wrap: wrap; }
+#stage .dcv .dc-facs .tribe-badge .tb-name { font-family: var(--body-font, 'TinyComfortable'); font-size: calc(9 * var(--u)); line-height: 0.85; text-shadow: none; }
+#stage .dcv .dc-facs.n1 .tribe-badge .tb-name, #stage .dcv .dc-facs.n2 .tribe-badge .tb-name, #stage .dcv .dc-facs.n3 .tribe-badge .tb-name { font-family: var(--display); font-size: calc(13 * var(--u)); }
+#stage .dcv .dc-facs.n4 .tribe-badge, #stage .dcv .dc-facs.n5 .tribe-badge { width: calc(50 * var(--u)); }
+#stage .dcv .dc-facs.n6 .tribe-badge, #stage .dcv .dc-facs.n7 .tribe-badge, #stage .dcv .dc-facs.n8 .tribe-badge, #stage .dcv .dc-facs.n9 .tribe-badge { width: calc(31 * var(--u)); }
+#stage .dcv .dc-facs.n6 .tribe-badge .tb-name, #stage .dcv .dc-facs.n7 .tribe-badge .tb-name, #stage .dcv .dc-facs.n8 .tribe-badge .tb-name, #stage .dcv .dc-facs.n9 .tribe-badge .tb-name { font-size: calc(7.5 * var(--u)); }
+#stage .dcv .dc-facs { gap: calc(2 * var(--u)); }
+#stage .dcv .tribe-badge.t-monsters .tb-name { color: #c9c3d6; } /* (its usual black would vanish into the panel) */
+#stage.portrait .dcv .an-title { white-space: normal; text-align: center; }
+#stage.portrait .dcv .dc-meta { text-align: center; line-height: 1.1; }
+#stage.portrait .dcv .dc-facs { gap: calc(4 * var(--u)) 0; justify-content: center; }
+#stage.portrait .dcv .dc-facs .tribe-badge { width: 25%; }
+#stage.portrait .dcv .dc-facs.n1 .tribe-badge, #stage.portrait .dcv .dc-facs.n2 .tribe-badge, #stage.portrait .dcv .dc-facs.n3 .tribe-badge { width: 33%; }

@@ -57,18 +57,19 @@ export function dailyAnnounceHtml(d: DailySetup, won: boolean, tries: number) {
   const h = heroDef(d.hero)!;
   const when = new Date(`${d.date}T12:00:00`).toLocaleDateString(undefined, { weekday: 'long', month: 'long', day: 'numeric' });
   const badge = (t: Tribe) => `<div class="tribe-badge in t-${t}"><div class="tb-face" style="background-image:url('${tribeFace(t)}');${faceSize(t)}"></div><div class="tb-name">${esc(TRIBE_NAMES[t])}</div></div>`;
-  return `<div class="announce daily-announce">
-    <h2 class="an-title">Daily Challenge</h2>
-    <div class="dc-date">${esc(when)}${won ? ' · <span class="dc-won">Won!</span>' : tries ? ` · ${tries} ${tries === 1 ? 'try' : 'tries'}` : ''}</div>
-    <div class="dc-elo">Rivals rated ${d.rating}</div>
-    <div class="dc-rule"><div class="anomaly-name">${esc(dailyRuleName(d))}</div><div class="anomaly-text">${esc(dailyRuleText(d))}</div></div>
-    <div class="dc-hero">
-      <div class="hero-portrait" style="background-image:url('${heroArt(h.id)}')"><div class="hp">${d.rule === 'tiny_health' ? Math.ceil(heroHealth(h.id) / 2) : heroHealth(h.id)}</div></div>
-      <div class="dc-hero-txt"><div class="dc-hn">${esc(h.name)}</div><div class="dc-pw">${esc(h.power)}: ${esc(h.text)}</div></div>
-    </div>
-    <div class="an-row small${d.tribes.length > 5 ? ' many' : ''}">${d.tribes.map(badge).join('')}</div>
-    <div class="hint dc-note">Finish 1st to win${d.rule === 'turns' ? ` (the most Health after Turn ${d.turns})` : ''}. No Anomalies. Unrated: try it as often as you like.</div>
-    <div class="row dc-actions"><button class="btn big primary" data-act="daily-go">Start</button><button class="btn big" data-act="title">Back</button></div>
+  // stacked panels: Hero, Factions, then the day's special Rule; the fine print last, under the buttons
+  const meta = `${esc(when)} <span class="dc-dot">·</span> Rivals rated ${d.rating}${won ? ' <span class="dc-dot">·</span> <span class="dc-won">Won!</span>' : tries ? ` <span class="dc-dot">·</span> ${tries} ${tries === 1 ? 'try' : 'tries'}` : ''}`;
+  const hp = d.rule === 'tiny_health' ? Math.ceil(heroHealth(h.id) / 2) : heroHealth(h.id);
+  return `<div class="announce daily-announce dcv">
+    <header class="dc-head"><h2 class="an-title">Daily Challenge</h2><div class="dc-meta">${meta}</div></header>
+    <section class="dc-panel dc-p-hero"><div class="dc-label">Your Hero</div><div class="dc-hrow">
+      <div class="hero-portrait" style="background-image:url('${heroArt(h.id)}')"><div class="hp">${hp}</div></div>
+      <div class="dc-htx"><div class="dc-hn">${esc(h.name)}</div><div class="dc-pn">${esc(h.power)}</div><div class="dc-pw">${esc(h.text)}</div></div>
+    </div></section>
+    <section class="dc-panel dc-p-facs"><div class="dc-label">Factions</div><div class="dc-facs n${d.tribes.length}">${d.tribes.map(badge).join('')}</div></section>
+    <section class="dc-panel dc-p-rule"><div class="dc-label">Special Rule</div><div class="dc-rn">${esc(dailyRuleName(d))}</div><div class="dc-rt">${esc(dailyRuleText(d))}</div></section>
+    <div class="dc-actions"><button class="btn big primary" data-act="daily-go">Start</button><button class="btn big" data-act="title">Back</button></div>
+    <div class="dc-fine">Finish 1st to win${d.rule === 'turns' ? ` (the most Health after Turn ${d.turns})` : ''} · No Anomalies · Unrated: try as often as you like</div>
   </div>`;
 }
 
