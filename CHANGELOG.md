@@ -2,6 +2,9 @@
 
 Newest first. The version shows on the title screen.
 
+## 0.16.313 — 2026-12-14
+- The title music starts as soon as the game loads wherever that's allowed: the desktop and Android apps, and browsers that let the site play sound. Otherwise it starts on your first click or key press anywhere, and the music file is fetched in advance so it starts straight away.
+
 ## 0.16.312 — 2026-12-14
 - Share screenshots no longer have empty space around them: the image is exactly the game as it appears on screen, at your screen's resolution.
 

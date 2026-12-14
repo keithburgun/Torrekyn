@@ -127,6 +127,32 @@ function wake() {
   syncMusic();
 }
 for (const ev of ['pointerdown', 'pointerup', 'keydown', 'touchend']) window.addEventListener(ev, wake, { capture: true, passive: true });
+// Try to start right away, so the title music plays without a click wherever that's allowed (the desktop and
+// Android apps, and browsers that allow this site to play sound). If the browser says no, that try is thrown
+// away and the first tap or key press starts the sound as before (a context made inside the tap: the surest
+// way on iPhones).
+let musicBytes: Promise<ArrayBuffer> | null = null;
+function fetchMusic() {
+  return (musicBytes ??= fetch(`${base()}music/title.mp3`).then((r) => { if (!r.ok) throw new Error(String(r.status)); return r.arrayBuffer(); })
+    .catch((e) => { musicBytes = null; throw e; }));
+}
+if (typeof window !== 'undefined' && !muted) {
+  setTimeout(() => {
+    if (ctx || muted) return;
+    if (prefs.musicOn) void fetchMusic().catch(() => undefined);
+    create();
+    const c = ctx as AudioContext | null;
+    if (!c) return;
+    void c.resume().catch(() => undefined);
+    setTimeout(() => {
+      if (c !== ctx) return;
+      if (c.state === 'running') { if (!preloaded) { preloaded = true; void load('sprite'); } syncMusic(); return; }
+      c.onstatechange = null;
+      ctx = null; buffers.clear(); music = null; musicSrc = null;
+      try { void c.close(); } catch { /* gone */ }
+    }, 400);
+  }, 0);
+}
 document.addEventListener('visibilitychange', () => { if (!document.hidden && ctx && ctx.state !== 'running') void ctx.resume().catch(() => undefined); });
 
 export function isMuted() { return muted; }
@@ -286,7 +312,7 @@ function syncMusic() {
     music = 'loading';
     void (async () => {
       try {
-        const data = await (await fetch(`${base()}music/title.mp3`)).arrayBuffer();
+        const data = (await fetchMusic()).slice(0);
         const buf = await new Promise<AudioBuffer>((res, rej) => { const r = c.decodeAudioData(data, res, rej); if (r && typeof (r as Promise<AudioBuffer>).then === 'function') (r as Promise<AudioBuffer>).then(res, rej); });
         if (c !== ctx) return;
         music = buf;
