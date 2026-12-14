@@ -519,7 +519,7 @@ const ABILITY: Record<string, SampleName> = {
   chaos: 'weird', mod: 'weird2', oddity: 'weird3', abandon: 'caravan', drill_sgt: 'drill', ballooneer: 'bounce', potato_lord: 'fork',
   ancient_name_brambor: 'fork', dj: 'octave', tom_judith: 'octave', warmech: 'mech_hit', miner: 'rev', catapult: 'catapult',
   sniper: 'laser', hunter: 'chain', pyro: 'fire', rumbler: 'earthquake', yip_kite: 'gale', larva: 'slime', avenger: 'squid_pop',
-  howler: 'howl', librarian: 'learn_spell', teacher: 'learn_spell', academic: 'learn_spell', orbo_pet: 'orb', bonker: 'bomb_lay',
+  howler: 'abomination', librarian: 'learn_spell', teacher: 'learn_spell', academic: 'learn_spell', orbo_pet: 'orb', bonker: 'bomb_lay',
   crystal_egg: 'bomb_lay', ash: 'blazing', vampire: 'bat', owl_summoner: 'bat', thicket: 'crush', haste: 'rush', royal_guard: 'guardian',
   roll_guard: 'guardian', hug: 'kiss', romance: 'kiss', aerial_drone: 'rocket', chosen_name: 'rune', ancient_name_neverending: 'rune',
   blessin: 'rune', cursed_vines: 'curse', vulnerability: 'curse', buzz_boink: 'current', archnode: 'current',

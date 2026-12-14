@@ -2,6 +2,9 @@
 
 Newest first. The version shows on the title screen.
 
+## 0.16.310 — 2026-12-14
+- Howler's ability plays Abomination.
+
 ## 0.16.309 — 2026-12-14
 - Casting a Spell plays Learn_Spell (Spells with their own sound, like Coin and Soda, keep it).
 
