@@ -1120,3 +1120,31 @@ html.hand-cursor input[type="text"], html.hand-cursor input[type="search"], html
 #stage .tribes-chip.daily-chip { color: #e8f0c0; }
 #stage .share-box .share-text { width: min(520px, 80vw); font: inherit; font-size: 16px; background: rgba(0, 0, 0, .35); color: #fff; border: 0; padding: 10px; resize: none; }
 #stage .daily-announce .dc-elo { color: #fff; font-size: calc(13 * var(--u)); text-shadow: 0 2px 0 rgba(0, 0, 0, .6); margin-top: calc(-6 * var(--u)); }
+
+/* ---------- Options: everything fits, no scrolling ---------- */
+#stage .options { width: 1240px; max-height: none; overflow: visible; padding: calc(5 * var(--u)) calc(10 * var(--u)) calc(6 * var(--u)); gap: calc(4 * var(--u)); }
+#stage .options h2 { font-size: var(--fs-big) !important; line-height: 1; margin: 0 !important; }
+#stage .options .opt-cols { display: grid; grid-template-columns: 1fr 1fr; gap: 0 calc(10 * var(--u)); }
+#stage .options .opt-col { display: flex; flex-direction: column; gap: calc(3 * var(--u)); min-width: 0; }
+#stage .options .opt-line { display: flex; align-items: center; gap: calc(4 * var(--u)); min-height: calc(15 * var(--u)); }
+#stage .options .opt-label { flex: 0 0 calc(56 * var(--u)); color: var(--frame); }
+#stage .options .opt-ctl { display: flex; align-items: center; min-width: 0; }
+#stage .options .vol-row { gap: calc(3 * var(--u)); flex-wrap: nowrap; }
+#stage .options .seg { gap: calc(2 * var(--u)); flex-wrap: nowrap; }
+/* lower buttons, with the text in the middle (the pixel font sits low in its line: a little more room below) */
+#stage .options .btn { height: calc(15 * var(--u)); padding: 0 calc(5 * var(--u)) calc(2 * var(--u)); line-height: calc(10 * var(--u)); display: inline-flex; align-items: center; justify-content: center; min-height: 0; }
+#stage .options .seg.vol .btn { min-width: calc(15 * var(--u)); padding-left: 0; padding-right: 0; padding-bottom: 0; }
+#stage .options .seg.vol .vol-val, #stage .options .rating-val { min-width: calc(24 * var(--u)); text-align: center; font-size: var(--fs-head); line-height: 1; }
+#stage .options .opt-cloud .opt-row { gap: calc(4 * var(--u)); justify-content: flex-start; font-size: var(--fs-text); font-weight: 400; }
+#stage .options .opt-cloud .opt-row > span:first-child { flex: 0 0 calc(56 * var(--u)); color: var(--frame); }
+#stage .options .opt-cloud .hint { margin: 0; flex: 1; text-align: left; }
+#stage .options .opt-cloud > div:not(.opt-row) { margin-top: 0 !important; }
+#stage .options .opt-actions { display: flex; gap: calc(4 * var(--u)); justify-content: center; flex-wrap: wrap; margin-top: calc(2 * var(--u)); }
+#stage .options .opt-actions .btn.primary { font-family: var(--text); font-size: var(--fs-text) !important; padding-left: calc(10 * var(--u)); padding-right: calc(10 * var(--u)); }
+/* phones: one column, each label above its choices */
+#stage.portrait .options { width: 900px; padding: calc(6 * var(--u)) calc(8 * var(--u)); gap: calc(4 * var(--u)); }
+#stage.portrait .options .opt-cols { grid-template-columns: 1fr; gap: calc(3 * var(--u)); }
+#stage.portrait .options .opt-line { flex-direction: column; align-items: flex-start; gap: calc(1 * var(--u)); }
+#stage.portrait .options .opt-label { flex: none; }
+#stage.portrait .options .seg .btn { min-height: 0; font-size: var(--fs-text) !important; }
+#stage.portrait .options .opt-cloud .opt-row { flex-wrap: wrap; }

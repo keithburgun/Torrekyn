@@ -687,11 +687,10 @@ export class App {
     const stage = this.stage;
     const shot = (async () => {
       const { toBlob } = await import('html-to-image');
-      // (the blur behind the results can't be drawn into a picture: a darker veil instead, while it's taken)
-      stage.classList.add('shooting');
-      let blob: Blob | null;
-      try { blob = await toBlob(stage, { pixelRatio: 1, filter: (n) => !(n instanceof HTMLElement && (n.classList.contains('no-shot') || n.id === 'mute-btn')) }); }
-      finally { stage.classList.remove('shooting'); }
+      // at the size it's on screen, in the screen's own pixels (the stage is drawn scaled to fit the window)
+      const scale = stage.getBoundingClientRect().width / (stage.offsetWidth || 1);
+      const pixelRatio = Math.max(1, scale * (window.devicePixelRatio || 1));
+      const blob = await toBlob(stage, { pixelRatio, filter: (n) => !(n instanceof HTMLElement && (n.classList.contains('no-shot') || n.id === 'mute-btn')) });
       if (!blob) throw new Error('no picture');
       return blob;
     })();
@@ -1232,34 +1231,35 @@ export class App {
     const ap = audioPrefs();
     // a volume: − 70% + (steps of 10)
     const vol = (act: string, v: number) => `<div class="seg vol"><button class="btn" data-act="${act}" data-d="-10" aria-label="Quieter" ${v <= 0 ? 'disabled' : ''}><i class="pm"></i></button><b class="vol-val">${v}%</b><button class="btn" data-act="${act}" data-d="10" aria-label="Louder" ${v >= 100 ? 'disabled' : ''}><i class="pm plus"></i></button></div>`;
-    const cell = (label: string, ctl: string, hint = '') => `<div class="opt-cell"><span class="opt-label">${label}</span>${ctl}${hint ? `<div class="hint">${hint}</div>` : ''}</div>`;
+    // one row each: a label and its choices (a longer note goes in the row's tooltip); two columns, one on phones
+    const row = (label: string, ctl: string, tip = '') => `<div class="opt-line"${tip ? ` title="${esc(tip)}"` : ''}><span class="opt-label">${label}</span><div class="opt-ctl">${ctl}</div></div>`;
+    const ratingCtl = `<div class="seg rating-adjust">${[-100, -25].map((d) => `<button class="btn" data-act="rating-adj" data-d="${d}">${d}</button>`).join('')}<b class="rating-val">${getRating().rating}</b>${[25, 100].map((d) => `<button class="btn" data-act="rating-adj" data-d="${d}">+${d}</button>`).join('')}</div>`;
+    const bots = `Bots: weakest about ${Math.round(Math.min(...PERSONAS.map(personaElo)))}, Expert ${EXPERT_ELO}, strongest about ${Math.round(Math.max(...PERSONAS.map(personaElo)))}.`;
     return `<div class="modal" style="z-index:80"><div class="panel options">
-      <h2 style="font-size:34px">Options</h2>
-      <div class="opt-grid">
-        ${cell('Screen layout', seg('layout', [['auto', 'Auto'], ['landscape', 'Landscape'], ['portrait', 'Portrait']], mode), 'Auto: portrait when the window is taller than wide.')}
-        ${cell('Sound', seg('sound', [['on', 'On'], ['off', 'Off'], ['test', 'Test']], isMuted() ? 'off' : 'on'), `<span class="sound-status">Sound engine: ${esc(soundStatus())}</span>`)}
-        ${cell('Sound Effects', `<div class="vol-row">${seg('sfx-onoff', [['on', 'On'], ['off', 'Off']], ap.sfxOn ? 'on' : 'off')}${vol('sfx-vol', ap.sfxVol)}</div>`)}
-        ${cell('Music', `<div class="vol-row">${seg('music-onoff', [['on', 'On'], ['off', 'Off']], ap.musicOn ? 'on' : 'off')}${vol('music-vol', ap.musicVol)}</div>`)}
-        ${cell('Battle speed', seg('speed', SPEEDS.map((s) => [String(s.v), s.label]), String(speed), 'v'))}
-        ${cell('Quick Casting', seg('quickcast', [['on', 'On'], ['off', 'Off']], quickCastOn() ? 'on' : 'off'), 'Drop a Spell on a unit to cast it there.')}
-        ${cell('Anomalies (new games)', seg('anomalies', [['on', 'On'], ['off', 'Off']], anomaliesOn() ? 'on' : 'off'))}
-        ${cell('Mouse cursor', seg('cursor', [['hand', 'Hand'], ['normal', 'Normal']], handCursor() ? 'hand' : 'normal'))}
-        ${cell('Debug mode (errors on screen)', seg('debug', [['on', 'On'], ['off', 'Off']], debugOn() ? 'on' : 'off'))}
-        ${cell('Your rating (debug)', `<div class="seg rating-adjust">
-          ${[-100, -25].map((d) => `<button class="btn" data-act="rating-adj" data-d="${d}">${d}</button>`).join('')}
-          <b class="rating-val">${getRating().rating}</b>
-          ${[25, 100].map((d) => `<button class="btn" data-act="rating-adj" data-d="${d}">+${d}</button>`).join('')}
-        </div>`, `Bots: weakest about ${Math.round(Math.min(...PERSONAS.map(personaElo)))}, Expert ${EXPERT_ELO}, strongest about ${Math.round(Math.max(...PERSONAS.map(personaElo)))}.`)}
-        ${this.cloudRowHtml() ? `<div class="opt-wide">${this.cloudRowHtml()}</div>` : ''}
+      <h2>Options</h2>
+      <div class="opt-cols">
+        <div class="opt-col">
+          ${row('Sound', seg('sound', [['on', 'On'], ['off', 'Off'], ['test', 'Test']], isMuted() ? 'off' : 'on'), `Sound engine: ${soundStatus()}`)}
+          ${row('Effects', `<div class="vol-row">${seg('sfx-onoff', [['on', 'On'], ['off', 'Off']], ap.sfxOn ? 'on' : 'off')}${vol('sfx-vol', ap.sfxVol)}</div>`)}
+          ${row('Music', `<div class="vol-row">${seg('music-onoff', [['on', 'On'], ['off', 'Off']], ap.musicOn ? 'on' : 'off')}${vol('music-vol', ap.musicVol)}</div>`)}
+          ${row('Layout', seg('layout', [['auto', 'Auto'], ['landscape', 'Landscape'], ['portrait', 'Portrait']], mode), 'Auto: portrait when the window is taller than wide.')}
+          ${row('Battle speed', seg('speed', SPEEDS.map((s) => [String(s.v), s.label]), String(speed), 'v'))}
+        </div>
+        <div class="opt-col">
+          ${row('Quick Casting', seg('quickcast', [['on', 'On'], ['off', 'Off']], quickCastOn() ? 'on' : 'off'), 'Drop a Spell on a unit to cast it there.')}
+          ${row('Anomalies', seg('anomalies', [['on', 'On'], ['off', 'Off']], anomaliesOn() ? 'on' : 'off'), 'Anomalies in new games.')}
+          ${row('Cursor', seg('cursor', [['hand', 'Hand'], ['normal', 'Normal']], handCursor() ? 'hand' : 'normal'))}
+          ${row('Debug mode', seg('debug', [['on', 'On'], ['off', 'Off']], debugOn() ? 'on' : 'off'), 'Errors shown on screen.')}
+          ${row('Rating', ratingCtl, `Your rating (for testing). ${bots}`)}
+        </div>
       </div>
-      <div style="display:flex;gap:12px;justify-content:center">
+      ${this.cloudRowHtml() ? `<div class="opt-cloud">${this.cloudRowHtml()}</div>` : ''}
+      <div class="opt-actions">
         <button class="btn" data-act="cards">Card Viewer</button>
         <button class="btn" data-act="stats">Stats</button>
         ${this.screen === 'title' ? '<button class="btn" data-act="tutorial">Tutorial</button>' : ''}
-      </div>
-      <div style="display:flex;gap:12px;justify-content:center;margin-top:8px">
-        <button class="btn big primary" data-act="close-options">Done</button>
-        ${this.screen === 'shop' ? '<button class="btn big" data-act="menu">Quit to Title</button>' : ''}
+        ${this.screen === 'shop' ? '<button class="btn" data-act="menu">Quit to Title</button>' : ''}
+        <button class="btn primary" data-act="close-options">Done</button>
       </div>
     </div></div>`;
   }
@@ -1273,8 +1273,7 @@ export class App {
       return `<div class="opt-row"><span>Cloud save</span><div class="cloud-info"><b>${esc(p.label)}</b> · <span id="cloud-status">${esc(cloudStatus())}</span></div></div>`;
     }
     if (st === 'signedOut') {
-      return `<div class="opt-row"><span>Cloud save</span><button class="btn" data-act="account">Sign in</button></div>
-        <div class="hint" style="margin-top:-8px">Sign in to keep your rating, achievements and game on all your devices. Spellstorm accounts work here too.</div>`;
+      return `<div class="opt-row" title="Spellstorm accounts work here too."><span>Cloud save</span><span class="hint">Sign in to keep your progress on all your devices.</span><button class="btn" data-act="account">Sign in</button></div>`;
     }
     return `<div class="opt-row"><span>Cloud save</span><div class="cloud-info">${esc(supabase.email() ?? '')}<br><span id="cloud-status" class="cloud-st">${esc(cloudStatus())}</span></div></div>
       <div style="display:flex;gap:12px;justify-content:center;margin-top:-6px"><button class="btn" data-act="sync-now">Sync now</button><button class="btn" data-act="sign-out">Sign out</button></div>`;

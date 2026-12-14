@@ -1396,10 +1396,14 @@ export const EFFECTS: Record<string, Effect> = {
           const ks = (e.k ?? []).filter((k) => !own.includes(k as Keyword) && n.kw.includes(k as Keyword)) as Keyword[];
           n.atk = Math.max(0, n.atk - e.a); n.hp = Math.max(1, n.hp - e.h);
           for (const k of ks) {
-            n.kw = n.kw.filter((x) => x !== k);
             const flag = TMP_KW[k];
-            const temp = flag && n.mem[flag];
-            if (flag) delete n.mem[flag];
+            // (a keyword something else also gave it, like Remember keeping a Bubble, stays; the target gets the Gem's)
+            const keptByOther = (n.ench ?? []).some((x) => x !== e && x.k?.includes(k));
+            const temp = flag && (n.mem[flag] || keptByOther);
+            if (!keptByOther) {
+              n.kw = n.kw.filter((x) => x !== k);
+              if (flag) delete n.mem[flag];
+            }
             if (temp) addTempKw(t, k); else addKw(t, k);
           }
           t.atk += e.a; t.hp += e.h;

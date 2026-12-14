@@ -5,7 +5,7 @@
  *  - Bubble absorbs one hit; Doomstrike kills on damage (one use), Poisonous always does; Reborn returns at 1 Health;
  *  - Flurry attacks twice; deaths resolve left-to-right, attacking side first.
  */
-import { CARDS, addEnch, addKw, addTempKw, cloneUnit, def, effStats, has, isTribe, makeUnit, mult, ownerBonus, pick, rand, removeKw, sample, tribeOf, CONFIG } from './core';
+import { CARDS, addEnch, addKw, addTempKw, cloneUnit, def, effStats, has, isTribe, makeUnit, mult, ownerBonus, pick, rand, removeKw, sample, tribeOf, CONFIG, TMP_KW } from './core';
 import { EFFECTS, balloonRally, hasBattlecry, battlecryTimes, type CCtx } from './effects';
 import { gainNew, combatDamage, drawFromPool, baseDamage, DAMAGE_PER_UNIT, onBattlecryTriggered } from './game';
 import { heroHooks, heroSoc, powersOf, trinketCount, VESPER_TURN } from './heroes';
@@ -203,7 +203,10 @@ export class Combat {
     for (const f of this.frames) for (const x of f.sides[cu.side]) if (x.id === cu.id) x.kw.forEach((k) => seen.add(k));
     const nk = [...seen].filter((k) => !cu.startKw.includes(k) && !u.kw.includes(k));
     u.kw.push(...nk);
-    addEnch(u, src, a * m, h * m, nk);
+    // a keyword it had only until next turn (a Blue Gem's Bubble) that it also had in the battle is now kept for good
+    const madeLasting = [...seen].filter((k) => TMP_KW[k] && u.kw.includes(k) && u.mem[TMP_KW[k]!]);
+    for (const k of madeLasting) delete u.mem[TMP_KW[k]!];
+    addEnch(u, src, a * m, h * m, [...nk, ...madeLasting]);
     if (a || h) s.owner.log.push(`${src}: ${def(u.cardId).name} kept +${a * m}/+${h * m}.`);
   }
 

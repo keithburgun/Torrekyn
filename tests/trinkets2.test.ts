@@ -195,3 +195,23 @@ describe('Strike from the Dark', () => {
     expect(f.sides[0].map((u) => u.atk)).toEqual([1 + 12 + ownerBonus(p, big).atk * 0, 1]);
   });
 });
+
+describe('Remember keeps a Blue Gem Bubble for good', () => {
+  it('Lancer, Blue Gem, Bubble Charm and Remember: the Bubble lasts, and Gem Siphon on a neighbour leaves it', async () => {
+    const { castSpell } = await import('../src/engine/game');
+    const { g, p, o } = setup('aegis_charm');
+    const lancer = makeUnit(g, 'gelf_lanz'); lancer.kw = [];
+    const rem = makeUnit(g, 'remember');
+    p.board = [lancer, rem, makeUnit(g, 'beetle')];
+    p.hand = [makeUnit(g, 'tourmaline')];
+    p.gold = 20;
+    castSpell(g, p, 0, lancer.uid);
+    expect(lancer.mem.tmpShield).toBe(1); // (the Gem's Bubble: until next turn)
+    new Combat(g, { p, board: p.board, tier: 6, persistent: true }, { p: o, board: [Object.assign(makeUnit(g, 'beetle'), { atk: 0, hp: 1 })], tier: 1, persistent: false }).run();
+    expect(lancer.mem.tmpShield).toBeUndefined(); // Remember kept it for good
+    p.hand = [makeUnit(g, 'gem_siphon')];
+    castSpell(g, p, 0, rem.uid);
+    expect(lancer.kw).toContain('divineShield');
+    expect(rem.kw).toContain('divineShield');
+  });
+});
