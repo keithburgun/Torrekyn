@@ -414,7 +414,7 @@ describe('v0.11.6 changes', () => {
     for (const golden of [false, true]) {
       const { g, p, o } = setup();
       const ne = U(g, 'ashlie', 1, 50), other = U(g, 'conjurer', 1, 50);
-      const ash = U(g, 'ash', 0, 1, golden); ash.kw = [];
+      const ash = U(g, 'ash', 0, 1, golden); ash.kw = ['taunt']; // (Taunt: the hit is sure to land on Ash)
       const c = fight(g, p, o, [ash, ne, other], [U(g, 'skel', 5, 999)]);
       c.attackNow(c.sides[1].units[0]); // it hits Ash, which dies
       const m = golden ? 2 : 1;
