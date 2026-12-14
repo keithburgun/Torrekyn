@@ -2,6 +2,10 @@
 
 Newest first. The version shows on the title screen.
 
+## 0.16.306 — 2026-12-14
+- Sickle: the purple box around it is gone (just the figure now).
+- New sprite: Pit Dog.
+
 ## 0.16.305 — 2026-12-14
 - New sprite: Platinum.
 

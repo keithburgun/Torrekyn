@@ -1768,13 +1768,12 @@
    "clear": true
   },
   "pit_dog": {
-   "src": "X/minimap-bear.png",
+   "src": "L/pit_dog.png",
    "px": true,
    "retro": {
-    "src": "X/minimap-bear.png",
-    "px": true,
-    "K": 6
-   }
+    "copy": "L/pit_dog.png"
+   },
+   "clear": true
   },
   "razorfin": {
    "src": "X/minimap-icearcher.png",
