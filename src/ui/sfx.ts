@@ -212,7 +212,7 @@ export const SAMPLES = ['click', 'buy', 'sell', 'deploy', 'refresh', 'upgrade', 
 export type SampleName = (typeof SAMPLES)[number];
 const SPRITE = spriteIndex as unknown as Record<SampleName, [number, number]>;
 /** some recordings are louder or quieter than the rest */
-const SAMPLE_VOL: Partial<Record<SampleName, number>> = { deal: 0.35, click: 0.8, hit: 0.8, battle: 0.9, win: 0.9, lose: 0.9, refresh: 0.7, gem_land: 0.7 };
+const SAMPLE_VOL: Partial<Record<SampleName, number>> = { deploy: 0.5, deal: 0.35, click: 0.8, hit: 0.8, battle: 0.9, win: 0.9, lose: 0.9, refresh: 0.7, gem_land: 0.7 };
 const buffers = new Map<string, AudioBuffer | 'loading' | 'failed'>();
 let preloaded = false;
 const base = () => (import.meta.env.BASE_URL ?? './');

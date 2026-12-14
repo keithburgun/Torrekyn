@@ -2,6 +2,9 @@
 
 Newest first. The version shows on the title screen.
 
+## 0.16.300 — 2026-12-14 (artifact only)
+- Placing a unit (Walk) is half as loud.
+
 ## 0.16.299 — 2026-12-14 (artifact only)
 - Reborn plays Rush.
 
