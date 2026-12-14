@@ -1204,3 +1204,8 @@ html.hand-cursor input[type="text"], html.hand-cursor input[type="search"], html
 #stage.portrait .dcv .dc-facs { gap: calc(4 * var(--u)) 0; justify-content: center; }
 #stage.portrait .dcv .dc-facs .tribe-badge { width: 25%; }
 #stage.portrait .dcv .dc-facs.n1 .tribe-badge, #stage.portrait .dcv .dc-facs.n2 .tribe-badge, #stage.portrait .dcv .dc-facs.n3 .tribe-badge { width: 33%; }
+
+/* Derby Pocket's Coffee Run: Ready (gold, pulsing) until the turn's first Arrive, then Used (dim) */
+#stage .hero-count.ready { animation: hc-ready 1.2s ease-in-out infinite; }
+@keyframes hc-ready { 50% { box-shadow: 0 0 0 var(--u) var(--ink-dark), 0 0 calc(5 * var(--u)) var(--gold-c); } }
+#stage .hero-count.used { opacity: .55; text-decoration: line-through; }

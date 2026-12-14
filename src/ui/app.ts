@@ -1123,7 +1123,9 @@ export class App {
     for (const h of powersOf(p)) {
       const t = h.progress?.(g, p);
       if (!t || t === 'Active') continue;
-      return `${h.unlocks ? '<div class="hero-lock" aria-hidden="true">🔒</div>' : ''}<div class="hero-count" title="${esc(h.power)}">${esc(t)}</div>`;
+      const locked = h.unlocks && /^\d+\/\d+$/.test(t);
+      const cls = t === 'Ready' ? ' on ready' : t === 'Used' ? ' used' : '';
+      return `${locked ? '<div class="hero-lock" aria-hidden="true">🔒</div>' : ''}<div class="hero-count${cls}" title="${esc(h.power)}">${esc(t)}</div>`;
     }
     return '';
   }
@@ -1531,7 +1533,7 @@ export class App {
         <div style="display:flex;gap:18px;align-items:center">
           <div class="hero-portrait" style="width:96px;height:96px;background-image:url('${heroArt(p.hero)}')"><div class="hp">${p.health}</div></div>
           <div><div class="ip-name" style="font-family:var(--display);font-size:26px">${esc(p.name)}${per ? ` <span class="ip-rating">${seatRating(this.g!, p.id)}</span>` : ''}</div>
-          <div class="hint" style="padding:0;text-align:left">Playing <b>${esc(h?.name ?? '')}</b>, ${esc(h?.title ?? '')}<br>${powersOf(p).map((x) => `${esc(x.power)}: ${esc(x.text)}`).join('<br>')}<br>Shop Tier ${p.tier}${p.trinkets.length ? ' · Trinkets: ' + p.trinkets.map((t) => trinketDef(t).name).join(', ') : ''}</div></div>
+          <div class="hint" style="padding:0;text-align:left">Playing <b>${esc(h?.name ?? '')}</b>, ${esc(h?.title ?? '')}<br>${powersOf(p).map((x) => `${esc(x.power)}${x.text ? `: ${esc(x.text)}` : ''}`).join('<br>')}<br>Shop Tier ${p.tier}${p.trinkets.length ? ' · Trinkets: ' + p.trinkets.map((t) => trinketDef(t).name).join(', ') : ''}</div></div>
         </div>
         <div class="ip-hist">${this.historyHtml(p)}</div>
         ${p.human ? '' : `<div class="hint">Army when you last fought:</div>

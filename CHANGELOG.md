@@ -2,6 +2,11 @@
 
 Newest first. The version shows on the title screen.
 
+## 0.16.320 — 2026-12-14
+- Kerrick shows "No Ability" once (the repeated "No ability." text is gone).
+- The trinket Pumpkin Kind is now just "Pumpkin".
+- Derby Pocket's Coffee Run: once switched on, the badge on your hero says Ready (gold, glowing) until your first Arrive of the turn, then Used (dim, struck through). When it fires, your hero announces "Coffee Run: Arrive again!", the unit shows "Arrive ×1" then "Arrive ×2", and the second Arrive plays at normal speed so you can see it happen.
+
 ## 0.16.319 — 2026-12-14
 - Daily Challenge screen redesigned: Your Hero, Factions and the Special Rule each sit in their own labelled panel, stacked in that order. The date and rating share one line under the title, and the fine print is one quiet line under Start/Back. Text is tightly spaced, and up to 9 factions fit on one row (two rows on phones).
 

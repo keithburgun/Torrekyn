@@ -113,7 +113,8 @@ export const HEROES: HeroDef[] = [
     },
     // once it's going: the first Arrive each turn in the Shop happens twice, whether a unit you play or one Keeper sets off
     battlecryTimes: (p, inShop) => (inShop && (p.heroMem.coffee ?? 0) >= BATTLECRIES_FOR_COFFEE && p.arrivesRunThisTurn === 1 ? 2 : 1),
-    progress: (g, p) => ((p.heroMem.coffee ?? 0) >= BATTLECRIES_FOR_COFFEE ? 'Active' : `${p.heroMem.coffee ?? 0}/${BATTLECRIES_FOR_COFFEE}`),
+    // once switched on: Ready until this turn's first Arrive, then Used (it comes back next turn)
+    progress: (g, p) => ((p.heroMem.coffee ?? 0) < BATTLECRIES_FOR_COFFEE ? `${p.heroMem.coffee ?? 0}/${BATTLECRIES_FOR_COFFEE}` : (p.arrivesRunThisTurn ?? 0) >= 1 ? 'Used' : 'Ready'),
     unlocks: true,
   },
   {
@@ -325,7 +326,7 @@ export const HEROES: HeroDef[] = [
   },
   {
     id: 'kerrick', name: 'Kerrick', title: 'The plain king', power: 'No Ability', avatar: 21, health: 100, passive: true,
-    text: 'No ability.',
+    text: '',
   },
   {
     id: 'vesper', name: 'Vesper', title: 'The pale prince', power: 'Reflection', avatar: 22, health: 50, passive: true,
@@ -447,7 +448,7 @@ export const TRINKETS: TrinketDef[] = [
     onCast: (g, p) => { p.tribeAtk.monsters = (p.tribeAtk.monsters ?? 0) + 1; noteHave(p, 'tribe:monsters', 'Monster Magic', 1, 0); } },
   { id: 'defensive_shell', name: 'Defensive Shell', cost: 1, text: 'The first unit you play each turn gains Bubble.',
     onPlay: (g, p, u) => { if (p.heroMem.shell_turn === g.round) return; p.heroMem.shell_turn = g.round; addKw(u, 'divineShield'); } },
-  { id: 'pumpkin_kind', name: 'Pumpkin Kind', cost: 0, text: 'Get a 1/1 Brambor Pumpkin that gains the Deathrattle of any other friendly unit that dies in combat.',
+  { id: 'pumpkin_kind', name: 'Pumpkin', cost: 0, text: 'Get a 1/1 Brambor Pumpkin that gains the Deathrattle of any other friendly unit that dies in combat.',
     onGain: (g, p) => gainNew(g, p, 'pumpkin') },
   { id: 'gem_time', name: 'It is Officially Gem Time', cost: 2, greater: true, text: 'Fill your hand with random Gems.',
     onGain: (g, p) => {

@@ -852,12 +852,12 @@ export function runBattlecry(g: GameState, p: Player, u: Unit, target?: Unit) {
   // repeats happen even if the unit is gone by then (Sword and Shield destroy themselves in their Arrive)
   for (let i = 0; i < times; i++) {
     // the hero power announces itself just before the extra Arrive it causes
-    if (i === times - heroExtra && heroExtra) heroPing(g, p, heroHooks.battlecryExtraName(p, true), 'Extra Arrive!');
-    withFx(g, p, { unit: u }, i === 0 ? 'Arrive' : 'Arrive again!', () => e.battlecry!({ g, p, self: u, m: mult(u), board: p.board, target }));
+    if (i === times - heroExtra && heroExtra) heroPing(g, p, heroHooks.battlecryExtraName(p, true), `${heroHooks.battlecryExtraName(p, true)}: Arrive again!`);
+    withFx(g, p, { unit: u }, times > 1 ? `Arrive ×${i + 1}` : 'Arrive', () => e.battlecry!({ g, p, self: u, m: mult(u), board: p.board, target }));
     onBattlecryTriggered(g, p);
   }
-  // several Arrive effects in a row play at double speed
-  if (times > 1) for (const ev of p.fx?.slice(fx0) ?? []) ev.fast = true;
+  // several Arrive effects in a row play at double speed, except a hero power's extra one (it should be seen happening)
+  if (times > 1 && !heroExtra) for (const ev of p.fx?.slice(fx0) ?? []) ev.fast = true;
 }
 
 export function onBattlecryTriggered(g: GameState, p: Player) {

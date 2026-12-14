@@ -82,7 +82,7 @@ describe('new Trinkets', () => {
     expect(p.hand.filter((u) => isTribe(u, 'brambor')).length).toBe(4);
   });
 
-  it('Pumpkin Kind: a Pumpkin', () => {
+  it('Pumpkin (trinket): a Pumpkin', () => {
     const { p } = setup('pumpkin_kind');
     expect(p.hand.map((u) => u.cardId)).toEqual(['pumpkin']);
   });
