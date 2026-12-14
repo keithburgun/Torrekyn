@@ -2,6 +2,9 @@
 
 Newest first. The version shows on the title screen.
 
+## 0.16.304 — 2026-12-14
+- New sprite: Bristleback.
+
 ## 0.16.303 — 2026-12-14
 - New sprites: Frost Beast, Incubator.
 

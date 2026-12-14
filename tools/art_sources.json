@@ -2151,6 +2151,14 @@
     "copy": "L/incubator.png"
    },
    "clear": true
+  },
+  "bristleback": {
+   "src": "L/bristleback.png",
+   "px": true,
+   "retro": {
+    "copy": "L/bristleback.png"
+   },
+   "clear": true
   }
  }
 }
