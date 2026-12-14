@@ -541,7 +541,7 @@ export class App {
     <div class="version">${versionLabel()}${__NO_UPDATES__ ? '' : ' · <a href="#" data-act="check-update" style="color:inherit">Check for updates</a>'}</div>
     ${this.confirmNew ? `<div class="confirm-veil"><div class="panel confirm-box">
       <p>Are you sure you want to abandon your match in progress?</p>
-      <div class="row"><button class="btn big primary" data-act="new-yes">Abandon it</button><button class="btn big" data-act="new-no">Keep playing</button></div>
+      <div class="row"><button class="btn big primary" data-act="new-yes">Abandon it</button><button class="btn big" data-act="new-no">Cancel</button></div>
     </div></div>` : ''}
     ${this.askTut ? `<div class="confirm-veil"><div class="panel confirm-box">
       <p>Have you played Torrekin before?</p>
@@ -1866,7 +1866,8 @@ export class App {
               if (h && b.hp) { setStat(h, statOf(h) + b.hp); h.classList.remove('stat-bump'); void (h as HTMLElement).offsetWidth; h.classList.add('stat-bump'); }
               restat(a); restat(h);
             }
-            sfx.zap();
+            // stats going up: Quest's jingle
+            if (b.atk > 0 || b.hp > 0) unitSfx.statUp(); else sfx.zap();
           }, dur + delay);
         });
         if (e.gold || e.goldNext) {
@@ -1909,6 +1910,7 @@ export class App {
   private flyCard(uid: number, from: { x: number; y: number }, el: HTMLElement | null, dur: number, delay: number, stale: boolean) {
     const u = this.me.hand.find((x) => x.uid === uid);
     if (!u) return;
+    if (isSpell(u.cardId)) setTimeout(() => unitSfx.spell(), delay); // (getting a Spell)
     const tmp = document.createElement('div');
     tmp.innerHTML = cardHtml(unitView(this.me, u, 'hand', 0), { zone: 'fx', idx: 0, x: 0, y: 0, small: !(L.handCardW > L.cardW), large: L.handCardW > L.cardW });
     const fly = tmp.firstElementChild as HTMLElement;
@@ -2460,7 +2462,7 @@ export class App {
       case 'end-turn': sfx.click(); this.endTurn(); break;
       // the Buy / Play / Sell buttons ignore taps in the first moments after a card is selected,
       // so the tap that opened the card (or a quick double-tap) can't land on them by accident
-      case 'buy': if (this.sel && !this.justSelected()) { this.lastShopPos = { x: shopX(this.sel.idx, p!.shop.length), y: L.shopY }; this.result(buy(g!, p!, this.sel.idx), sfx.buy, 'bought'); this.sel = null; this.commit(); } break;
+      case 'buy': if (this.sel && !this.justSelected()) { this.lastShopPos = { x: shopX(this.sel.idx, p!.shop.length), y: L.shopY }; const spell = isSpell(p!.shop[this.sel.idx]?.cardId ?? ''); this.result(buy(g!, p!, this.sel.idx), spell ? unitSfx.spell : sfx.buy, 'bought'); this.sel = null; this.commit(); } break;
       case 'play': if (this.sel && !this.justSelected()) this.doPlay(this.sel.idx, p!.board.length); break;
       case 'sell': if (this.sel && !this.justSelected()) { this.result(sell(g!, p!, this.sel.idx), sfx.sell, 'sold'); this.sel = null; this.commit(); } break;
       case 'rel-prev': case 'rel-next': this.relTab += act === 'rel-next' ? 1 : -1; this.render(); break;
@@ -2471,7 +2473,7 @@ export class App {
         this.result(r);
         this.commit();
       } break;
-      case 'discover': chooseDiscover(g!, p!, Number(el.dataset.idx)); sfx.buy(); bump('discovers'); noteGame('discover'); this.commit(); break;
+      case 'discover': { const d0 = p!.discovers[0]; const pickedSpell = !d0?.powers && isSpell(d0?.options[Number(el.dataset.idx)] ?? ''); chooseDiscover(g!, p!, Number(el.dataset.idx)); if (pickedSpell) unitSfx.spell(); else sfx.buy(); } bump('discovers'); noteGame('discover'); this.commit(); break;
       case 'trinket': if (!pickTrinket(g!, p!, el.dataset.id!)) this.toast('Not enough gold'); else { sfx.upgrade(); bump('trinkets'); } this.commit(); break;
       case 'trinket-skip': pickTrinket(g!, p!, null); this.commit(); break;
       case 'hero-info': this.sel = null; this.sheet = { kind: 'hero' }; sfx.click(); this.render(); break;

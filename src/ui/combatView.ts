@@ -487,7 +487,7 @@ export class CombatPlayer {
     await sleep(ms(250));
     // gather in the middle of the battlefield, then fly into the loser's Health as one
     const mid = { x: this.L.cx, y: this.L.combat.banner };
-    sfx.whoosh();
+    sfx.zap(); // (the damage gathering)
     await Promise.all(stars.map((st, i) => st.animate(
       [{ left: st.style.left, top: st.style.top }, { left: `${mid.x}px`, top: `${mid.y}px` }],
       { duration: ms(420), delay: i * ms(20), easing: 'cubic-bezier(.5, 0, .3, 1)', fill: 'forwards' }).finished.catch(() => undefined)));
@@ -500,7 +500,7 @@ export class CombatPlayer {
     this.fxLayer.appendChild(ball);
     await sleep(ms(380));
     const to = hitEl ? this.stagePoint(hitEl) : this.heroCenter(loserSide);
-    sfx.zap();
+    sfx.whoosh(); // (and flying into the loser's Health)
     await ball.animate([{ left: `${mid.x}px`, top: `${mid.y}px` }, { left: `${to.x}px`, top: `${to.y}px` }],
       { duration: ms(360), easing: 'cubic-bezier(.6, 0, .9, .5)', fill: 'forwards' }).finished.catch(() => undefined);
     ball.remove();
@@ -842,7 +842,8 @@ export class CombatPlayer {
       if (before) {
         if (u.hp < before.hp) this.float(x, y, `-${before.hp - u.hp + (u.over ?? 0) - (before.over ?? 0)}`, 'dmg');
         else if (u.hp > before.hp || u.atk > before.atk) {
-          // (no +N/+N float in combat: the glow and the new numbers say it)
+          // (no +N/+N float in combat: the glow and the new numbers say it), and Quest's jingle for an effect's buff
+          if (f.kind === 'trigger' && u.hp >= before.hp && u.atk >= before.atk) unitSfx.statUp();
           this.spot('buff-glow', x + this.L.cardW / 2, y + this.L.cardH / 2, this.t(700));
         } else if (u.atk < before.atk) this.float(x, y, `${u.atk - before.atk} atk`, 'dmg');
         if (before.kw.includes('divineShield') && !u.kw.includes('divineShield')) this.shatter(x + this.L.cardW / 2, y + this.L.cardH / 2);

@@ -17,7 +17,7 @@ SOUNDS = {
     # battle
     'hit': ('punch', None), 'destroy': ('deadunit', 1.2), 'zap': ('magicarrow', None), 'shield_break': ('glassbreak', None),
     'taunt': ('armor', None), 'reborn': ('undead', 1.6), 'gem': ('gem', None), 'gem_land': ('gem-catch', None),
-    'frog_jump': ('bounce', None),
+    'frog_jump': ('bounce', None), 'bump': ('bump', None), 'stat_up': ('quest', 1.2),
     # unit attacks, shots and abilities
     'tank': ('tank', None), 'slash': ('ninjaslash', None), 'slash2': ('ninjaslash2', None), 'bulldoze': ('bulldoze', 1.3),
     'mech_hit': ('mech-hit', 1.2), 'robot': ('robot01', None), 'rev': ('rev', 1.2), 'engine': ('enginerev', 1.2),

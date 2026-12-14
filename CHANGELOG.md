@@ -7,6 +7,9 @@ Newest first. The version shows on the title screen.
 - Recorded sound effects replace most of the synthesized ones (buying, selling, Refresh, tiering up, hits, deaths, Reborn, Bubble breaking, Taunt, wins and losses...), and many units have their own: Sniper's laser, Longbow's arrow, Tank, the ninjas' slashes, Bulldozer, robots, Exploding Barrel, Hack Factory, Soda Truck, Blacksmith's hammering, Songstress singing a note, and more. Sounds with no recording keep their synthesized ones.
 - The same sound never starts twice within 0.1 seconds.
 - Options: Sound Effects and Music, each with On/Off and its own volume.
+- Units bump when they hit each other; Bulldozer revs when it attacks; getting a Spell plays the gem sound; stats going up from a Spell or effect plays Quest's jingle.
+- The damage gathering and the damage hitting a hero swapped sounds.
+- Title screen: the abandon question's "Keep playing" button says Cancel.
 
 ## 0.16.292 — 2026-12-14
 - Airfrog's Deathrattle: a unit carrying several copies passes them all on at once (the frogs hop together), and a carried copy now goes after the unit's own Deathrattle, so units that Deathrattle summoned (Spider's Spiderlings...) can catch it. A Golden Airfrog's two hops happen together too.

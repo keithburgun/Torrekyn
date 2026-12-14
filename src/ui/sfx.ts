@@ -206,7 +206,7 @@ export const SAMPLES = ['click', 'buy', 'sell', 'deploy', 'refresh', 'upgrade', 
   'engine', 'bite', 'metal_whack', 'smash', 'whack', 'laser', 'arrow', 'catapult', 'throw', 'fire', 'chain', 'explosion', 'bomb', 'hack',
   'hack2', 'tech', 'soda', 'oil', 'heal', 'chest', 'door', 'scary', 'scary_face', 'skeleton', 'dark', 'phoenix', 'energy_shield', 'hammer',
   'till', 'winchip', 'eat', 'water', 'water_force', 'rain', 'servo', 'teleport', 'weird', 'weird2', 'weird3', 'caravan', 'drill', 'bounce',
-  'fork', 'note_a', 'note_b', 'note_c', 'note_d', 'note_e', 'note_f', 'note_g', 'octave'] as const;
+  'fork', 'bump', 'stat_up', 'note_a', 'note_b', 'note_c', 'note_d', 'note_e', 'note_f', 'note_g', 'octave'] as const;
 export type SampleName = (typeof SAMPLES)[number];
 const SPRITE = spriteIndex as unknown as Record<SampleName, [number, number]>;
 /** some recordings are louder or quieter than the rest */
@@ -495,9 +495,9 @@ export const sfx = Object.fromEntries(Object.entries(synth).map(([k, fn]) => [k,
 
 /** a unit's attack (otherwise the usual hit) */
 const ATTACK: Record<string, SampleName> = {
-  tank: 'tank', igloo_tank: 'tank', omar_evans: 'slash', assassin: 'slash', orange_ninja: 'slash2', sickle: 'slash2', miner: 'bulldoze',
+  tank: 'tank', igloo_tank: 'tank', omar_evans: 'slash', assassin: 'slash', orange_ninja: 'slash2', sickle: 'slash2',
   warmech: 'mech_hit', robo: 'robot', robolo: 'robot', robot_boy: 'robot', robot_boy_buddy: 'robot', left_twinbot: 'robot', right_twinbot: 'robot',
-  mining_robot: 'robot', biker: 'rev', rumbler: 'engine', t_rex: 'bite', pit_dog: 'bite', growl: 'bite', howler: 'bite', spider: 'bite',
+  mining_robot: 'robot', biker: 'rev', miner: 'rev', rumbler: 'engine', t_rex: 'bite', pit_dog: 'bite', growl: 'bite', howler: 'bite', spider: 'bite',
   assassin_bug: 'bite', razorfin: 'bite', devilsaur: 'bite', knight: 'metal_whack', royal_guard: 'metal_whack', locas: 'metal_whack',
   bully: 'smash', bonker: 'whack',
 };
@@ -515,15 +515,15 @@ const ABILITY: Record<string, SampleName> = {
   free_marketeer: 'till', front_and_center: 'winchip', devour: 'eat', pepper: 'eat', splashmaster: 'water', lake: 'water',
   red_sea_snake: 'water_force', frost_beast: 'water_force', ocean_sky: 'rain', aerial_drone: 'servo', secret: 'teleport', paradox: 'weird',
   chaos: 'weird', mod: 'weird2', oddity: 'weird3', abandon: 'caravan', drill_sgt: 'drill', ballooneer: 'bounce', potato_lord: 'fork',
-  ancient_name_brambor: 'fork', dj: 'octave', tom_judith: 'octave', warmech: 'mech_hit', miner: 'bulldoze', catapult: 'catapult',
+  ancient_name_brambor: 'fork', dj: 'octave', tom_judith: 'octave', warmech: 'mech_hit', miner: 'rev', catapult: 'catapult',
   sniper: 'laser', hunter: 'chain', pyro: 'fire',
 };
 const NOTES: SampleName[] = ['note_c', 'note_d', 'note_e', 'note_f', 'note_g', 'note_a', 'note_b'];
 const unitLast: Record<string, number> = {};
 const gap = (k: string) => { const now = performance.now(); if (now - (unitLast[k] ?? -1e9) < SAME_SOUND_GAP) return false; unitLast[k] = now; return true; };
 export const unitSfx = {
-  /** an attack lands: this unit's own sound, or the usual hit */
-  attack(cardId: string | undefined) { const s = cardId ? ATTACK[cardId] : undefined; if (s && play(s)) return; sfx.hit(); },
+  /** an attack lands: units bump (and this unit's own sound, if it has one) */
+  attack(cardId: string | undefined) { const s = cardId ? ATTACK[cardId] : undefined; if (s) play(s); if (!play('bump')) sfx.hit(); },
   /** a shot fired: true if this unit has its own sound (played) */
   shot(cardId: string | undefined) { const s = cardId ? SHOT[cardId] : undefined; return !!s && play(s); },
   /** an ability goes off: true if this unit has its own sound (played) */
@@ -534,6 +534,10 @@ export const unitSfx = {
     const s = ABILITY[cardId];
     return !!s && play(s);
   },
+  /** you get a Spell */
+  spell() { play('gem'); },
+  /** stats go up (from a Spell or an effect): Quest's jingle, at most every 0.4 s */
+  statUp() { if (gap('statUp400') ) { unitLast.statUp400 = performance.now() + 300; play('stat_up'); } },
   /** a Gem flies to its unit, and lands */
   gem() { if (!play('gem')) sfx.buy(); },
   gemLand() { play('gem_land'); },
