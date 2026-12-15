@@ -175,8 +175,8 @@ const buff = (b: Body | undefined, a: number, h: number) => {
 };
 
 const gain = (c: { g: GameState; p: Player }, id: string | undefined, golden = false) => gainNew(c.g, c.p, id, golden);
-/** Privateer's buff: +3, improved by 1 for each Azure unit played this game */
-export const privateerN = (p: Player) => 3 + (p.azurePlayed ?? 0);
+/** Privateer's buff: +1, improved by 1 for each Azure unit played this game */
+export const privateerN = (p: Player) => 1 + (p.azurePlayed ?? 0);
 
 /** the faction most of your army belongs to (ties: a random one of them; none: undefined) */
 function mostCommonTribe(c: Ctx): Tribe | undefined {
@@ -723,7 +723,7 @@ export const EFFECTS: Record<string, Effect> = {
     battlecry: (c) => { const t = gemTarget(c); if (t) buff(t, 0, (c.p.spentThisTurn ?? 0) * c.m); },
   },
   privateer: {
-    // Arrive and Rally: your Azure units +3/+3, +1/+1 more for each Azure unit you've played this game (Golden: double)
+    // Arrive and Rally: your Azure units +1/+1, +1/+1 more for each Azure unit you've played this game (Golden: double)
     battlecry: (c) => { const n = privateerN(c.p) * c.m; for (const u of c.board.filter((x) => isTribe(x, 'azure'))) buff(u, n, n); },
     rally: (c) => { const n = privateerN(c.p) * c.m; for (const u of c.side.units) if (u.hp > 0 && isTribe(u, 'azure')) buff(u, n, n); },
     rallyShop: (c) => { const n = privateerN(c.p) * c.m; for (const u of c.board.filter((x) => isTribe(x, 'azure'))) buff(u, n, n); },

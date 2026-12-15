@@ -2,6 +2,10 @@
 
 Newest first. The version shows on the title screen.
 
+## 0.16.345 — 2026-12-15
+- Privateer is now 12/12 and starts at +1/+1 (Golden: +2/+2), still improved by each Azure unit you've played. Its card shows what it gives now.
+- Numbers in card text that have changed from their printed value (Privateer's buff, improved Gems, Spells boosted by Seance/Ghostmage/Academic) are green, like buffed stats.
+
 ## 0.16.344 — 2026-12-15
 - Triples:
   - A third copy you get during a battle (from a Rally, Deathrattle...) shows as a plain copy in your hand. The three combine into a Golden at the start of your next turn.

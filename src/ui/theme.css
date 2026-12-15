@@ -1262,3 +1262,6 @@ html:not(.bg-sad) #stage.game-bg:not(.bg-night) .dcv .dc-fine { color: #f4e6ff; 
 #stage.portrait .modal.hero-modal .hero-factions { font-size: calc(var(--fs-text) * 0.85) !important; }
 #stage.portrait .modal.hero-modal .herocard .pt { font-size: calc(var(--fs-text) * 0.9) !important; }
 #stage.portrait .modal.hero-modal .herocard .hero-more { margin-top: calc(3 * var(--u)) !important; padding-top: calc(1 * var(--u)) !important; padding-bottom: calc(1 * var(--u)) !important; }
+
+/* a number in card text that's no longer its printed value (an improved Gem, Privateer's growing buff): green, like a buffed stat */
+#stage .mod-num { color: var(--good-c); }

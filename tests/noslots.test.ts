@@ -1330,7 +1330,7 @@ describe('keyword panels', () => {
 });
 
 describe('v0.16.328', () => {
-  it('Privateer: Arrive and Rally give your Azure units +3/+3, +1/+1 per Azure unit played this game (Golden: double)', () => {
+  it('Privateer: Arrive and Rally give your Azure units +1/+1, +1/+1 more per Azure unit played this game (Golden: double)', () => {
     for (const golden of [false, true]) {
       const { g, p } = setup();
       p.azurePlayed = 2;
@@ -1338,7 +1338,7 @@ describe('v0.16.328', () => {
       p.board = [az, other];
       p.hand = [U(g, 'privateer', undefined, undefined, golden)];
       play(g, p, 0, 2);
-      const k = (3 + 2) * (golden ? 2 : 1);
+      const k = (1 + 2) * (golden ? 2 : 1);
       expect([az.atk, az.hp]).toEqual([1 + k, 1 + k]);
       expect([other.atk, other.hp]).toEqual([1, 1]);
       expect(p.azurePlayed).toBe(3); // (it counts for the next one)

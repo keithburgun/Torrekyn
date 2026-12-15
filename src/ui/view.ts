@@ -3,7 +3,7 @@ import { store } from '../save/store';
 import artV2 from '../data/artV2.json';
 import artRetro from '../data/artRetro.json';
 import { CARDS, def, effStats, isSpell, ownerBonusParts, tavernAura, TRIBE_NAMES } from '../engine/core';
-import { EFFECTS, GEMS, gemLevel, scoutTier, eggGives } from '../engine/effects';
+import { EFFECTS, GEMS, gemLevel, scoutTier, eggGives, privateerN } from '../engine/effects';
 import type { Keyword, Player, Unit, CombatFrameUnit } from '../engine/types';
 import { unitCounter } from '../engine/fx';
 
@@ -229,6 +229,8 @@ export const statOf = (el: Element) => Number((el as HTMLElement).dataset.v ?? e
 
 export function formatText(text: string): string {
   let t = esc(text);
+  // a number that's no longer its printed value (an improved Gem, Privateer's buff): green, like a buffed stat
+  t = t.replace(/\u2045([^\u2046]*)\u2046/g, '<span class="mod-num">$1</span>');
   t = t.replace(/(Arrive|Spells?\b|Deathrattle|Rally|Avenge ?\(\d+\)|Start of (Combat|Turn)|End of Turn|Bubble|Taunt|Reborn|Doomstrike|Poisonous|Discover|Quest|Mission|Flurry|Resilient|Merge)/g, '<b>$1</b>');
   return t.replace(/\n/g, '<br>');
 }
@@ -306,6 +308,11 @@ export function bigCardHtml(u: { cardId: string; golden: boolean; atk: number; h
   const d = def(u.cardId);
   let text = u.golden ? d.goldenText : d.text;
   if (p) text = gemText(p, u.cardId, u.golden, text);
+  // Privateer says what it gives now (+1/+1, improved by each Azure unit you've played)
+  if (p && u.cardId === 'privateer') {
+    const n = privateerN(p) * (u.golden ? 2 : 1), base = u.golden ? 2 : 1;
+    text = text.replace(/\+\d+\/\+\d+/, n === base ? `+${n}/+${n}` : mod(`+${n}/+${n}`));
+  }
   // the Pumpkin lists the Deathrattles it has collected
   const gained = Object.entries(u.mem ?? {}).filter(([k]) => k.startsWith('dr_')).map(([k, n]) => `${def(k.slice(3)).name}${n > 1 ? ` x${n}` : ''}`);
   if (gained.length) text += ` Deathrattles: ${gained.join(', ')}.`;
@@ -362,17 +369,19 @@ function spellGives(p: Player, cardId: string): [number, number] | undefined {
   return a === base[0] && h === base[1] ? undefined : [a, h];
 }
 const gemStr = ([a, h]: [number, number], words: boolean) => a && h ? `+${a}/+${h}` : a ? `+${a} ${words ? 'Attack' : 'Atk'}` : `+${h} Health`;
+/** marks a changed number in card text: formatText shows it green */
+const mod = (s: string) => `\u2045${s}\u2046`;
 
 export function gemText(p: Player, cardId: string, golden: boolean, text: string): string {
   // other stat Spells (Sword, Shield, Blessin', Crystal Egg) say what they give now: the Spell bonus (Ghostmage, Academic, Seance)
   const sg = spellGives(p, cardId);
-  if (sg) return text.replace(/\+\d+\/\+\d+|\+\d+ (?:Attack|Health)/g, gemStr(sg, true));
+  if (sg) return text.replace(/\+\d+\/\+\d+|\+\d+ (?:Attack|Health)/g, mod(gemStr(sg, true)));
   if (!GEMS.includes(cardId)) return text;
   const l = gemLevel(p, cardId);
   const bonus = cardId !== 'ancient_name_brambor' && ((p.spellAtk ?? 0) || (p.spellHp ?? 0));
   const g = gemGives(p, cardId, golden);
   if (!g || (!l && !bonus)) return text;
-  const t = text.replace(/\+\d+\/\+\d+|\+\d+ (?:Attack|Health)/, gemStr(g, true));
+  const t = text.replace(/\+\d+\/\+\d+|\+\d+ (?:Attack|Health)/, mod(gemStr(g, true)));
   return l ? `${t} (Improved ${l === 1 ? 'once' : `${l} times`}.)` : t;
 }
 

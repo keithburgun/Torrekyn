@@ -361,11 +361,11 @@
    "name": "Privateer",
    "tribe": "azure",
    "tier": 6,
-   "atk": 8,
-   "hp": 8,
+   "atk": 12,
+   "hp": 12,
    "keywords": [],
-   "text": "Arrive, Rally: Give your Azure units +3/+3. (Improved by each Azure unit you've played this game.)",
-   "goldenText": "Arrive, Rally: Give your Azure units +6/+6. (Improved twice by each Azure unit you've played this game.)"
+   "text": "Arrive, Rally: Give your Azure units +1/+1. (Improved by each Azure unit you've played this game.)",
+   "goldenText": "Arrive, Rally: Give your Azure units +2/+2. (Improved twice by each Azure unit you've played this game.)"
   },
   {
    "id": "ocean_sky",
