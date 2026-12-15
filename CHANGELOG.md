@@ -2,6 +2,9 @@
 
 Newest first. The version shows on the title screen.
 
+## 0.16.330 — 2026-12-15
+- Hero powers that are simply always on no longer show a "Ready" badge (Vesper's Reflection once it's on; the D6 Potion when it's off cooldown, since its button already shows it can be used). Derby Pocket's Coffee Run keeps Ready/Used, since it's used up each turn.
+
 ## 0.16.329 — 2026-12-15
 - New Tier 4 Business Demon: Contractor (2/7). "Arrive: Give a unit +1 Health for each Gold you spent this turn." (Golden: +2.)
 - Battle speed >> stays >> for the next battle (it was saved, but read back as >).

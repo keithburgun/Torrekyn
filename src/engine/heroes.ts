@@ -305,7 +305,7 @@ export const HEROES: HeroDef[] = [
     },
     locked: (g, p) => ((p.heroMem.potionWait ?? 0) > 0 ? `Ready in ${p.heroMem.potionWait} turn${p.heroMem.potionWait === 1 ? '' : 's'}` : null),
     startTurn: (g, p) => { if ((p.heroMem.potionWait ?? 0) > 0) p.heroMem.potionWait--; },
-    progress: (g, p) => ((p.heroMem.potionWait ?? 0) > 0 ? `${p.heroMem.potionWait} turn${p.heroMem.potionWait === 1 ? '' : 's'}` : 'Ready'),
+    progress: (g, p) => ((p.heroMem.potionWait ?? 0) > 0 ? `${p.heroMem.potionWait} turn${p.heroMem.potionWait === 1 ? '' : 's'}` : 'Active'), // (the power button itself shows it can be used; only the wait gets a badge)
   },
   {
     id: 'tom_judith_hero', name: 'Tom Judith', title: 'Swordsman of Legend', power: 'Omni-Slash', avatar: 20, health: 60, passive: true,
@@ -332,7 +332,7 @@ export const HEROES: HeroDef[] = [
     id: 'vesper', name: 'Vesper', title: 'The pale prince', power: 'Reflection', avatar: 22, health: 50, passive: true,
     text: `When you have room in combat, summon a copy of your highest-Attack unit. (Once each battle; unlocks on Turn ${VESPER_TURN}.)`,
     // see Combat.fireBaubles
-    progress: (g) => (g.round >= VESPER_TURN ? 'Ready' : `Turn ${VESPER_TURN}`),
+    progress: (g) => (g.round >= VESPER_TURN ? 'Active' : `Turn ${VESPER_TURN}`), // ('Active' shows no badge: once on, it's simply always on)
   },
   {
     id: 'kayasha', name: 'Kayasha', title: 'The undying bookkeeper', power: 'Big Spender', avatar: 23, health: 60, passive: true,
