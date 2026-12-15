@@ -2,6 +2,9 @@
 
 Newest first. The version shows on the title screen.
 
+## 0.16.334 — 2026-12-15
+- Happy background: the text drawn on the bright sky is dark so it reads (Turn and damage range, the Shop Tier, the Upgrade/Refresh/Freeze labels, your maximum Gold), and your Gold number is a brighter gold.
+
 ## 0.16.333 — 2026-12-15
 - The This Match screen always uses the dark (moonlit) background, whatever Options > Background says.
 

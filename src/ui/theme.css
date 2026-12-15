@@ -1215,3 +1215,13 @@ html.bg-sad #stage .cv-full { background-image: url('../assets/ui/game_bg.png');
 
 /* the pixel puff of smoke (src/ui/fx.ts puff): 13 frames in a row */
 #stage .fx.pixel-puff { transform: none; /* (it centres itself: see fx.ts) */ position: absolute; z-index: 70; pointer-events: none; image-rendering: pixelated; background-size: 1300% 100%; background-repeat: no-repeat; background-position: 0 0; }
+/* the Happy (sunset) background is bright: text drawn straight on the sky needs to be dark to read, and the Gold brighter */
+html:not(.bg-sad) #stage.game-bg:not(.bg-night) .turn-label,
+html:not(.bg-sad) #stage.game-bg:not(.bg-night) .turn-label .late-dmg { color: #3b1f3f; }
+html:not(.bg-sad) #stage.game-bg:not(.bg-night) .turn-label .late-dmg.on { color: #9c1028; }
+html:not(.bg-sad) #stage.game-bg:not(.bg-night) .turn-label .late-dmg .tip { color: var(--body); }
+html:not(.bg-sad) #stage.game-bg:not(.bg-night) .gold-display { color: #ffe45c; }
+html:not(.bg-sad) #stage.game-bg:not(.bg-night) .gold-display .gmax { color: #3b1f3f; }
+html:not(.bg-sad) #stage.game-bg:not(.bg-night) .tk-num small,
+html:not(.bg-sad) #stage.game-bg:not(.bg-night) .tk-num span { color: #3b1f3f; }
+html:not(.bg-sad) #stage.game-bg:not(.bg-night) .tavern-btn .tb-label { color: #3b1f3f; }
