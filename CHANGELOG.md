@@ -2,6 +2,9 @@
 
 Newest first. The version shows on the title screen.
 
+## 0.16.348 — 2026-12-15
+- Mob Boss has its pixel art.
+
 ## 0.16.347 — 2026-12-15
 - New Tier 6 Neverending unit: Mob Boss (8/6). After a friendly unit is Reborn, give stats equal to its Attack to your right-most Neverending unit.
 - Derby Pocket's Coffee Run unlocks after 4 Arrives (was 5).

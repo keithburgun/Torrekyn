@@ -2166,6 +2166,14 @@
     "copy": "L/platinum.png"
    },
    "clear": true
+  },
+  "mob_boss": {
+   "src": "L/mob_boss.png",
+   "px": true,
+   "retro": {
+    "copy": "L/mob_boss.png"
+   },
+   "clear": true
   }
  }
 }
