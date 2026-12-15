@@ -1265,3 +1265,14 @@ html:not(.bg-sad) #stage.game-bg:not(.bg-night) .dcv .dc-fine { color: #f4e6ff; 
 
 /* a number in card text that's no longer its printed value (an improved Gem, Privateer's growing buff): green, like a buffed stat */
 #stage .mod-num { color: var(--good-c); }
+
+/* the achievement popup (it sits outside the game's stage): the game's own pixel-art box frame, pixel fonts */
+.ach-toast { border: 0; border-radius: 0; box-shadow: 0 6px 18px rgba(0, 0, 0, 0.45);
+  border-image: url('../assets/ui/box.png') 40 fill / 20px stretch; background: none; image-rendering: pixelated;
+  padding: 16px 20px; }
+.ach-toast .at-label { font-family: var(--text); font-weight: normal; letter-spacing: 0.04em; color: var(--gold-c, #ffcf4a); }
+.ach-toast .at-name { font-family: var(--display); color: var(--title, #d02639); }
+.ach-toast .at-desc { font-family: var(--text); color: var(--body, #e9dcc0); line-height: 0.9; }
+.ach-toast .at-label { font-size: 16px; }
+.ach-toast .at-name { font-size: 24px; line-height: 1; }
+.ach-toast .at-desc { font-size: 18px; }
