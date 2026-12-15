@@ -241,8 +241,8 @@ html, body { background: #202125; }
 #stage .tk-num small { font-family: var(--text); font-size: var(--fs-text) !important; line-height: var(--lh-text); color: var(--title); margin: 0; letter-spacing: 0; }
 #stage .tk-num span { font-family: var(--display); font-size: var(--fs-big) !important; line-height: calc(22 * var(--u)); color: var(--frame); }
 #stage .tk-tier { background: none; border: 0; border-radius: 0; padding: 0; margin-top: calc(-4 * var(--u)); display: flex; gap: 0; line-height: 0; }
-#stage .tavern-btn { border-radius: 0; box-shadow: none; background: none; }
-#stage .tavern-btn.upgrade { background: none; }
+#stage .tavern-btn { border-radius: 0; box-shadow: none; } /* (keeps the backing that hides the joins between the frame's pieces: see .btn) */
+/* (Upgrade: same frame and backing as the others) */
 #stage .tavern-btn .tb-icon { color: var(--frame); width: 40%; }
 #stage .tavern-btn.upgrade .tb-icon { color: var(--gold-c); }
 #stage .tavern-btn.freeze.on { border-image-source: url('../assets/ui/btn_on.png'); box-shadow: none; background: linear-gradient(to bottom, #d7bb90 0 calc(2 * var(--u)), #285866 calc(2 * var(--u)) calc(3 * var(--u)), #1d3f4a calc(3 * var(--u)) calc(5 * var(--u))) calc(4 * var(--u)) 0 / calc(100% - 8 * var(--u)) calc(5 * var(--u)) no-repeat border-box, linear-gradient(to bottom, #1d3f4a 0 calc(3 * var(--u)), #af8e5b calc(3 * var(--u)) calc(5 * var(--u))) calc(4 * var(--u)) 100% / calc(100% - 8 * var(--u)) calc(5 * var(--u)) no-repeat border-box, linear-gradient(to right, #d7bb90 0 calc(2 * var(--u)), #1d3f4a calc(2 * var(--u)) calc(5 * var(--u))) 0 calc(4 * var(--u)) / calc(5 * var(--u)) calc(100% - 8 * var(--u)) no-repeat border-box, linear-gradient(to right, #1d3f4a 0 calc(3 * var(--u)), #d7bb90 calc(3 * var(--u)) calc(5 * var(--u))) 100% calc(4 * var(--u)) / calc(5 * var(--u)) calc(100% - 8 * var(--u)) no-repeat border-box, linear-gradient(#1d3f4a, #1d3f4a) calc(4 * var(--u)) calc(4 * var(--u)) / calc(100% - 8 * var(--u)) calc(100% - 8 * var(--u)) no-repeat border-box; /*bd*/ }

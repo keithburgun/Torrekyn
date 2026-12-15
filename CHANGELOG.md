@@ -2,6 +2,9 @@
 
 Newest first. The version shows on the title screen.
 
+## 0.16.336 — 2026-12-15
+- Upgrade, Refresh and Freeze no longer show faint seams inside their frames at some window sizes.
+
 ## 0.16.335 — 2026-12-15
 - Upgrade and Refresh, when they can't be used, are darkened instead of see-through.
 
