@@ -302,6 +302,9 @@ export interface GameState {
   tribes: Tribe[];
   /** this game's Anomaly, if it has one (anomalies.ts) */
   anomaly?: string;
+  /** some games have no Lesser and/or no Greater Trinket offer, for everyone (a 25% chance each) */
+  noLesser?: boolean;
+  noGreater?: boolean;
   /** a Daily Challenge (daily.ts): the date, its hero, Rule and (Be #1) Turn limit */
   daily?: { date: string; hero: string; rule: import('./daily').DailyRuleId; turns?: number };
   /** Common Ground (Anomaly): the Tier 5 units everyone Discovers from */

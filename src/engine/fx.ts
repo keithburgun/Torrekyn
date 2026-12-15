@@ -28,6 +28,8 @@ export interface FxEvent {
   counters: { key: string; text: string }[];
   /** part of a run of repeated Arrive effects: played at double speed */
   fast?: boolean;
+  /** units that became a different card (Hack Factory): shown as a fade to white and back, not as stat changes */
+  transforms?: number[];
 }
 
 /** a hero power that kicks in without changing anything by itself (e.g. Derby Pocket's extra Arrive): just show it */
@@ -66,7 +68,7 @@ export const getFxPhase = () => phase;
 export const tracking = (g: GameState, p: Player) => p.human && !g.simulateAll;
 
 interface Snap {
-  units: Map<number, { atk: number; hp: number; kw: string[]; zone: 'board' | 'hand' | 'shop' }>;
+  units: Map<number, { atk: number; hp: number; kw: string[]; zone: 'board' | 'hand' | 'shop'; id?: string }>;
   gold: number;
   goldNext: number;
   counters: Map<string, string>;
@@ -93,12 +95,12 @@ function noteEnch(p: Player, before: Map<number, { u: Unit; id: string; atk: num
 }
 
 function snap(g: GameState, p: Player): Snap {
-  const units = new Map<number, { atk: number; hp: number; kw: string[]; zone: 'board' | 'hand' | 'shop' }>();
+  const units = new Map<number, { atk: number; hp: number; kw: string[]; zone: 'board' | 'hand' | 'shop'; id?: string }>();
   const counters = new Map<string, string>();
   // (a unit's own stats, without "your X units have +N" bonuses: those just become true, with no animation —
   // Ashlie, Romance, Castleabra, Medic, War Mech; only what's given to a unit animates)
-  p.board.forEach((u) => units.set(u.uid, { atk: u.atk, hp: u.hp, kw: [...u.kw], zone: 'board' }));
-  p.hand.forEach((u) => units.set(u.uid, { atk: u.atk, hp: u.hp, kw: [...u.kw], zone: 'hand' }));
+  p.board.forEach((u) => units.set(u.uid, { atk: u.atk, hp: u.hp, kw: [...u.kw], zone: 'board', id: u.cardId }));
+  p.hand.forEach((u) => units.set(u.uid, { atk: u.atk, hp: u.hp, kw: [...u.kw], zone: 'hand', id: u.cardId }));
   // the shop too, so a shop unit that gets something (Tinker) shows it; new shop units are just a Refresh
   p.shop.forEach((u) => { if (!units.has(u.uid)) units.set(u.uid, { atk: u.atk, hp: u.hp, kw: [...u.kw], zone: 'shop' }); });
   for (const u of [...p.board, ...p.hand]) {
@@ -154,11 +156,13 @@ export function withFx<T>(g: GameState, p: Player, who: { unit?: Unit; hero?: bo
       const b = before.units.get(uid);
       if (!b) { if (a.zone !== 'shop') (a.zone === 'hand' ? ev.gains : ev.summons).push(uid); continue; }
       if (b.zone !== a.zone) continue; // just moved (played)
+      // a different card now (Hack Factory): not a gain or loss of stats
+      if (a.id && b.id && a.id !== b.id) { (ev.transforms ??= []).push(uid); continue; }
       const kw = a.kw.filter((k) => !b.kw.includes(k));
       if (a.atk !== b.atk || a.hp !== b.hp || kw.length) ev.buffs.push({ uid, atk: a.atk - b.atk, hp: a.hp - b.hp, kw });
     }
     for (const [k, t] of after.counters) if (before.counters.get(k) !== t && t) ev.counters.push({ key: k, text: t });
-    if (ev.buffs.length || ev.gains.length || ev.summons.length || ev.gold || ev.goldNext || ev.counters.length) (p.fx ??= []).push(ev);
+    if (ev.buffs.length || ev.transforms?.length || ev.gains.length || ev.summons.length || ev.gold || ev.goldNext || ev.counters.length) (p.fx ??= []).push(ev);
     peebSync(g, p);
   }
 }

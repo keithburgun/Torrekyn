@@ -4,7 +4,7 @@
  * Each hook is called from game.ts / combat.ts.
  */
 import { anom } from './anomalies';
-import { addKw, onePerFaction, def, effStats, handUnits, isSpell, isTribe, log, makeUnit, noteHave, ownerBonus, pick, rand, sample, ALL_TRIBES, CONFIG, handLimit } from './core';
+import { addKw, addEnch, onePerFaction, def, effStats, handUnits, isSpell, isTribe, log, makeUnit, noteHave, ownerBonus, pick, rand, sample, ALL_TRIBES, CONFIG, handLimit } from './core';
 import type { GameState, Player, Tribe, Unit } from './types';
 import type { CUnit, Side, Combat } from './combat';
 import { EFFECTS, GEMS, hasBattlecry, playEggs, spendGold } from './effects';
@@ -448,6 +448,16 @@ export const TRINKETS: TrinketDef[] = [
     onCast: (g, p) => { p.tribeAtk.monsters = (p.tribeAtk.monsters ?? 0) + 1; noteHave(p, 'tribe:monsters', 'Monster Magic', 1, 0); } },
   { id: 'defensive_shell', name: 'Defensive Shell', cost: 1, text: 'The first unit you play each turn gains Bubble.',
     onPlay: (g, p, u) => { if (p.heroMem.shell_turn === g.round) return; p.heroMem.shell_turn = g.round; addKw(u, 'divineShield'); } },
+  { id: 'offering', name: 'Offering', cost: 4, text: 'At the end of each turn, give your left-most unit +4/+3. Repeat for each friendly Golden unit.',
+    endTurn: (g, p) => {
+      const u = p.board[0];
+      if (!u) return;
+      const n = 1 + p.board.filter((x) => x.golden).length;
+      u.atk += 4 * n; u.hp += 3 * n; addEnch(u, 'Offering', 4 * n, 3 * n);
+    } },
+  { id: 'orange_cab', name: 'Orange Cab', cost: 4, text: 'Get an Amp Cabinet. Your Amp Cabinets have ALL minion types this game.',
+    onGain: (g, p) => { gainNew(g, p, 'tom_judith'); cabAllTypes(p); },
+    onPlay: (g, p) => cabAllTypes(p), startTurn: (g, p) => cabAllTypes(p), endTurn: (g, p) => cabAllTypes(p) },
   { id: 'pumpkin_kind', name: 'Pumpkin', cost: 0, text: 'Get a 1/1 Brambor Pumpkin that gains the Deathrattle of any other friendly unit that dies in combat.',
     onGain: (g, p) => gainNew(g, p, 'pumpkin') },
   { id: 'gem_time', name: 'It is Officially Gem Time', cost: 2, greater: true, text: 'Fill your hand with random Gems.',
@@ -668,6 +678,10 @@ export function gainPower(g: GameState, p: Player, id: string, replace?: string)
 /** Hero-power hooks, run for every power the player has. */
 /** run a hero-power hook as a visible effect (the UI shows your hero doing it) */
 const heroFx = (g: GameState, p: Player, h: HeroDef, fn: () => void) => withFx(g, p, { hero: true, name: h.power }, 'Hero Power', fn);
+/** Orange Cab: every Amp Cabinet you have is All Types (marked on the unit, so it holds in battle too) */
+function cabAllTypes(p: Player) {
+  for (const u of [...p.board, ...p.hand]) if (u.cardId === 'tom_judith') u.mem.allTypes = 1;
+}
 const trinketFx = (g: GameState, p: Player, t: TrinketDef, fn: () => void) => withFx(g, p, { name: t.name }, 'Trinket', fn);
 const trinketsOf = (p: Player) => (p.trinkets ?? []).map((id) => TRINKETS.find((t) => t.id === id)).filter((t): t is TrinketDef => !!t);
 

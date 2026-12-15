@@ -31,6 +31,11 @@ export function newGame(seed: number, humanName = 'You', tribes?: Tribe[], opts:
     version: SAVE_VERSION, seed, rng: seed | 0, round: 0, phase: 'shop', players: [], pool: {},
     tribes: [], nextUid: 1, lastCombats: [], deadOrder: [], rating: opts.rating,
   };
+  // a 25% chance each that this game has no Lesser / no Greater Trinket offer, for every player (from the seed, without
+  // drawing on the game's random numbers, so nothing else about the game shifts)
+  const roll = (salt: number) => { let h = (seed ^ salt) >>> 0; h = Math.imul(h ^ (h >>> 16), 0x45d9f3b) >>> 0; h = Math.imul(h ^ (h >>> 16), 0x45d9f3b) >>> 0; return ((h ^ (h >>> 16)) >>> 0) / 4294967296; };
+  if (roll(0x51ed) < 0.25) g.noLesser = true;
+  if (roll(0x9e37) < 0.25) g.noGreater = true;
   g.tribes = tribes ?? sample(g, ALL_TRIBES, CONFIG.tribesPerGame);
   // a Daily Challenge: its factions, hero and Rule, and no Anomaly
   const daily = opts.daily;
@@ -240,8 +245,8 @@ export function startTurn(g: GameState, p: Player) {
     queueDiscover(g, p, [...g.sharedT5], 'Common Ground: Discover a Tier 5 unit');
   }
   heroHooks.startTurn(g, p);
-  if (g.round === LESSER_TRINKET_TURN) offerTrinkets(g, p, false);
-  if (g.round === GREATER_TRINKET_TURN) offerTrinkets(g, p, true);
+  if (g.round === LESSER_TRINKET_TURN && !g.noLesser) offerTrinkets(g, p, false);
+  if (g.round === GREATER_TRINKET_TURN && !g.noGreater) offerTrinkets(g, p, true);
   // start-of-turn effects
   for (const u of [...p.board]) {
     const e = EFFECTS[u.cardId]?.startTurn;

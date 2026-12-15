@@ -247,3 +247,30 @@ describe('Remember keeps a Blue Gem Bubble for good', () => {
     expect(rem.kw).toContain('divineShield');
   });
 });
+
+describe('v0.16.342 trinkets', () => {
+  it('Offering: End of Turn, the left-most unit +4/+3, once more per friendly Golden unit', () => {
+    const { g, p } = setup('offering');
+    const a = makeUnit(g, 'skel'), b = makeUnit(g, 'skel', true), c = makeUnit(g, 'skel', true);
+    p.board = [a, b, c];
+    const [a0, h0] = [a.atk, a.hp];
+    endTurnEffects(g, p);
+    expect([a.atk - a0, a.hp - h0]).toEqual([12, 9]);
+  });
+
+  it('Orange Cab: gets an Amp Cabinet, and your Amp Cabinets are All Types', () => {
+    const { g, p } = setup('orange_cab');
+    const cab = p.hand.find((u) => u.cardId === 'tom_judith')!;
+    expect(cab).toBeTruthy();
+    expect(isTribe(cab, 'dragons') && isTribe(cab, 'kindred')).toBe(true);
+    expect(isTribe(makeUnit(g, 'tom_judith'), 'dragons')).toBe(false); // (someone else's, or one in the Shop)
+  });
+
+  it('a quarter of games have no Lesser Trinket, a quarter no Greater (for everyone), decided by the seed', async () => {
+    const { newGame } = await import('../src/engine/game');
+    let noL = 0, noG = 0;
+    for (let s = 1; s <= 400; s++) { const g = newGame(s); if (g.noLesser) noL++; if (g.noGreater) noG++; }
+    expect(noL).toBeGreaterThan(60); expect(noL).toBeLessThan(140);
+    expect(noG).toBeGreaterThan(60); expect(noG).toBeLessThan(140);
+  });
+});

@@ -1243,3 +1243,6 @@ html:not(.bg-sad) #stage.game-bg:not(.bg-night) .dcv .dc-fine { color: #f4e6ff; 
 /* your hero's tooltip: the list of this game's upgrades under the powers */
 #stage .my-hero .tip .tip-ups { margin-top: calc(4 * var(--u)); padding-top: calc(3 * var(--u)); border-top: 1px solid rgba(255, 255, 255, .15); }
 #stage .my-hero .tip .tip-ups b { display: block; color: var(--title); }
+
+/* Hack Factory turning a unit into another card: a pure white veil over it, fading up and back down */
+#stage .card .fx-transform-white { position: absolute; inset: 0; background: #fff; pointer-events: none; z-index: 30; opacity: 0; }

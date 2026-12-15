@@ -2,6 +2,13 @@
 
 Newest first. The version shows on the title screen.
 
+## 0.16.342 — 2026-12-15
+- Hack Factory: the unit it changes fades up to pure white, becomes the new card at the whitest moment, and fades back down. No stat floats, since it's a different card rather than a buffed one.
+- Each game has a 25% chance of no Lesser Trinket offer and, separately, a 25% chance of no Greater Trinket offer, the same for every player.
+- New Lesser Trinkets:
+  - Offering (4): "At the end of each turn, give your left-most unit +4/+3. Repeat for each friendly Golden unit."
+  - Orange Cab (4): "Get an Amp Cabinet. Your Amp Cabinets have ALL minion types this game."
+
 ## 0.16.341 — 2026-12-15
 - Cards drawn into your hand (Crystal Eggs, Spells, End of Turn gifts...) come one at a time. Each rises from below into its own slot while the others slide aside, and lands before the next is drawn, so the hand looks right at every step. (The flying card also used to glide in from the top-left corner.)
 - New Tier 2 Neutral unit: Shield Dealer (1/1). "Arrive: Gain 2 Shields." (Golden: 4.)

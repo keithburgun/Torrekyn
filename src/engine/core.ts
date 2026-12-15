@@ -191,7 +191,14 @@ export function tribeOf(b: Body): Tribe {
 /** Is this unit of the tribe? (allTribes cards count as every tribe.) */
 export function isTribe(b: Body | string, t: Tribe): boolean {
   const d = def(typeof b === 'string' ? b : b.cardId);
-  return d.tribe === t || (!!d.allTribes && t !== 'neutral');
+  // (a unit can be All Types by itself too: Orange Cab's Amp Cabinets, marked mem.allTypes. All Types isn't Neutral)
+  const all = !!d.allTribes || (typeof b !== 'string' && !!(b as { mem?: Record<string, number> }).mem?.allTypes);
+  if (all) return t !== 'neutral';
+  return d.tribe === t;
+}
+/** is it All Types (every faction), as a card or by itself (Orange Cab)? */
+export function allTypes(b: Body): boolean {
+  return !!def(b.cardId).allTribes || !!(b as { mem?: Record<string, number> }).mem?.allTypes;
 }
 
 /** "One unit of each faction": a different unit for each faction you have. A unit of just that faction is picked
@@ -201,11 +208,11 @@ export function onePerFaction<T extends Body>(g: GameState, units: T[]): T[] {
   const used = new Set<T>();
   const open: Tribe[] = [];
   for (const t of ALL_TRIBES) {
-    const u = pick(g, units.filter((x) => !used.has(x) && !def(x.cardId).allTribes && isTribe(x, t)));
+    const u = pick(g, units.filter((x) => !used.has(x) && !allTypes(x) && isTribe(x, t)));
     if (u) used.add(u);
     else open.push(t);
   }
-  const all = units.filter((x) => !used.has(x) && def(x.cardId).allTribes);
+  const all = units.filter((x) => !used.has(x) && allTypes(x));
   for (let i = 0; i < open.length && all.length; i++) {
     const u = pick(g, all)!;
     all.splice(all.indexOf(u), 1);

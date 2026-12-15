@@ -1934,6 +1934,33 @@ export class App {
             if (b.atk > 0 || b.hp > 0) unitSfx.statUp(); else if (!b.kw.length) sfx.zap();
           }, dur + delay);
         });
+        // a unit that became a different card (Hack Factory): it fades up to pure white, becomes the new card at the
+        // whitest moment, and fades back down (no stat floats: it didn't gain or lose anything, it's another card)
+        for (const uid of e.transforms ?? []) {
+          const el = card(uid);
+          const u = [...this.me.board, ...this.me.hand].find((x) => x.uid === uid);
+          if (!el || !u) continue;
+          const tdur = this.fxHurry ? 200 : 900 * speed;
+          longest = Math.max(longest, tdur);
+          const white = document.createElement('div');
+          white.className = 'fx-transform-white';
+          el.appendChild(white);
+          white.animate([{ opacity: 0 }, { opacity: 1, offset: 0.45 }, { opacity: 1, offset: 0.55 }, { opacity: 0 }], { duration: tdur, easing: 'ease-in-out', fill: 'both' })
+            .finished.then(() => white.remove()).catch(() => white.remove());
+          setTimeout(() => sfx.puff(), tdur * 0.4);
+          setTimeout(() => {
+            // (End of Turn: the screen still shows the old card; draw the new one in its place)
+            const zone = el.dataset.zone === 'hand' ? 'hand' : 'board';
+            const list = zone === 'hand' ? this.me.hand : this.me.board;
+            const tmp = document.createElement('div');
+            tmp.innerHTML = cardHtml(unitView(this.me, u, zone, list.indexOf(u)), { zone, idx: Math.max(0, list.indexOf(u)), x: 0, y: 0 });
+            const fresh = tmp.firstElementChild as HTMLElement | null;
+            if (!fresh) return;
+            el.innerHTML = fresh.innerHTML;
+            el.className = fresh.className;
+            el.appendChild(white);
+          }, tdur * 0.5);
+        }
         if (e.gold || e.goldNext) {
           const g = this.stage.querySelector('.gold-display') as HTMLElement | null;
           const at = g ? { x: parseFloat((g.parentElement as HTMLElement).style.left) + 60, y: parseFloat((g.parentElement as HTMLElement).style.top) } : { x: L.cx, y: L.heroY };
