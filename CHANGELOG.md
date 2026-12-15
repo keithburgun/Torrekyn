@@ -2,6 +2,10 @@
 
 Newest first. The version shows on the title screen.
 
+## 0.16.327 — 2026-12-15
+- Turtlepult is now Tier 5. Gem Wizard is now Tier 4.
+- Your hand is re-centred from what's actually on screen after every run of effects (End of Turn included), as a safety net against it being left off-centre.
+
 ## 0.16.326 — 2026-12-15
 - Therapist: "Arrive: Give your Kindred units +2/+2. If you lost your last combat, do it again." (Golden: +4/+4.)
 - 1000 Miles is now a Neutral unit: "Arrive: Discover a unit of a type you don't control." (Golden: Discover 2.)

@@ -1938,7 +1938,29 @@ export class App {
       this.fxHurry = false; // a click that hurried these effects mustn't also skip the next Refresh's deal
       for (const e of events) for (const uid of [...e.gains, ...e.summons]) { const el = card(uid); if (el) el.style.visibility = ''; }
       handLayout.finish();
+      this.settleHand(250);
     }
+  }
+
+  /** The hand is always centred: whatever is showing in it right now (cards still on their way excluded) is laid out
+   *  evenly around the middle, in the order it's in on screen. A safety net after effects have moved cards about. */
+  private settleHand(ms: number) {
+    const st = this.stage.getBoundingClientRect();
+    const k = st.width / (this.stage.offsetWidth || 1);
+    const seen = (e: HTMLElement) => (e.getBoundingClientRect().left - st.left) / k;
+    const els = [...this.stage.querySelectorAll<HTMLElement>('.card[data-zone="hand"], .card.in-hand')]
+      .filter((e) => !e.classList.contains('ghost') && !e.classList.contains('fx-gain-fly') && !e.classList.contains('dragging') && e.style.visibility !== 'hidden')
+      .map((e) => ({ e, x: seen(e) })).sort((a, b) => a.x - b.x);
+    els.forEach(({ e, x: from }, i) => {
+      const x = handX(i, els.length);
+      if (Math.abs(parseFloat(e.style.left) - x) < 0.5 && Math.abs(from - x) < 0.5) return;
+      e.getAnimations().forEach((a) => { if (!(a instanceof CSSAnimation)) a.cancel(); });
+      e.style.transition = 'none';
+      e.style.left = `${x}px`;
+      void e.offsetWidth;
+      e.style.transition = '';
+      if (Math.abs(from - x) >= 0.5) e.animate([{ translate: `${from - x}px 0px` }, { translate: '0px 0px' }], { duration: ms, easing: 'cubic-bezier(.3, .85, .35, 1)' });
+    });
   }
 
   private orb(from: { x: number; y: number }, to: { x: number; y: number }, dur: number, delay: number, variant = '') {
