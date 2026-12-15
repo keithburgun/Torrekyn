@@ -226,6 +226,8 @@ export class App {
     // the gameplay screens (shop, battle, replays, results), Choose Your Hero and This Match have Keith's pixel-art backdrop
     // behind them (set before the battle's early return below, so a battle or replay entered from a menu still gets it)
     this.stage.classList.toggle('game-bg', ['shop', 'combat', 'replay', 'over', 'hero', 'tribes', 'anomaly', 'daily'].includes(this.screen));
+    // This Match always has the dark (moonlit) backdrop, whatever Options > Background says
+    this.stage.classList.toggle('bg-night', this.screen === 'tribes');
     if ((this.screen === 'combat' || this.screen === 'replay') && this.combat) { this.renderOverlays(); return; } // the battle is playing on this screen; leave it be (but Options can open over it)
     this.stage.classList.toggle('in-battle', this.screen === 'combat');
     // a new screen fades in quickly (shop and battle also fade out first; see afterEndTurn / startCombat)

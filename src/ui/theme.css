@@ -793,7 +793,7 @@ html, body { background: #202125; }
    pixels, so the browser's gentle bilinear only softens the last step: firmer pixels, still smooth (option 2 of 6) */
 #stage.game-bg { background: var(--bg-flat) url('../assets/ui/game_bg_happy.png') center bottom / cover no-repeat; }
 /* Options > Background: Happy (the sunset, game_bg_happy.png from tools/art_local/game_bg_happy_1x.png) or Sad (the moon) */
-html.bg-sad #stage.game-bg { background-image: url('../assets/ui/game_bg.png'); }
+html.bg-sad #stage.game-bg, #stage.game-bg.bg-night { background-image: url('../assets/ui/game_bg.png'); }
 
 /* the players' list (landscape): portrait top-left with name, rating and Health bar beside it; Health and Tier along
    the bottom; NEXT / YOU in the bottom-right corner. Boxes about 17% shorter, with more space between them. */
