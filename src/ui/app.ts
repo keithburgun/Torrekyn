@@ -1819,8 +1819,8 @@ export class App {
     const card = (uid: number) => this.stage.querySelector(`.card[data-id="${uid}"]:not(.ghost)`) as HTMLElement | null;
     // new cards stay hidden until they arrive
     for (const e of events) for (const uid of [...e.gains, ...e.summons]) { const el = card(uid); if (el) el.style.visibility = 'hidden'; }
-    // the hand makes room one card at a time, as each new card arrives (not all at once before any has come)
-    const handLayout = this.handMaker(stale ? [] : events.flatMap((e) => e.gains));
+    // cards drawn into the hand come one at a time, the hand re-centring around each as it arrives
+    const dealer = this.handDealer(events.flatMap((e) => e.gains), stale);
     // the screen already shows the final stats: wind them back, so each buff's number changes as its float lands
     // (before the wait for a Refresh's deal: a card being dealt shows its stats from before the effect, e.g. Root's)
     if (!stale) {
@@ -1890,12 +1890,20 @@ export class App {
         const targets: { uid: number; kind: 'buff' | 'gain' | 'summon'; b?: FxEvent['buffs'][number] }[] = [
           ...e.buffs.map((b) => ({ uid: b.uid, kind: 'buff' as const, b })), ...e.summons.map((uid) => ({ uid, kind: 'summon' as const })), ...e.gains.map((uid) => ({ uid, kind: 'gain' as const })),
         ];
+        let drawn = 0;
         targets.forEach((t, i) => {
           const el = card(t.uid);
-          const dur = this.fxHurry ? 120 : (t.kind === 'gain' ? 620 : 340) * speed;
+          if (t.kind === 'gain') {
+            // one card at a time: each lands before the next is drawn
+            const dur = this.fxHurry ? 140 : 420 * speed;
+            const delay = drawn++ * (dur + (this.fxHurry ? 10 : 40));
+            longest = Math.max(longest, dur + delay);
+            dealer.draw(t.uid, delay, dur);
+            return;
+          }
+          const dur = this.fxHurry ? 120 : 340 * speed;
           const delay = (this.fxHurry ? 20 : 70 * speed) * i;
           longest = Math.max(longest, dur + delay);
-          if (t.kind === 'gain') { handLayout.arrive(t.uid, delay, dur); this.flyCard(t.uid, src, el, dur, delay, stale); return; }
           if (!el) return;
           const to = this.centre(el);
           this.orb(src, to, dur, delay, e.name === TINKER_NAME ? 'dot' : '');
@@ -1945,7 +1953,7 @@ export class App {
       this.stage.removeEventListener('pointerdown', hurry);
       this.fxHurry = false; // a click that hurried these effects mustn't also skip the next Refresh's deal
       for (const e of events) for (const uid of [...e.gains, ...e.summons]) { const el = card(uid); if (el) el.style.visibility = ''; }
-      handLayout.finish();
+      dealer.finish();
       this.settleHand(250);
     }
   }
@@ -1985,85 +1993,93 @@ export class App {
     ], { duration: dur, delay, easing: 'cubic-bezier(.4, 0, .4, 1)', fill: 'both' }).finished.then(() => o.remove()).catch(() => o.remove());
   }
 
-  /** a gained card flies from the source into your hand */
-  private flyCard(uid: number, from: { x: number; y: number }, el: HTMLElement | null, dur: number, delay: number, stale: boolean) {
-    const u = this.me.hand.find((x) => x.uid === uid);
-    if (!u) return;
-    if (isSpell(u.cardId)) setTimeout(() => unitSfx.spell(), delay); // (getting a Spell)
-    const tmp = document.createElement('div');
-    tmp.innerHTML = cardHtml(unitView(this.me, u, 'hand', 0), { zone: 'fx', idx: 0, x: 0, y: 0, small: !(L.handCardW > L.cardW), large: L.handCardW > L.cardW });
-    const fly = tmp.firstElementChild as HTMLElement;
-    fly.classList.add('fx-gain-fly');
-    this.stage.appendChild(fly);
-    const w = fly.offsetWidth;
-    const h = fly.offsetHeight;
-    // not on screen (End of Turn: the screen shows the hand from before it): its own slot in the hand
-    const hi = this.me.hand.indexOf(u);
-    const to = el ? this.centre(el) : { x: handX(hi, this.me.hand.length) + w / 2, y: L.handY + h / 2, h };
-    if (!el && stale) this.spreadHand(dur + delay);
-    fly.style.left = `${to.x - w / 2}px`;
-    fly.style.top = `${to.y - h / 2}px`;
-    // drawn: it rises from below the bottom of the screen into its place in the hand, tilting as it comes and
-    // overshooting a little before it settles (like a card drawn from a deck). (`from`, the effect's source, isn't used)
-    void from;
-    const below = L.H + h * 0.6 - to.y;
-    const tilt = hi % 2 ? 9 : -9;
-    fly.animate([
-      { transform: `translate(${tilt * 3}px, ${below}px) rotate(${tilt}deg)`, opacity: 1 },
-      { transform: `translate(0px, -${Math.round(h * 0.12)}px) rotate(${-tilt / 3}deg)`, opacity: 1, offset: 0.7 },
-      { transform: 'none', opacity: 1 },
-    ], { duration: dur, delay, easing: 'cubic-bezier(.2, .8, .3, 1)', fill: 'both' }).finished.then(() => {
-      // a card gained at End of Turn stays in the hand (the battle that follows shows the hand as it is now)
-      if (!el && stale) { fly.classList.remove('fx-gain-fly'); fly.classList.add('in-hand'); fly.dataset.id = String(uid); return; }
-      fly.remove();
-      if (el) {
-        el.style.visibility = '';
-        el.classList.remove('buff-flash'); void el.offsetWidth; el.classList.add('buff-flash');
-      }
-    }).catch(() => fly.remove());
-    setTimeout(() => sfx.deploy(), dur + delay - 60);
-  }
-
-  /** Cards gained into the hand by effects: until each one arrives, the hand is laid out without it; as it arrives
-   *  the others slide aside to make its slot (the usual digital card game feel). */
-  private handMaker(gains: number[]) {
+  /**
+   * Drawing cards into the hand, the usual card game way: one at a time. The hand is always laid out evenly around the
+   * middle for the cards showing in it; when a card is drawn its slot opens (the others slide aside) as it rises in from
+   * below, and it lands in that slot before the next one is drawn. Works on the live hand (the new cards' elements are
+   * already there, hidden) and at End of Turn, when the screen still shows the hand from before (the drawn card's flying
+   * copy then stays as its card in the hand).
+   */
+  private handDealer(gains: number[], stale: boolean) {
     const hand = this.me.hand;
-    const el = (uid: number) => this.stage.querySelector(`.card[data-zone="hand"][data-id="${uid}"]`) as HTMLElement | null;
-    const coming = new Set(gains.filter((uid) => hand.some((u) => u.uid === uid) && el(uid)));
-    const sr = () => { const r = this.stage.getBoundingClientRect(); return { left: r.left, k: r.width / (this.stage.offsetWidth || 1) }; };
-    // each card slides from wherever it is on screen right now to its slot (one slide, replacing any under way)
-    const place = (ms: number, skip?: number) => {
-      const shown = hand.filter((u) => !coming.has(u.uid));
-      const st = sr();
-      shown.forEach((u, i) => {
-        const e = el(u.uid);
-        if (!e || u.uid === skip) return;
-        const x = handX(i, shown.length);
-        const seen = (e.getBoundingClientRect().left - st.left) / st.k;
+    const st = () => { const r = this.stage.getBoundingClientRect(); return { left: r.left, k: r.width / (this.stage.offsetWidth || 1) }; };
+    const els = new Map<number, HTMLElement>();
+    for (const e of this.stage.querySelectorAll<HTMLElement>('.card[data-zone="hand"]:not(.ghost), .card.in-hand:not(.ghost)')) {
+      const uid = Number(e.dataset.id);
+      if (hand.some((u) => u.uid === uid)) els.set(uid, e);
+    }
+    const coming = new Set(gains.filter((uid) => hand.some((u) => u.uid === uid)));
+    const shown = () => hand.filter((u) => !coming.has(u.uid) && els.has(u.uid));
+    // every shown card to its slot, sliding from wherever it is on screen now (but not `skip`, which is on its way)
+    const layout = (ms: number, skip?: number) => {
+      const list = shown();
+      const s = st();
+      list.forEach((u, i) => {
+        const e = els.get(u.uid)!;
+        if (u.uid === skip) return;
+        const x = handX(i, list.length);
+        const seen = (e.getBoundingClientRect().left - s.left) / s.k;
         e.getAnimations().forEach((a) => { if (!(a instanceof CSSAnimation)) a.cancel(); });
-        e.style.transition = 'none'; // (cards have a CSS slide on 'left' too: two slides at once overshot)
+        e.style.transition = 'none'; // (cards have a CSS slide on 'left' too: two at once overshoot)
         e.style.left = `${x}px`;
         void e.offsetWidth;
         e.style.transition = '';
-        if (Math.abs(seen - x) >= 0.5) e.animate([{ translate: `${seen - x}px 0px` }, { translate: '0px 0px' }], { duration: Math.max(1, ms), easing: 'cubic-bezier(.3, .85, .35, 1)' });
+        if (ms > 0 && Math.abs(seen - x) >= 0.5) e.animate([{ translate: `${seen - x}px 0px` }, { translate: '0px 0px' }], { duration: ms, easing: 'cubic-bezier(.3, .85, .35, 1)' });
       });
     };
-    // the hand is always centred on the cards actually showing: the ones still to come don't hold slots yet (the redraw
-    // laid it out with them), so it re-centres on what's there now, and again as each new card arrives
-    if (coming.size) place(300);
+    // to begin with, the hand is centred on what's there (the redraw laid it out with the cards still to come)
+    if (coming.size) layout(260);
+    const draw = (uid: number, delay: number, dur: number) => {
+      const u = hand.find((x) => x.uid === uid);
+      if (!u || !coming.has(uid)) return;
+      setTimeout(() => {
+        coming.delete(uid);
+        if (isSpell(u.cardId)) unitSfx.spell(); // (getting a Spell)
+        // the card that flies in (from below the screen, tilting, overshooting a little before it settles)
+        const tmp = document.createElement('div');
+        tmp.innerHTML = cardHtml(unitView(this.me, u, 'hand', 0), { zone: 'fx', idx: 0, x: 0, y: 0, small: !(L.handCardW > L.cardW), large: L.handCardW > L.cardW });
+        const fly = tmp.firstElementChild as HTMLElement;
+        fly.classList.add('fx-gain-fly');
+        fly.style.transition = 'none'; // (cards slide when moved: this one would glide in from the corner it's made in)
+        this.stage.appendChild(fly);
+        const w = fly.offsetWidth, h = fly.offsetHeight;
+        // its slot in the hand as it will be with it in it
+        if (!els.has(uid)) els.set(uid, fly);
+        const list = shown();
+        const i = list.findIndex((x) => x.uid === uid);
+        const x = handX(i, list.length);
+        const real = els.get(uid)!;
+        if (real !== fly) { real.style.transition = 'none'; real.style.left = `${x}px`; void real.offsetWidth; real.style.transition = ''; }
+        fly.style.left = `${x}px`;
+        fly.style.top = `${L.handY}px`;
+        // the others make room as it comes
+        layout(Math.max(140, dur * 0.6), uid);
+        const below = L.H + h * 0.6 - (L.handY + h / 2);
+        const tilt = i % 2 ? 7 : -7;
+        void w;
+        fly.animate([
+          { transform: `translate(${tilt * 3}px, ${below}px) rotate(${tilt}deg)` },
+          { transform: `translate(0px, -${Math.round(h * 0.1)}px) rotate(${-tilt / 3}deg)`, offset: 0.7 },
+          { transform: 'none' },
+        ], { duration: dur, easing: 'cubic-bezier(.2, .8, .3, 1)', fill: 'both' }).finished.then(() => {
+          if (real === fly) {
+            // End of Turn: the flying copy stays as the card in the hand
+            fly.getAnimations().forEach((a) => a.cancel());
+            fly.classList.remove('fx-gain-fly'); fly.classList.add('in-hand'); fly.dataset.id = String(uid);
+            fly.style.transition = '';
+            return;
+          }
+          fly.remove();
+          real.style.visibility = '';
+          real.classList.remove('buff-flash'); void real.offsetWidth; real.classList.add('buff-flash');
+        }).catch(() => fly.remove());
+        setTimeout(() => sfx.deploy(), dur - 60);
+      }, delay);
+    };
     return {
-      arrive: (uid: number, delay: number, dur: number) => {
-        if (!coming.delete(uid)) return;
-        // its own slot right away (it flies to it); the others slide aside as it comes
-        const shown = hand.filter((u) => !coming.has(u.uid));
-        const e = el(uid);
-        if (e) { e.style.transition = 'none'; e.style.left = `${handX(shown.findIndex((u) => u.uid === uid), shown.length)}px`; void e.offsetWidth; e.style.transition = ''; }
-        // (the gap opens together with the new card's flight, which covers most of its way in the first ~40%: the hand
-        // is never left off-centre around an empty slot, nor the card landing on top of its neighbours)
-        setTimeout(() => place(Math.max(150, dur * 0.42), uid), delay);
-      },
-      /** anything left over (effects cut short) goes straight to its place */
-      finish: () => { if (coming.size) { coming.clear(); place(250); } },
+      draw,
+      /** effects cut short: anything not drawn yet goes straight to its place */
+      finish: () => { if (coming.size) { coming.clear(); layout(220); } },
     };
   }
 

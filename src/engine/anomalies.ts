@@ -23,7 +23,7 @@ export const ANOMALIES: AnomalyDef[] = [
   { id: 'rich_start', name: 'Head Start', text: 'Start at 10 Gold.' },
   { id: 'half_health', name: 'Glass Heroes', text: 'Start at half Health.' },
   { id: 'escalator', name: 'Escalator', text: "You can't upgrade the Shop. It upgrades itself every 2 turns." },
-  { id: 'only_faction', name: 'Takeover', text: 'Only one faction is in the Shop.' },
+  { id: 'only_faction', name: 'Takeover', text: 'Only one faction (and the Neutrals) is in the Shop.' },
   { id: 'free_first', name: "First One's Free", text: 'The first unit you buy each turn is free.' },
   { id: 'low_tiers', name: 'Low Ceiling', text: 'Only Shop Tiers 1 to 4 exist.' },
   { id: 'specialists', name: 'Specialists', text: 'After you upgrade the Shop, it refreshes with units of your most common faction.' },
@@ -36,7 +36,7 @@ export function anomalyDef(id: string | undefined): AnomalyDef | undefined {
   if (!id) return undefined;
   if (id.startsWith('only_')) {
     const t = id.slice(5) as Tribe;
-    return { id, name: `${TRIBE_NAMES[t]?.split(' ')[0] ?? 'Faction'} Takeover`, text: `Only ${TRIBE_NAMES[t] ?? t} units are in the Shop.` };
+    return { id, name: `${TRIBE_NAMES[t]?.split(' ')[0] ?? 'Faction'} Takeover`, text: `Only ${TRIBE_NAMES[t] ?? t} and Neutral units are in the Shop.` };
   }
   return ANOMALIES.find((a) => a.id === id);
 }

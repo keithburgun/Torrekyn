@@ -1416,3 +1416,26 @@ describe('v0.16.340', () => {
     expect(lines).toContain('Crystal Eggs give +2/+1');
   });
 });
+
+describe('v0.16.341', () => {
+  it('Shield Dealer: Arrive gets 2 Shields (Golden: 4)', () => {
+    for (const golden of [false, true]) {
+      const { g, p } = setup();
+      p.board = [];
+      p.hand = [U(g, 'shield_dealer', undefined, undefined, golden)];
+      play(g, p, 0, 0);
+      expect(p.hand.filter((x) => x.cardId === 'shield_neutral').length).toBe(golden ? 4 : 2);
+    }
+  });
+});
+
+describe('v0.16.341 board room', () => {
+  it('a summon finds no room when 7 units are on the board, even if one has just been dealt lethal damage', () => {
+    const { g, p, o } = setup();
+    const mine = [0, 1, 2, 3, 4, 5].map(() => U(g, 'skel', 1, 5));
+    const c = fight(g, p, o, [...mine, U(g, 'frizzy_bird', 1, 50)], [U(g, 'skel', 1, 999)]);
+    c.sides[0].units[0].hp = 0; // (dying, not yet taken away)
+    expect(c.spawn(c.sides[0], 'fledgeling', false, 7)).toBeNull();
+    expect(c.sides[0].units.length).toBe(7);
+  });
+});

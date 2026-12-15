@@ -2,6 +2,14 @@
 
 Newest first. The version shows on the title screen.
 
+## 0.16.341 — 2026-12-15
+- Cards drawn into your hand (Crystal Eggs, Spells, End of Turn gifts...) come one at a time. Each rises from below into its own slot while the others slide aside, and lands before the next is drawn, so the hand looks right at every step. (The flying card also used to glide in from the top-left corner.)
+- New Tier 2 Neutral unit: Shield Dealer (1/1). "Arrive: Gain 2 Shields." (Golden: 4.)
+- Coconut Crab: Golden triples the Attack (was quadruple).
+- Takeover anomalies keep the Neutral units in the Shop too.
+- Fixed: a summon in battle (e.g. Frizzy Bird's Fledgeling) could squeeze an 8th unit onto a full board, off the edge of the screen, when a unit there had just been dealt lethal damage.
+- Kerrick's subtitle: "Forgot to Have a Power".
+
 ## 0.16.340 — 2026-12-15
 - New Tier 4 Kindred unit: Defender (6/6). "Whenever you play a Kindred unit, give it Bubble until next turn."
 - The Tree Man, Vulnerability and Devotion are now Tier 5. Devotion's Quest needs 10 Kindred units (was 8).

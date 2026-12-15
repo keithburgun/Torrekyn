@@ -56,7 +56,7 @@ export function newGame(seed: number, humanName = 'You', tribes?: Tribe[], opts:
   for (const c of CARDS) {
     if (c.token || c.spell) continue; // (Spells aren't drawn from the pool: see rollShop)
     if (c.tribe !== 'neutral' && !g.tribes.includes(c.tribe)) continue;
-    if (only && c.tribe !== only) continue; // (Takeover: that faction's units only, no Neutrals)
+    if (only && c.tribe !== only && c.tribe !== 'neutral') continue; // (Takeover: that faction's units, and the Neutrals)
     g.pool[c.id] = CONFIG.copiesPerTier[c.tier];
   }
   // heroes: the human is offered a choice, bots take random others

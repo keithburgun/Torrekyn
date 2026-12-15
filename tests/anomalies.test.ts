@@ -91,6 +91,6 @@ describe('Anomalies', () => {
     expect(p.shop.filter((u) => !def(u.cardId).spell).length).toBe(6);
     ({ p, g } = start('only_azure'));
     expect(g.tribes).toEqual(['azure']);
-    expect(Object.keys(g.pool).every((id) => def(id).tribe === 'azure')).toBe(true);
+    expect(Object.keys(g.pool).every((id) => ['azure', 'neutral'].includes(def(id).tribe))).toBe(true); // (and the Neutrals)
   });
 });

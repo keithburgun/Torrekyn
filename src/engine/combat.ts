@@ -237,7 +237,9 @@ export class Combat {
   }
 
   spawn(s: Side, cardId: string, golden: boolean, pos: number): CUnit | null {
-    if (s.units.filter((u) => u.hp > 0).length >= CONFIG.boardSize) return this.noRoom(s, cardId);
+    // (a unit with no Health left still holds its slot until it's taken away: counting only living ones let a summon
+    // squeeze in an 8th, e.g. Frizzy Bird hit by the same blow that killed a friend, drawn off the edge of the screen)
+    if (s.units.length >= CONFIG.boardSize) return this.noRoom(s, cardId);
     const d = def(cardId);
     const m = golden ? 2 : 1;
     if (cardId === 'owl') {
@@ -268,7 +270,7 @@ export class Combat {
   }
 
   spawnCopy(s: Side, d: CUnit, pos: number): CUnit | null {
-    if (s.units.filter((u) => u.hp > 0).length >= CONFIG.boardSize) return this.noRoom(s, d.cardId);
+    if (s.units.length >= CONFIG.boardSize) return this.noRoom(s, d.cardId);
     const cu = this.makeCU(s.idx, d.cardId, d.golden, d.startAtk, d.startHp, d.startKw, null, { ...d.mem });
     s.units.splice(Math.max(0, Math.min(pos, s.units.length)), 0, cu);
     this.addFx({ k: 'summon', to: cu.id });
@@ -286,7 +288,7 @@ export class Combat {
 
   spawnUnit(s: Side, u: Unit, pos: number, scale = 1): CUnit | null {
     if (this.usedFromHand.has(u.uid)) return null;
-    if (s.units.filter((x) => x.hp > 0).length >= CONFIG.boardSize) return this.noRoom(s, u.cardId);
+    if (s.units.length >= CONFIG.boardSize) return this.noRoom(s, u.cardId);
     this.usedFromHand.add(u.uid);
     const st = effStats(s.owner, u, 'hand');
     const cu = this.makeCU(s.idx, u.cardId, u.golden, st.atk * scale, st.hp * scale, st.kw, null, { ...u.mem, fromHand: 1 });
@@ -510,7 +512,7 @@ export class Combat {
         if (has(u, 'reborn')) {
           const d = def(u.cardId);
           const m = u.golden ? 2 : 1;
-          if (s.units.filter((x) => x.hp > 0).length < CONFIG.boardSize) {
+          if (s.units.length < CONFIG.boardSize) {
             // Horseman comes back with its full stats (as it started the battle); others with 1 Health
             const full = u.cardId === 'horseman';
             const r = this.makeCU(s.idx, u.cardId, u.golden, full ? u.startAtk : d.atk * m + ownerBonus(s.owner, u).atk, full ? u.startHp : 1,
@@ -586,14 +588,14 @@ export class Combat {
   fireBaubles(s: Side) {
     // The Owl Trinket: once there's room in the battle, an Owl joins (one per copy of the Trinket, each battle)
     const owls = s.persistent ? trinketCount(s.owner, 'owl_trinket') : 0;
-    while ((s.owlsOut ?? 0) < owls && s.units.filter((u) => u.hp > 0).length < CONFIG.boardSize && this.enemy(s).units.some((u) => u.hp > 0)) {
+    while ((s.owlsOut ?? 0) < owls && s.units.length < CONFIG.boardSize && this.enemy(s).units.some((u) => u.hp > 0)) {
       s.owlsOut = (s.owlsOut ?? 0) + 1;
       if (!this.spawn(s, 'owl', false, s.units.length)) break;
       this.snap('trigger', { note: 'The Owl Trinket: Summon an Owl' });
     }
     // Vesper's Reflection (from Turn 7): once each battle, when there's room, a copy of your highest-Attack unit
     if (!s.vesperOut && this.g.round >= VESPER_TURN && powersOf(s.owner).some((h) => h.id === 'vesper')
-      && s.units.filter((u) => u.hp > 0).length < CONFIG.boardSize && this.enemy(s).units.some((u) => u.hp > 0)) {
+      && s.units.length < CONFIG.boardSize && this.enemy(s).units.some((u) => u.hp > 0)) {
       const best = s.units.filter((u) => u.hp > 0).reduce<CUnit | null>((b, u) => (!b || u.atk > b.atk ? u : b), null);
       if (best) {
         s.vesperOut = 1;
@@ -605,7 +607,7 @@ export class Combat {
       }
     }
     // Beetle Basket: Taunt Beetles join as soon as there's room
-    while ((s.basket ?? 0) > 0 && s.units.filter((u) => u.hp > 0).length < CONFIG.boardSize && this.enemy(s).units.some((u) => u.hp > 0)) {
+    while ((s.basket ?? 0) > 0 && s.units.length < CONFIG.boardSize && this.enemy(s).units.some((u) => u.hp > 0)) {
       s.basket!--;
       const b = this.spawn(s, 'beetle', false, s.units.length);
       if (!b) break;
@@ -615,7 +617,7 @@ export class Combat {
     const ammo = s.owner.bauble;
     if (!s.persistent || !ammo?.length) return;
     const live = (x: Side) => x.units.filter((u) => u.hp > 0);
-    while (ammo.length && live(s).length < CONFIG.boardSize && live(this.enemy(s)).length) {
+    while (ammo.length && s.units.length < CONFIG.boardSize && live(this.enemy(s)).length) {
       const u = ammo.shift()!;
       const cu = this.spawnUnit(s, u, s.units.length);
       if (!cu) { ammo.unshift(u); return; }
@@ -722,7 +724,7 @@ export class Combat {
       if (!s.persistent) continue;
       for (const u of s.owner.hand) {
         if (u.cardId !== 'orange_ninja' || this.usedFromHand.has(u.uid)) continue;
-        if (s.units.filter((x) => x.hp > 0).length >= CONFIG.boardSize) break; // no room: it just stays home (not a summon)
+        if (s.units.length >= CONFIG.boardSize) break; // no room: it just stays home (not a summon)
         if (!this.spawnUnit(s, u, s.units.length, u.golden ? 2 : 1)) break; // Golden: the copy has double stats
       }
     }

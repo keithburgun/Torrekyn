@@ -1271,6 +1271,10 @@ export const EFFECTS: Record<string, Effect> = {
     soc: (c) => { for (const u of c.side.units) if (u !== c.self && u.hp > 0 && isTribe(u, 'azure')) buff(u, c.m, c.m); },
   },
   trained_drake: {}, // keeps what it gains in battle (combat.ts run, like Remember)
+  shield_dealer: {
+    // Arrive: 2 Shields (the Spell) to your hand (Golden: 4)
+    battlecry: (c) => { for (let k = 0; k < 2 * c.m; k++) gain(c, 'shield_neutral'); },
+  },
   hill_sorc: {
     // Arrive: your Spells give +1 Attack or +1 Health more from now on, chosen at random (Golden +2)
     battlecry: (c) => {
@@ -1647,8 +1651,8 @@ export const EFFECTS: Record<string, Effect> = {
   white_worm: {}, // Mission: damage it deals, counted after each battle (combat.ts)
   bomb: { deathrattle: (c) => { if (c.c.tavern) return; for (let k = 0; k < c.m; k++) for (const s of c.c.sides) for (const u of s.units.filter((x) => x.hp > 0)) c.c.damage(u, 1); } },
   coconut_crab: {
-    // whenever you summon a unit during combat, double its Attack (Golden: quadruple)
-    onSummonFriendly: (c, u) => { if (u.atk > 0) { u.atk *= c.m === 2 ? 4 : 2; c.c.snap('trigger', { source: c.self.id, note: `Coconut Crab: ${def(u.cardId).name}'s Attack doubled` + (c.m === 2 ? ' twice' : '') }); } },
+    // whenever you summon a unit during combat, double its Attack (Golden: triple)
+    onSummonFriendly: (c, u) => { if (u.atk > 0) { u.atk *= c.m === 2 ? 3 : 2; c.c.snap('trigger', { source: c.self.id, note: `Coconut Crab: ${def(u.cardId).name}'s Attack ${c.m === 2 ? 'tripled' : 'doubled'}` }); } },
   },
   skull_arms: { onDamaged: (c) => { const n = c.m; c.c.perm(c.self, (u) => { u.atk += n; u.hp += 3 * n; }, n, 3 * n); } },
   cyanotoad: {

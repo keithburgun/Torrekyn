@@ -1426,6 +1426,17 @@
    "cost": 4
   },
   {
+   "id": "shield_dealer",
+   "name": "Shield Dealer",
+   "tribe": "neutral",
+   "tier": 2,
+   "atk": 1,
+   "hp": 1,
+   "keywords": [],
+   "text": "Arrive: Gain 2 Shields.",
+   "goldenText": "Arrive: Gain 4 Shields."
+  },
+  {
    "id": "hill_sorc",
    "name": "Hill Sorc",
    "tribe": "neutral",
@@ -2957,7 +2968,7 @@
    "hp": 1,
    "keywords": [],
    "text": "Whenever you summon a unit during combat, double its Attack.",
-   "goldenText": "Whenever you summon a unit during combat, quadruple its Attack."
+   "goldenText": "Whenever you summon a unit during combat, triple its Attack."
   },
   {
    "id": "skull_arms",

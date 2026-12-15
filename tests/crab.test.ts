@@ -10,8 +10,8 @@ const fight = (g: GameState, p: Player, o: Player, mine: Unit[], theirs: Unit[])
   new Combat(g, { p, board: mine, tier: p.tier, persistent: true }, { p: o, board: theirs, tier: 1, persistent: false });
 
 describe('Coconut Crab', () => {
-  it('doubles the Attack of each unit you summon in combat (Golden: quadruple)', () => {
-    for (const [golden, k] of [[false, 2], [true, 4]] as const) {
+  it('doubles the Attack of each unit you summon in combat (Golden: triple)', () => {
+    for (const [golden, k] of [[false, 2], [true, 3]] as const) {
       const { g, p, o } = setup();
       // the Skeleton's Deathrattle summons two 1/1s
       const c = fight(g, p, o, [U(g, 'coconut_crab', 0, 999, golden), U(g, 'skeleton', 0, 1)], [U(g, 'skel', 1, 999)]);
