@@ -1354,3 +1354,17 @@ describe('v0.16.328', () => {
     expect(g.pool[id]).toBe(CONFIG.copiesPerTier[6]);
   });
 });
+
+describe('v0.16.329', () => {
+  it('Contractor: Arrive gives a unit +1 Health per Gold spent this turn (Golden: +2)', () => {
+    for (const golden of [false, true]) {
+      const { g, p } = setup();
+      p.spentThisTurn = 9;
+      const t = U(g, 'ash', 1, 1);
+      p.board = [t];
+      p.hand = [U(g, 'contractor', undefined, undefined, golden)];
+      play(g, p, 0, 1, t.uid);
+      expect([t.atk, t.hp]).toEqual([1, 1 + 9 * (golden ? 2 : 1)]);
+    }
+  });
+});

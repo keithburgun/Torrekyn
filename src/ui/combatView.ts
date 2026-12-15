@@ -16,7 +16,9 @@ export const speedLabel = (v: number) => SPEEDS.find((s) => s.v === v)?.label ??
 /** the saved setting (older saves stored 2 and 4 for the old ×2 and ×4) */
 export function speedSetting(): number {
   const v = Number(store.get('torrekin-speed')) || 1;
-  return v >= 4 ? 2.5 : v >= 2 ? 1.5 : SPEEDS.some((s) => s.v === v) ? v : 1;
+  // (a current speed first: >> is stored as 2.5, which the old-save mapping below turned into >)
+  if (SPEEDS.some((s) => s.v === v)) return v;
+  return v >= 4 ? 2.5 : v >= 2 ? 1.5 : 1;
 }
 
 /** base time each frame stays on screen (ms at speed ×1) */

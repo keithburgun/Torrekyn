@@ -346,6 +346,17 @@
    "keywords": []
   },
   {
+   "id": "contractor",
+   "name": "Contractor",
+   "tribe": "demons",
+   "tier": 4,
+   "atk": 2,
+   "hp": 7,
+   "keywords": [],
+   "text": "Arrive: Give a unit +1 Health for each Gold you spent this turn.",
+   "goldenText": "Arrive: Give a unit +2 Health for each Gold you spent this turn."
+  },
+  {
    "id": "privateer",
    "name": "Privateer",
    "tribe": "azure",

@@ -2,6 +2,10 @@
 
 Newest first. The version shows on the title screen.
 
+## 0.16.329 — 2026-12-15
+- New Tier 4 Business Demon: Contractor (2/7). "Arrive: Give a unit +1 Health for each Gold you spent this turn." (Golden: +2.)
+- Battle speed >> stays >> for the next battle (it was saved, but read back as >).
+
 ## 0.16.328 — 2026-12-15
 - The pool works like Battlegrounds', sized for 6 players:
   - A quarter fewer copies of each unit: 11/11/10/8/7/5 for Tiers 1-6 (Tier 7: 4).

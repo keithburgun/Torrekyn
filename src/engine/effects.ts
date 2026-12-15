@@ -716,6 +716,11 @@ export const EFFECTS: Record<string, Effect> = {
       for (let i = 0; i < 2 * c.m; i++) gain(c, pick(c.g, GEMS));
     },
   },
+  contractor: {
+    // a unit +1 Health for each Gold you spent this turn (Golden: +2)
+    target: 'friendly',
+    battlecry: (c) => { const t = gemTarget(c); if (t) buff(t, 0, (c.p.spentThisTurn ?? 0) * c.m); },
+  },
   privateer: {
     // Arrive and Rally: your Azure units +3/+3, +1/+1 more for each Azure unit you've played this game (Golden: double)
     battlecry: (c) => { const n = privateerN(c.p) * c.m; for (const u of c.board.filter((x) => isTribe(x, 'azure'))) buff(u, n, n); },
