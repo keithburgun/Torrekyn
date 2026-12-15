@@ -7,6 +7,7 @@ import puffArt from '../assets/fx/puff.png';
  * coordinates. `size` 1 is about 140px across.
  */
 export function puff(layer: HTMLElement, x: number, y: number, life = 700, size = 1) {
+  life *= 2; // (played at half speed: at full speed the puff was gone before it registered)
   const s = Math.round(140 * size / 40) * 40 || 40; // (whole multiples of the sprite's 40px, so its pixels stay square)
   const d = document.createElement('div');
   d.className = 'fx pixel-puff';

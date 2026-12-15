@@ -2018,21 +2018,9 @@ export class App {
         if (Math.abs(seen - x) >= 0.5) e.animate([{ translate: `${seen - x}px 0px` }, { translate: '0px 0px' }], { duration: Math.max(1, ms), easing: 'cubic-bezier(.3, .85, .35, 1)' });
       });
     };
-    // (the redraw already sent them sliding to the final layout: they stay put where they are until the new cards come,
-    // so each card moves once, straight to its new place)
-    if (coming.size) {
-      const st = sr();
-      for (const u of hand) {
-        const e = el(u.uid);
-        if (!e || coming.has(u.uid)) continue;
-        const seen = (e.getBoundingClientRect().left - st.left) / st.k;
-        e.getAnimations().forEach((a) => { if (!(a instanceof CSSAnimation)) a.cancel(); });
-        e.style.transition = 'none';
-        e.style.left = `${seen}px`;
-        void e.offsetWidth;
-        e.style.transition = '';
-      }
-    }
+    // the hand is always centred on the cards actually showing: the ones still to come don't hold slots yet (the redraw
+    // laid it out with them), so it re-centres on what's there now, and again as each new card arrives
+    if (coming.size) place(300);
     return {
       arrive: (uid: number, delay: number, dur: number) => {
         if (!coming.delete(uid)) return;
@@ -2040,7 +2028,9 @@ export class App {
         const shown = hand.filter((u) => !coming.has(u.uid));
         const e = el(uid);
         if (e) { e.style.transition = 'none'; e.style.left = `${handX(shown.findIndex((u) => u.uid === uid), shown.length)}px`; void e.offsetWidth; e.style.transition = ''; }
-        place(Math.max(180, dur * 0.55 + delay), uid);
+        // (the gap opens together with the new card's flight, which covers most of its way in the first ~40%: the hand
+        // is never left off-centre around an empty slot, nor the card landing on top of its neighbours)
+        setTimeout(() => place(Math.max(150, dur * 0.42), uid), delay);
       },
       /** anything left over (effects cut short) goes straight to its place */
       finish: () => { if (coming.size) { coming.clear(); place(250); } },

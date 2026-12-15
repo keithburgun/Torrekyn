@@ -1211,4 +1211,4 @@ html.hand-cursor input[type="text"], html.hand-cursor input[type="search"], html
 #stage .hero-count.used { opacity: .55; text-decoration: line-through; }
 
 /* the pixel puff of smoke (src/ui/fx.ts puff): 13 frames in a row */
-#stage .fx.pixel-puff { position: absolute; z-index: 70; pointer-events: none; image-rendering: pixelated; background-size: 1300% 100%; background-repeat: no-repeat; background-position: 0 0; }
+#stage .fx.pixel-puff { transform: none; /* (it centres itself: see fx.ts) */ position: absolute; z-index: 70; pointer-events: none; image-rendering: pixelated; background-size: 1300% 100%; background-repeat: no-repeat; background-position: 0 0; }
