@@ -2,6 +2,9 @@
 
 Newest first. The version shows on the title screen.
 
+## 0.16.322 — 2026-12-15
+- Units with Taunt no longer bounce back into place whenever the Shop redraws (for example clicking Refresh with no Gold). They only move when they actually change place.
+
 ## 0.16.321 — 2026-12-14
 - Derby Pocket's tooltip says "(Ready)" or "(Used)" once Coffee Run is on, instead of "Not active yet (Ready)".
 

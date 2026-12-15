@@ -421,27 +421,33 @@ export class App {
 
   /** Where each unit's card is on screen (its centre in stage pixels), keyed by unit id. */
   private cardCentres() {
-    const m = new Map<string, { x: number; y: number; zone: string }>();
+    const m = new Map<string, { x: number; y: number; zone: string; taunt?: boolean }>();
     const sr = this.stage.getBoundingClientRect();
     const k = sr.width / (this.stage.offsetWidth || 1);
     for (const el of this.stage.querySelectorAll<HTMLElement>('.card[data-id]')) {
       if (el.classList.contains('ghost') || !['shop', 'hand', 'board'].includes(el.dataset.zone ?? '')) continue;
       const r = el.getBoundingClientRect();
-      m.set(el.dataset.id!, { x: (r.left + r.width / 2 - sr.left) / k, y: (r.top + r.height / 2 - sr.top) / k, zone: el.dataset.zone ?? '' });
+      m.set(el.dataset.id!, { x: (r.left + r.width / 2 - sr.left) / k, y: (r.top + r.height / 2 - sr.top) / k, zone: el.dataset.zone ?? '', taunt: el.classList.contains('kw-taunt') });
     }
     return m;
   }
 
   /** After a redraw, cards that changed place slide there from where they were (instead of jumping). */
-  private slideCards(before: Map<string, { x: number; y: number; zone: string }>) {
+  private slideCards(before: Map<string, { x: number; y: number; zone: string; taunt?: boolean }>) {
     if (!before.size || window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    // (the new places are measured the same way as the old ones, Taunt's forward step included: measuring one with it
+    // and one without made every Taunt unit "bounce" back into place on any redraw, e.g. a refused Refresh)
+    const now = this.cardCentres();
     for (const el of this.stage.querySelectorAll<HTMLElement>('.card[data-id]')) {
       const old = before.get(el.dataset.id!);
+      const cur = now.get(el.dataset.id!);
       const zone = el.dataset.zone ?? '';
       // played from hand onto the army: that one appears in a puff where it lands instead
-      if (!old || (old.zone === 'hand' && zone === 'board')) continue;
-      const dx = old.x - (parseFloat(el.style.left) + el.offsetWidth / 2);
-      const dy = old.y - (parseFloat(el.style.top) + el.offsetHeight / 2);
+      if (!old || !cur || (old.zone === 'hand' && zone === 'board')) continue;
+      // just gained or lost Taunt: its step forward (or back) is its own animation (tauntSlams), not a slide
+      if (old.taunt !== cur.taunt && old.zone === zone) continue;
+      const dx = old.x - cur.x;
+      const dy = old.y - cur.y;
       if (Math.abs(dx) < 1 && Math.abs(dy) < 1) continue;
       el.animate([{ translate: `${dx}px ${dy}px` }, { translate: '0px 0px' }], { duration: 300, easing: 'cubic-bezier(.3, .85, .35, 1)', composite: 'add' }); // (on top of a Taunt's forward offset)
     }
