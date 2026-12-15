@@ -359,17 +359,40 @@ it('Iron Bracer: 2 random friendly units get Bubble at Start of Combat', () => {
   expect(c.frames[afterSoc(c)].sides[0].filter((u) => u.kw.includes('divineShield')).length).toBe(2);
 });
 
-it('Therapist: Arrive gives a unit Taunt and +12 Health (Golden: +24)', () => {
-  const { g, p } = setup();
-  const t = U(g, 'doctor', 2, 2); t.kw = ['taunt'];
-  p.board = [t];
-  p.hand = [U(g, 'therapist')];
-  play(g, p, 0, 1, t.uid);
-  expect(t.kw).toContain('taunt'); // keeps it (no longer removed)
-  expect(t.hp).toBe(14);
-  p.hand = [U(g, 'therapist', undefined, undefined, true)];
-  play(g, p, 0, 2, t.uid);
-  expect(t.hp).toBe(38);
+it('Therapist: Arrive gives your Kindred units +2/+2, twice if you lost your last battle (Golden: +4/+4)', async () => {
+  const { def } = await import('../src/engine/core');
+  for (const [lost, golden, k] of [[false, false, 2], [true, false, 4], [false, true, 4], [true, true, 8]] as const) {
+    const { g, p } = setup();
+    p.lostLast = lost;
+    const kin = U(g, 'doctor', 2, 2), other = U(g, 'ash', 2, 2);
+    expect(def('doctor').tribe).toBe('kindred');
+    p.board = [kin, other];
+    const th = U(g, 'therapist', undefined, undefined, golden);
+    const [a0, h0] = [th.atk, th.hp];
+    p.hand = [th];
+    play(g, p, 0, 2);
+    expect([kin.atk, kin.hp]).toEqual([2 + k, 2 + k]);
+    expect([th.atk - a0, th.hp - h0]).toEqual([k, k]); // (it's Kindred too)
+    expect([other.atk, other.hp]).toEqual([2, 2]);
+  }
+});
+
+it('1000 Miles: Arrive Discovers a unit of a faction you have none of', async () => {
+  const { def, isTribe } = await import('../src/engine/core');
+  for (let n = 0; n < 15; n++) {
+    const { g, p } = setup();
+    p.tier = 4;
+    p.board = [U(g, 'doctor'), U(g, 'ash')];
+    p.hand = [U(g, '1000_miles')];
+    play(g, p, 0, 2);
+    const opts = p.discovers.flatMap((d) => d.options);
+    expect(opts.length).toBeGreaterThan(0);
+    for (const id of opts) {
+      expect(def(id).tribe).not.toBe('neutral');
+      expect(isTribe(id, 'kindred') || isTribe(id, def('ash').tribe as never)).toBe(false);
+      expect(def(id).tier).toBeLessThanOrEqual(4);
+    }
+  }
 });
 
 describe('v0.11.6 changes', () => {

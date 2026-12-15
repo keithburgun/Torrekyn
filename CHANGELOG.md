@@ -2,6 +2,10 @@
 
 Newest first. The version shows on the title screen.
 
+## 0.16.326 — 2026-12-15
+- Therapist: "Arrive: Give your Kindred units +2/+2. If you lost your last combat, do it again." (Golden: +4/+4.)
+- 1000 Miles is now a Neutral unit: "Arrive: Discover a unit of a type you don't control." (Golden: Discover 2.)
+
 ## 0.16.325 — 2026-12-15
 - Puff of smoke: plays at half speed and is centred on its target (it sat half its size up and to the left).
 - Your hand stays centred: whenever a card leaves or arrives it re-centres on the cards actually showing. A card given by an effect (Farmer's Potato Gem, Crystal Eggs...) opens its gap together with its flight, instead of the hand shifting left around an empty slot before the card came.

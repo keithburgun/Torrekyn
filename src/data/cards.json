@@ -475,8 +475,8 @@
    "tier": 3,
    "atk": 2,
    "hp": 3,
-   "text": "Arrive: Give a unit Taunt and +12 Health.",
-   "goldenText": "Arrive: Give a unit Taunt and +24 Health.",
+   "text": "Arrive: Give your Kindred units +2/+2. If you lost your last combat, do it again.",
+   "goldenText": "Arrive: Give your Kindred units +4/+4. If you lost your last combat, do it again.",
    "keywords": []
   },
   {
@@ -504,12 +504,12 @@
   {
    "id": "1000_miles",
    "name": "1000 Miles",
-   "tribe": "kindred",
+   "tribe": "neutral",
    "tier": 4,
    "atk": 10,
    "hp": 1,
-   "text": "Deathrattle: Gain a copy of the unit that killed this.",
-   "goldenText": "Deathrattle: Gain 2 copies of the unit that killed this.",
+   "text": "Arrive: Discover a unit of a type you don't control.",
+   "goldenText": "Arrive: Discover 2 units of types you don't control.",
    "keywords": []
   },
   {

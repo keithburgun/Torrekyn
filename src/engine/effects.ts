@@ -696,13 +696,10 @@ export const EFFECTS: Record<string, Effect> = {
     onSellOther: (c, sold) => { if (isTribe(sold, 'kindred')) buff(c.self, sold.atk * c.m, sold.hp * c.m); },
   },
   therapist: {
-    target: 'friendly',
+    // your Kindred units +2/+2 (Golden +4/+4); if you lost your last battle, again
     battlecry: (c) => {
-      // Taunt and +12 Health (Golden +24), for good
-      const t = gemTarget(c);
-      if (!t) return;
-      addKw(t, 'taunt');
-      buff(t, 0, 12 * c.m);
+      const n = 2 * c.m;
+      for (let k = 0; k < (c.p.lostLast ? 2 : 1); k++) for (const u of c.board.filter((x) => isTribe(x, 'kindred'))) buff(u, n, n);
     },
   },
   vulnerability: {}, // passive, see combat
@@ -718,9 +715,10 @@ export const EFFECTS: Record<string, Effect> = {
     },
   },
   '1000_miles': {
-    deathrattle: (c) => {
-      const k = c.self.killedBy;
-      if (k && !def(k.cardId).token) for (let i = 0; i < c.m; i++) gain(c, k.cardId);
+    // Discover a unit of a faction you have no unit of (Golden: twice)
+    battlecry: (c) => {
+      const have = new Set(ALL_TRIBES.filter((t) => c.board.some((u) => u !== c.self && !def(u.cardId).allTribes && isTribe(u, t))));
+      discover(c, (id) => { const d = def(id); return d.tier <= c.p.tier && d.tribe !== 'neutral' && !d.allTribes && !have.has(d.tribe as Tribe); }, 'Discover a unit of a faction you have none of', c.m);
     },
   },
   barton: {

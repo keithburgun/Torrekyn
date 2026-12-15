@@ -111,14 +111,7 @@ describe('every ability changes something', () => {
     p.board = []; p.hand = [makeUnit(g, 'gunner')];
     play(g, p, 0, 0);
     expect(p.board[0].kw.length).toBeGreaterThan(def('gunner').keywords.length);
-    // Therapist can aim at itself (a Spell can't: it isn't a unit)
-    for (const id of ['therapist']) {
-      p.board = [makeUnit(g, 'ash')]; const self = makeUnit(g, id); p.hand = [self];
-      expect(validTargets(p, id, self)).toContain(self);
-      play(g, p, 0, 1, self.uid);
-      expect(self.hp).toBeGreaterThan(def(id).hp);
-      expect(p.board[0].hp).toBe(def('ash').hp);
-    }
+    // a Spell can't aim at itself (it isn't a unit)
     const gem = makeUnit(g, 'tourmaline');
     p.board = [makeUnit(g, 'ash')]; p.hand = [gem];
     expect(validTargets(p, 'tourmaline', gem)).not.toContain(gem);
