@@ -2,6 +2,15 @@
 
 Newest first. The version shows on the title screen.
 
+## 0.16.328 — 2026-12-15
+- The pool works like Battlegrounds', sized for 6 players:
+  - A quarter fewer copies of each unit: 11/11/10/8/7/5 for Tiers 1-6 (Tier 7: 4).
+  - Discover only offers units with copies left, and the one you pick comes out of the pool.
+  - A unit that has run out stops turning up: no more endless extra copies.
+  - Copies go back only if they came out: a unit made by an effect never grows the pool past its starting size. A knocked-out player's units go back.
+- New Tier 6 Azure unit: Privateer (8/8). "Arrive, Rally: Give your Azure units +3/+3. (Improved by each Azure unit you've played this game.)"
+- The Mayor is now an Azure unit.
+
 ## 0.16.327 — 2026-12-15
 - Turtlepult is now Tier 5. Gem Wizard is now Tier 4.
 - Your hand is re-centred from what's actually on screen after every run of effects (End of Turn included), as a safety net against it being left off-centre.

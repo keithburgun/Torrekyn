@@ -367,6 +367,7 @@ describe('full hand and triples', () => {
     const ids = CARDS.filter((c) => !c.token && !c.spell && c.tier === 1 && g.pool[c.id] !== undefined).map((c) => c.id);
     p.hand = Array.from({ length: 10 }, (_, i) => makeUnit(g, ids[i % 2]));
     const extra = makeUnit(g, ids[2]);
+    g.pool[extra.cardId]--; // (its copy came out of the pool)
     const before = g.pool[extra.cardId];
     expect(gainCard(g, p, extra)).toBe(false);
     expect(p.hand.length).toBe(10);

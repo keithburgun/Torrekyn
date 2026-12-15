@@ -7,7 +7,7 @@
  */
 import { CARDS, addEnch, addKw, addTempKw, cloneUnit, def, effStats, has, isTribe, makeUnit, mult, ownerBonus, pick, rand, removeKw, sample, tribeOf, CONFIG, TMP_KW } from './core';
 import { EFFECTS, balloonRally, hasBattlecry, battlecryTimes, type CCtx } from './effects';
-import { gainNew, combatDamage, drawFromPool, baseDamage, DAMAGE_PER_UNIT, onBattlecryTriggered } from './game';
+import { gainNew, returnToPool, combatDamage, drawFromPool, baseDamage, DAMAGE_PER_UNIT, onBattlecryTriggered } from './game';
 import { heroHooks, heroSoc, powersOf, trinketCount, VESPER_TURN } from './heroes';
 import { withFx } from './fx';
 import { anom } from './anomalies';
@@ -619,7 +619,7 @@ export class Combat {
       const u = ammo.shift()!;
       const cu = this.spawnUnit(s, u, s.units.length);
       if (!cu) { ammo.unshift(u); return; }
-      if (!def(u.cardId).token && this.g.pool[u.cardId] !== undefined) this.g.pool[u.cardId] += u.golden ? 3 : 1;
+      returnToPool(this.g, u);
       this.snap('trigger', { source: cu.id, note: `Doom Bauble: FIRE ${def(u.cardId).name}!` });
       this.attackNow(cu);
       this.resolveDeaths();

@@ -14,7 +14,7 @@ export const CONFIG = {
   /** cost to upgrade TO tier n (index n) */
   upgradeCost: [0, 0, 5, 7, 8, 11, 10], // to reach Tier 2-6, as in Battlegrounds (each drops 1 gold per turn until bought)
   shopSize: [0, 3, 4, 4, 4, 5, 6],
-  copiesPerTier: [0, 15, 15, 13, 11, 9, 7, 5], // as in Battlegrounds; Tier 7 is never in the Shop
+  copiesPerTier: [0, 11, 11, 10, 8, 7, 5, 4], // Battlegrounds' 15/15/13/11/9/7/5 cut by a quarter: 6 players share the pool, not 8 (Tier 7 is never in the Shop)
   /** 7 tribes exist; 3 are banned each match, so 4 are in play (plus Neutral) */
   tribesPerGame: 5,
   maxGold: 10,

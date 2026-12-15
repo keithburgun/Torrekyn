@@ -107,17 +107,22 @@ export function inPlay(g: GameState, cardId: string) {
 
 export function returnToPool(g: GameState, u: Unit) {
   if (def(u.cardId).token || g.pool[u.cardId] === undefined) return;
-  g.pool[u.cardId] += u.golden ? 3 : 1;
+  putBack(g, u.cardId, u.golden ? 3 : 1);
+}
+
+/** copies going back into the pool (a sold unit, a Golden's three, a knocked-out player's army). As in Battlegrounds,
+ *  only copies that came out of it go back: a unit made by an effect (a copy, a Gem's gift) never grows the pool past
+ *  the copies it started with */
+export function putBack(g: GameState, id: string, n: number) {
+  if (g.pool[id] === undefined) return;
+  g.pool[id] = Math.min(CONFIG.copiesPerTier[def(id).tier] ?? 0, g.pool[id] + n);
 }
 
 /** Draw a random card id from the pool matching the filter (weighted by copies left). Takes a copy. */
 export function drawFromPool(g: GameState, filter: (id: string) => boolean, take = true): string | undefined {
   const ids = Object.keys(g.pool).filter((id) => g.pool[id] > 0 && filter(id));
-  if (!ids.length) {
-    // pool exhausted for this filter: fall back to any matching card definition
-    const any = CARDS.filter((c) => !c.token && inPlay(g, c.id) && filter(c.id)).map((c) => c.id);
-    return pick(g, any);
-  }
+  // every copy gone: nothing (as in Battlegrounds, a unit that's run out just stops turning up)
+  if (!ids.length) return undefined;
   const total = ids.reduce((s, id) => s + g.pool[id], 0);
   let r = randInt(g, total);
   for (const id of ids) {
@@ -497,10 +502,9 @@ export function checkTriples(g: GameState, p: Player) {
 
 // ---------------- discover ----------------
 export function discoverOptions(g: GameState, filter: (id: string) => boolean, n = 3): string[] {
+  // only units with copies left in the pool (the one you pick is taken from it: takeDiscover)
   const ids = Object.keys(g.pool).filter((id) => g.pool[id] > 0 && filter(id));
-  const fallback = CARDS.filter((c) => !c.token && inPlay(g, c.id) && filter(c.id)).map((c) => c.id);
-  const src = ids.length >= n ? ids : [...new Set([...ids, ...fallback])];
-  return sample(g, src, n);
+  return sample(g, ids, n);
 }
 
 export function queueDiscover(g: GameState, p: Player, options: string[], reason: string, golden = false, unlockTier?: number) {
@@ -758,6 +762,7 @@ export function play(g: GameState, p: Player, handIdx: number, pos: number, targ
   if (hasBattlecry(u.cardId)) { p.battlecryUnitsThisTurn = (p.battlecryUnitsThisTurn ?? 0) + 1; runBattlecry(g, p, u, target); }
   const onPlay = EFFECTS[u.cardId]?.onPlay;
   if (onPlay) withFx(g, p, { unit: u }, 'Played', () => onPlay({ g, p, self: u, m: mult(u), board: p.board }));
+  if (isTribe(u, 'azure')) p.azurePlayed = (p.azurePlayed ?? 0) + 1; // (after its own Arrive: Privateer counts the ones before it)
   if (u.golden && u.mem.tripleReward) {
     delete u.mem.tripleReward;
     const tier = Math.min(CONFIG.maxTier, p.tier + 1);
@@ -1147,6 +1152,8 @@ export function endTurn(g: GameState): CombatResult[] {
     const killer = winnerId >= 0 ? g.players[winnerId] : undefined;
     if (!gameEnds && killer && killer.alive && killer.health > 0) discoverFromDefeated(g, killer, p);
     p.alive = false;
+    // their units go back into the pool (as in Battlegrounds)
+    for (const u of [...p.board, ...p.hand, ...p.shop]) if (!isSpell(u)) returnToPool(g, u);
     p.placement = place--;
     p.ghost = { board: p.board.map(cloneUnit), tier: p.tier };
     g.deadOrder.push(p.id);

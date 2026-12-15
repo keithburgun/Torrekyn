@@ -402,7 +402,7 @@ describe('rework 2', () => {
     const { CONFIG } = await import('../src/engine/core');
     const { TRINKETS } = await import('../src/engine/heroes');
     expect(CONFIG.maxTier).toBe(6);
-    expect(CONFIG.copiesPerTier).toEqual([0, 15, 15, 13, 11, 9, 7, 5]);
+    expect(CONFIG.copiesPerTier).toEqual([0, 11, 11, 10, 8, 7, 5, 4]); // (Battlegrounds' cut by a quarter: 6 players, not 8)
     expect(CONFIG.upgradeCost).toEqual([0, 0, 5, 7, 8, 11, 10]);
     const { g, p } = setup();
     p.human = false;

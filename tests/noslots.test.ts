@@ -922,6 +922,7 @@ describe('new heroes (v0.12.11)', () => {
     gainPower(g, p, 'marn_torf');
     p.board = [U(g, 'ash')];
     p.shop = [U(g, 'owl'), U(g, 'therapist'), U(g, 'owl'), U(g, 'ash')];
+    g.pool.owl -= 2; // (the two Owls in the Tavern came out of the pool)
     const pool = g.pool.owl;
     for (let i = 0; i < 3; i++) { p.usedPowers = []; expect(useHeroPower(g, p, p.shop[0], 'marn_torf')).toBe(true); }
     expect(p.shop.map((u) => u.cardId)).toEqual(['ash']);
@@ -1319,5 +1320,37 @@ describe('keyword panels', () => {
     expect(cardKeywords({ cardId: 'merge_o', golden: false, kw: ['divineShield'] })).toEqual(['Merge', 'Bubble']);
     expect(cardKeywords({ cardId: 'avenger', golden: false })).toEqual(['Avenge']);
     expect(keywordPanelsHtml({ cardId: 'corrivath_harp', golden: false })).toContain('End of Turn');
+  });
+});
+
+describe('v0.16.328', () => {
+  it('Privateer: Arrive and Rally give your Azure units +3/+3, +1/+1 per Azure unit played this game (Golden: double)', () => {
+    for (const golden of [false, true]) {
+      const { g, p } = setup();
+      p.azurePlayed = 2;
+      const az = U(g, 'igloo_tank', 1, 1), other = U(g, 'ash', 1, 1);
+      p.board = [az, other];
+      p.hand = [U(g, 'privateer', undefined, undefined, golden)];
+      play(g, p, 0, 2);
+      const k = (3 + 2) * (golden ? 2 : 1);
+      expect([az.atk, az.hp]).toEqual([1 + k, 1 + k]);
+      expect([other.atk, other.hp]).toEqual([1, 1]);
+      expect(p.azurePlayed).toBe(3); // (it counts for the next one)
+    }
+  });
+
+  it('the pool: no endless copies, Discover only offers units with copies left, and it never grows past its start', async () => {
+    const { drawFromPool, discoverOptions, returnToPool } = await import('../src/engine/game');
+    const { def, makeUnit, CONFIG } = await import('../src/engine/core');
+    const { g } = setup();
+    const id = Object.keys(g.pool).find((x) => def(x).tier === 6)!;
+    expect(g.pool[id]).toBe(CONFIG.copiesPerTier[6]);
+    g.pool[id] = 0;
+    expect(drawFromPool(g, (x) => x === id)).toBeUndefined();
+    expect(discoverOptions(g, (x) => x === id)).toEqual([]);
+    // selling a unit an effect made (it never left the pool) doesn't push the pool past its starting copies
+    g.pool[id] = CONFIG.copiesPerTier[6];
+    returnToPool(g, makeUnit(g, id, true));
+    expect(g.pool[id]).toBe(CONFIG.copiesPerTier[6]);
   });
 });

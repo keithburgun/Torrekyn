@@ -132,7 +132,7 @@ describe('Tier 6 Shop, secret Tier 7', () => {
       const { g, p } = setup();
       p.gold = 20; p.board = []; p.hand = [u(g, 'authorant_venn', undefined, undefined, golden)];
       play(g, p, 0, 0);
-      const t6 = () => p.hand.filter((x) => def(x.cardId).tier === 6).length;
+      const t6 = () => p.hand.filter((x) => def(x.cardId).tier === 6).reduce((n, x) => n + (x.golden && x.mem.tripleReward ? 3 : 1), 0); // (three the same triple into a Golden)
       expect(t6()).toBe(n); // Arrive
       triggerDeathrattleInShop(g, p, p.board[0]);
       expect(t6()).toBe(2 * n); // Deathrattle
