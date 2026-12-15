@@ -146,6 +146,17 @@ function wantsLevel(g: GameState, p: Player): boolean {
   // Zara gets 2 Gold back for every upgrade: what it really costs
   const net = Math.max(0, p.upgradeCost - (on(p, 'hero') && powersOf(p).some((h) => h.id === 'zara') ? 2 : 0));
   const cheap = net <= knob(p, 'cheap');
+  // never level before there's an army to fight with (a Tavern that starts cheap: Penny Market)
+  if (!p.board.length && !p.hand.some((u) => !isSpell(u))) return false;
+  // personalities: each has its own appetite for leveling (prof.tech: the chance when it costs 4 Gold; cheaper is
+  // likelier, dearer less so). Well behind the curve, anyone levels; a keen one sometimes levels ahead of it
+  const tech = prof(p).tech;
+  if (tech !== undefined) {
+    if (g.round >= curve[p.tier + 1] + 2) return true;
+    const chance = Math.min(1, tech * 4 / Math.max(1, net));
+    if (!behind && !cheap) return p.gold - net >= CONFIG.buyCost && rand(g) < chance * Math.max(0, tech - 0.5);
+    return rand(g) < chance;
+  }
   // leave gold for at least this many buys after leveling when ahead of the curve
   if (!behind && !cheap) return false;
   if (knob(p, 'lowHp') && p.health <= knob(p, 'lowHp') && p.board.length < 6 && !cheap) return false;
@@ -519,6 +530,10 @@ function shopScore(g: GameState, p: Player, u: Unit): number {
   if (isSpell(u)) return spellScore(g, p, u.cardId) + jitter(g, p);
   const copies = [...p.board, ...p.hand].filter((x) => x.cardId === u.cardId && !x.golden).length;
   let s = unitScore(p, u, 'shop') + jitter(g, p);
+  // favourite factions: a slight lean (most liked first)
+  const favs = prof(p).favs ?? [];
+  const fi = favs.findIndex((t) => isTribe(u, t));
+  if (fi >= 0) s += [4, 2.5, 1.5][fi] ?? 1;
   if (on(p, 'triples')) s += copies === 2 ? knob(p, 'trip2') : copies === 1 ? knob(p, 'trip1') : 0;
   else s += copies * 12;
   return s;
@@ -560,14 +575,20 @@ export function aiTakeTurn(g: GameState, p: Player) {
     playHand(g, p);
     // beginners sometimes just stop shopping; the very weakest sometimes don't shop at all that turn
     if (guard > 0 && rand(g) < knob(p, 'lazy')) break;
-    if (guard === 0 && rand(g) < knob(p, 'idle')) break;
+    // (never on turn 1, or with no army at all: everyone buys a unit to start with)
+    const starting = g.round <= 1 || (!p.board.length && !p.hand.some((u) => !isSpell(u)));
+    if (guard === 0 && !starting && rand(g) < knob(p, 'idle')) break;
     if (p.shop.some((u) => p.gold >= buyCost(p, u.cardId))) {
       let bi = -1;
       let bs = -Infinity;
       const scored = p.shop.map((u, i) => {
         const raw = p.gold < buyCost(p, u.cardId) ? -Infinity : blunder ? rand(g) * 100 : shopScore(g, p, u);
         return { i, s: raw, raw };
-      }).filter((x) => x.s > -Infinity).sort((a, b) => b.s - a.s);
+      }).filter((x) => x.s > -Infinity)
+        // units first, always: a Spell only when no unit can be bought (bots don't play Spells well enough to
+        // spend on them over an army), and then only sometimes
+        .filter((x, _, all) => !isSpell(p.shop[x.i]) || (!all.some((y) => !isSpell(p.shop[y.i])) && !starting && rand(g) < 0.35))
+        .sort((a, b) => b.s - a.s);
       // Expert: test the best few in simulated battles (bought units join the army's right end, or replace the weakest)
       if (on(p, 'simbuy') && !blunder && scored.length > 1 && p.board.length >= 3) {
         const opps = field(g, p);
@@ -610,7 +631,7 @@ export function aiTakeTurn(g: GameState, p: Player) {
         hunts++;
       }
       const spell = bi >= 0 && isSpell(p.shop[bi]);
-      if (bi >= 0 && !picky && (spell ? bs > 0 : !full || bs > worstScore + 4 + knob(p, 'keep')) && p.hand.length < handLimit(p)) {
+      if (bi >= 0 && (!picky || starting) && (spell ? bs > 0 : !full || bs > worstScore + 4 + knob(p, 'keep') || starting) && p.hand.length < handLimit(p)) {
         buy(g, p, bi);
         continue;
       }

@@ -83,6 +83,10 @@ export interface BotProfile {
   x?: Record<string, number>;
   /** a tribe this bot always goes for when it's in the game (persona quirk) */
   tribe?: Tribe;
+  /** favourite factions, most liked first: a slight lean towards their units when buying */
+  favs?: Tribe[];
+  /** chance to level the Tavern on a turn it means to, when that costs 4 Gold (cheaper: likelier; dearer: less) */
+  tech?: number;
 }
 
 export interface Player {

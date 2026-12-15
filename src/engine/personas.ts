@@ -45,41 +45,45 @@ export interface Persona {
   style: string;
   /** play-style quirks layered on the skill profile */
   quirk?: { tribe?: Tribe; x?: Record<string, number> };
+  /** favourite factions, most liked first (a slight lean when buying) */
+  favs?: Tribe[];
+  /** chance to level up when it means to and it costs 4 Gold (see BotProfile.tech) */
+  tech?: number;
   /** the low-rated personas: their skill is used as it is (no SKILL_FLOOR), and goes below 0 */
   raw?: boolean;
 }
 
 export const PERSONAS: Persona[] = [
   // best first
-  { id: 'norikajims', name: 'norikajims', skill: 1, style: 'Plays like the house always wins. Because it does.' },
-  { id: 'sturmjurglers', name: 'sturmJurglers', skill: 0.85, style: 'Will sell their grandmother for a triple.', quirk: { x: { trip2: 80, trip1: 16 } } },
-  { id: 'mint', name: 'mint', skill: 0.7, style: 'Thinks about positioning more than is healthy.' },
-  { id: 'robodavids', name: 'robodavids_', skill: 0.62, style: 'Never met a Refresh button they didn\'t like.', quirk: { x: { rerollBar: 1.5 } } },
-  { id: 'urchidscrawley', name: 'UrchidScrawley', skill: 0.56, style: 'Steady, sensible, a little smug about it.' },
-  { id: 'jjessicasax', name: 'jjessica_sax', skill: 0.5, style: 'Reads every card. Twice.' },
-  { id: 'dbrenners', name: 'D.brenners', skill: 0.45, style: 'Never first, never last, always fine.' },
-  { id: 'rothazar08', name: 'Rothazar08', skill: 0.4, style: 'Plays Neverending whenever it shows up.', quirk: { tribe: 'neverending' } },
-  { id: 'bogman', name: 'BOGMAN_', skill: 0.35, style: 'Brambor or bust. Usually bust.', quirk: { tribe: 'brambor' } },
-  { id: 'dirchgavels', name: 'dirch-gavels-dds', skill: 0.3, style: 'Levels up fast and asks questions later.', quirk: { x: { lvl3: 4, lvl4: 6, lvl5: 8 } } },
-  { id: 'fhowitt', name: 's.suugyomatsu', skill: 0.25, style: 'Confident. Unclear why.' },
-  { id: 'orbath', name: 'orbath', skill: 0.2, style: 'Kindred forever.', quirk: { tribe: 'kindred' } },
-  { id: 'chocadillydoo', name: 'chocadillydoo', skill: 0.15, style: 'Clicks fast. Thinks later.' },
-  { id: 'vivi001', name: 'vivi_001', skill: 0.1, style: 'Sure this strategy will work eventually.' },
-  { id: 'mintyclyve', name: 'mintyclyve', skill: 0.05, style: 'Here for the art.' },
-  { id: 'bunnihooligan', name: 'bunnihooligan', skill: 0, style: 'Just happy to be here.' },
+  { id: 'norikajims', name: 'norikajims', skill: 1, style: 'Plays like the house always wins. Because it does.', favs: ['dragons', 'demons', 'cloister'], tech: 0.8 },
+  { id: 'sturmjurglers', name: 'sturmJurglers', skill: 0.85, style: 'Will sell their grandmother for a triple.', quirk: { x: { trip2: 80, trip1: 16 } }, favs: ['monsters', 'alcove', 'azure'], tech: 0.65 },
+  { id: 'mint', name: 'mint', skill: 0.7, style: 'Thinks about positioning more than is healthy.', favs: ['cloister', 'azure', 'kindred'], tech: 0.75 },
+  { id: 'robodavids', name: 'robodavids_', skill: 0.62, style: 'Never met a Refresh button they didn\'t like.', quirk: { x: { rerollBar: 1.5 } }, favs: ['demons', 'alcove', 'dragons'], tech: 0.55 },
+  { id: 'urchidscrawley', name: 'UrchidScrawley', skill: 0.56, style: 'Steady, sensible, a little smug about it.', favs: ['kindred', 'azure', 'brambor'], tech: 0.7 },
+  { id: 'jjessicasax', name: 'jjessica_sax', skill: 0.5, style: 'Reads every card. Twice.', favs: ['azure', 'neverending', 'cloister'], tech: 0.7 },
+  { id: 'dbrenners', name: 'D.brenners', skill: 0.45, style: 'Never first, never last, always fine.', favs: ['brambor', 'kindred', 'demons'], tech: 0.65 },
+  { id: 'rothazar08', name: 'Rothazar08', skill: 0.4, style: 'Plays Neverending whenever it shows up.', quirk: { tribe: 'neverending' }, favs: ['neverending', 'monsters', 'dragons'], tech: 0.6 },
+  { id: 'bogman', name: 'BOGMAN_', skill: 0.35, style: 'Brambor or bust. Usually bust.', quirk: { tribe: 'brambor' }, favs: ['brambor', 'monsters', 'alcove'], tech: 0.55 },
+  { id: 'dirchgavels', name: 'dirch-gavels-dds', skill: 0.3, style: 'Levels up fast and asks questions later.', quirk: { x: { lvl3: 4, lvl4: 6, lvl5: 8 } }, favs: ['dragons', 'azure', 'demons'], tech: 0.95 },
+  { id: 'fhowitt', name: 's.suugyomatsu', skill: 0.25, style: 'Confident. Unclear why.', favs: ['demons', 'dragons', 'cloister'], tech: 0.85 },
+  { id: 'orbath', name: 'orbath', skill: 0.2, style: 'Kindred forever.', quirk: { tribe: 'kindred' }, favs: ['kindred', 'brambor', 'azure'], tech: 0.6 },
+  { id: 'chocadillydoo', name: 'chocadillydoo', skill: 0.15, style: 'Clicks fast. Thinks later.', favs: ['alcove', 'monsters', 'neverending'], tech: 0.8 },
+  { id: 'vivi001', name: 'vivi_001', skill: 0.1, style: 'Sure this strategy will work eventually.', favs: ['cloister', 'kindred', 'dragons'], tech: 0.5 },
+  { id: 'mintyclyve', name: 'mintyclyve', skill: 0.05, style: 'Here for the art.', favs: ['azure', 'cloister', 'alcove'], tech: 0.55 },
+  { id: 'bunnihooligan', name: 'bunnihooligan', skill: 0, style: 'Just happy to be here.', favs: ['kindred', 'brambor', 'monsters'], tech: 0.6 },
   // the low-rated ladder (raw skill, down to about 500 Elo)
-  { id: 'cornsnale', name: 'Cornsnale614669', skill: 0.32, raw: true, style: 'Slow and steady. Mostly slow.' },
-  { id: 'markus', name: 'KITT', skill: 0.26, raw: true, style: 'TYPES LIKE THIS. PLAYS LIKE IT TOO.' },
-  { id: 'james', name: 'James_', skill: 0.2, raw: true, style: 'Was going to read the cards. Maybe next game.' },
-  { id: 'cloud99', name: 'Cloud99', skill: 0.08, raw: true, style: 'Not interested in your strategy.' },
-  { id: 'tifa', name: 'tifa', skill: -0.1, raw: true, style: 'Punches above her weight. Sometimes.' },
-  { id: 'aerith', name: 'Aerith', skill: -0.3, raw: true, style: 'Picks whatever has the prettiest art.' },
-  { id: 'sephiroth', name: 'sephiroth', skill: -0.5, raw: true, style: 'Dramatic entrances. Early exits.' },
-  { id: 'douglas', name: 'douglas', skill: -0.7, raw: true, style: 'Thought this was a different game.' },
-  { id: 'armandaxe', name: 'Armand_AXE', skill: -0.95, raw: true, style: 'Swings first. Shops never.' },
-  { id: 'michiruyamane', name: 'michiruYamane', skill: -1.2, raw: true, style: 'Mostly here for the music.' },
-  { id: 'yokokanno', name: 'yokokanno', skill: -1.35, raw: true, style: 'Improvising. Loudly.' },
-  { id: 'soyooka', name: 'SOYO_OKA!', skill: -1.5, raw: true, style: 'Every game is a first game!' },
+  { id: 'cornsnale', name: 'Cornsnale614669', skill: 0.32, raw: true, style: 'Slow and steady. Mostly slow.', favs: ['brambor', 'kindred', 'cloister'], tech: 0.5 },
+  { id: 'markus', name: 'KITT', skill: 0.26, raw: true, style: 'TYPES LIKE THIS. PLAYS LIKE IT TOO.', favs: ['alcove', 'demons', 'dragons'], tech: 0.75 },
+  { id: 'james', name: 'James_', skill: 0.2, raw: true, style: 'Was going to read the cards. Maybe next game.', favs: ['monsters', 'dragons', 'demons'], tech: 0.65 },
+  { id: 'cloud99', name: 'Cloud99', skill: 0.08, raw: true, style: 'Not interested in your strategy.', favs: ['neverending', 'alcove', 'azure'], tech: 0.6 },
+  { id: 'tifa', name: 'tifa', skill: -0.1, raw: true, style: 'Punches above her weight. Sometimes.', favs: ['monsters', 'kindred', 'alcove'], tech: 0.7 },
+  { id: 'aerith', name: 'Aerith', skill: -0.3, raw: true, style: 'Picks whatever has the prettiest art.', favs: ['cloister', 'azure', 'brambor'], tech: 0.6 },
+  { id: 'sephiroth', name: 'sephiroth', skill: -0.5, raw: true, style: 'Dramatic entrances. Early exits.', favs: ['neverending', 'demons', 'dragons'], tech: 0.85 },
+  { id: 'douglas', name: 'douglas', skill: -0.7, raw: true, style: 'Thought this was a different game.', favs: ['alcove', 'brambor', 'monsters'], tech: 0.5 },
+  { id: 'armandaxe', name: 'Armand_AXE', skill: -0.95, raw: true, style: 'Swings first. Shops never.', favs: ['monsters', 'demons', 'dragons'], tech: 0.9 },
+  { id: 'michiruyamane', name: 'michiruYamane', skill: -1.2, raw: true, style: 'Mostly here for the music.', favs: ['azure', 'kindred', 'neverending'], tech: 0.55 },
+  { id: 'yokokanno', name: 'yokokanno', skill: -1.35, raw: true, style: 'Improvising. Loudly.', favs: ['demons', 'alcove', 'azure'], tech: 0.75 },
+  { id: 'soyooka', name: 'SOYO_OKA!', skill: -1.5, raw: true, style: 'Every game is a first game!', favs: ['kindred', 'dragons', 'cloister'], tech: 0.6 },
 ];
 
 export function personaById(id: string | undefined): Persona | undefined {
@@ -97,6 +101,8 @@ export function personaProfile(per: Persona): BotProfile {
   const b = profileForSkill(per.raw ? per.skill : SKILL_FLOOR + (1 - SKILL_FLOOR) * per.skill);
   if (per.quirk?.x) b.x = { ...b.x, ...per.quirk.x };
   if (per.quirk?.tribe) b.tribe = per.quirk.tribe;
+  if (per.favs) b.favs = per.favs;
+  if (per.tech !== undefined) b.tech = per.tech;
   return b;
 }
 

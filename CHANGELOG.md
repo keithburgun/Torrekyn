@@ -2,6 +2,13 @@
 
 Newest first. The version shows on the title screen.
 
+## 0.16.331 — 2026-12-15
+- Bots:
+  - Every bot buys a unit on turn 1 (some of the weakest used to skip their first Shop).
+  - Units come first: a bot only buys a Spell when it can't buy a unit, and then only sometimes.
+  - Each rival has its own appetite for leveling: a chance to level when it costs 4 Gold (from 50% to 95%), likelier when it's cheaper and less likely when it's dearer. Keen levelers sometimes level ahead of the usual pace; anyone well behind it levels.
+  - Each rival has a list of 3 favourite factions, which gives a slight lean towards their units when buying.
+
 ## 0.16.330 — 2026-12-15
 - Hero powers that are simply always on no longer show a "Ready" badge (Vesper's Reflection once it's on; the D6 Potion when it's off cooldown, since its button already shows it can be used). Derby Pocket's Coffee Run keeps Ready/Used, since it's used up each turn.
 
