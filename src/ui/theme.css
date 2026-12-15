@@ -1246,3 +1246,19 @@ html:not(.bg-sad) #stage.game-bg:not(.bg-night) .dcv .dc-fine { color: #f4e6ff; 
 
 /* Hack Factory turning a unit into another card: a pure white veil over it, fading up and back down */
 #stage .card .fx-transform-white { position: absolute; inset: 0; background: #fff; pointer-events: none; z-index: 30; opacity: 0; }
+
+/* Choose Your Hero on phones: compact enough to fit a phone screen (title on one line, smaller portraits, tighter
+   cards); and if a short screen still can't hold it, it scrolls from the top instead of spilling off both ends */
+#stage.portrait .modal.hero-modal { justify-content: safe center; overflow-y: auto; padding-top: 70px; padding-bottom: 24px; gap: 12px; }
+#stage.portrait .modal.hero-modal h2.hero-pick-title { font-size: 64px !important; line-height: 1; margin: 0; white-space: nowrap; }
+#stage.portrait .modal.hero-modal .hero-factions { margin: 0; line-height: 0.85; }
+#stage.portrait .modal.hero-modal .choices { gap: 16px; }
+#stage.portrait .modal.hero-modal .herocard .hero-portrait { width: 112px; height: 112px; margin-bottom: calc(3 * var(--u)); }
+#stage.portrait .modal.hero-modal .herocard { padding-top: calc(9 * var(--u)) !important; padding-bottom: calc(7 * var(--u)) !important; }
+#stage.portrait .modal.hero-modal .herocard .pgroup { margin-top: calc(3 * var(--u)); }
+#stage.portrait .modal.hero-modal .herocard :is(.pt, .pw, .htitle) { line-height: 0.85 !important; }
+#stage.portrait .modal.hero-modal .herocard .pt { margin-top: calc(2 * var(--u)) !important; }
+#stage.portrait .modal.hero-modal { padding-top: 56px; gap: 8px; }
+#stage.portrait .modal.hero-modal .hero-factions { font-size: calc(var(--fs-text) * 0.85) !important; }
+#stage.portrait .modal.hero-modal .herocard .pt { font-size: calc(var(--fs-text) * 0.9) !important; }
+#stage.portrait .modal.hero-modal .herocard .hero-more { margin-top: calc(3 * var(--u)) !important; padding-top: calc(1 * var(--u)) !important; padding-bottom: calc(1 * var(--u)) !important; }

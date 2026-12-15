@@ -2,6 +2,9 @@
 
 Newest first. The version shows on the title screen.
 
+## 0.16.343 — 2026-12-15
+- Choose Your Hero on phones: the title fits on one line and the text is tightly spaced, so the screen fits a phone instead of spilling off the top and bottom. If a short phone still can't hold it all, it scrolls from the top rather than cropping.
+
 ## 0.16.342 — 2026-12-15
 - Hack Factory: the unit it changes fades up to pure white, becomes the new card at the whitest moment, and fades back down. No stat floats, since it's a different card rather than a buffed one.
 - Each game has a 25% chance of no Lesser Trinket offer and, separately, a 25% chance of no Greater Trinket offer, the same for every player.

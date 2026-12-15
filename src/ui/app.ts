@@ -778,7 +778,7 @@ export class App {
     const names = this.g!.tribes.map((t) => TRIBE_NAMES[t]);
     const half = Math.ceil(names.length / 2);
     const tribes = `${esc(names.slice(0, half).join(' · '))}<br>${esc(names.slice(half).join(' · '))}`;
-    return `<div class="modal" style="background:rgba(255,255,255,.08)">
+    return `<div class="modal hero-modal" style="background:rgba(255,255,255,.08)">
       <h2 class="hero-pick-title">Choose Your Hero</h2>
       <div class="hint lead hero-factions">Factions this game:<br>${tribes}</div>
       <div class="choices pairs">${offer.map((id, i) => {
