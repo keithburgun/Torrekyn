@@ -2,6 +2,11 @@
 
 Newest first. The version shows on the title screen.
 
+## 0.16.337 — 2026-12-15
+- Anomaly announcement: on the Happy background its title, name and description are dark, so they read on the sky. The description is tightly spaced, and the line "This rule holds for the whole game, for every player." is gone.
+- Daily Challenge: on the Happy background the title and date are dark, and the panels are more solid. The faction pictures show whole instead of cropped.
+- Landscape battles: Speed, Pause and Skip keep the same margin from the edge of the screen as the mute and options buttons.
+
 ## 0.16.336 — 2026-12-15
 - Upgrade, Refresh and Freeze no longer show faint seams inside their frames at some window sizes.
 

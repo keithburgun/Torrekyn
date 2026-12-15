@@ -47,7 +47,6 @@ export function anomalyAnnounceHtml(g: GameState, flash = true) {
     <h2 class="an-title anomaly-title">Anomaly!</h2>
     <div class="anomaly-name">${esc(a?.name ?? '')}</div>
     <div class="anomaly-text">${esc(a?.text ?? '')}</div>
-    <div class="hint anomaly-note">This rule holds for the whole game, for every player.</div>
     <button class="btn big primary an-go" data-act="to-hero">Choose Your Hero</button>
   </div>`;
 }

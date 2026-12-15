@@ -984,7 +984,7 @@ html.bg-sad #stage .cv-full { background-image: url('../assets/ui/game_bg.png');
 #stage .anomaly-announce .anomaly-title { color: #8e1424; animation: anomaly-pop 0.5s 0.15s cubic-bezier(.2,1.6,.4,1) both; }
 @keyframes anomaly-pop { from { transform: scale(1.6); opacity: 0; } to { transform: none; opacity: 1; } }
 #stage .anomaly-announce .anomaly-name { font-family: var(--display); color: var(--gold, #e8c56a); font-size: calc(22 * var(--u)); margin-top: calc(6 * var(--u)); text-align: center; animation: fade-in 0.4s 0.5s both; }
-#stage .anomaly-announce .anomaly-text { color: var(--body); font-size: calc(13 * var(--u)); line-height: 1.5; max-width: 560px; text-align: center; margin: calc(6 * var(--u)) auto 0; animation: fade-in 0.4s 0.7s both; }
+#stage .anomaly-announce .anomaly-text { color: var(--body); font-size: calc(13 * var(--u)); line-height: 0.8; /* (TinyComfortable: see .dcv) */ max-width: 560px; text-align: center; margin: calc(6 * var(--u)) auto 0; animation: fade-in 0.4s 0.7s both; }
 #stage .anomaly-announce .anomaly-note { margin-top: calc(6 * var(--u)); animation: fade-in 0.4s 0.9s both; }
 #stage .anomaly-announce .an-go { animation: fade-in 0.4s 1s both; }
 #stage .anomaly-announce.settled * { animation: none !important; } /* (a redraw of the screen: nothing replays) */
@@ -1159,7 +1159,7 @@ html.bg-sad #stage .cv-full { background-image: url('../assets/ui/game_bg.png');
 #stage .dcv .dc-head .an-title { margin: 0; }
 #stage .dcv .dc-meta { color: var(--body); font-size: calc(11 * var(--u)); opacity: .85; }
 #stage .dcv .dc-dot { opacity: .5; margin: 0 calc(2 * var(--u)); }
-#stage .dcv .dc-panel { background: rgba(20, 18, 28, .62); border: calc(1 * var(--u)) solid rgba(255, 255, 255, .14); box-shadow: 0 calc(2 * var(--u)) 0 rgba(0, 0, 0, .45); padding: calc(7 * var(--u)) calc(10 * var(--u)) calc(8 * var(--u)); }
+#stage .dcv .dc-panel { background: rgba(20, 18, 28, .8); border: calc(1 * var(--u)) solid rgba(255, 255, 255, .14); box-shadow: 0 calc(2 * var(--u)) 0 rgba(0, 0, 0, .45); padding: calc(7 * var(--u)) calc(10 * var(--u)) calc(8 * var(--u)); }
 #stage .dcv .dc-label { color: #b9a37a; font-size: calc(9 * var(--u)); letter-spacing: .14em; text-transform: uppercase; margin-bottom: calc(4 * var(--u)); }
 #stage .dcv .dc-rn { font-family: var(--display); color: var(--gold, #e8c56a); font-size: calc(20 * var(--u)); line-height: 1; }
 #stage .dcv .dc-rt { color: var(--body); font-size: calc(11 * var(--u)); line-height: 1.35; margin-top: calc(4 * var(--u)); }
@@ -1226,3 +1226,16 @@ html:not(.bg-sad) #stage.game-bg:not(.bg-night) .gold-display .gmax { color: #3b
 html:not(.bg-sad) #stage.game-bg:not(.bg-night) .tk-num small,
 html:not(.bg-sad) #stage.game-bg:not(.bg-night) .tk-num span { color: #3b1f3f; }
 html:not(.bg-sad) #stage.game-bg:not(.bg-night) .tavern-btn .tb-label { color: #3b1f3f; }
+
+/* the Anomaly announcement on the Happy (bright sunset) background: dark, so it reads on the sky */
+html:not(.bg-sad) #stage.game-bg:not(.bg-night) .anomaly-announce .anomaly-title { color: #6a0b1b; }
+html:not(.bg-sad) #stage.game-bg:not(.bg-night) .anomaly-announce .anomaly-name { color: #4a1238; }
+html:not(.bg-sad) #stage.game-bg:not(.bg-night) .anomaly-announce .anomaly-text { color: #2a1530; }
+/* Daily Challenge: the faction pictures fit their (smaller) boxes whole, instead of being cropped at the badge's usual pixel size */
+#stage .dcv .tribe-badge .tb-face { background-size: contain !important; background-position: center bottom !important; background-repeat: no-repeat !important; image-rendering: pixelated; }
+/* and its title and date, drawn on the sky, are dark on the Happy (bright) background */
+html:not(.bg-sad) #stage.game-bg:not(.bg-night) .dcv .dc-head .an-title { color: #3b1f3f; }
+html:not(.bg-sad) #stage.game-bg:not(.bg-night) .dcv .dc-meta { color: #3b1f3f; opacity: 1; }
+html:not(.bg-sad) #stage.game-bg:not(.bg-night) .dcv .dc-fine { color: #f4e6ff; opacity: .85; }
+/* landscape: Speed / Pause / Skip keep the same margin from the edge as the mute and options buttons above them */
+#stage:not(.portrait) .combat-ctl.col { left: auto !important; right: 10px; }
