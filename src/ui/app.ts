@@ -1811,6 +1811,8 @@ export class App {
     const card = (uid: number) => this.stage.querySelector(`.card[data-id="${uid}"]:not(.ghost)`) as HTMLElement | null;
     // new cards stay hidden until they arrive
     for (const e of events) for (const uid of [...e.gains, ...e.summons]) { const el = card(uid); if (el) el.style.visibility = 'hidden'; }
+    // the hand makes room one card at a time, as each new card arrives (not all at once before any has come)
+    const handLayout = this.handMaker(stale ? [] : events.flatMap((e) => e.gains));
     // the screen already shows the final stats: wind them back, so each buff's number changes as its float lands
     // (before the wait for a Refresh's deal: a card being dealt shows its stats from before the effect, e.g. Root's)
     if (!stale) {
@@ -1885,7 +1887,7 @@ export class App {
           const dur = this.fxHurry ? 120 : (t.kind === 'gain' ? 620 : 340) * speed;
           const delay = (this.fxHurry ? 20 : 70 * speed) * i;
           longest = Math.max(longest, dur + delay);
-          if (t.kind === 'gain') { this.flyCard(t.uid, src, el, dur, delay, stale); return; }
+          if (t.kind === 'gain') { handLayout.arrive(t.uid, delay, dur); this.flyCard(t.uid, src, el, dur, delay, stale); return; }
           if (!el) return;
           const to = this.centre(el);
           this.orb(src, to, dur, delay, e.name === TINKER_NAME ? 'dot' : '');
@@ -1935,6 +1937,7 @@ export class App {
       this.stage.removeEventListener('pointerdown', hurry);
       this.fxHurry = false; // a click that hurried these effects mustn't also skip the next Refresh's deal
       for (const e of events) for (const uid of [...e.gains, ...e.summons]) { const el = card(uid); if (el) el.style.visibility = ''; }
+      handLayout.finish();
     }
   }
 
@@ -1989,6 +1992,59 @@ export class App {
       }
     }).catch(() => fly.remove());
     setTimeout(() => sfx.deploy(), dur + delay - 60);
+  }
+
+  /** Cards gained into the hand by effects: until each one arrives, the hand is laid out without it; as it arrives
+   *  the others slide aside to make its slot (the usual digital card game feel). */
+  private handMaker(gains: number[]) {
+    const hand = this.me.hand;
+    const el = (uid: number) => this.stage.querySelector(`.card[data-zone="hand"][data-id="${uid}"]`) as HTMLElement | null;
+    const coming = new Set(gains.filter((uid) => hand.some((u) => u.uid === uid) && el(uid)));
+    const sr = () => { const r = this.stage.getBoundingClientRect(); return { left: r.left, k: r.width / (this.stage.offsetWidth || 1) }; };
+    // each card slides from wherever it is on screen right now to its slot (one slide, replacing any under way)
+    const place = (ms: number, skip?: number) => {
+      const shown = hand.filter((u) => !coming.has(u.uid));
+      const st = sr();
+      shown.forEach((u, i) => {
+        const e = el(u.uid);
+        if (!e || u.uid === skip) return;
+        const x = handX(i, shown.length);
+        const seen = (e.getBoundingClientRect().left - st.left) / st.k;
+        e.getAnimations().forEach((a) => { if (!(a instanceof CSSAnimation)) a.cancel(); });
+        e.style.transition = 'none'; // (cards have a CSS slide on 'left' too: two slides at once overshot)
+        e.style.left = `${x}px`;
+        void e.offsetWidth;
+        e.style.transition = '';
+        if (Math.abs(seen - x) >= 0.5) e.animate([{ translate: `${seen - x}px 0px` }, { translate: '0px 0px' }], { duration: Math.max(1, ms), easing: 'cubic-bezier(.3, .85, .35, 1)' });
+      });
+    };
+    // (the redraw already sent them sliding to the final layout: they stay put where they are until the new cards come,
+    // so each card moves once, straight to its new place)
+    if (coming.size) {
+      const st = sr();
+      for (const u of hand) {
+        const e = el(u.uid);
+        if (!e || coming.has(u.uid)) continue;
+        const seen = (e.getBoundingClientRect().left - st.left) / st.k;
+        e.getAnimations().forEach((a) => { if (!(a instanceof CSSAnimation)) a.cancel(); });
+        e.style.transition = 'none';
+        e.style.left = `${seen}px`;
+        void e.offsetWidth;
+        e.style.transition = '';
+      }
+    }
+    return {
+      arrive: (uid: number, delay: number, dur: number) => {
+        if (!coming.delete(uid)) return;
+        // its own slot right away (it flies to it); the others slide aside as it comes
+        const shown = hand.filter((u) => !coming.has(u.uid));
+        const e = el(uid);
+        if (e) { e.style.transition = 'none'; e.style.left = `${handX(shown.findIndex((u) => u.uid === uid), shown.length)}px`; void e.offsetWidth; e.style.transition = ''; }
+        place(Math.max(180, dur * 0.55 + delay), uid);
+      },
+      /** anything left over (effects cut short) goes straight to its place */
+      finish: () => { if (coming.size) { coming.clear(); place(250); } },
+    };
   }
 
   /** End of Turn: the hand cards already shown slide to where they sit in the hand as it is now (making room) */
