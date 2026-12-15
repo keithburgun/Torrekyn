@@ -119,8 +119,10 @@ function sameTypeUnit(c: Ctx, of: Body, two: boolean): string | undefined {
  * Attack or Health to gets the extra +A/+H on top (once per unit, each time the effect runs). Gems are Spells, however
  * they're played. Units a Spell creates don't count; Spells that give no stats get nothing.
  */
-export function withSpellBonus(p: Player, units: Body[], run: () => void) {
-  const a = p.spellAtk ?? 0, h = p.spellHp ?? 0;
+export function withSpellBonus(p: Player, units: Body[], run: () => void, gemBoard?: Body[]) {
+  // a Gem: Invisible Hand gives every unit it gave stats to +5/+5 more (Golden +10/+10)
+  const ih = gemBoard ? gemBoard.filter((b) => b.cardId === 'invisible_hand' && b.hp > 0).reduce((n, b) => n + 5 * mult(b), 0) : 0;
+  const a = (p.spellAtk ?? 0) + ih, h = (p.spellHp ?? 0) + ih;
   if (!a && !h) { run(); return; }
   const before = new Map(units.map((u) => [u, [u.atk, u.hp]]));
   run();
@@ -134,15 +136,13 @@ function playGemOn(c: Ctx, gemId: string, target: Body | undefined) {
   // the Gem itself isn't on the board, so it can't be "this" (Red Gem skips "itself" when picking its 3 units)
   const gem: Body = { cardId: gemId, golden: false, atk: 0, hp: 0, kw: [], mem: {} } as unknown as Body;
   const source = c.combat ? (c.self as CUnit) : undefined;
-  // Gem Wizard (Kindred): +5/+5 each time you play a Gem; Invisible Hand: a random friendly unit +10/+10 (for this
-  // battle, when it happens in one)
+  // Gem Wizard (Kindred): +5/+5 each time you play a Gem (for this battle, when it happens in one)
   for (const b of c.board) if (b.cardId === 'gem_wizard_kindred' && b.hp > 0) buff(b, 5 * mult(b), 5 * mult(b));
   for (const b of c.board) if (b.cardId === 'crystal_hollow' && b.hp > 0) buff(b, 0, 3 * mult(b));
-  for (const b of [...c.board]) if (b.cardId === 'invisible_hand' && b.hp > 0) { const t = pick(c.g, c.board.filter((u) => u.hp > 0)); if (t) buff(t, 10 * mult(b), 10 * mult(b)); }
   spellOnUnit(c.g, c.p, target, c.combat); // (Planner)
   for (let i = 0; i < times; i++) {
     const before = c.combat ? new Map(c.board.map((u) => [u, `${u.atk}/${u.hp}/${u.kw.join()}`])) : null;
-    withSpellBonus(c.p, [...c.board], () => EFFECTS[gemId]?.battlecry?.({ ...c, self: gem, m: 1, target }));
+    withSpellBonus(c.p, [...c.board], () => EFFECTS[gemId]?.battlecry?.({ ...c, self: gem, m: 1, target }), c.board);
     // in battle, show each Gem landing: a gem flies from the unit that played it to every unit it changed
     if (c.combat && before) {
       const changed = c.board.filter((u) => before.get(u) !== `${u.atk}/${u.hp}/${u.kw.join()}`) as CUnit[];
@@ -375,8 +375,8 @@ function atkOf(p: Player, u: Unit) {
 }
 
 const randomTier = (c: { g: GameState }, tier: number) => randomCardOfTier(c.g, tier);
-const randomTribeUpTo = (c: { g: GameState; p: Player }, tribe: string) =>
-  drawFromPool(c.g, (id) => isTribe(id, tribe as Tribe) && def(id).tier <= c.p.tier); // units of every faction count
+const randomTribeUpTo = (c: { g: GameState; p: Player }, tribe: string, not?: string) =>
+  drawFromPool(c.g, (id) => id !== not && isTribe(id, tribe as Tribe) && def(id).tier <= c.p.tier); // units of every faction count
 
 // ---------------- the cards ----------------
 export const EFFECTS: Record<string, Effect> = {
@@ -510,6 +510,16 @@ export const EFFECTS: Record<string, Effect> = {
     splash: true,
     rally: (c, t) => { for (const u of c.c.adjacent(t)) c.c.damage(u, 4 * c.m, c.self); }, // Golden: 8
   },
+  mob_boss: {
+    // after a friendly unit is Reborn: your right-most Neverending unit gets +X/+X, X = its Attack (Golden: double), for this battle
+    onRebornAny: (c, r) => {
+      if (r.side !== c.self.side) return;
+      const t = [...c.side.units].reverse().find((u) => u.hp > 0 && !u.processed && isTribe(u, 'neverending'));
+      if (!t || r.atk <= 0) return;
+      buff(t, r.atk * c.m, r.atk * c.m);
+      c.c.snap('trigger', { source: c.self.id, note: `Mob Boss: +${r.atk * c.m}/+${r.atk * c.m}` });
+    },
+  },
   funeral: {
     onRebornAny: (c) => c.c.perm(c.self, (u) => { u.hp += 2 * c.m; }, 0, 2 * c.m),
   },
@@ -624,7 +634,7 @@ export const EFFECTS: Record<string, Effect> = {
   },
   longbow: {
     // Golden: one hit for double its Attack
-    avenge: [3, 3],
+    avenge: [2, 2],
     avengeFn: (c) => c.c.damage(c.c.randomEnemy(c.side), c.self.atk * c.m, c.self),
   },
   time_cannot_destroy: {
@@ -854,8 +864,8 @@ export const EFFECTS: Record<string, Effect> = {
 
 
   storyteller: {
-    // a random Cloister unit up to your Tavern Tier (Golden: two)
-    onSell: (c) => { for (let i = 0; i < c.m; i++) gain(c, randomTribeUpTo(c, 'cloister')); },
+    // a random Cloister unit up to your Shop Tier, never another Storyteller (Golden: two)
+    onSell: (c) => { for (let i = 0; i < c.m; i++) gain(c, randomTribeUpTo(c, 'cloister', 'storyteller')); },
   },
   disciple: {
     // Deathrattle: up to 2 enemy units lose Reborn (Golden: 4)
@@ -1030,12 +1040,12 @@ export const EFFECTS: Record<string, Effect> = {
   horseman: {}, // Reborn with full stats: see the reborn code in combat.ts
   warmech: {}, // stats from Deathrattles triggered this game (core ownerBonus; grows during battle in combat.ts)
   may_danaris: {
-    // a 20/20 Phoenix, with a random Gem played on it (two if Golden)
+    // a 20/20 Phoenix, with 3 random Gems played on it (6 if Golden)
     deathrattle: (c) => {
       const ph = c.c.spawn(c.side, 'phoenix', false, c.pos);
       if (!ph) return;
       c.c.snap('trigger', { note: 'Summon Phoenix' });
-      for (let i = 0; i < c.m; i++) playGemOn(cctx(c), pick(c.g, GEMS)!, ph);
+      for (let i = 0; i < 3 * c.m; i++) playGemOn(cctx(c), pick(c.g, GEMS)!, ph);
     },
   },
   tripplyxth: {
@@ -1460,7 +1470,8 @@ export const EFFECTS: Record<string, Effect> = {
   different_power_time: {}, // see castSpell (game.ts): a Hero Power Discover
 
   // ===== Tier 6 =====
-  invisible_hand: {}, // Whenever you play a Gem, give a random friendly unit +10/+10 (Golden +20/+20): castSpell and playGemOn
+  roll_guard: {}, // After this gains stats, +1 Attack (Golden +2): peebSync (fx.ts) in the shop, Combat.peebSync in battle
+  invisible_hand: {}, // Whenever a unit gains stats from a Gem, +5/+5 more (Golden +10/+10): withSpellBonus, from castSpell and playGemOn
 
   tank: {
     // Rally: its Attack (Golden: double) to the units next to the target

@@ -812,8 +812,6 @@ export function castSpell(g: GameState, p: Player, handIdx: number, targetUid?: 
     // Gem Wizard (Kindred): +5/+5 whenever you play a Gem (Golden +10/+10)
     for (const b of [...p.board]) if (b.cardId === 'gem_wizard_kindred') withFx(g, p, { unit: b }, 'Ability', () => { b.atk += 5 * mult(b); b.hp += 5 * mult(b); });
     for (const b of [...p.board]) if (b.cardId === 'crystal_hollow') withFx(g, p, { unit: b }, 'Ability', () => { b.hp += 3 * mult(b); });
-    // Invisible Hand: a random friendly unit +10/+10 (Golden +20/+20)
-    for (const b of [...p.board]) if (b.cardId === 'invisible_hand') { const t = pick(g, p.board); if (t) withFx(g, p, { unit: b }, 'Ability', () => { t.atk += 10 * mult(b); t.hp += 10 * mult(b); }); }
   }
   const times = GEMS.includes(u.cardId) ? gemTimes(g, p, u.cardId, p.board, true) : 1; // Specialist, Julia
   const fn = e?.spell ?? e?.battlecry;
@@ -823,7 +821,7 @@ export function castSpell(g: GameState, p: Player, handIdx: number, targetUid?: 
         const current = p.powers[0] ?? p.hero!;
         queuePowerDiscover(g, p, sample(g, freshPowers(g), 3).map((h) => h.id), 'Different Power Time: Choose a Hero Power to replace yours', current);
       // (Ghostmage, Academic, Seance: every unit of yours this gives stats to gets the extra on top)
-      } else withSpellBonus(p, [...p.board, ...p.hand.filter((x) => !isSpell(x))], () => fn?.({ g, p, self: u, m: 1, board: p.board, target }));
+      } else withSpellBonus(p, [...p.board, ...p.hand.filter((x) => !isSpell(x))], () => fn?.({ g, p, self: u, m: 1, board: p.board, target }), GEMS.includes(u.cardId) ? p.board : undefined);
     });
   }
   p.spellsCast = (p.spellsCast ?? 0) + 1;

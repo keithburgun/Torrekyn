@@ -268,5 +268,6 @@
  "contractor": "art/cards/contractor.svg",
  "hill_sorc": "art/cards/hill_sorc.svg",
  "defender": "art/cards/defender.svg",
- "shield_dealer": "art/cards/shield_dealer.svg"
+ "shield_dealer": "art/cards/shield_dealer.svg",
+ "mob_boss": "art/cards/mob_boss.svg"
 }

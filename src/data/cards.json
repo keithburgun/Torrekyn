@@ -102,7 +102,7 @@
    "atk": 5,
    "hp": 5,
    "text": "Reborn. Comes back with full stats.",
-   "goldenText": "Reborn. Comes back with full stats.",
+   "goldenText": "Reborn. Comes back with double its base stats.",
    "keywords": [
     "reborn"
    ]
@@ -295,8 +295,8 @@
    "tier": 3,
    "atk": 8,
    "hp": 1,
-   "text": "Avenge (3): Deal damage equal to this unit's Attack to a random enemy unit.",
-   "goldenText": "Avenge (3): Deal damage equal to double this unit's Attack to a random enemy unit.",
+   "text": "Avenge (2): Deal damage equal to this unit's Attack to a random enemy unit.",
+   "goldenText": "Avenge (2): Deal damage equal to double this unit's Attack to a random enemy unit.",
    "keywords": []
   },
   {
@@ -675,8 +675,8 @@
    "tier": 4,
    "atk": 6,
    "hp": 6,
-   "text": "Taunt. Bubble.",
-   "goldenText": "Taunt. Bubble.",
+   "text": "Taunt. Bubble. After this gains stats, it gains +1 Attack.",
+   "goldenText": "Taunt. Bubble. After this gains stats, it gains +2 Attack.",
    "keywords": [
     "divineShield",
     "taunt"
@@ -829,8 +829,8 @@
    "tier": 1,
    "atk": 3,
    "hp": 2,
-   "text": "When you sell this, gain a random Cloister unit.",
-   "goldenText": "When you sell this, gain 2 random Cloister units.",
+   "text": "When you sell this, gain a random Cloister unit other than Storyteller.",
+   "goldenText": "When you sell this, gain 2 random Cloister units other than Storyteller.",
    "keywords": []
   },
   {
@@ -1120,8 +1120,8 @@
    "tier": 6,
    "atk": 4,
    "hp": 1,
-   "text": "Bubble. Reborn. This unit has +2/+1 for each Deathrattle you've triggered this game.",
-   "goldenText": "Bubble. Reborn. This unit has +4/+2 for each Deathrattle you've triggered this game.",
+   "text": "Bubble. Reborn. This unit has +2 Attack for each Deathrattle you've triggered this game.",
+   "goldenText": "Bubble. Reborn. This unit has +4 Attack for each Deathrattle you've triggered this game.",
    "keywords": [
     "divineShield",
     "reborn"
@@ -1134,8 +1134,8 @@
    "tier": 5,
    "atk": 25,
    "hp": 7,
-   "text": "Deathrattle: Summon a 20/20 Phoenix and play a random Gem on it.",
-   "goldenText": "Deathrattle: Summon a 20/20 Phoenix and play two random Gems on it.",
+   "text": "Deathrattle: Summon a 20/20 Phoenix and play 3 random Gems on it.",
+   "goldenText": "Deathrattle: Summon a 20/20 Phoenix and play 6 random Gems on it.",
    "keywords": []
   },
   {
@@ -1629,8 +1629,8 @@
    "tier": 7,
    "atk": 20,
    "hp": 16,
-   "text": "Whenever you play a Gem, give a random friendly unit +10/+10.",
-   "goldenText": "Whenever you play a Gem, give a random friendly unit +20/+20.",
+   "text": "Whenever a unit gains stats from a Gem, it also gains +5/+5.",
+   "goldenText": "Whenever a unit gains stats from a Gem, it also gains +10/+10.",
    "keywords": []
   },
   {
@@ -2262,6 +2262,17 @@
    "hp": 4,
    "text": "Avenge (3): Get a random Spell.",
    "goldenText": "Avenge (3): Get 2 random Spells.",
+   "keywords": []
+  },
+  {
+   "id": "mob_boss",
+   "name": "Mob Boss",
+   "tribe": "neverending",
+   "tier": 6,
+   "atk": 8,
+   "hp": 6,
+   "text": "After a friendly unit is Reborn, give stats equal to its Attack to your right-most Neverending unit.",
+   "goldenText": "After a friendly unit is Reborn, give stats equal to double its Attack to your right-most Neverending unit.",
    "keywords": []
   },
   {

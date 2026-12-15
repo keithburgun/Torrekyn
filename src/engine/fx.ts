@@ -188,6 +188,11 @@ export function peebSync(g: GameState, p: Player) {
   if (total <= 0) return;
   peebBusy = true;
   try {
+    // Roll Guard: after it gains stats, +1 Attack (Golden +2); that extra doesn't set it off again
+    for (const rg of delta.keys()) if (rg.cardId === 'roll_guard') {
+      withFx(g, p, { unit: rg }, 'Ability', () => { rg.atk += rg.golden ? 2 : 1; });
+      rg.mem.pa = rg.atk;
+    }
     for (const pb of p.board.filter((u) => u.cardId === 'peebnup_bubber')) {
       const others = delta.size; // (itself included: "a friendly unit"; what it gets from this doesn't count again)
       if (others > 0) withFx(g, p, { unit: pb }, 'Ability', () => { pb.hp += 4 * others * (pb.golden ? 2 : 1); });

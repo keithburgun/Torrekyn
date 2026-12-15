@@ -5,6 +5,7 @@ import { newGame, play, reroll, sellValue, endTurn, sell, endTurnEffects, startT
 import { def, isTribe, makeUnit } from '../src/engine/core';
 import { gemLevel, GEMS, EFFECTS, hasBattlecry } from '../src/engine/effects';
 import { Combat } from '../src/engine/combat';
+import { peebSync } from '../src/engine/fx';
 import type { GameState, Player, Unit } from '../src/engine/types';
 
 function setup(seed = 31) {
@@ -460,14 +461,14 @@ describe('rework 2', () => {
     expect(p.freeRerolls).toBe(2);
   });
 
-  it('Invisible Hand: whenever you play a Gem, a random friendly unit +10/+10 (Golden +20/+20); no Reborn', () => {
+  it('Invisible Hand: a unit that gains stats from a Gem gains +5/+5 more (Golden +10/+10); no Reborn', () => {
     for (const golden of [false, true]) {
       const { g, p } = setup();
       const h = u(g, 'invisible_hand', 1, 1); h.golden = golden;
       p.board = [h]; p.hand = [makeUnit(g, 'pink_gem')];
       play(g, p, 0, 0, h.uid);
       const m = golden ? 2 : 1;
-      expect([h.atk, h.hp]).toEqual([1 + 10 * m, 1 + 10 * m + 3]);
+      expect([h.atk, h.hp]).toEqual([1 + 5 * m, 1 + 5 * m + 3]);
     }
     expect(def('invisible_hand').keywords).toEqual([]);
   });
@@ -513,4 +514,51 @@ describe('Purple Gem', () => {
     startTurn(g, p);
     expect(t.kw).not.toContain('reborn');
   });
+  it('0.16.347: Roll Guard +1 Attack after it gains stats (Golden +2)', () => {
+    for (const golden of [false, true]) {
+      const { g, p } = setup();
+      const r = u(g, 'roll_guard', 6, 6, golden);
+      p.board = [r]; p.hand = [makeUnit(g, 'pink_gem')];
+      peebSync(g, p); // (seen with its stats, as every unit on the board is)
+      const a0 = r.atk, h0 = r.hp;
+      play(g, p, 0, 0, r.uid);
+      expect(r.hp).toBeGreaterThan(h0);
+      expect(r.atk).toBe(a0 + (golden ? 2 : 1));
+    }
+  });
+
+  it('0.16.347: Storyteller never gives another Storyteller', () => {
+    for (let seed = 1; seed <= 30; seed++) {
+      const { g, p } = setup(seed);
+      p.tier = 1;
+      p.board = [u(g, 'storyteller')]; p.hand = [];
+      sell(g, p, 0);
+      expect(p.hand.map((x) => x.cardId)).not.toContain('storyteller');
+    }
+  });
+
+  it('0.16.347: a Golden Minion comes back with double its base stats', () => {
+    const { g, p, o } = setup();
+    const m = u(g, 'horseman', undefined, undefined, true);
+    const c = fight(g, p, o, [m], [u(g, 'skel', 100, 1000)]);
+    c.run();
+    const f = c.frames.find((x) => x.note?.includes('Reborn'))!;
+    const r = f.sides[0].find((x) => x.cardId === 'horseman')!;
+    expect([r.atk, r.hp]).toEqual([20, 20]);
+  });
+
+  it('0.16.347: Fake Death plays 3 Gems on its Phoenix (Golden 6); Longbow is Avenge (2)', () => {
+    expect(EFFECTS.longbow.avenge).toEqual([2, 2]);
+    expect(def('may_danaris').text).toContain('3 random Gems');
+  });
+  it('0.16.347: Mob Boss gives the right-most Neverending unit stats equal to a Reborn unit\'s Attack', () => {
+    const { g, p, o } = setup();
+    const m = u(g, 'horseman', 5, 5);
+    const end = u(g, 'skeleton', 1, 1000);
+    const c = fight(g, p, o, [m, u(g, 'mob_boss', 8, 1000), end], [u(g, 'skel', 100, 1000)]);
+    c.run();
+    const f = c.frames.find((x) => x.note?.startsWith('Mob Boss'))!;
+    expect(f.note).toBe('Mob Boss: +5/+5');
+  });
+
 });

@@ -137,6 +137,11 @@ export class Combat {
         this.seenAtk.set(u.id, u.atk);
       }
       if (total <= 0) continue;
+      // Roll Guard: after it gains stats, +1 Attack (Golden +2); that extra doesn't set it off again
+      for (const u of s.units) if (u.cardId === 'roll_guard' && delta.has(u.id) && u.hp > 0 && !u.processed) {
+        u.atk += mult(u);
+        this.seenAtk.set(u.id, u.atk);
+      }
       // +4 (Golden +8) for each friendly unit (itself too) that gained stats in this event; what it gets from this doesn't count again
       for (const pb of peebs) {
         const others = delta.size; // (itself included, but not what it gets from this)
@@ -488,16 +493,16 @@ export class Combat {
             this.snap('trigger', { note: `Rattler: Summon ${def(id).name}` });
           }
           if (s.persistent) s.owner.deathrattlesGame = (s.owner.deathrattlesGame ?? 0) + times;
-          for (const w of s.units) if (w.cardId === 'warmech' && w.hp > 0) { w.atk += 2 * mult(w) * times; w.hp += 1 * mult(w) * times; }
+          for (const w of s.units) if (w.cardId === 'warmech' && w.hp > 0) { w.atk += 2 * mult(w) * times; }
         }
         this.tally(u, 'ltDeaths');
         if (dr && !pumpkinEmpty) {
           this.tally(u, 'ltDr', times);
           this.drDepth++;
           try { for (let i = 0; i < times; i++) dr(this.ctx(u, Math.min(pos, s.units.length))); } finally { this.drDepth--; }
-          // WARMECH: +2/+1 (Golden +4/+2) per Deathrattle triggered this game, growing as they happen
+          // WARMECH: +2 Attack (Golden +4) per Deathrattle triggered this game, growing as they happen
           if (s.persistent) s.owner.deathrattlesGame = (s.owner.deathrattlesGame ?? 0) + times;
-          for (const w of s.units) if (w.cardId === 'warmech' && w.hp > 0) { w.atk += 2 * mult(w) * times; w.hp += 1 * mult(w) * times; }
+          for (const w of s.units) if (w.cardId === 'warmech' && w.hp > 0) { w.atk += 2 * mult(w) * times; }
           this.snap('trigger', { source: u.id, note: `${def(u.cardId).name}: Deathrattle` });
         }
         // Airfrog's Deathrattle, passed on ("give a friendly Monster +1/+1 and this Deathrattle"): after the unit's own
@@ -513,9 +518,11 @@ export class Combat {
           const d = def(u.cardId);
           const m = u.golden ? 2 : 1;
           if (s.units.length < CONFIG.boardSize) {
-            // Horseman comes back with its full stats (as it started the battle); others with 1 Health
+            // Minion (horseman) comes back with its full stats (as it started the battle), a Golden one with double its base
+            // stats (20/20); others with 1 Health
             const full = u.cardId === 'horseman';
-            const r = this.makeCU(s.idx, u.cardId, u.golden, full ? u.startAtk : d.atk * m + ownerBonus(s.owner, u).atk, full ? u.startHp : 1,
+            const dbl = full && u.golden;
+            const r = this.makeCU(s.idx, u.cardId, u.golden, dbl ? d.atk * 4 : full ? u.startAtk : d.atk * m + ownerBonus(s.owner, u).atk, dbl ? d.hp * 4 : full ? u.startHp : 1,
               d.keywords.filter((k) => k !== 'reborn'), u.src, { ...u.mem, rattle: 0, wasReborn: 1 });
             s.units.splice(Math.min(pos, s.units.length), 0, r);
             this.addFx({ k: 'reborn', to: r.id });
@@ -570,7 +577,7 @@ export class Combat {
     this.drDepth++;
     try { dr(this.ctx(u, s.units.indexOf(u) + 1)); } finally { this.drDepth--; }
     if (s.persistent) s.owner.deathrattlesGame = (s.owner.deathrattlesGame ?? 0) + 1;
-    for (const w of s.units) if (w.cardId === 'warmech' && w.hp > 0) { w.atk += 2 * mult(w); w.hp += 1 * mult(w); }
+    for (const w of s.units) if (w.cardId === 'warmech' && w.hp > 0) { w.atk += 2 * mult(w); }
     this.snap('trigger', { source: u.id, note: `${def(u.cardId).name}: Deathrattle` });
   }
 

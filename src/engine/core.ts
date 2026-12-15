@@ -176,7 +176,7 @@ export function ownerBonusParts(p: Player, b: Body): { s: string; a: number; h: 
   if (b.cardId === 'owl' && p.owlsSummoned) out.push({ s: `${p.owlsSummoned} Owl${p.owlsSummoned === 1 ? '' : 's'} summoned`, a: mult(b) * p.owlsSummoned, h: 2 * mult(b) * p.owlsSummoned, everywhere: false });
   if (b.cardId === 'beetle' && (p.beetleAtk || p.beetleHp)) out.push({ s: 'Beetle bonuses', a: p.beetleAtk ?? 0, h: p.beetleHp ?? 0, everywhere: true });
   if (b.cardId === 't_rex' && p.monstersSummoned) out.push({ s: `${p.monstersSummoned} Monster${p.monstersSummoned === 1 ? '' : 's'} summoned`, a: 4 * mult(b) * p.monstersSummoned, h: 3 * mult(b) * p.monstersSummoned, everywhere: false });
-  if (b.cardId === 'warmech' && p.deathrattlesGame) out.push({ s: `${p.deathrattlesGame} Deathrattle${p.deathrattlesGame === 1 ? '' : 's'} triggered`, a: 2 * mult(b) * p.deathrattlesGame, h: mult(b) * p.deathrattlesGame, everywhere: false });
+  if (b.cardId === 'warmech' && p.deathrattlesGame) out.push({ s: `${p.deathrattlesGame} Deathrattle${p.deathrattlesGame === 1 ? '' : 's'} triggered`, a: 2 * mult(b) * p.deathrattlesGame, h: 0, everywhere: false });
   return out;
 }
 
@@ -257,9 +257,8 @@ export function ownerBonus(p: Player, b: Body): { atk: number; hp: number } {
   if (b.cardId === 'beetle') { atk += p.beetleAtk ?? 0; hp += p.beetleHp ?? 0; } // (Yip Kite, Desert Peeper, Beetle Ghost, Beetle Boost)
   if (b.cardId === 't_rex') { atk += 4 * mult(b) * (p.monstersSummoned ?? 0); hp += 3 * mult(b) * (p.monstersSummoned ?? 0); }
   if (b.cardId === 'warmech') {
-    // +2/+1 per Deathrattle triggered this game (Golden: double)
+    // +2 Attack per Deathrattle triggered this game (Golden: double)
     atk += 2 * mult(b) * (p.deathrattlesGame ?? 0);
-    hp += 1 * mult(b) * (p.deathrattlesGame ?? 0);
   }
   return { atk, hp };
 }

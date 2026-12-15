@@ -63,7 +63,7 @@ export interface HeroDef {
   progress?(g: GameState, p: Player): string | null;
 }
 
-const BATTLECRIES_FOR_COFFEE = 5;
+const BATTLECRIES_FOR_COFFEE = 4;
 /** Vesper's Reflection starts on this Turn */
 export const VESPER_TURN = 7;
 /** Kayasha's Big Spender: a Triple Reward per this many Tiers of cards bought */
@@ -250,7 +250,7 @@ export const HEROES: HeroDef[] = [
     },
   },
   {
-    id: 'lori_ann_davis', name: 'Lori-Ann Davis', title: 'Zuzuni researcher', power: 'Deep Research', avatar: 15, health: 60, passive: true, needsTribe: ZUZUNI,
+    id: 'lori_ann_davis', name: 'Lori-Ann Davis', title: 'Zuzuni researcher', power: 'Deep Research', avatar: 15, health: 70, passive: true, needsTribe: ZUZUNI,
     text: `After you play ${ZUZUNI_FOR_RESEARCH} Cloister units, upgrading your Shop costs 3 less. (Repeats.)`,
     onPlay: (g, p, u) => {
       if (!isTribe(u, ZUZUNI)) return;
@@ -269,7 +269,7 @@ export const HEROES: HeroDef[] = [
     onGain: (g, p) => { gainNew(g, p, 'orbo_pet'); },
   },
   {
-    id: 'zara', name: 'Zara', title: 'Student of healing magic', power: 'Read the Material', avatar: 17, health: 60, passive: true,
+    id: 'zara', name: 'Zara', title: 'Student of healing magic', power: 'Read the Material', avatar: 17, health: 70, passive: true,
     text: 'After you increase your Shop Tier, gain 2 Gold.',
     onTierUp: (g, p) => { p.gold += 2; },
   },

@@ -2,6 +2,18 @@
 
 Newest first. The version shows on the title screen.
 
+## 0.16.347 — 2026-12-15
+- New Tier 6 Neverending unit: Mob Boss (8/6). After a friendly unit is Reborn, give stats equal to its Attack to your right-most Neverending unit.
+- Derby Pocket's Coffee Run unlocks after 4 Arrives (was 5).
+- Zara and Lori-Ann Davis start with 70 Health.
+- Storyteller never gives another Storyteller.
+- Longbow is Avenge (2).
+- A Golden Minion comes back with double its base stats (20/20).
+- Roll Guard: Taunt. Bubble. After this gains stats, it gains +1 Attack (Golden +2).
+- WARMECH gains only +2 Attack (Golden +4) per Deathrattle triggered this game.
+- Fake Death's Phoenix gets 3 random Gems (Golden 6).
+- Invisible Hand: whenever a unit gains stats from a Gem, it also gains +5/+5 (Golden +10/+10).
+
 ## 0.16.346 — 2026-12-15
 - The achievement popup uses the game's pixel-art box frame and pixel fonts.
 
