@@ -136,8 +136,8 @@
    "tier": 3,
    "atk": 4,
    "hp": 4,
-   "text": "Deathrattle: Your Neverending units (wherever they are) have +1/+1 for the rest of the game.",
-   "goldenText": "Deathrattle: Your Neverending units (wherever they are) have +2/+2 for the rest of the game.",
+   "text": "Deathrattle: Your Neverending units (wherever they are) have +1/+1 this game.",
+   "goldenText": "Deathrattle: Your Neverending units (wherever they are) have +2/+2 this game.",
    "keywords": []
   },
   {
@@ -491,6 +491,17 @@
    "cost": 2
   },
   {
+   "id": "defender",
+   "name": "Defender",
+   "tribe": "kindred",
+   "tier": 4,
+   "atk": 6,
+   "hp": 6,
+   "keywords": [],
+   "text": "Whenever you play a Kindred unit, give it Bubble until next turn.",
+   "goldenText": "Whenever you play a Kindred unit, give it Bubble until next turn."
+  },
+  {
    "id": "therapist",
    "name": "Therapist",
    "tribe": "kindred",
@@ -505,7 +516,7 @@
    "id": "vulnerability",
    "name": "Vulnerability",
    "tribe": "kindred",
-   "tier": 4,
+   "tier": 5,
    "atk": 1,
    "hp": 12,
    "text": "Your left-most unit is invulnerable while attacking.",
@@ -593,10 +604,10 @@
    "id": "devotion",
    "name": "Devotion",
    "tribe": "kindred",
-   "tier": 4,
+   "tier": 5,
    "atk": 12,
    "hp": 18,
-   "text": "When you sell this, gain a Quest: Buy 8 Kindred units to gain a Lesser Trinket.",
+   "text": "When you sell this, gain a Quest: Buy 10 Kindred units to gain a Lesser Trinket.",
    "goldenText": "When you sell this, gain a Quest: Buy 4 Kindred units to gain a Greater Trinket.",
    "keywords": []
   },
@@ -678,8 +689,8 @@
    "tier": 2,
    "atk": 2,
    "hp": 8,
-   "text": "Arrive: For the rest of the game, whenever the Shop is refreshed, give a random unit in it +6/+6.",
-   "goldenText": "Arrive: For the rest of the game, whenever the Shop is refreshed, give a random unit in it +12/+12.",
+   "text": "Arrive: This game, whenever the Shop is refreshed, give a random unit in it +6/+6.",
+   "goldenText": "Arrive: This game, whenever the Shop is refreshed, give a random unit in it +12/+12.",
    "keywords": []
   },
   {
@@ -755,8 +766,8 @@
    "tier": 3,
    "atk": 0,
    "hp": 0,
-   "text": "Units in the Shop have +2 Health for the rest of the game.",
-   "goldenText": "Units in the Shop have +2 Health for the rest of the game.",
+   "text": "Units in the Shop have +2 Health this game.",
+   "goldenText": "Units in the Shop have +2 Health this game.",
    "keywords": [],
    "spell": true,
    "cost": 2
@@ -1087,8 +1098,8 @@
    "tier": 3,
    "atk": 4,
    "hp": 1,
-   "text": "Deathrattle: For the rest of the game, your Alcove units (wherever they are) have +2 Attack.",
-   "goldenText": "Deathrattle: For the rest of the game, your Alcove units (wherever they are) have +4 Attack.",
+   "text": "Deathrattle: Your Alcove units (wherever they are) have +2 Attack this game.",
+   "goldenText": "Deathrattle: Your Alcove units (wherever they are) have +4 Attack this game.",
    "keywords": []
   },
   {
@@ -2139,8 +2150,8 @@
    "tier": 3,
    "atk": 3,
    "hp": 3,
-   "text": "Deathrattle: Your Spells give an extra +1 Attack for the rest of the game.",
-   "goldenText": "Deathrattle: Your Spells give an extra +2 Attack for the rest of the game.",
+   "text": "Deathrattle: Your Spells give an extra +1 Attack this game.",
+   "goldenText": "Deathrattle: Your Spells give an extra +2 Attack this game.",
    "keywords": []
   },
   {
@@ -2150,15 +2161,15 @@
    "tier": 3,
    "atk": 1,
    "hp": 5,
-   "text": "Rally: Your Spells give an extra +1 Health for the rest of the game.",
-   "goldenText": "Rally: Your Spells give an extra +2 Health for the rest of the game.",
+   "text": "Rally: Your Spells give an extra +1 Health this game.",
+   "goldenText": "Rally: Your Spells give an extra +2 Health this game.",
    "keywords": []
   },
   {
    "id": "tree_man",
    "name": "The Tree Man",
    "tribe": "neverending",
-   "tier": 4,
+   "tier": 5,
    "atk": 7,
    "hp": 1,
    "text": "After you summon units in battle, give your units +2/+4 for each that didn't fit.",
@@ -2404,8 +2415,8 @@
    "tier": 4,
    "atk": 0,
    "hp": 0,
-   "text": "Choose a unit. For the rest of the game, units of its faction in the Shop have +3/+3.",
-   "goldenText": "Choose a unit. For the rest of the game, units of its faction in the Shop have +3/+3.",
+   "text": "Choose a unit. Units of its faction in the Shop have +3/+3 this game.",
+   "goldenText": "Choose a unit. Units of its faction in the Shop have +3/+3 this game.",
    "keywords": [],
    "spell": true,
    "cost": 2

@@ -148,13 +148,13 @@ describe('cards rewritten without slots', () => {
     expect(p.hand.length).toBe(0);
   });
 
-  it('Devotion: buying 8 Kindred units offers a free Lesser Trinket', () => {
+  it('Devotion: buying 10 Kindred units offers a free Lesser Trinket', () => {
     const { g, p } = setup();
     p.hand = [U(g, 'devotion')];
     play(g, p, 0, 0);
     expect(p.quests.length).toBe(0); // the Quest starts when it's sold
     sell(g, p, 0);
-    const ids = ['doctor', 'architect', 'hug', 'patchwork', 'therapist', 'librarian', 'barton', 'life'];
+    const ids = ['doctor', 'architect', 'hug', 'patchwork', 'therapist', 'librarian', 'barton', 'life', 'defender', 'doctor'];
     for (const id of ids) { p.hand = []; p.shop = [U(g, id)]; buy(g, p, 0); }
     expect(p.trinketOffer!.length).toBeGreaterThan(0);
     const gold = p.gold;
@@ -1390,5 +1390,29 @@ describe('v0.16.338', () => {
       seen.add(a ? 'atk' : 'hp');
     }
     expect(seen.size).toBe(2);
+  });
+});
+
+describe('v0.16.340', () => {
+  it('Defender: a Kindred unit you play gets Bubble until next turn (other units, and Defender itself, do not)', () => {
+    const { g, p } = setup();
+    p.board = [U(g, 'defender')];
+    p.hand = [U(g, 'doctor'), U(g, 'ash'), U(g, 'defender')];
+    play(g, p, 0, 1);
+    const doc = p.board.find((u) => u.cardId === 'doctor')!;
+    expect(doc.kw).toContain('divineShield');
+    play(g, p, 0, 2);
+    expect(p.board.find((u) => u.cardId === 'ash')!.kw).not.toContain('divineShield');
+  });
+
+  it('upgrades this game are listed for the hero tooltip', async () => {
+    const { upgradeLines } = await import('../src/engine/upgrades');
+    const { g, p } = setup();
+    void g;
+    p.spellAtk = 2; p.spellHp = 1; p.rootRefresh = 1; p.eggAtk = 1;
+    const lines = upgradeLines(p);
+    expect(lines).toContain('Your Spells give +2/+1 more');
+    expect(lines.some((x) => x.includes('Root'))).toBe(true);
+    expect(lines).toContain('Crystal Eggs give +2/+1');
   });
 });

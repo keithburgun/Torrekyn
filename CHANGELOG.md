@@ -2,6 +2,14 @@
 
 Newest first. The version shows on the title screen.
 
+## 0.16.340 — 2026-12-15
+- New Tier 4 Kindred unit: Defender (6/6). "Whenever you play a Kindred unit, give it Bubble until next turn."
+- The Tree Man, Vulnerability and Devotion are now Tier 5. Devotion's Quest needs 10 Kindred units (was 8).
+- Card text says "this game" instead of "for the rest of the game" (same rules).
+- Hovering your hero lists this game's upgrades under its powers: what your Spells and Crystal Eggs give, your Beetles, faction bonuses, Shop bonuses (Root, Favor...), improved Gems, free Refreshes and Quests. On phones they're in the hero sheet.
+- The version number in the corner during play is visible on both backgrounds.
+- Begin Battle no longer shows seams in its frame.
+
 ## 0.16.339 — 2026-12-15
 - Songwriter: "Avenge (3): Get a random Spell." (Golden: 2.) Spells come from those up to your Tavern Tier, as in the Shop.
 

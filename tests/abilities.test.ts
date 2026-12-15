@@ -99,7 +99,7 @@ describe('every ability changes something', () => {
   }
 
   it('every card with ability text has an ability', () => {
-    const PASSIVE = new Set(['remember', 'vulnerability', 'root', 'larva', 'orange_ninja', 'pyro', 'treasure', 'warmech', 'gem_wizard', 'sarinee', 'tom_judith', 'horseman', 'shield_azure', 'roll_guard', 'white_ninja', 'peebnup_bubber', 'owl', 'memory', 'tree_man', 'different_power_time', 'corn_snail', 'deathberry_bush', 'igloo_tank', 'shotgun', 'trapdoor', 'gem_wizard_kindred', 'consumer', 'trained_drake', 'dwelling', 'library', 'chosen_name', 'invisible_hand', 'drill_sgt', 'growl', 'returner', 'starchmage', 'lake', 'planner', 'courier', 'devilsaur', 'pit_dog', 'egg_of_eggs', 'crystal_hollow', 'white_worm', 'rust_angel', 't_rex']);
+    const PASSIVE = new Set(['defender', 'remember', 'vulnerability', 'root', 'larva', 'orange_ninja', 'pyro', 'treasure', 'warmech', 'gem_wizard', 'sarinee', 'tom_judith', 'horseman', 'shield_azure', 'roll_guard', 'white_ninja', 'peebnup_bubber', 'owl', 'memory', 'tree_man', 'different_power_time', 'corn_snail', 'deathberry_bush', 'igloo_tank', 'shotgun', 'trapdoor', 'gem_wizard_kindred', 'consumer', 'trained_drake', 'dwelling', 'library', 'chosen_name', 'invisible_hand', 'drill_sgt', 'growl', 'returner', 'starchmage', 'lake', 'planner', 'courier', 'devilsaur', 'pit_dog', 'egg_of_eggs', 'crystal_hollow', 'white_worm', 'rust_angel', 't_rex']);
     const missing = CARDS.filter((c) => !c.token && c.text && !PASSIVE.has(c.id) && !Object.keys(EFFECTS[c.id] ?? {}).length).map((c) => c.id);
     expect(missing).toEqual([]);
     expect(def('skel').text).toBe('');
@@ -263,12 +263,12 @@ describe('every ability changes something', () => {
     for (const id of ['doctor', 'architect', 'hug', 'command']) { p.shop = [U(g, id)]; buy(g, p, 0); }
     expect(p.hand.length).toBeGreaterThanOrEqual(4);
     expect(patch.hp).toBeGreaterThan(def('patchwork').hp);
-    // Devotion: buying 8 Kindred units offers a free Lesser Trinket
+    // Devotion: buying 10 Kindred units offers a free Lesser Trinket
     p.board = []; p.hand = [U(g, 'devotion')];
     play(g, p, 0, 0);
     expect(p.quests.length).toBe(0); // the Quest starts when it's sold
     sell(g, p, 0);
-    for (let i = 0; i < 8; i++) { p.hand = []; p.shop = [U(g, 'doctor')]; buy(g, p, 0); }
+    for (let i = 0; i < 10; i++) { p.hand = []; p.shop = [U(g, 'doctor')]; buy(g, p, 0); }
     expect(p.trinketOffer?.length).toBeGreaterThan(0);
     expect(p.trinketFree).toBe(true);
   });

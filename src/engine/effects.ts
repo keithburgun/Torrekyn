@@ -697,6 +697,7 @@ export const EFFECTS: Record<string, Effect> = {
   elemental: {
     onSellOther: (c, sold) => { if (isTribe(sold, 'kindred')) buff(c.self, sold.atk * c.m, sold.hp * c.m); },
   },
+  defender: {}, // a Kindred unit you play gets Bubble until next turn (game.ts play)
   therapist: {
     // your Kindred units +2/+2 (Golden +4/+4); if you lost your last battle, again
     battlecry: (c) => {
@@ -757,7 +758,7 @@ export const EFFECTS: Record<string, Effect> = {
   },
   devotion: {
     // When you sell this (like Exploit): the Quest starts
-    onSell: (c) => { c.p.quests.push({ kind: 'devotion', have: 0, need: c.m === 2 ? 4 : 8, reward: c.m === 2 ? 1 : 0 }); }, // reward 1: Greater
+    onSell: (c) => { c.p.quests.push({ kind: 'devotion', have: 0, need: c.m === 2 ? 4 : 10, reward: c.m === 2 ? 1 : 0 }); }, // reward 1: Greater
   },
 
   // ===== Brambor =====

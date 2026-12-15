@@ -1,5 +1,5 @@
 import {
-  ALL_TRIBES, CARDS, CONFIG, SPELLS, TMP_KW, addEnch, addKw, applyShopBuffs, tavernAura, cloneUnit, ownerBonus, def, displayName, effStats, handUnits, isSpell, isTribe, log, makeUnit, mult, pick, rand, randInt, sample, shuffle, handLimit } from './core';
+  ALL_TRIBES, CARDS, CONFIG, SPELLS, TMP_KW, addEnch, addKw, addTempKw, has, applyShopBuffs, tavernAura, cloneUnit, ownerBonus, def, displayName, effStats, handUnits, isSpell, isTribe, log, makeUnit, mult, pick, rand, randInt, sample, shuffle, handLimit } from './core';
 import { EFFECTS, GEMS, battlecryTimes, gemTimes, hasBattlecry, withSpellBonus, spendGold, spellOnUnit, flushDice } from './effects';
 import { Combat, runCombat, triggerDeathrattleInShop } from './combat';
 import { aiTakeTurn, aiChooseDiscover, finalSort } from './ai';
@@ -758,6 +758,11 @@ export function play(g: GameState, p: Player, handIdx: number, pos: number, targ
   if (u.cardId === 'owl') p.owlsSummoned = (p.owlsSummoned ?? 0) + 1;
   if (isTribe(u, 'monsters')) p.monstersSummoned = (p.monstersSummoned ?? 0) + 1; // (T-Rex)
   u.mem.pv = u.hp; u.mem.pa = u.atk; // stats it had in hand don't count as gained (Turtlepult)
+  // Defender: a Kindred unit you play gets Bubble until next turn (not Defender itself)
+  if (isTribe(u, 'kindred') && !has(u, 'divineShield')) {
+    const d = p.board.find((b) => b !== u && b.cardId === 'defender');
+    if (d) withFx(g, p, { unit: d }, 'Bubble', () => addTempKw(u, 'divineShield', false));
+  }
   const target = targetUid !== undefined ? p.board.find((b) => b.uid === targetUid) : undefined;
   if (hasBattlecry(u.cardId)) { p.battlecryUnitsThisTurn = (p.battlecryUnitsThisTurn ?? 0) + 1; runBattlecry(g, p, u, target); }
   const onPlay = EFFECTS[u.cardId]?.onPlay;

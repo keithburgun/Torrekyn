@@ -19,6 +19,7 @@ import { art, bigCardHtml, cardArt, cardHtml, offeredUnit, setStat, statOf, esc,
 import { clearSave, loadSave, save } from './save';
 import { debugOn, setDebug } from './debug';
 import { handCursor, setHandCursor } from './cursor';
+import { upgradeLines } from '../engine/upgrades';
 import { sadBg, setSadBg } from './backdrop';
 import { checkForUpdates, versionLabel } from './update';
 import { audioPrefs, isMuted, setAudioPrefs, setMuted, setMusic, sfx, soundStatus, unitSfx } from './sfx';
@@ -1176,11 +1177,12 @@ export class App {
       const st = this.powerStatus(h);
       return `<div class="tip-power"><b>${esc(h.power)}</b> ${h.passive ? '(Passive)' : `(${powerCost(g, p, h)}g)`}${st.note ? ` · <i>${esc(st.note)}</i>` : ''}<br>${esc(h.text)}</div>`;
     }).join('');
+    const ups = upgradeLines(p); // ("this game" upgrades: Spells, Eggs, Root, Shop bonuses...)
     const hint = powers.length > 1 ? 'Click your hero to choose a power.' : main ? (p.usedPowers.includes(main.id) ? 'Used this turn.' : '') : '';
     let h = `<div class="my-hero ${state}" ${act} style="left:${L.cx - 35}px;top:${L.heroY - 35}px">
       <div class="hero-portrait" style="background-image:url('${heroArt(p.hero)}')"><div class="hp">${p.health}</div></div>
       ${costBadge}${this.heroCountHtml()}
-      ${powers.length ? `<div class="tip">${tipRows}${hint ? `<i>${hint}</i>` : ''}</div>` : ''}
+      ${powers.length || ups.length ? `<div class="tip">${tipRows}${hint ? `<i>${hint}</i>` : ''}${ups.length ? `<div class="tip-ups"><b>This game</b>${ups.map((x) => `<div>${esc(x)}</div>`).join('')}</div>` : ''}</div>` : ''}
     </div>`;
     p.trinkets.forEach((t, i) => {
       const td = trinketDef(t);
@@ -1455,7 +1457,9 @@ export class App {
           <div class="sheet-sub">${esc(hd.name)} · ${hd.passive ? 'Passive' : `${cost} gold, once per turn`}${st.note ? ` · ${esc(st.note)}` : ''}</div>
           <div class="sheet-body">${esc(hd.text)}</div>${use ? `<div class="sheet-actions">${use}</div>` : ''}</div>`;
       }).join('');
-      return `<div class="modal sheet-wrap" data-act="sheet-close"><div class="panel sheet">${blocks}
+      const ups = upgradeLines(p);
+      const upsHtml = ups.length ? `<div class="sheet-power"><div class="sheet-title">This game</div><div class="sheet-body">${ups.map((x) => esc(x)).join('<br>')}</div></div>` : '';
+      return `<div class="modal sheet-wrap" data-act="sheet-close"><div class="panel sheet">${blocks}${upsHtml}
         <div class="sheet-actions"><button class="btn big" data-act="sheet-close">Close</button></div></div></div>`;
     } else {
       const td = trinketDef(s.id);

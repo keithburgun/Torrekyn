@@ -270,7 +270,7 @@ html, body { background: #202125; }
 #stage .quest-chip { color: var(--body); width: auto; padding: var(--u) calc(3 * var(--u)); }
 
 /* right side: Begin Battle, gold, Cards / Undo */
-#stage .end-turn { border-radius: 0; box-shadow: none; background: none; padding: calc(3 * var(--u)) calc(8 * var(--u)) calc(4 * var(--u)); text-shadow: none; width: auto; height: auto; }
+#stage .end-turn { border-radius: 0; box-shadow: none; /* (keeps the backing that hides the joins of its frame: see .btn.primary) */ padding: calc(3 * var(--u)) calc(8 * var(--u)) calc(4 * var(--u)); text-shadow: none; width: auto; height: auto; }
 #stage .turn-label { color: var(--frame-dk); letter-spacing: 0; text-transform: none; }
 #stage .gold-display { color: var(--gold-c); font-size: var(--fs-big) !important; line-height: calc(22 * var(--u)); gap: calc(2 * var(--u)); text-shadow: none; }
 #stage .gold-display .coin { width: calc(10 * var(--u)); height: calc(10 * var(--u)); background-image: url('../assets/ui/coin_big.png'); }
@@ -788,7 +788,7 @@ html, body { background: #202125; }
 
 /* the version in the gameplay screen's bottom-right corner: small, a little lighter than the background */
 #stage .game-version { position: absolute; right: calc(3 * var(--u)); bottom: calc(2 * var(--u)); z-index: 1; pointer-events: none;
-  font-family: var(--text); font-size: var(--fs-text) !important; line-height: 1; color: #4f515a; text-shadow: none; }
+  font-family: var(--text); font-size: var(--fs-text) !important; line-height: 1; color: rgba(240, 230, 255, .45); /* (subtle, but visible on both backgrounds) */ text-shadow: none; }
 
 /* gameplay backdrop: game_bg.png is Keith's 192x108 pixel art (tools/art_local/game_bg_1x.png) doubled with hard
    pixels, so the browser's gentle bilinear only softens the last step: firmer pixels, still smooth (option 2 of 6) */
@@ -1239,3 +1239,7 @@ html:not(.bg-sad) #stage.game-bg:not(.bg-night) .dcv .dc-meta { color: #3b1f3f; 
 html:not(.bg-sad) #stage.game-bg:not(.bg-night) .dcv .dc-fine { color: #f4e6ff; opacity: .85; }
 /* landscape: Speed / Pause / Skip keep the same margin from the edge as the mute and options buttons above them */
 #stage:not(.portrait) .combat-ctl.col { left: auto !important; right: 10px; }
+
+/* your hero's tooltip: the list of this game's upgrades under the powers */
+#stage .my-hero .tip .tip-ups { margin-top: calc(4 * var(--u)); padding-top: calc(3 * var(--u)); border-top: 1px solid rgba(255, 255, 255, .15); }
+#stage .my-hero .tip .tip-ups b { display: block; color: var(--title); }
