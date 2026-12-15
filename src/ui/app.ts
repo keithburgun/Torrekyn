@@ -19,6 +19,7 @@ import { art, bigCardHtml, cardArt, cardHtml, offeredUnit, setStat, statOf, esc,
 import { clearSave, loadSave, save } from './save';
 import { debugOn, setDebug } from './debug';
 import { handCursor, setHandCursor } from './cursor';
+import { sadBg, setSadBg } from './backdrop';
 import { checkForUpdates, versionLabel } from './update';
 import { audioPrefs, isMuted, setAudioPrefs, setMuted, setMusic, sfx, soundStatus, unitSfx } from './sfx';
 import { rollDie } from './dice';
@@ -1261,6 +1262,7 @@ export class App {
           ${row('Quick Casting', seg('quickcast', [['on', 'On'], ['off', 'Off']], quickCastOn() ? 'on' : 'off'), 'Drop a Spell on a unit to cast it there.')}
           ${row('Anomalies', seg('anomalies', [['on', 'On'], ['off', 'Off']], anomaliesOn() ? 'on' : 'off'), 'Anomalies in new games.')}
           ${row('Cursor', seg('cursor', [['hand', 'Hand'], ['normal', 'Normal']], handCursor() ? 'hand' : 'normal'))}
+          ${row('Background', seg('backdrop', [['happy', 'Happy'], ['sad', 'Sad']], sadBg() ? 'sad' : 'happy'))}
           ${row('Debug mode', seg('debug', [['on', 'On'], ['off', 'Off']], debugOn() ? 'on' : 'off'), 'Errors shown on screen.')}
           ${row('Rating', ratingCtl, `Your rating (for testing). ${bots}`)}
         </div>
@@ -2542,6 +2544,7 @@ export class App {
         break;
       case 'debug': setDebug(el.dataset.mode === 'on'); this.render(); break;
       case 'cursor': setHandCursor(el.dataset.mode === 'hand'); this.render(); break;
+      case 'backdrop': setSadBg(el.dataset.mode === 'sad'); this.render(); break;
       case 'anomalies': store.set('torrekin-anomalies', el.dataset.mode!); this.render(); break;
       case 'quickcast': store.set('torrekin-quickcast', el.dataset.mode!); this.render(); break;
       case 'rating-adj': setRatingDebug(getRating().rating + Number(el.dataset.d)); this.render(); break;

@@ -2,6 +2,9 @@
 
 Newest first. The version shows on the title screen.
 
+## 0.16.332 — 2026-12-15
+- New gameplay background: Keith's pixel sunset over the sea. Options > Background picks Happy (the sunset, the default) or Sad (the moonlit mountains), saved on this device.
+
 ## 0.16.331 — 2026-12-15
 - Bots:
   - Every bot buys a unit on turn 1 (some of the weakest used to skip their first Shop).

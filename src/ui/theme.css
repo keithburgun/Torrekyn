@@ -791,7 +791,9 @@ html, body { background: #202125; }
 
 /* gameplay backdrop: game_bg.png is Keith's 192x108 pixel art (tools/art_local/game_bg_1x.png) doubled with hard
    pixels, so the browser's gentle bilinear only softens the last step: firmer pixels, still smooth (option 2 of 6) */
-#stage.game-bg { background: var(--bg-flat) url('../assets/ui/game_bg.png') center bottom / cover no-repeat; }
+#stage.game-bg { background: var(--bg-flat) url('../assets/ui/game_bg_happy.png') center bottom / cover no-repeat; }
+/* Options > Background: Happy (the sunset, game_bg_happy.png from tools/art_local/game_bg_happy_1x.png) or Sad (the moon) */
+html.bg-sad #stage.game-bg { background-image: url('../assets/ui/game_bg.png'); }
 
 /* the players' list (landscape): portrait top-left with name, rating and Health bar beside it; Health and Tier along
    the bottom; NEXT / YOU in the bottom-right corner. Boxes about 17% shorter, with more space between them. */
@@ -941,7 +943,8 @@ html.hand-cursor input[type="text"], html.hand-cursor input[type="search"], html
 #stage.portrait .cv .cv-titleblock { order: 1; }
 /* Card Viewer: a card full screen on the moon backdrop; its keyword panels near it, not touching */
 #stage .cv-full { position: absolute; inset: 0; z-index: 300; display: flex; align-items: center; justify-content: center;
-  background: var(--bg-flat) url('../assets/ui/game_bg.png') center bottom / cover no-repeat; animation: fade-in 0.15s ease-out; cursor: pointer; }
+  background: var(--bg-flat) url('../assets/ui/game_bg_happy.png') center bottom / cover no-repeat; animation: fade-in 0.15s ease-out; cursor: pointer; }
+html.bg-sad #stage .cv-full { background-image: url('../assets/ui/game_bg.png'); }
 #stage .cv-full .cvf-card { position: relative; flex: none; cursor: default; }
 #stage .cv-full .cvf-scale { position: absolute; left: 0; top: 0; width: 236px; height: 300px; transform-origin: top left; }
 #stage .cv-full .cvf-scale .bigcard { transform: none; }

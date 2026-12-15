@@ -1,5 +1,6 @@
 import { installTooltips } from './ui/tooltips';
 import { applyCursor } from './ui/cursor';
+import { applyBg } from './ui/backdrop';
 import { buildChrome } from './ui/chrome';
 import './ui/styles.css';
 import './ui/theme.css';
@@ -24,6 +25,7 @@ installDebug();
 const stage = document.getElementById('stage')!;
 installTooltips(stage); // every hover tip in the game's own style (ui/tooltips.ts)
 applyCursor(); // the pixel hand cursor, unless Options says Normal
+applyBg(); // Options > Background: Happy (sunset) unless it says Sad
 // the pressed-hand cursor while the left mouse button is down (theme.css html.pressing)
 {
   const root = document.documentElement;
