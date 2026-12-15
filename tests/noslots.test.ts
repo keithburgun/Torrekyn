@@ -1439,3 +1439,18 @@ describe('v0.16.341 board room', () => {
     expect(c.sides[0].units.length).toBe(7);
   });
 });
+
+describe('v0.16.344 triples', () => {
+  it('a third copy gained during a battle stays plain until the start of your next turn, then the three combine', async () => {
+    const { gainNew, startTurn } = await import('../src/engine/game');
+    const { g, p } = setup();
+    p.hand = [U(g, 'ash'), U(g, 'ash')];
+    p.board = [];
+    g.phase = 'combat';
+    gainNew(g, p, 'ash');
+    expect(p.hand.filter((u) => u.cardId === 'ash' && !u.golden).length).toBe(3);
+    g.phase = 'shop';
+    startTurn(g, p);
+    expect(p.hand.filter((u) => u.cardId === 'ash').map((u) => u.golden)).toEqual([true]);
+  });
+});

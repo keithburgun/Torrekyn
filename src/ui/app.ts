@@ -49,7 +49,7 @@ declare const __NO_UPDATES__: boolean;
 
 type Zone = 'shop' | 'hand' | 'board' | 'placing'; // placing: the card being played, while you aim its Arrive
 interface Sel { zone: Zone; idx: number }
-interface Press { zone: Zone; idx: number; x: number; y: number; el: HTMLElement; pointerId: number; aiming?: boolean }
+interface Press { zone: Zone; idx: number; x: number; y: number; el: HTMLElement; pointerId: number; aiming?: boolean; /** a Hero Power aimed by dragging from its button */ hero?: string; heroAimed?: boolean }
 interface Targeting { kind: 'play'; handIdx: number; pos: number; spell?: boolean } // play a card that needs a target (a Spell: aimed from your hand)
 interface HeroTargeting { kind: 'hero'; id: string; shop?: boolean }
 /** aiming an Activate unit's ability at another of your units (`uid`: the unit being activated) */
@@ -1698,6 +1698,8 @@ export class App {
     for (const e of events) this.fxSkip.delete(e.goldenUid);
     this.render();
     this.fxSkip = new Set();
+    // the Golden card stays out of sight until the combine animation brings it in (not sitting in your hand first)
+    for (const e of events) { const el = this.stage.querySelector(`.card[data-id="${e.goldenUid}"]`) as HTMLElement | null; if (el) el.style.visibility = 'hidden'; }
     if (events.length) {
       bump('triples', events.length);
       noteGame('triple', this.g);
@@ -2847,6 +2849,16 @@ export class App {
 
   onDown(e: PointerEvent) {
     if (this.screen !== 'shop' || e.button > 0 || this.busy || this.viewer || this.achOpen || this.options) return;
+    // a Hero Power that needs a target (Marn Torf, Doom Bauble...): press it and drag the arrow onto the target
+    const hp = (e.target as HTMLElement).closest('[data-act="hero-power"]') as HTMLElement | null;
+    if (hp && !this.targeting) {
+      const h = hp.dataset.id ? heroDef(hp.dataset.id) : mainActive(this.me);
+      if (h && !h.passive && (h.target || h.targetShop) && canUseHeroPower(this.g!, this.me, h.id) && (h.targetShop || this.me.board.length)) {
+        const { x, y } = this.toStage(e);
+        this.press = { zone: 'board', idx: -1, x, y, el: hp, pointerId: e.pointerId, hero: h.id };
+      }
+      return;
+    }
     const el = (e.target as HTMLElement).closest('.card[data-zone]') as HTMLElement | null;
     if (!el) return;
     const zone = el.dataset.zone as Zone;
@@ -2859,6 +2871,19 @@ export class App {
     if (this.targeting && this.screen === 'shop') this.drawArrow(this.toStage(e));
     if (!this.press || e.pointerId !== this.press.pointerId) return;
     const pt = this.toStage(e);
+    if (this.press.hero) {
+      // dragged off the Hero Power button: start aiming it (the arrow follows; let go on a target to use it)
+      if (!this.press.heroAimed && Math.hypot(pt.x - this.press.x, pt.y - this.press.y) >= 10) {
+        const h = heroDef(this.press.hero)!;
+        this.press.heroAimed = true;
+        this.targeting = h.targetShop ? { kind: 'hero', id: h.id, shop: true } : { kind: 'hero', id: h.id };
+        this.aimPt = pt;
+        try { this.stage.setPointerCapture(this.press.pointerId); } catch { /* not supported */ }
+        this.render();
+        this.drawArrow(pt);
+      }
+      return;
+    }
     if (!this.dragging) {
       if (Math.hypot(pt.x - this.press.x, pt.y - this.press.y) < 10) return;
       if (this.targeting || this.me.discovers.length || this.me.trinketOffer) return;
@@ -3030,6 +3055,21 @@ export class App {
     this.cancelDrag();
     const g = this.g!;
     const p = this.me;
+    if (press.hero) {
+      // let go after dragging a Hero Power's arrow: on a target it can take, use it; anywhere else, keep aiming
+      // (tap a target, or cancel). A plain click on the button is handled as before.
+      const t = this.targeting;
+      if (!press.heroAimed || t?.kind !== 'hero') return;
+      const el = this.targetAt(pt);
+      if (!el) return;
+      const idx = Number(el.dataset.idx);
+      const u = el.dataset.zone === 'shop' ? p.shop[idx] : el.dataset.zone === 'board' ? p.board[idx] : undefined;
+      if (!u || (t.shop ? el.dataset.zone !== 'shop' : el.dataset.zone !== 'board')) return;
+      this.targeting = null;
+      if (useHeroPower(g, p, u, t.id)) { unitSfx.heroPower(t.id); bump('heroPowers'); noteGame('heroPower'); }
+      this.commit();
+      return;
+    }
     if (press.aiming) {
       // let go while aiming a Spell: on a unit it can take, cast it; anywhere else, keep aiming (tap a unit, or cancel)
       const t = this.targeting;

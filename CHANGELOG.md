@@ -2,6 +2,12 @@
 
 Newest first. The version shows on the title screen.
 
+## 0.16.344 — 2026-12-15
+- Triples:
+  - A third copy you get during a battle (from a Rally, Deathrattle...) shows as a plain copy in your hand. The three combine into a Golden at the start of your next turn.
+  - When you buy or gain a third copy in the Shop, it no longer shows up Golden in your hand before the combine animation: the animation brings the Golden card in.
+- Hero Powers that need a target (Marn Torf, Eve Williams...) can be aimed by dragging from the power button onto the target, as well as by clicking.
+
 ## 0.16.343 — 2026-12-15
 - Choose Your Hero on phones: the title fits on one line and the text is tightly spaced, so the screen fits a phone instead of spilling off the top and bottom. If a short phone still can't hold it all, it scrolls from the top rather than cropping.
 

@@ -295,6 +295,8 @@ export function startTurn(g: GameState, p: Player) {
   }
   for (const u of p.board) { u.mem.pv = u.hp; u.mem.pa = u.atk; } // stats lost as those wear off aren't a change Turtlepult tracks
   // (after last turn's temporary keywords wear off, so what it gives lasts through this turn's battle)
+  // copies gained in last battle (a Rally's or Deathrattle's gift) triple now, at the start of the turn
+  checkTriples(g, p);
   // a skipped turn (Mazrael's first): no shop and no gold
   if (p.heroMem.skipRound === g.round) {
     for (const u of p.shop) returnToPool(g, u);
@@ -433,7 +435,8 @@ export function gainCard(g: GameState, p: Player, u: Unit, how: 'buy' | 'gain' =
       }
     }
   }
-  checkTriples(g, p);
+  // (not during a battle: the copy shows plainly in your hand, and three of them combine at the start of your turn)
+  if (g.phase !== 'combat') checkTriples(g, p);
   return true;
 }
 
