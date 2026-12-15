@@ -329,8 +329,12 @@
    "px": true
   },
   "message": {
-   "src": "S/rescuez.png",
-   "px": true
+   "src": "L/message.png",
+   "px": true,
+   "retro": {
+    "copy": "L/message.png"
+   },
+   "clear": true
   },
   "front_and_center": {
    "src": "X/winchip.png",

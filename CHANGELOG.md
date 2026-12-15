@@ -2,6 +2,9 @@
 
 Newest first. The version shows on the title screen.
 
+## 0.16.349 — 2026-12-15
+- Message is renamed Engineer, with new pixel art.
+
 ## 0.16.348 — 2026-12-15
 - Mob Boss has its pixel art.
 

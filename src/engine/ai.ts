@@ -299,7 +299,7 @@ function playOne(g: GameState, p: Player, idx: number) {
   const r = play(g, p, idx, pos, EFFECTS[u.cardId]?.target ? bestTarget(g, p, u) : undefined);
   if (!r.ok) return false;
   while (p.discovers.length) chooseDiscover(g, p, aiChooseDiscover(g, p, p.discovers[0]));
-  // cards that pay off when sold (Omni-Gem, Exploit, a grown Scout, Message) are sold right away; so are spent
+  // cards that pay off when sold (Omni-Gem, Exploit, a grown Scout, Engineer) are sold right away; so are spent
   // Gem bodies once the army is big enough that the slot matters more
   const spent = on(p, 'hand') && allArrive(u.cardId) && p.board.length >= 5 && !u.golden;
   const sold = p.board.findIndex((b) => b.uid === u.uid && (sellNow(p, b) || spent));

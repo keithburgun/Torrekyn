@@ -30,7 +30,7 @@ const at = (c: Combat, frame: number, id: string) => c.frames[frame].sides[0].fi
 const afterSoc = (c: Combat) => c.frames.findIndex((f) => f.kind === 'attack') - 1;
 
 describe('cards rewritten without slots', () => {
-  it('Message: Arrive gives units with Taunt or Bubble +2/+2', () => {
+  it('Engineer (was Message): Arrive gives units with Taunt or Bubble +2/+2', () => {
     const { g, p } = setup();
     const t = U(g, 'ash', 2, 2); t.kw = ['taunt'];
     const d = U(g, 'doctor', 2, 2); d.kw = ['divineShield'];
@@ -661,7 +661,7 @@ describe('v0.12.3 Kindred', () => {
     for (let seed = 1; seed <= 12; seed++) {
       const { g, p, o } = setup();
       g.seed = seed;
-      // Therapist (far left) and Message (far right) have Arrives but aren't next to it; Red Gem and Sword are
+      // Therapist (far left) and Engineer (far right) have Arrives but aren't next to it; Red Gem and Sword are
       const c = fight(g, p, o, [U(g, 'therapist', 1, 50), U(g, 'red_gem', 1, 50), U(g, 'spoonful', 0, 1), U(g, 'sword', 1, 50), U(g, 'message', 1, 50)], [U(g, 'skel', 5, 99)]);
       const orig = c.triggerBattlecry.bind(c);
       c.triggerBattlecry = (side, u) => { hit.add(u.cardId); return orig(side, u); };
