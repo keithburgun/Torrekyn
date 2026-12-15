@@ -1197,7 +1197,7 @@
    "id": "treasure",
    "name": "Treasure",
    "tribe": "demons",
-   "tier": 2,
+   "tier": 4,
    "atk": 2,
    "hp": 4,
    "text": "If you lost your last battle, this sells for 5 Gold.",
@@ -1413,6 +1413,17 @@
    "keywords": [],
    "spell": true,
    "cost": 4
+  },
+  {
+   "id": "hill_sorc",
+   "name": "Hill Sorc",
+   "tribe": "neutral",
+   "tier": 2,
+   "atk": 1,
+   "hp": 5,
+   "keywords": [],
+   "text": "Arrive: Your spells give either +1 Attack or +1 Health, randomly chosen.",
+   "goldenText": "Arrive: Your spells give either +2 Attack or +2 Health, randomly chosen."
   },
   {
    "id": "seance",
@@ -2114,7 +2125,7 @@
    "id": "consumer",
    "name": "Consumer",
    "tribe": "demons",
-   "tier": 3,
+   "tier": 4,
    "atk": 6,
    "hp": 3,
    "text": "Whenever you gain a card to your hand, give your units +1/+1.",

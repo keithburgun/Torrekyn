@@ -1368,3 +1368,21 @@ describe('v0.16.329', () => {
     }
   });
 });
+
+describe('v0.16.338', () => {
+  it('Hill Sorc: Arrive makes your Spells give +1 Attack or +1 Health more, at random (Golden +2)', () => {
+    const seen = new Set<string>();
+    for (let seed = 0; seed < 12; seed++) for (const golden of [false, true]) {
+      const { g, p } = setup();
+      g.rng = seed * 7919 + 1;
+      p.board = [];
+      p.hand = [U(g, 'hill_sorc', undefined, undefined, golden)];
+      play(g, p, 0, 0);
+      const [a, h] = [p.spellAtk ?? 0, p.spellHp ?? 0];
+      expect(a + h).toBe(golden ? 2 : 1);
+      expect(a === 0 || h === 0).toBe(true);
+      seen.add(a ? 'atk' : 'hp');
+    }
+    expect(seen.size).toBe(2);
+  });
+});

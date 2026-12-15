@@ -1276,6 +1276,16 @@ export const EFFECTS: Record<string, Effect> = {
     soc: (c) => { for (const u of c.side.units) if (u !== c.self && u.hp > 0 && isTribe(u, 'azure')) buff(u, c.m, c.m); },
   },
   trained_drake: {}, // keeps what it gains in battle (combat.ts run, like Remember)
+  hill_sorc: {
+    // Arrive: your Spells give +1 Attack or +1 Health more from now on, chosen at random (Golden +2)
+    battlecry: (c) => {
+      const atk = rand(c.g) < 0.5;
+      // (a float on it says which it was)
+      withFx(c.g, c.p, { unit: c.self as Unit }, `Spells +${c.m} ${atk ? 'Attack' : 'Health'}`, () => undefined);
+      if (atk) c.p.spellAtk = (c.p.spellAtk ?? 0) + c.m;
+      else c.p.spellHp = (c.p.spellHp ?? 0) + c.m;
+    },
+  },
   academic: {
     // Rally: your Spells give +1 Health more from now on (Golden +2; a real battle only)
     rally: (c) => { if (c.side.persistent) c.p.spellHp = (c.p.spellHp ?? 0) + c.m; },
