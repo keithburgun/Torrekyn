@@ -2,6 +2,9 @@
 
 Newest first. The version shows on the title screen.
 
+## 0.16.339 — 2026-12-15
+- Songwriter: "Avenge (3): Get a random Spell." (Golden: 2.) Spells come from those up to your Tavern Tier, as in the Shop.
+
 ## 0.16.338 — 2026-12-15
 - New Tier 2 Neutral unit: Hill Sorc (1/5). "Arrive: Your spells give either +1 Attack or +1 Health, randomly chosen." (Golden: +2.) A float on it shows which one it chose.
 - Consumer is now Tier 4. Treasure is now Tier 4.

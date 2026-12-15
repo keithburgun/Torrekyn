@@ -2238,8 +2238,8 @@
    "tier": 4,
    "atk": 4,
    "hp": 4,
-   "text": "Deathrattle: Summon 2 random Neverending units.",
-   "goldenText": "Deathrattle: Summon 4 random Neverending units.",
+   "text": "Avenge (3): Get a random Spell.",
+   "goldenText": "Avenge (3): Get 2 random Spells.",
    "keywords": []
   },
   {

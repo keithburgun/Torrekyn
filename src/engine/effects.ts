@@ -1251,15 +1251,9 @@ export const EFFECTS: Record<string, Effect> = {
     deathrattle: (c) => { if (c.side.persistent) c.p.spellAtk = (c.p.spellAtk ?? 0) + c.m; },
   },
   dj: {
-    // Deathrattle: 2 random Neverending units (any Tier, not another DJ; Golden: 4)
-    deathrattle: (c) => {
-      const ids = CARDS.filter((d) => !d.token && !d.spell && !d.hidden && d.tribe === 'neverending' && d.id !== 'dj').map((d) => d.id);
-      for (let i = 0; i < 2 * c.m; i++) {
-        const id = pick(c.g, ids);
-        if (!id || !c.c.spawn(c.side, id, false, c.pos + i)) return;
-        c.c.snap('trigger', i === 0 ? { note: `DJ: Summon ${def(id).name}` } : {});
-      }
-    },
+    // Songwriter. Avenge (3): get a random Spell, up to your Tavern Tier as in the Shop (Golden: 2; a real battle only)
+    avenge: [3, 3],
+    avengeFn: (c) => { if (!c.side.persistent) return; for (let k = 0; k < c.m; k++) gain(c, pick(c.g, SPELLS.filter((d) => d.tier <= c.p.tier))?.id); },
   },
   robolo: {
     // Deathrattle: six Robos (Golden: Golden ones); each that doesn't fit gives your Alcove units +1/+1 (Golden +2/+2) for this battle

@@ -1166,10 +1166,16 @@ describe('new units (v0.12.39)', () => {
     p.board = [t]; p.hand = [U(g, 'shield_neutral')];
     play(g, p, 0, 0, t.uid);
     expect([t.atk, t.hp]).toEqual([2, 4]); // Shield's +3 Health, and +1 Attack from Ghostmage
-    const c = fight(g, p, o, [U(g, 'dj', 1, 1)], [U(g, 'skel', 5, 999)]);
-    c.run();
-    const most = Math.max(...c.frames.map((f) => f.sides[0].filter((u) => def(u.cardId).tribe === 'neverending' && u.cardId !== 'dj').length));
-    expect(most).toBeGreaterThanOrEqual(2);
+    // Songwriter: Avenge (3) gets a random Spell (Golden: 2), up to your Tier
+    for (const golden of [false, true]) {
+      p.hand = [];
+      p.tier = 3;
+      const sw = U(g, 'dj', 1, 99, golden);
+      fight(g, p, o, [sw, U(g, 'skel', 0, 1), U(g, 'skel', 0, 1), U(g, 'skel', 0, 1)], [U(g, 'skel', 5, 999)]).run();
+      const spells = p.hand.filter((x) => def(x.cardId).spell);
+      expect(spells.length).toBe(golden ? 2 : 1);
+      for (const x of spells) expect(def(x.cardId).tier).toBeLessThanOrEqual(3);
+    }
   });
 
   it('Leafbug: gains one of Taunt, Bubble, Doomstrike or Reborn (Golden: two different ones)', () => {
