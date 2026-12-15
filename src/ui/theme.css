@@ -247,7 +247,8 @@ html, body { background: #202125; }
 #stage .tavern-btn.upgrade .tb-icon { color: var(--gold-c); }
 #stage .tavern-btn.freeze.on { border-image-source: url('../assets/ui/btn_on.png'); box-shadow: none; background: linear-gradient(to bottom, #d7bb90 0 calc(2 * var(--u)), #285866 calc(2 * var(--u)) calc(3 * var(--u)), #1d3f4a calc(3 * var(--u)) calc(5 * var(--u))) calc(4 * var(--u)) 0 / calc(100% - 8 * var(--u)) calc(5 * var(--u)) no-repeat border-box, linear-gradient(to bottom, #1d3f4a 0 calc(3 * var(--u)), #af8e5b calc(3 * var(--u)) calc(5 * var(--u))) calc(4 * var(--u)) 100% / calc(100% - 8 * var(--u)) calc(5 * var(--u)) no-repeat border-box, linear-gradient(to right, #d7bb90 0 calc(2 * var(--u)), #1d3f4a calc(2 * var(--u)) calc(5 * var(--u))) 0 calc(4 * var(--u)) / calc(5 * var(--u)) calc(100% - 8 * var(--u)) no-repeat border-box, linear-gradient(to right, #1d3f4a 0 calc(3 * var(--u)), #d7bb90 calc(3 * var(--u)) calc(5 * var(--u))) 100% calc(4 * var(--u)) / calc(5 * var(--u)) calc(100% - 8 * var(--u)) no-repeat border-box, linear-gradient(#1d3f4a, #1d3f4a) calc(4 * var(--u)) calc(4 * var(--u)) / calc(100% - 8 * var(--u)) calc(100% - 8 * var(--u)) no-repeat border-box; /*bd*/ }
 #stage .tavern-btn.freeze.on .tb-icon { color: #9fe3f0; }
-#stage .tavern-btn.off { filter: none; opacity: 0.55; }
+#stage .tavern-btn.off { opacity: 1; } /* (disabled: fully opaque, just darkened: see below) */
+#stage .tavern-btn.off .tb-icon, #stage .tavern-btn.off .tb-cost { filter: brightness(0.5); }
 #stage .tavern-btn .tb-label { color: var(--body); white-space: nowrap; }
 #stage .tb-cost, #stage .tavern-btn .tb-cost, #stage .my-hero .tb-cost { width: calc(12 * var(--u)) !important; height: calc(12 * var(--u)) !important; border-radius: 0; box-shadow: none; padding: 0;
   background: url('../assets/ui/coin_big.png') center / 100% 100% no-repeat; color: var(--ink-dark); line-height: calc(12 * var(--u)); text-align: center; display: block; }
