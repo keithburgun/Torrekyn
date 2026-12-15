@@ -2,6 +2,9 @@
 
 Newest first. The version shows on the title screen.
 
+## 0.16.324 — 2026-12-15
+- The soft round cloud burst is replaced by Keith's pixel-art puff of smoke (13 frames). It plays when a hero is knocked out and when the damage ball hits a hero's Health.
+
 ## 0.16.323 — 2026-12-15
 - Cards given to your hand by effects (Crystal Eggs, Spells, Discover picks...): the hand no longer slides aside before they come. It holds still, then makes room as each new card rises into it, and each card moves once, straight to its new place.
 

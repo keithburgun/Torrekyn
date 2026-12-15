@@ -1209,3 +1209,6 @@ html.hand-cursor input[type="text"], html.hand-cursor input[type="search"], html
 #stage .hero-count.ready { animation: hc-ready 1.2s ease-in-out infinite; }
 @keyframes hc-ready { 50% { box-shadow: 0 0 0 var(--u) var(--ink-dark), 0 0 calc(5 * var(--u)) var(--gold-c); } }
 #stage .hero-count.used { opacity: .55; text-decoration: line-through; }
+
+/* the pixel puff of smoke (src/ui/fx.ts puff): 13 frames in a row */
+#stage .fx.pixel-puff { position: absolute; z-index: 70; pointer-events: none; image-rendering: pixelated; background-size: 1300% 100%; background-repeat: no-repeat; background-position: 0 0; }
