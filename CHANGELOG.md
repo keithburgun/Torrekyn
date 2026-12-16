@@ -2,6 +2,9 @@
 
 Newest first. The version shows on the title screen.
 
+## 0.16.358 — 2026-12-16
+- Bartender has its pixel art.
+
 ## 0.16.357 — 2026-12-16
 - Rich Kid has its pixel art.
 

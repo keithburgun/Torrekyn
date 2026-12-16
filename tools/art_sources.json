@@ -2209,6 +2209,14 @@
     "copy": "L/rich_kid.png"
    },
    "clear": true
+  },
+  "bartender": {
+   "src": "L/bartender.png",
+   "px": true,
+   "retro": {
+    "copy": "L/bartender.png"
+   },
+   "clear": true
   }
  }
 }
