@@ -2193,6 +2193,14 @@
     "copy": "L/archeologist.png"
    },
    "clear": true
+  },
+  "privateer": {
+   "src": "L/privateer.png",
+   "px": true,
+   "retro": {
+    "copy": "L/privateer.png"
+   },
+   "clear": true
   }
  }
 }
