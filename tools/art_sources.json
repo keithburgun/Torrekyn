@@ -2225,6 +2225,14 @@
     "copy": "L/hill_sorc.png"
    },
    "clear": true
+  },
+  "shield_dealer": {
+   "src": "L/shield_dealer.png",
+   "px": true,
+   "retro": {
+    "copy": "L/shield_dealer.png"
+   },
+   "clear": true
   }
  }
 }

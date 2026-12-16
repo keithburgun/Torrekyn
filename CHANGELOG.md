@@ -2,6 +2,9 @@
 
 Newest first. The version shows on the title screen.
 
+## 0.16.360 — 2026-12-16
+- Shield Dealer has its pixel art.
+
 ## 0.16.359 — 2026-12-16
 - Hill Sorc has its pixel art.
 
