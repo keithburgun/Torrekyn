@@ -1254,6 +1254,9 @@ html:not(.bg-sad) #stage.game-bg:not(.bg-night) .dcv .dc-fine { color: #f4e6ff; 
 #stage.portrait .modal.hero-modal .hero-factions { margin: 0; line-height: 0.85; }
 #stage.portrait .modal.hero-modal .choices { gap: 16px; }
 #stage.portrait .modal.hero-modal .herocard .hero-portrait { width: 112px; height: 112px; margin-bottom: calc(3 * var(--u)); }
+/* phones: the Health orb smaller and moved out past the portrait's right edge, so it doesn't cover the face */
+#stage.portrait .modal.hero-modal .herocard .hero-portrait .hp { width: calc(19 * var(--u)) !important; height: calc(19 * var(--u)) !important;
+  right: calc(-17 * var(--u)) !important; bottom: calc(-2 * var(--u)) !important; font-size: calc(10 * var(--u)) !important; }
 #stage.portrait .modal.hero-modal .herocard { padding-top: calc(9 * var(--u)) !important; padding-bottom: calc(7 * var(--u)) !important; }
 #stage.portrait .modal.hero-modal .herocard .pgroup { margin-top: calc(3 * var(--u)); }
 #stage.portrait .modal.hero-modal .herocard :is(.pt, .pw, .htitle) { line-height: 0.85 !important; }

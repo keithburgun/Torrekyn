@@ -2,6 +2,10 @@
 
 Newest first. The version shows on the title screen.
 
+## 0.16.350 — 2026-12-16
+- Choose Your Hero on phones: the Health orbs are smaller and sit beside the portraits, so they no longer cover the faces.
+- Crystal Mage's text no longer says "Shop": "Deathrattle: Get a random Spell that costs 2 or more."
+
 ## 0.16.349 — 2026-12-15
 - Message is renamed Engineer, with new pixel art.
 

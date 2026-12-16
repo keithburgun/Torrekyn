@@ -2944,8 +2944,8 @@
    "tier": 3,
    "atk": 3,
    "hp": 3,
-   "text": "Deathrattle: Get a random Shop Spell that costs 2 or more.",
-   "goldenText": "Deathrattle: Get 2 random Shop Spells that cost 2 or more.",
+   "text": "Deathrattle: Get a random Spell that costs 2 or more.",
+   "goldenText": "Deathrattle: Get 2 random Spells that cost 2 or more.",
    "keywords": []
   },
   {
