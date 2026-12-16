@@ -2212,6 +2212,28 @@
    "keywords": []
   },
   {
+   "id": "swordsman",
+   "name": "Swordsman",
+   "tribe": "azure",
+   "tier": 1,
+   "atk": 0,
+   "hp": 4,
+   "text": "Whenever this is attacked, it gains +1 Attack permanently.",
+   "goldenText": "Whenever this is attacked, it gains +2 Attack permanently.",
+   "keywords": []
+  },
+  {
+   "id": "archeologist",
+   "name": "Archeologist",
+   "tribe": "azure",
+   "tier": 2,
+   "atk": 2,
+   "hp": 2,
+   "text": "Avenge (4): Gain a Blue Gem.",
+   "goldenText": "Avenge (4): Gain 2 Blue Gems.",
+   "keywords": []
+  },
+  {
    "id": "tree_man",
    "name": "The Tree Man",
    "tribe": "neverending",

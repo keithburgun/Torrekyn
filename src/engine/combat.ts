@@ -684,6 +684,12 @@ export class Combat {
         if (!t) return;
       }
     }
+    // Swordsman: whenever it's attacked, +1 Attack (Golden +2) for good, before the blows land
+    if (t.cardId === 'swordsman' && t.hp > 0) {
+      const m = mult(t);
+      this.perm(t, (u) => { u.atk += m; }, m, 0);
+      this.snap('trigger', { source: t.id, note: `Swordsman: +${m} Attack` });
+    }
     const idx = side.units.indexOf(a);
     let invuln = 0;
     for (const u of side.units) if (u.cardId === 'vulnerability' && u.hp > 0) invuln = Math.max(invuln, u.golden ? 2 : 1);

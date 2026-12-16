@@ -2,6 +2,9 @@
 
 Newest first. The version shows on the title screen.
 
+## 0.16.352 — 2026-12-16
+- New Azure units: Swordsman (T1, 0/4: whenever this is attacked, it gains +1 Attack permanently) and Archeologist (T2, 2/2: Avenge (4): Gain a Blue Gem).
+
 ## 0.16.351 — 2026-12-16
 - New keyword: Mergeable (can Merge with an Alcove unit). Merge-o's text is now just "Mergeable."; Bzbznq# and Robolo are Mergeable.
 - Lake is now Haunted Lake: a Monster, 5/4, "When you buy this, you take 2 damage."

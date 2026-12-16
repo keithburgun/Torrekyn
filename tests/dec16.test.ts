@@ -80,4 +80,25 @@ describe('0.16.351', () => {
     c.run();
     expect(c.frames.some((f) => f.note === 'Magic Muscleman: 25/40')).toBe(true);
   });
+
+  it('Swordsman: +1 Attack for good each time it is attacked', () => {
+    const { g, p, o } = setup();
+    const sw = u(g, 'swordsman');
+    p.board = [sw];
+    const c = fight(g, p, o, [sw], [u(g, 'skel', 1, 1000), u(g, 'skel', 1, 1000)]);
+    c.run();
+    const hits = c.frames.filter((f) => f.note === 'Swordsman: +1 Attack').length;
+    expect(hits).toBeGreaterThan(0);
+    expect(sw.atk).toBe(hits);
+  });
+
+  it('Archeologist: Avenge (4) gains a Blue Gem', () => {
+    const { g, p, o } = setup();
+    p.hand = [];
+    const a = u(g, 'archeologist', 0, 1000);
+    p.board = [a];
+    const c = fight(g, p, o, [a, ...Array.from({ length: 4 }, () => u(g, 'skel', 0, 1))], [u(g, 'skel', 1, 1000)]);
+    c.run();
+    expect(p.hand.map((x) => x.cardId)).toContain('tourmaline');
+  });
 });

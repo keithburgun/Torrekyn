@@ -1285,6 +1285,12 @@ export const EFFECTS: Record<string, Effect> = {
     // Deathrattle: your Spells give an extra +1 Attack from now on (Golden +2; a real battle only)
     deathrattle: (c) => { if (c.side.persistent) c.p.spellAtk = (c.p.spellAtk ?? 0) + c.m; },
   },
+  swordsman: {}, // whenever it's attacked, +1 Attack permanently (Golden +2): combat.ts attackOnce
+  archeologist: {
+    // Avenge (4): get a Blue Gem (Golden: 2; a real battle only)
+    avenge: [4, 4],
+    avengeFn: (c) => { if (!c.side.persistent) return; for (let k = 0; k < c.m; k++) gain(c, 'tourmaline'); },
+  },
   dj: {
     // Songwriter. Avenge (3): get a random Spell, up to your Tavern Tier as in the Shop (Golden: 2; a real battle only)
     avenge: [3, 3],
