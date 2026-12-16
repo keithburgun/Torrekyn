@@ -2217,6 +2217,14 @@
     "copy": "L/bartender.png"
    },
    "clear": true
+  },
+  "hill_sorc": {
+   "src": "L/hill_sorc.png",
+   "px": true,
+   "retro": {
+    "copy": "L/hill_sorc.png"
+   },
+   "clear": true
   }
  }
 }
