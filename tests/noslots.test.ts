@@ -1397,7 +1397,7 @@ describe('v0.16.340', () => {
     const lines = upgradeLines(p);
     expect(lines).toContain('Your Spells give +2/+1 more');
     expect(lines.some((x) => x.includes('Root'))).toBe(true);
-    expect(lines).toContain('Crystal Eggs give +2/+1');
+    expect(lines).toContain('Crystal Eggs give +2/+1 (+1 Attack from upgrades)');
   });
 });
 

@@ -284,6 +284,8 @@ export interface CombatResult {
   stalemate?: [number, number];
   /** Another Chance saved the loser of this battle: their Health before it (it went to 0, then back to 10) */
   rescuedFrom?: number;
+  /** who Another Chance saved (rescuedFrom is their Health going in) */
+  rescuedId?: number;
   frames: CombatFrame[];
 }
 

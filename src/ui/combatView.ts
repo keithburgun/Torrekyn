@@ -105,7 +105,8 @@ export class CombatPlayer {
     const opp = g.players[oppId];
     // health shown at the start: the damage from this fight has already been applied, so add it back
     const loserId = r.winner === -1 ? -2 : r.winner === 0 ? r.b : r.a;
-    this.hpBefore = (id: number) => (id === loserId && r.rescuedFrom !== undefined ? r.rescuedFrom : g.players[id].health + (id === loserId ? r.damage : 0));
+    this.hpBefore = (id: number) => (r.rescuedFrom !== undefined && id === (r.rescuedId ?? loserId) ? r.rescuedFrom
+      : g.players[id].health + (id === loserId ? r.damage : 0));
     this.ghost = r.b === -1;
     this.oppId = oppId;
     const controls = (x: number, y: number, col: boolean) => `<div class="abs combat-ctl ${col ? 'col' : ''}" style="left:${x}px;top:${y}px">

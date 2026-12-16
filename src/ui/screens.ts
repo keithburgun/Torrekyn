@@ -104,6 +104,8 @@ const ABILITIES: [string, (c: CardDef) => boolean][] = [
   ['Doomstrike', (c) => c.keywords.includes('venomous') || /doomstrike/i.test(c.text)],
   ['Poisonous', (c) => c.keywords.includes('poisonous') || /poisonous/i.test(c.text)],
   ['Mergeable', (c) => /mergeable/i.test(c.text)],
+  // anything to do with Refreshing the Shop (and Soda Truck, whose Soda gives free Refreshes)
+  ['Refresh', (c) => /refresh/i.test(c.text) || /\bsoda\b/i.test(c.text)],
   // an ability with no trigger word (Has..., Whenever..., After you..., When this...)
   ['Passive', (c) => abilityTags(c.id).includes('Passive')],
   ['Token', (c) => !!c.token],
@@ -111,7 +113,7 @@ const ABILITIES: [string, (c: CardDef) => boolean][] = [
 
 /** the ability filters that can match a Spell (Gems use the Arrive hook for their effect, but Spells have
  *  no Arrive, Deathrattle, keywords or the like): every other one shows units only */
-const SPELL_ABILITIES = new Set(['Discover']);
+const SPELL_ABILITIES = new Set(['Discover', 'Refresh']);
 /** the tab, with older saved names mapped: 'cards' (and the old Spells faction filter) */
 export const viewerTab = (v: ViewerState) => (v.tab === 'cards' || !v.tab ? (v.tribe === 'spell' ? 'spells' : 'units') : v.tab);
 const abilitiesFor = (v: ViewerState) => (viewerTab(v) === 'spells' ? ABILITIES.filter(([n]) => SPELL_ABILITIES.has(n)) : ABILITIES);

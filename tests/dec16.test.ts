@@ -3,6 +3,7 @@ import { describe, it, expect } from 'vitest';
 import { newGame, play, sell, buy, endTurnEffects } from '../src/engine/game';
 import { def, isMergeable, makeUnit, CONFIG } from '../src/engine/core';
 import { battlecryTimes } from '../src/engine/effects';
+import { HEROES } from '../src/engine/heroes';
 import { Combat } from '../src/engine/combat';
 import type { GameState, Player, Unit } from '../src/engine/types';
 
@@ -100,5 +101,41 @@ describe('0.16.351', () => {
     const c = fight(g, p, o, [a, ...Array.from({ length: 4 }, () => u(g, 'skel', 0, 1))], [u(g, 'skel', 1, 1000)]);
     c.run();
     expect(p.hand.map((x) => x.cardId)).toContain('tourmaline');
+  });
+
+  it('Jim: a Gem played on it gives +1/+1 more', () => {
+    const { g, p } = setup();
+    const j = u(g, 'jim');
+    p.board = [j]; p.hand = [u(g, 'pink_gem')];
+    const [a0, h0] = [j.atk, j.hp];
+    play(g, p, 0, 0, j.uid);
+    const pinkOnly = (() => { const g2 = setup().g, p2 = g2.players[0], s = u(g2, 'skel', 5, 1); p2.board = [s]; p2.hand = [u(g2, 'pink_gem')]; play(g2, p2, 0, 0, s.uid); return [s.atk - 5, s.hp - 1]; })();
+    expect([j.atk - a0, j.hp - h0]).toEqual([pinkOnly[0] + 1, pinkOnly[1] + 1]);
+  });
+
+  it('Shinobi: Bubble; Avenge (3) plays 2 Green Gems on it and it attacks. Time Cannot Destroy: Avenge (4), Reborn and Taunt', () => {
+    expect(def('omar_evans').keywords).toContain('divineShield');
+    const { g, p, o } = setup();
+    const sh = u(g, 'omar_evans', 1, 1000);
+    const c = fight(g, p, o, [sh, ...Array.from({ length: 3 }, () => u(g, 'skel', 0, 1))], [u(g, 'skel', 1, 1000)]);
+    c.run();
+    // after Avenge (3): 2 Green Gems (+3 Attack each, and Flurry) on it
+    const seen = c.frames.map((f) => f.sides[0].find((x) => x.cardId === 'omar_evans')).filter(Boolean);
+    expect(seen.some((x) => x!.atk >= 7 && x!.kw.includes('windfury'))).toBe(true);
+    expect(def('time_cannot_destroy')).toMatchObject({ text: 'Avenge (4): Gain Reborn and Taunt.', keywords: [] });
+    expect(def('storyteller').text).toBe('When you sell this, gain a random Cloister unit.');
+  });
+
+  it('Andromeda Robin needs Brambor; May says when the last opponent had no units', () => {
+    for (let seed = 1; seed <= 40; seed++) {
+      const g = newGame(seed);
+      if (!g.tribes.includes('brambor')) expect(g.players[0].heroOffer ?? []).not.toContain('andromeda_robin');
+    }
+    const { g, p } = setup();
+    const may = HEROES.find((h) => h.id === 'may_danaris')!;
+    p.lastOpponentBoard = [];
+    expect(may.locked!(g, p)).toBe('No opponent fought yet');
+    p.record = { w: 0, l: 1, d: 0 };
+    expect(may.locked!(g, p)).toBe('Your last opponent had no units');
   });
 });

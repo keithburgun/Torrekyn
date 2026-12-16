@@ -1318,3 +1318,12 @@ html:not(.bg-sad) #stage.game-bg:not(.bg-night) .dcv .dc-fine { color: #f4e6ff; 
 #stage .match-panel .mi-hn { font-size: calc(9 * var(--u)) !important; line-height: 1; }
 #stage .match-panel .mi-title { font-size: calc(16 * var(--u)) !important; }
 #stage.portrait .side-btn { font-size: 38px !important; padding: 0; letter-spacing: 0; }
+/* the army you last fought (opponent view): Taunt units step forward, as they do on the board */
+#stage .inspect-panel .card.kw-taunt { translate: 0 -15%; }
+#stage .inspect-panel .ip-army { padding-top: 22px; }
+/* Choose Your Hero: the factions and the Anomaly, readable on the sunset (dark text), and a little apart */
+html:not(.bg-sad) #stage.game-bg:not(.bg-night) .hero-modal .hero-factions,
+html:not(.bg-sad) #stage.game-bg:not(.bg-night) .hero-modal .hero-anomaly { color: #3b1f3f; opacity: 1; }
+#stage .hero-modal .hero-anomaly { max-width: 820px; margin: 4px auto 0; text-align: center; }
+#stage .hero-modal .hero-anomaly b { color: #9c1028; font-weight: normal; }
+html.bg-sad #stage .hero-modal .hero-anomaly b { color: var(--title); }

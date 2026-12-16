@@ -90,7 +90,7 @@ export function freshPowers(g: GameState): HeroDef[] {
 
 export const HEROES: HeroDef[] = [
   {
-    id: 'andromeda_robin', name: 'Andromeda Robin', title: 'Potato witch', power: 'Pumpkin Buddy', avatar: 0, health: 58, passive: true, startOnly: true,
+    id: 'andromeda_robin', name: 'Andromeda Robin', title: 'Potato witch', power: 'Pumpkin Buddy', avatar: 0, health: 58, passive: true, startOnly: true, needsTribe: 'brambor', // (her Pumpkin is Brambor)
     text: 'Start the game with a 1/1 Brambor Pumpkin. It gains the Deathrattle of any other friendly unit that dies in combat.',
     onGain: (g, p) => { gainNew(g, p, 'pumpkin'); },
   },
@@ -131,7 +131,12 @@ export const HEROES: HeroDef[] = [
   {
     id: 'may_danaris', name: 'May Danaris', title: 'Fugitive Hacker', power: 'Root Access', avatar: 5, health: 50, cost: 2,
     text: "Discover a unit from your last opponent's army.",
-    locked: (g, p) => (p.lastOpponentBoard.length ? null : 'No opponent fought yet'),
+    locked: (g, p) => {
+      if (p.lastOpponentBoard.length) return null;
+      const r = p.record;
+      // (fought, but their army was empty: say that, not "no opponent")
+      return r && r.w + r.l + r.d > 0 ? 'Your last opponent had no units' : 'No opponent fought yet';
+    },
     use: (g, p) => {
       const ids = [...new Set(p.lastOpponentBoard.map((u) => u.cardId))];
       queueDiscover(g, p, sample(g, ids, 3), "Root Access: Discover a unit from your last opponent's army");

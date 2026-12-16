@@ -140,6 +140,7 @@ function playGemOn(c: Ctx, gemId: string, target: Body | undefined) {
   for (const b of c.board) if (b.cardId === 'gem_wizard_kindred' && b.hp > 0) buff(b, 5 * mult(b), 5 * mult(b));
   for (const b of c.board) if (b.cardId === 'crystal_hollow' && b.hp > 0) buff(b, 0, 3 * mult(b));
   spellOnUnit(c.g, c.p, target, c.combat); // (Planner)
+  if (target.cardId === 'jim' && target.hp > 0) buff(target, mult(target), mult(target)); // Jim: a Gem on it, +1/+1 (Golden +2/+2)
   for (let i = 0; i < times; i++) {
     const before = c.combat ? new Map(c.board.map((u) => [u, `${u.atk}/${u.hp}/${u.kw.join()}`])) : null;
     withSpellBonus(c.p, [...c.board], () => EFFECTS[gemId]?.battlecry?.({ ...c, self: gem, m: 1, target }), c.board);
@@ -289,6 +290,7 @@ export function playEggs(c: Ctx, target: Body | undefined, n: number, forGood = 
     const [a, h] = eggGives(c.p);
     if (forGood && c.combat) {
       const ea = a + (c.p.spellAtk ?? 0), eh = h + (c.p.spellHp ?? 0);
+      c.combat.hook = 'Crystal Egg'; // (the Enchantments panel names the Egg, not whichever card's effect ran last)
       c.combat.perm(target as CUnit, (u) => { u.atk += ea; u.hp += eh; }, ea, eh);
     } else withSpellBonus(c.p, [...c.board], () => buff(target, a, h));
     eggOnUnit(c, target);
@@ -662,9 +664,11 @@ export const EFFECTS: Record<string, Effect> = {
     avengeFn: (c) => c.c.damage(c.c.randomEnemy(c.side), c.self.atk * c.m, c.self),
   },
   time_cannot_destroy: {
-    avenge: [5, 5],
-    avengeFn: (c) => { addKw(c.self, 'divineShield'); addKw(c.self, 'taunt'); },
+    // Avenge (4): Reborn and Taunt (Golden: Avenge (3))
+    avenge: [4, 3],
+    avengeFn: (c) => { addKw(c.self, 'reborn'); addKw(c.self, 'taunt'); },
   },
+  jim: {}, // When you play a Gem on this, +1/+1 (Golden +2/+2): castSpell (game.ts) and playGemOn
   catapult: {
     // 25 damage (Golden: 50) to the right-most enemy unit
     soc: (c) => {
@@ -888,7 +892,7 @@ export const EFFECTS: Record<string, Effect> = {
 
 
   storyteller: {
-    // a random Cloister unit up to your Shop Tier, never another Storyteller (Golden: two)
+    // a random Cloister unit up to your Shop Tier, never another Storyteller (a rule, not on the card) (Golden: two)
     onSell: (c) => { for (let i = 0; i < c.m; i++) gain(c, randomTribeUpTo(c, 'cloister', 'storyteller')); },
   },
   disciple: {
@@ -949,10 +953,11 @@ export const EFFECTS: Record<string, Effect> = {
     },
   },
   omar_evans: {
-    // Shinobi: Avenge (3) (Golden: 2): Bubble, then it attacks at once
-    avenge: [3, 2],
+    // Shinobi: Bubble. Avenge (3): 2 Green Gems on itself (Golden: 4), then it attacks at once
+    avenge: [3, 3],
     avengeFn: (c) => {
-      addKw(c.self, 'divineShield');
+      const cc = cctx(c);
+      for (let i = 0; i < 2 * c.m; i++) playGemOn(cc, 'green_gem', c.self);
       c.c.attackNow(c.self);
     },
   },

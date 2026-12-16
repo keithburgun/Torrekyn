@@ -2,6 +2,20 @@
 
 Newest first. The version shows on the title screen.
 
+## 0.16.363 — 2026-12-16
+- Permanent Crystal Egg gains made in battle are named "Crystal Egg" in the Enchantments panel (not whichever card acted last).
+- The army you last fought (opponent view): Taunt units stand forward, as on the board.
+- Card viewer: new Refresh filter (Root, Tinker, Oracle, Wanderer, Soda, Soda Truck...).
+- May Danaris: "Your last opponent had no units" instead of "No opponent fought yet" when they'd fought an empty army.
+- Another Chance: everyone's Health before the battle is kept, and the rescued player is marked on every battle they were in, so the battle shows their real Health going in.
+- Choose Your Hero and replays show the Anomaly; the factions line is readable on the sunset background.
+- Andromeda Robin is only offered when Brambor is in the game (her Pumpkin is Brambor).
+- "Crystal Eggs give ..." on the Match screen says how much is from upgrades (Wizened Bird: +1 Attack each).
+- Storyteller's text no longer says "other than Storyteller" (still the rule).
+- Shinobi: Bubble. Avenge (3): Play 2 Green Gems on this (Golden: 4). It attacks immediately.
+- Time Cannot Destroy: Avenge (4): Gain Reborn and Taunt (Golden: Avenge (3)). No longer starts with Bubble.
+- New Tier 2 Neverending unit: Jim (5/1). When you play a Gem on this, it gains +1/+1.
+
 ## 0.16.362 — 2026-12-16
 - New Match button under Undo: a scrollable screen with your hero and powers, Health, Shop Tier, battles won/lost, trinkets, quests, everything upgraded this game, the factions and the Anomaly.
 - The hero tooltip (and the phone hero sheet) no longer lists this game's upgrades; they're on the Match screen.

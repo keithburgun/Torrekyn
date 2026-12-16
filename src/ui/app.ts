@@ -783,6 +783,7 @@ export class App {
     return `<div class="modal hero-modal" style="background:rgba(255,255,255,.08)">
       <h2 class="hero-pick-title">Choose Your Hero</h2>
       <div class="hint lead hero-factions">Factions this game:<br>${tribes}</div>
+      ${(() => { const an = this.g!.anomaly ? anomalyDef(this.g!.anomaly) : undefined; return an ? `<div class="hint lead hero-anomaly"><b>Anomaly: ${esc(an.name)}.</b> ${esc(an.text)}</div>` : ''; })()}
       <div class="choices pairs">${offer.map((id, i) => {
         const h = heroDef(id)!;
         return `<div class="choice herocard" data-act="hero-pick" data-id="${id}">
@@ -1596,7 +1597,7 @@ export class App {
         </div>
         <div class="ip-hist">${this.historyHtml(p)}</div>
         ${p.human ? '' : `<div class="hint">Army when you last fought:</div>
-        <div style="display:flex;gap:10px;flex-wrap:wrap;justify-content:center">${cards}</div>`}
+        <div class="ip-army" style="display:flex;gap:10px;flex-wrap:wrap;justify-content:center">${cards}</div>`}
         <button class="btn" data-act="close-inspect">Close</button>
       </div></div>`;
   }
@@ -2474,9 +2475,10 @@ export class App {
     const opp = g.players[oppId];
     // the battle plays right here on the shop screen: Health shown is from before this battle's damage
     const loserId = mine.winner === -1 ? -2 : mine.winner === 0 ? mine.b : mine.a;
-    this.battle = { r: mine, meSide, oppId, ghost: mine.b === -1, round, before: (id) => id !== loserId ? g.players[id].health
+    this.battle = { r: mine, meSide, oppId, ghost: mine.b === -1, round, before: (id) =>
       // (Another Chance already put them back to 20: what they really had going in is kept on the result)
-      : mine.rescuedFrom !== undefined ? mine.rescuedFrom : g.players[id].health + mine.damage };
+      mine.rescuedFrom !== undefined && id === (mine.rescuedId ?? loserId) ? mine.rescuedFrom
+      : g.players[id].health + (id === loserId ? mine.damage : 0) };
     this.sel = null;
     this.hover = null;
     this.busy = true;

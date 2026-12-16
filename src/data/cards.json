@@ -306,11 +306,9 @@
    "tier": 4,
    "atk": 16,
    "hp": 16,
-   "text": "Bubble. Avenge (5): Gain Bubble and Taunt.",
-   "goldenText": "Bubble. Avenge (5): Gain Bubble and Taunt.",
-   "keywords": [
-    "divineShield"
-   ]
+   "text": "Avenge (4): Gain Reborn and Taunt.",
+   "goldenText": "Avenge (3): Gain Reborn and Taunt.",
+   "keywords": []
   },
   {
    "id": "catapult",
@@ -829,8 +827,8 @@
    "tier": 1,
    "atk": 3,
    "hp": 2,
-   "text": "When you sell this, gain a random Cloister unit other than Storyteller.",
-   "goldenText": "When you sell this, gain 2 random Cloister units other than Storyteller.",
+   "text": "When you sell this, gain a random Cloister unit.",
+   "goldenText": "When you sell this, gain 2 random Cloister units.",
    "keywords": []
   },
   {
@@ -966,9 +964,11 @@
    "tier": 6,
    "atk": 25,
    "hp": 25,
-   "text": "Avenge (3): This gains Bubble and attacks immediately.",
-   "goldenText": "Avenge (2): This gains Bubble and attacks immediately.",
-   "keywords": []
+   "text": "Bubble. Avenge (3): Play 2 Green Gems on this. It attacks immediately.",
+   "goldenText": "Bubble. Avenge (3): Play 4 Green Gems on this. It attacks immediately.",
+   "keywords": [
+    "divineShield"
+   ]
   },
   {
    "id": "shine_like_a_knife",
@@ -2341,6 +2341,17 @@
    "hp": 13,
    "text": "Deathrattle: Give another Neverending unit \"Deathrattle: Summon a Recurring Nightmare.\"",
    "goldenText": "Deathrattle: Give 2 other Neverending units \"Deathrattle: Summon a Recurring Nightmare.\"",
+   "keywords": []
+  },
+  {
+   "id": "jim",
+   "name": "Jim",
+   "tribe": "neverending",
+   "tier": 2,
+   "atk": 5,
+   "hp": 1,
+   "text": "When you play a Gem on this, it gains +1/+1.",
+   "goldenText": "When you play a Gem on this, it gains +2/+2.",
    "keywords": []
   },
   {

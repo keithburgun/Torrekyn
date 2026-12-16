@@ -80,9 +80,9 @@ describe('Tier 6 Shop, secret Tier 7', () => {
     }
   });
 
-  it('Shinobi: Avenge (3): gains Bubble and attacks at once (Golden: Avenge (2))', async () => {
+  it('Shinobi: Bubble; Avenge (3): 2 Green Gems on itself and it attacks at once (Golden: 4 Gems)', async () => {
     const { EFFECTS } = await import('../src/engine/effects');
-    expect(EFFECTS.omar_evans.avenge).toEqual([3, 2]);
+    expect(EFFECTS.omar_evans.avenge).toEqual([3, 3]);
     expect([def('omar_evans').tier, def('omar_evans').atk, def('omar_evans').hp]).toEqual([6, 25, 25]);
     const { g, p, o } = setup();
     const sh = u(g, 'omar_evans', 0, 99);
@@ -91,7 +91,7 @@ describe('Tier 6 Shop, secret Tier 7', () => {
     for (const m of c.sides[0].units.slice(0, 3)) c.damage(m, 5);
     c.resolveDeaths();
     const s = c.sides[0].units.find((x) => x.cardId === 'omar_evans')!;
-    expect(s.kw).toContain('divineShield');
+    expect(s.kw).toContain('windfury'); // (Green Gem: Flurry)
     expect(s.kw).not.toContain('venomous');
   });
 

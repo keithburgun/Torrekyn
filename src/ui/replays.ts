@@ -9,6 +9,7 @@
 import { def } from '../engine/core';
 import type { CombatResult, CombatFrameUnit, GameState } from '../engine/types';
 import { heroDef } from '../engine/heroes';
+import { anomalyDef } from '../engine/anomalies';
 import { APP_VERSION } from './update';
 import { cardArt, esc, heroArt } from './view';
 
@@ -28,6 +29,8 @@ export interface ReplayBattle {
 }
 export interface Standing { id: number; place: number; name: string; hero?: string; health: number; board: { cardId: string; golden: boolean; atk: number; hp: number }[] }
 export interface MatchMeta {
+  /** the Anomaly this game had (its id), if any */
+  anomaly?: string;
   id: string;
   /** the game version that recorded it */
   v: string;
@@ -148,6 +151,7 @@ export async function recordBattle(g: GameState, r: CombatResult, meSide: 0 | 1,
   if (rec.battles.some((b) => b.round === round)) return;
   rec.players = g.players.map((p) => ({ name: p.name, hero: p.hero }));
   rec.hero = g.players[0].hero;
+  if (g.anomaly) rec.anomaly = g.anomaly;
   rec.battles.push({ round, meSide, oppId, tier: g.players[0].tier, health: g.players.map((p) => p.health), r });
   rec.rounds = round;
   await put(rec);
@@ -302,6 +306,7 @@ export function replayHtml(rec: MatchRecord, canWatch: boolean, msg = '') {
       <button class="btn" data-act="rp-export" data-id="${esc(rec.id)}">Export</button>
       <button class="btn" data-act="rp-close">Close</button></div>
     ${msg ? `<div class="mh-msg">${esc(msg)}</div>` : ''}
+    ${(() => { const an = rec.anomaly ? anomalyDef(rec.anomaly) : undefined; return an ? `<div class="mh-msg rp-anomaly"><b>Anomaly: ${esc(an.name)}.</b> ${esc(an.text)}</div>` : ''; })()}
     ${!canWatch ? '<div class="mh-msg">Replays can be watched once this battle is over.</div>' : ''}
     <div class="ach-scroll">
       ${rec.battles.length ? `<h3 class="ach-group">Final battle</h3>${finalBattleHtml(rec)}` : '<div class="hint">No battles were recorded for this match.</div>'}

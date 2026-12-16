@@ -10,7 +10,7 @@ const fac = (t: string) => (t === 'all' ? 'all' : TRIBE_NAMES[t as Tribe] ?? t);
 export function upgradeLines(p: Player): string[] {
   const out: string[] = [];
   if (p.spellAtk || p.spellHp) out.push(`Your Spells give ${stats(p.spellAtk ?? 0, p.spellHp ?? 0)} more`);
-  if (p.eggAtk || p.eggHp) out.push(`Crystal Eggs give ${stats(1 + (p.eggAtk ?? 0), 1 + (p.eggHp ?? 0))}`);
+  if (p.eggAtk || p.eggHp) out.push(`Crystal Eggs give ${stats(1 + (p.eggAtk ?? 0), 1 + (p.eggHp ?? 0))} (${stats(p.eggAtk ?? 0, p.eggHp ?? 0)} from upgrades)`);
   if (p.beetleAtk || p.beetleHp) out.push(`Your Beetles have ${stats(p.beetleAtk ?? 0, p.beetleHp ?? 0)}`);
   const tribes = new Set([...Object.keys(p.tribeAtk ?? {}), ...Object.keys(p.tribeHp ?? {})]);
   for (const t of tribes) {

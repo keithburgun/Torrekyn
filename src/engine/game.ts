@@ -829,6 +829,8 @@ export function castSpell(g: GameState, p: Player, handIdx: number, targetUid?: 
   p.spellsCast = (p.spellsCast ?? 0) + 1;
   heroHooks.onCast(g, p); // (Monster Magic)
   if (target && p.board.includes(target)) withFx(g, p, { unit: target }, 'Ability', () => spellOnUnit(g, p, target)); // (Planner's Mission)
+  // Jim: a Gem played on it, +1/+1 (Golden +2/+2)
+  if (target?.cardId === 'jim' && GEMS.includes(u.cardId) && p.board.includes(target)) withFx(g, p, { unit: target }, 'Ability', () => { target.atk += mult(target); target.hp += mult(target); });
   // Shotgun: whenever you play a Spell, your other units get +2 Attack (Golden +4)
   for (const b of [...p.board]) {
     if (b.cardId !== 'shotgun') continue;
@@ -1110,8 +1112,8 @@ export function endTurn(g: GameState): CombatResult[] {
       results.push(runCombat(g, p, o, false));
     }
   }
-  // apply damage, and remember who lost (Treasure)
-  for (const p of g.players) p.lostLast = false;
+  // apply damage, and remember who lost (Treasure). Everyone's Health going in is kept (Another Chance's replay needs it)
+  for (const p of g.players) { p.lostLast = false; (p.heroMem as Record<string, number>).hpBeforeBattle = p.health; }
   for (const r of results) {
     const ids = [r.a, r.b].filter((id) => id >= 0);
     if (r.winner === -1) {
@@ -1121,7 +1123,7 @@ export function endTurn(g: GameState): CombatResult[] {
     }
     const loserId = r.winner === 0 ? r.b : r.a;
     const winnerId = r.winner === 0 ? r.a : r.b;
-    if (loserId >= 0) { (g.players[loserId].heroMem as Record<string, number>).hpBeforeBattle = g.players[loserId].health; g.players[loserId].health -= r.damage; g.players[loserId].lostLast = true; g.players[loserId].streak = 0; }
+    if (loserId >= 0) { g.players[loserId].health -= r.damage; g.players[loserId].lostLast = true; g.players[loserId].streak = 0; }
     if (winnerId >= 0) g.players[winnerId].streak = (g.players[winnerId].streak ?? 0) + 1;
   }
   // battle history (shown when you hover a player)
@@ -1148,7 +1150,8 @@ export function endTurn(g: GameState): CombatResult[] {
     if (p.health > 0 || (p.heroMem.anotherChanceUsed ?? 0) >= trinketCount(p, 'another_chance')) continue;
     p.heroMem.anotherChanceUsed = (p.heroMem.anotherChanceUsed ?? 0) + 1;
     // (the battle replay shows the Health run out, then come back)
-    for (const r of results) if (r.winner !== -1 && (r.winner === 0 ? r.b : r.a) === p.id) r.rescuedFrom = p.heroMem.hpBeforeBattle ?? r.damage;
+    // (every battle they were in, lost or tied: the screen shows their real Health going in, not the 20 they came back to)
+    for (const r of results) if (r.a === p.id || r.b === p.id) { r.rescuedFrom = p.heroMem.hpBeforeBattle ?? 0; r.rescuedId = p.id; }
     p.health = 20;
     p.goldNextTurn += 10;
     log(p, 'Another Chance! Back to 20 Health, and 10 Gold next turn.');
