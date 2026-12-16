@@ -2,6 +2,9 @@
 
 Newest first. The version shows on the title screen.
 
+## 0.16.361 — 2026-12-16
+- New pixel art for Frizzy Bird and Fledgeling.
+
 ## 0.16.360 — 2026-12-16
 - Shield Dealer has its pixel art.
 
