@@ -1,4 +1,4 @@
-import {
+import { isMergeable,
   ALL_TRIBES, CARDS, CONFIG, SPELLS, TMP_KW, addEnch, addKw, addTempKw, has, applyShopBuffs, tavernAura, cloneUnit, ownerBonus, def, displayName, effStats, handUnits, isSpell, isTribe, log, makeUnit, mult, pick, rand, randInt, sample, shuffle, handLimit } from './core';
 import { EFFECTS, GEMS, battlecryTimes, gemTimes, hasBattlecry, withSpellBonus, spendGold, spellOnUnit, flushDice } from './effects';
 import { Combat, runCombat, triggerDeathrattleInShop } from './combat';
@@ -592,9 +592,11 @@ export function buy(g: GameState, p: Player, shopIdx: number): ActionResult {
   const cost = buyCost(p, u.cardId);
   if (p.gold < cost) return fail('Not enough gold');
   if (p.hand.length >= handLimit(p)) return fail('Your hand is full');
+  if (u.cardId === 'lake' && p.health <= 2) return fail('Not enough Health'); // (Haunted Lake: you take 2 damage)
   spendGold(g, p, cost);
   p.shop.splice(shopIdx, 1);
   delete u.mem.tavernExtra;
+  if (u.cardId === 'lake') { p.health -= 2; log(p, 'Haunted Lake: you took 2 damage.'); }
   const aura = tavernAura(p, u); // Dwelling: the Tavern bonus comes with it
   if (aura) { u.atk += aura; u.hp += aura; addEnch(u, 'Dwelling', aura, aura); }
   heroHooks.onBuy(g, p, u);
@@ -703,7 +705,7 @@ export function tavernDeathrattle(g: GameState, p: Player, dead: Unit, at: numbe
   cu.hp = 0;
   s.units.splice(at, 1);
   let times = 1;
-  for (const f of s.units) if (f.cardId === 'tom_judith') times = Math.max(times, f.golden ? 3 : 2);
+  for (const f of s.units) if (f.cardId === 'tom_judith' || f.cardId === 'sea_queen') times = Math.max(times, f.golden ? 3 : 2);
   times += trinketCount(p, 'gravebell');
   if (anom(p, 'echo')) times++;
   withFx(g, p, { name: def(dead.cardId).name }, 'Deathrattle', () => {
@@ -755,8 +757,8 @@ export function play(g: GameState, p: Player, handIdx: number, pos: number, targ
   const u = p.hand[handIdx];
   if (!u) return fail('Nothing there');
   if (isSpell(u)) return castSpell(g, p, handIdx, targetUid);
-  // Merge (like Magnetic): Merge-o can still go into an Alcove unit when the army is full
-  const mergeTarget = u.cardId === 'merge_o' && targetUid !== undefined ? p.board.find((b) => b.uid === targetUid && isTribe(b, 'alcove')) : undefined;
+  // Merge (like Magnetic): a Mergeable unit can still go into an Alcove unit when the army is full
+  const mergeTarget = isMergeable(u.cardId) && targetUid !== undefined ? p.board.find((b) => b.uid === targetUid && isTribe(b, 'alcove')) : undefined;
   if (p.board.length >= CONFIG.boardSize && !mergeTarget) return fail('Your army is full');
   if (handLocked(p, u)) return fail(`Unlocks at Shop Tier ${u.mem.unlockTier}`);
   delete u.mem.unlockTier;
@@ -788,7 +790,7 @@ export function play(g: GameState, p: Player, handIdx: number, pos: number, targ
   // Trapdoor: while in your hand, each Cloister unit you play gives it +6/+6 (Golden +12/+12)
   if (isTribe(u, 'cloister')) for (const t of p.hand) if (t.cardId === 'trapdoor') withFx(g, p, { unit: t }, 'Ability', () => { t.atk += 6 * mult(t); t.hp += 6 * mult(t); });
   heroHooks.onPlay(g, p, u);
-  if (u.cardId === 'merge_o' && target && target !== u && isTribe(target, 'alcove')) mergeInto(g, p, u, target);
+  if (isMergeable(u.cardId) && target && target !== u && isTribe(target, 'alcove')) mergeInto(g, p, u, target);
   drainOverflow(g, p); // a card waiting for room takes the freed hand slot
   return OK;
 }

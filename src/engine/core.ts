@@ -99,6 +99,8 @@ export function sample<T>(g: GameState, arr: T[], n: number): T[] {
 }
 
 // ---------- keywords ----------
+/** Mergeable: can Merge with an Alcove unit (dropped into the gap on its left, even with a full army) */
+export const isMergeable = (cardId: string) => /\bMergeable\b/.test(def(cardId).text);
 export function has(b: { kw: Keyword[] }, k: Keyword): boolean {
   return b.kw.includes(k);
 }

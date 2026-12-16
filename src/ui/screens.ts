@@ -103,6 +103,7 @@ const ABILITIES: [string, (c: CardDef) => boolean][] = [
   ['Reborn', (c) => c.keywords.includes('reborn') || /reborn/i.test(c.text)],
   ['Doomstrike', (c) => c.keywords.includes('venomous') || /doomstrike/i.test(c.text)],
   ['Poisonous', (c) => c.keywords.includes('poisonous') || /poisonous/i.test(c.text)],
+  ['Mergeable', (c) => /mergeable/i.test(c.text)],
   // an ability with no trigger word (Has..., Whenever..., After you..., When this...)
   ['Passive', (c) => abilityTags(c.id).includes('Passive')],
   ['Token', (c) => !!c.token],

@@ -586,7 +586,31 @@ export const EFFECTS: Record<string, Effect> = {
   },
 
   // ===== Azure Order =====
-  lake: {}, // once it has 6 Attack, it gets Bubble (fx.ts lakeCheck; combat.ts resolveDeaths)
+  lake: {}, // Haunted Lake: when you buy it, you take 2 damage (game.ts buy)
+  rich_kid: { onSell: (c) => { for (let i = 0; i < c.m; i++) gain(c, 'coin'); } },
+  bartender: { endTurn: (c) => { if (c.p.gold > 0) buff(c.self, c.m, 2 * c.m); } },
+  cfo: { onBuy: (c, u) => { if (u !== c.self && isTribe(u, 'demons')) c.p.gold += c.m; } },
+  sea_queen: {}, // your Deathrattles and Arrives trigger twice: battlecryTimes, and the Deathrattle count in combat.ts
+  mechazoid_omnicron: {}, // Mergeable (game.ts play)
+  magic_muscleman: {
+    // Start of Combat: its Attack and Health become the highest Attack and the highest Health on the battlefield
+    soc: (c) => {
+      const all = c.c.sides.flatMap((s) => s.units.filter((u) => u.hp > 0 && !u.processed));
+      const a = Math.max(...all.map((u) => u.atk)), h = Math.max(...all.map((u) => u.hp));
+      c.self.atk = a; c.self.hp = h;
+      c.c.snap('trigger', { source: c.self.id, note: `Magic Muscleman: ${a}/${h}` });
+    },
+  },
+  recurring_nightmare: {
+    // another Neverending unit gets "Deathrattle: Summon a Recurring Nightmare" (Golden: two of them do)
+    deathrattle: (c) => {
+      const others = c.side.units.filter((u) => u !== c.self && u.hp > 0 && !u.processed && isTribe(u, 'neverending'));
+      for (const t of sample(c.g, others, c.m)) {
+        t.mem.nightmare = (t.mem.nightmare ?? 0) + 1;
+        c.c.snap('trigger', { source: t.id, note: 'Gained: Deathrattle: Summon a Recurring Nightmare' });
+      }
+    },
+  },
   purple_gem: {
     // +1/+1 for good (+1/+1 per improvement), and Reborn until your next turn
     target: 'friendly',
@@ -1327,7 +1351,7 @@ export const EFFECTS: Record<string, Effect> = {
     },
   },
   merge_o: {
-    // not an Arrive: play() Merges it into the chosen Alcove unit (or it just joins the army if you pick itself)
+    // Mergeable, and not an Arrive: play() Merges it into the chosen Alcove unit (or it just joins the army if you pick itself)
     target: 'alcove',
   },
   corrivath_harp: {
@@ -1735,8 +1759,10 @@ export function gemTimes(g: GameState, p: Player, gemId: string, board: Body[], 
 /** How many times this unit's battlecry fires (Gem Wizard doubles/triples Red Gems). */
 export function battlecryTimes(p: Player, u: Body): number {
   const echo = anom(p, 'echo') && !isSpell(u.cardId) ? 1 : 0; // (Echoes, an Anomaly: every unit's Arrive once more)
-  if (u.cardId !== 'red_gem') return 1 + echo;
   let t = 1;
+  // Sea Queen: your Arrives trigger twice (Golden: three times); not a Spell's (or a Gem's) effect
+  if (!isSpell(u.cardId)) for (const b of p.board) if (b.cardId === 'sea_queen' && b !== u) t = Math.max(t, b.golden ? 3 : 2);
+  if (u.cardId !== 'red_gem') return t + echo;
   for (const b of p.board) if (b.cardId === 'gem_wizard') t = Math.max(t, b.golden ? 3 : 2);
   return t + echo;
 }

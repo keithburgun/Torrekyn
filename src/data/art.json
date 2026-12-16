@@ -269,5 +269,12 @@
  "hill_sorc": "art/cards/hill_sorc.svg",
  "defender": "art/cards/defender.svg",
  "shield_dealer": "art/cards/shield_dealer.svg",
- "mob_boss": "art/cards/mob_boss.svg"
+ "mob_boss": "art/cards/mob_boss.svg",
+ "rich_kid": "art/cards/rich_kid.svg",
+ "bartender": "art/cards/bartender.svg",
+ "cfo": "art/cards/cfo.svg",
+ "recurring_nightmare": "art/cards/recurring_nightmare.svg",
+ "mechazoid_omnicron": "art/cards/mechazoid_omnicron.svg",
+ "sea_queen": "art/cards/sea_queen.svg",
+ "magic_muscleman": "art/cards/magic_muscleman.svg"
 }

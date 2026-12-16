@@ -6,7 +6,7 @@
  *  - `blunder`: chance each turn of an outright mistake.
  * The Expert bot has every switch on and no noise.
  */
-import { ALL_TRIBES, CONFIG, def, effStats, handUnits, isSpell, isTribe, rand, shuffle, tribeOf, handLimit } from './core';
+import { ALL_TRIBES, CONFIG, def, effStats, handUnits, isMergeable, isSpell, isTribe, rand, shuffle, tribeOf, handLimit } from './core';
 import { Combat } from './combat';
 import { EFFECTS, GEMS, gemLevel, hasBattlecry, scoutTier, eggGives } from './effects';
 import { buy, play, reroll, sell, upgrade, chooseDiscover, validTargets, move, toggleFreeze, handLocked, maxGoldFor, startTurn, endTurnEffects, activate, activateBlocked, activateTargets, activation, canReroll, canUpgrade, maxTierOf } from './game';
@@ -179,14 +179,7 @@ function bestTarget(g: GameState, p: Player, u: Unit): number | undefined {
     const worst = cands.reduce((a, b) => (unitScore(p, a) < unitScore(p, b) ? a : b));
     return unitScore(p, worst) < 25 ? worst.uid : undefined;
   }
-  if (u.cardId === 'merge_o') {
-    // Merge into the best Alcove unit that makes good use of big stats (Bubble, Reborn, Flurry), else the
-    // biggest one; it's always worth it (one unit with +12/+12 and a free army slot). Itself = just play it.
-    const others = cands.filter((b) => b !== u);
-    if (!others.length) return u.uid;
-    const keyed = (b: Unit) => { const k = effStats(p, b, 'board').kw; return ['divineShield', 'reborn', 'windfury'].filter((x) => k.includes(x as never)).length; };
-    return best(others, (b) => keyed(b) * 1000 + unitScore(p, b, 'board')).uid;
-  }
+  if (u.cardId === 'merge_o') return mergeTarget(p, u, cands);
   if (u.cardId === 'paradox') {
     // copy the most valuable unit in the army
     const others = cands.filter((b) => b !== u);
@@ -293,10 +286,21 @@ function sellNow(p: Player, u: Unit): boolean {
 const allArrive = (id: string) => id === 'pickaxe';
 
 /** play one card from hand and deal with what follows (Discovers, cards sold on arrival, spent Gem bodies) */
+/** the Alcove unit a Mergeable unit should Merge into: one that makes good use of big stats (Bubble, Reborn, Flurry),
+ *  else the biggest; none (itself) when there's no other Alcove unit */
+function mergeTarget(p: Player, u: Unit, cands = p.board.filter((b) => isTribe(b, 'alcove'))): number | undefined {
+  const others = cands.filter((b) => b !== u && isTribe(b, 'alcove'));
+  if (!others.length) return u.cardId === 'merge_o' ? u.uid : undefined;
+  const keyed = (b: Unit) => { const k = effStats(p, b, 'board').kw; return ['divineShield', 'reborn', 'windfury'].filter((x) => k.includes(x as never)).length; };
+  return others.reduce((a, b) => (keyed(b) * 1000 + unitScore(p, b, 'board') > keyed(a) * 1000 + unitScore(p, a, 'board') ? b : a)).uid;
+}
+
 function playOne(g: GameState, p: Player, idx: number) {
   const u = p.hand[idx];
   const pos = p.board.length; // (Mod goes on the right of what it feeds: the end)
-  const r = play(g, p, idx, pos, EFFECTS[u.cardId]?.target ? bestTarget(g, p, u) : undefined);
+  // a Mergeable unit with no target of its own Merges when the army is full (into the best Alcove unit, as Merge-o does)
+  const mergeFull = !EFFECTS[u.cardId]?.target && isMergeable(u.cardId) && p.board.length >= CONFIG.boardSize;
+  const r = play(g, p, idx, pos, EFFECTS[u.cardId]?.target ? bestTarget(g, p, u) : mergeFull ? mergeTarget(p, u) : undefined);
   if (!r.ok) return false;
   while (p.discovers.length) chooseDiscover(g, p, aiChooseDiscover(g, p, p.discovers[0]));
   // cards that pay off when sold (Omni-Gem, Exploit, a grown Scout, Engineer) are sold right away; so are spent
@@ -345,7 +349,7 @@ function playUnits(g: GameState, p: Player) {
     const ok = p.hand.map((u, i) => [u, i] as const).filter(([u]) => !isSpell(u) && !handLocked(p, u) && !holdInHand(p, u));
     if (!ok.length) return;
     // Merge-o goes into an Alcove unit even when the army is full (it takes no slot)
-    const mi = p.hand.findIndex((u) => u.cardId === 'merge_o' && !handLocked(p, u));
+    const mi = p.hand.findIndex((u) => isMergeable(u.cardId) && !handLocked(p, u));
     if (mi >= 0 && p.board.length >= CONFIG.boardSize && p.board.some((b) => isTribe(b, 'alcove'))) {
       if (!playOne(g, p, mi)) return;
       continue;

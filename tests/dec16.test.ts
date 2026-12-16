@@ -1,0 +1,83 @@
+/** 0.16.351: Mergeable, and the December 16 units. */
+import { describe, it, expect } from 'vitest';
+import { newGame, play, sell, buy, endTurnEffects } from '../src/engine/game';
+import { def, isMergeable, makeUnit, CONFIG } from '../src/engine/core';
+import { battlecryTimes } from '../src/engine/effects';
+import { Combat } from '../src/engine/combat';
+import type { GameState, Player, Unit } from '../src/engine/types';
+
+function setup(seed = 31) {
+  const g = newGame(seed);
+  for (const p of g.players) { p.hero = undefined; p.powers = []; p.trinkets = []; p.discovers = []; p.trinketOffer = null; }
+  return { g, p: g.players[0], o: g.players[1] };
+}
+const u = (g: GameState, id: string, atk?: number, hp?: number, golden = false): Unit => {
+  const x = makeUnit(g, id, golden);
+  if (atk !== undefined) x.atk = atk;
+  if (hp !== undefined) x.hp = hp;
+  return x;
+};
+const fight = (g: GameState, p: Player, o: Player, mine: Unit[], theirs: Unit[]) =>
+  new Combat(g, { p, board: mine, tier: p.tier, persistent: true }, { p: o, board: theirs, tier: 1, persistent: false });
+
+describe('0.16.351', () => {
+  it('Mergeable: Merge-o, Bzbznq#, Robolo and Mechazoid Omnicron', () => {
+    expect(['merge_o', 'buzz_boink', 'robolo', 'mechazoid_omnicron'].every(isMergeable)).toBe(true);
+    expect(def('merge_o').text).toBe('Mergeable.');
+    expect(isMergeable('lake')).toBe(false);
+  });
+
+  it('Robolo Merges into an Alcove unit even with a full army', () => {
+    const { g, p } = setup();
+    const t = u(g, 'buzz_boink', 11, 11);
+    p.board = [t, ...Array.from({ length: CONFIG.boardSize - 1 }, () => u(g, 'skel', 1, 1))];
+    p.hand = [u(g, 'robolo', 2, 9)];
+    expect(play(g, p, 0, 0, t.uid).ok).toBe(true);
+    expect(p.board.length).toBe(CONFIG.boardSize);
+    expect([t.atk, t.hp]).toEqual([13, 20]);
+  });
+
+  it('Rich Kid: sell it for a Coin; Bartender: +1/+2 at End of Turn with Gold left', () => {
+    const { g, p } = setup();
+    p.board = [u(g, 'rich_kid')]; p.hand = [];
+    sell(g, p, 0);
+    expect(p.hand.map((x) => x.cardId)).toEqual(['coin']);
+    const b = u(g, 'bartender');
+    p.board = [b]; p.gold = 1;
+    endTurnEffects(g, p);
+    expect([b.atk, b.hp]).toEqual([3, 3]);
+    p.gold = 0;
+    endTurnEffects(g, p);
+    expect([b.atk, b.hp]).toEqual([3, 3]);
+  });
+
+  it('CFO: buying a Business Demon gives 1 Gold; Haunted Lake costs 2 Health', () => {
+    const { g, p } = setup();
+    p.board = [u(g, 'cfo')]; p.hand = []; p.gold = 10;
+    p.shop = [u(g, 'rich_kid'), u(g, 'lake')];
+    const g0 = p.gold;
+    expect(buy(g, p, 0).ok).toBe(true);
+    expect(p.gold).toBe(g0 - 3 + 1);
+    const h0 = p.health;
+    expect(buy(g, p, 0).ok).toBe(true);
+    expect(p.health).toBe(h0 - 2);
+    expect(def('lake')).toMatchObject({ name: 'Haunted Lake', tribe: 'monsters', atk: 5, hp: 4 });
+  });
+
+  it('Sea Queen: Arrives twice; Recurring Nightmare passes on its Deathrattle, which Sea Queen doubles', () => {
+    const { g, p, o } = setup();
+    p.board = [u(g, 'sea_queen')];
+    expect(battlecryTimes(p, u(g, 'shield_dealer'))).toBe(2);
+    const n = u(g, 'recurring_nightmare', 1, 1);
+    const c = fight(g, p, o, [n, u(g, 'skeleton', 0, 1000), u(g, 'sea_queen', 0, 1000)], [u(g, 'skel', 1, 1000)]);
+    c.run();
+    expect(c.frames.some((f) => f.note === 'Gained: Deathrattle: Summon a Recurring Nightmare')).toBe(true);
+  });
+
+  it('Magic Muscleman takes the highest Attack and Health on the battlefield', () => {
+    const { g, p, o } = setup();
+    const c = fight(g, p, o, [u(g, 'magic_muscleman'), u(g, 'skel', 3, 40)], [u(g, 'skel', 25, 2)]);
+    c.run();
+    expect(c.frames.some((f) => f.note === 'Magic Muscleman: 25/40')).toBe(true);
+  });
+});

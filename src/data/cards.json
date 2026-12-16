@@ -197,13 +197,13 @@
   },
   {
    "id": "lake",
-   "name": "Lake",
-   "tribe": "azure",
+   "name": "Haunted Lake",
+   "tribe": "monsters",
    "tier": 1,
-   "atk": 3,
-   "hp": 1,
-   "text": "Once this has 6 Attack, give it Bubble.",
-   "goldenText": "Once this has 6 Attack, give it Bubble.",
+   "atk": 5,
+   "hp": 4,
+   "text": "When you buy this, you take 2 damage.",
+   "goldenText": "When you buy this, you take 2 damage.",
    "keywords": []
   },
   {
@@ -1568,8 +1568,8 @@
    "tier": 5,
    "atk": 11,
    "hp": 11,
-   "text": "End of Turn: Your spells give an extra +1/+1 this game.",
-   "goldenText": "End of Turn: Your spells give an extra +2/+2 this game.",
+   "text": "Mergeable. End of Turn: Your spells give an extra +1/+1 this game.",
+   "goldenText": "Mergeable. End of Turn: Your spells give an extra +2/+2 this game.",
    "keywords": []
   },
   {
@@ -1972,8 +1972,8 @@
    "tier": 4,
    "atk": 12,
    "hp": 12,
-   "text": "Merge with an Alcove unit.",
-   "goldenText": "Merge with an Alcove unit.",
+   "text": "Mergeable.",
+   "goldenText": "Mergeable.",
    "keywords": []
   },
   {
@@ -2155,6 +2155,41 @@
    "keywords": []
   },
   {
+   "id": "rich_kid",
+   "name": "Rich Kid",
+   "tribe": "demons",
+   "tier": 1,
+   "atk": 2,
+   "hp": 1,
+   "text": "When you sell this, get a Coin.",
+   "goldenText": "When you sell this, get 2 Coins.",
+   "keywords": []
+  },
+  {
+   "id": "bartender",
+   "name": "Bartender",
+   "tribe": "demons",
+   "tier": 1,
+   "atk": 2,
+   "hp": 1,
+   "text": "End of Turn: If you have unspent Gold, gain +1/+2.",
+   "goldenText": "End of Turn: If you have unspent Gold, gain +2/+4.",
+   "keywords": []
+  },
+  {
+   "id": "cfo",
+   "name": "CFO",
+   "tribe": "demons",
+   "tier": 6,
+   "atk": 2,
+   "hp": 20,
+   "text": "Taunt. When you buy a Business Demon, gain 1 Gold.",
+   "goldenText": "Taunt. When you buy a Business Demon, gain 2 Gold.",
+   "keywords": [
+    "taunt"
+   ]
+  },
+  {
    "id": "ghostmage",
    "name": "Ghostmage",
    "tribe": "neverending",
@@ -2276,15 +2311,42 @@
    "keywords": []
   },
   {
+   "id": "recurring_nightmare",
+   "name": "Recurring Nightmare",
+   "tribe": "neverending",
+   "tier": 7,
+   "atk": 13,
+   "hp": 13,
+   "text": "Deathrattle: Give another Neverending unit \"Deathrattle: Summon a Recurring Nightmare.\"",
+   "goldenText": "Deathrattle: Give 2 other Neverending units \"Deathrattle: Summon a Recurring Nightmare.\"",
+   "keywords": []
+  },
+  {
    "id": "robolo",
    "name": "Robolo",
    "tribe": "alcove",
    "tier": 4,
    "atk": 2,
    "hp": 9,
-   "text": "Deathrattle: Summon six 1/1 Robos. For each that doesn't fit, give your Alcove units +1/+1.",
-   "goldenText": "Deathrattle: Summon six Golden Robos. For each that doesn't fit, give your Alcove units +2/+2.",
+   "text": "Mergeable. Deathrattle: Summon six 1/1 Robos. For each that doesn't fit, give your Alcove units +1/+1.",
+   "goldenText": "Mergeable. Deathrattle: Summon six Golden Robos. For each that doesn't fit, give your Alcove units +2/+2.",
    "keywords": []
+  },
+  {
+   "id": "mechazoid_omnicron",
+   "name": "Mechazoid Omnicron",
+   "tribe": "alcove",
+   "tier": 7,
+   "atk": 30,
+   "hp": 30,
+   "text": "Flurry. Reborn. Bubble. Doomstrike. Mergeable.",
+   "goldenText": "Flurry. Reborn. Bubble. Doomstrike. Mergeable.",
+   "keywords": [
+    "windfury",
+    "reborn",
+    "divineShield",
+    "venomous"
+   ]
   },
   {
    "id": "white_gem",
@@ -2786,6 +2848,28 @@
    "keywords": [],
    "spell": true,
    "cost": 2
+  },
+  {
+   "id": "sea_queen",
+   "name": "Sea Queen",
+   "tribe": "neutral",
+   "tier": 7,
+   "atk": 7,
+   "hp": 11,
+   "text": "Your Deathrattles and Arrives trigger twice.",
+   "goldenText": "Your Deathrattles and Arrives trigger three times.",
+   "keywords": []
+  },
+  {
+   "id": "magic_muscleman",
+   "name": "Magic Muscleman",
+   "tribe": "neutral",
+   "tier": 7,
+   "atk": 1,
+   "hp": 1,
+   "text": "Start of Combat: Set this unit's Attack and Health to the highest on the battlefield.",
+   "goldenText": "Start of Combat: Set this unit's Attack and Health to the highest on the battlefield.",
+   "keywords": []
   },
   {
    "id": "incubator",

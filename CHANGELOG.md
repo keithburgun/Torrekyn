@@ -2,6 +2,12 @@
 
 Newest first. The version shows on the title screen.
 
+## 0.16.351 — 2026-12-16
+- New keyword: Mergeable (can Merge with an Alcove unit). Merge-o's text is now just "Mergeable."; Bzbznq# and Robolo are Mergeable.
+- Lake is now Haunted Lake: a Monster, 5/4, "When you buy this, you take 2 damage."
+- New Business Demon units: Rich Kid (T1, 2/1), Bartender (T1, 2/1), CFO (T6, 2/20).
+- New Tier 7 units: Sea Queen (Neutral, 7/11), Magic Muscleman (Neutral, 1/1), Recurring Nightmare (Neverending, 13/13), Mechazoid Omnicron (Alcove, 30/30).
+
 ## 0.16.350 — 2026-12-16
 - Choose Your Hero on phones: the Health orbs are smaller and sit beside the portraits, so they no longer cover the faces.
 - Crystal Mage's text no longer says "Shop": "Deathrattle: Get a random Spell that costs 2 or more."

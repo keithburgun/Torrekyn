@@ -422,12 +422,6 @@ export class Combat {
 
   // ---------- deaths ----------
   resolveDeaths() {
-    // Lake: once it has 6 Attack, Bubble (one time: a copy of a Lake that already got it doesn't get it again)
-    for (const s of this.sides) for (const u of s.units) {
-      if (u.cardId !== 'lake' || u.hp <= 0 || u.mem.lakeBubbled || u.atk < 6) continue;
-      u.mem.lakeBubbled = 1;
-      if (!has(u, 'divineShield')) { addKw(u, 'divineShield'); }
-    }
     for (let guard = 0; guard < 50; guard++) {
       const order = [this.sides[this.attacking], this.sides[1 - this.attacking]];
       const batch: { u: CUnit; s: Side; pos: number }[] = [];
@@ -476,7 +470,7 @@ export class Combat {
         const dr = EFFECTS[u.cardId]?.deathrattle;
         const pumpkinEmpty = u.cardId === 'pumpkin' && !Object.keys(u.mem).some((k) => k.startsWith('dr_'));
         let times = 1;
-        for (const f of s.units) if (f.cardId === 'tom_judith' && f.hp > 0) times = Math.max(times, f.golden ? 3 : 2);
+        for (const f of s.units) if ((f.cardId === 'tom_judith' || f.cardId === 'sea_queen') && f.hp > 0) times = Math.max(times, f.golden ? 3 : 2);
         times += trinketCount(s.owner, 'gravebell');
         if (anom(s.owner, 'echo')) times++; // (Echoes, an Anomaly)
         // Rattler (trinket): "Deathrattle: Summon a random Tier 1 unit", given at Start of Combat
@@ -511,6 +505,19 @@ export class Combat {
           let hops = 0;
           for (let i = 0; i < times * u.mem.leap; i++) if (this.leapfrog(s, u, 1, true)) hops++;
           if (hops) this.snap('trigger', { source: u.id, note: `Airfrog's Deathrattle: +1/+1${hops > 1 ? ` (x${hops})` : ''} and the Deathrattle` });
+          if (s.persistent) s.owner.deathrattlesGame = (s.owner.deathrattlesGame ?? 0) + times;
+        }
+        // Recurring Nightmare's gift: "Deathrattle: Summon a Recurring Nightmare"
+        if (u.mem.nightmare) {
+          let at = Math.min(pos, s.units.length);
+          for (let i = 0; i < times * u.mem.nightmare; i++) {
+            this.drDepth++;
+            let ok: unknown;
+            try { ok = this.spawn(s, 'recurring_nightmare', false, at); } finally { this.drDepth--; }
+            if (!ok) break;
+            at++;
+            this.snap('trigger', { note: 'Deathrattle: Summon a Recurring Nightmare' });
+          }
           if (s.persistent) s.owner.deathrattlesGame = (s.owner.deathrattlesGame ?? 0) + times;
         }
         // reborn
@@ -883,7 +890,7 @@ export function triggerDeathrattleInShop(g: GameState, p: Player, u: Unit) {
   if (!dr || !p.board.includes(u)) return;
   runInShop(g, p, u, (c, s, cu) => {
     let times = 1;
-    for (const f of s.units) if (f.cardId === 'tom_judith') times = Math.max(times, f.golden ? 3 : 2);
+    for (const f of s.units) if (f.cardId === 'tom_judith' || f.cardId === 'sea_queen') times = Math.max(times, f.golden ? 3 : 2);
     times += trinketCount(p, 'gravebell');
     if (anom(p, 'echo')) times++;
     for (let i = 0; i < times; i++) {

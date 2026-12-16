@@ -118,15 +118,8 @@ let depth = 0;
  * Run an effect and, for the human, queue an event describing what it changed. Effects triggered from
  * inside another effect count toward the outer one.
  */
-/** Lake: once it has 6 Attack (or more), it gets Bubble, one time only. Checked after every effect, play and turn
- *  step in the Shop (combat checks its own copies, in resolveDeaths) */
-export function lakeCheck(p: Player) {
-  for (const u of p.board) {
-    if (u.cardId !== 'lake' || u.mem.lakeBubbled || effStats(p, u, 'board', p.board.indexOf(u)).atk < 6) continue;
-    u.mem.lakeBubbled = 1;
-    addKw(u, 'divineShield');
-  }
-}
+/** (the old Lake's "once this has 6 Attack, Bubble" lived here; Haunted Lake has no such rule, so nothing to check) */
+export function lakeCheck(_p: Player) {}
 
 export function withFx<T>(g: GameState, p: Player, who: { unit?: Unit; hero?: boolean; name?: string }, label: string, fn: () => T): T {
   const srcName = who.name ?? (who.unit ? def(who.unit.cardId).name : '');

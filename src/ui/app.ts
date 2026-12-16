@@ -1,4 +1,4 @@
-import { CARDS, CONFIG, def, displayName, has, isSpell, isTribe, TRIBE_NAMES } from '../engine/core';
+import { CARDS, CONFIG, def, displayName, has, isMergeable, isSpell, isTribe, TRIBE_NAMES } from '../engine/core';
 import { SHARE_URL } from '../config';
 import { store } from '../save/store';
 import { provider as cloudProvider, state as cloudState, statusText as cloudStatus, sync, syncNow, takeCombined } from '../save/sync';
@@ -2356,7 +2356,8 @@ export class App {
     if (isSpell(u)) return this.doCast(handIdx);
     // Merge-o with a full army: it can only Merge, so go straight to choosing the Alcove unit
     const mergeOnly = u.cardId === 'merge_o' && p.board.length >= CONFIG.boardSize && p.board.some((b) => isTribe(b, 'alcove'));
-    if (p.board.length >= CONFIG.boardSize && !mergeOnly) return this.toast('Your army is full');
+    // (another Mergeable unit Merges when it's dragged into the gap on an Alcove unit's left)
+    if (p.board.length >= CONFIG.boardSize && !mergeOnly) return this.toast(isMergeable(u.cardId) && p.board.some((b) => isTribe(b, 'alcove')) ? 'Your army is full: drag it next to an Alcove unit to Merge' : 'Your army is full');
     if (needsTarget(u.cardId) && validTargets(p, u.cardId).length) {
       this.targeting = { kind: 'play', handIdx, pos };
       this.aimPt = null;
@@ -2941,7 +2942,8 @@ export class App {
 
   /** dragging a card that can Merge (Merge-o) out of the hand? */
   private draggingMerge() {
-    return this.press?.zone === 'hand' && this.me.hand[this.press.idx]?.cardId === 'merge_o';
+    const u = this.press?.zone === 'hand' ? this.me.hand[this.press.idx] : undefined;
+    return !!u && isMergeable(u.cardId);
   }
 
   /** the gap on the left of a unit (where a Merge card can be dropped into that unit) */
