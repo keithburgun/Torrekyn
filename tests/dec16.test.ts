@@ -61,7 +61,7 @@ describe('0.16.351', () => {
     const h0 = p.health;
     expect(buy(g, p, 0).ok).toBe(true);
     expect(p.health).toBe(h0 - 2);
-    expect(def('lake')).toMatchObject({ name: 'Haunted Lake', tribe: 'monsters', atk: 5, hp: 4 });
+    expect(def('lake')).toMatchObject({ name: 'Haunted Lake', tribe: 'monsters', tier: 2, atk: 6, hp: 6 });
   });
 
   it('Sea Queen: Arrives twice; Recurring Nightmare passes on its Deathrattle, which Sea Queen doubles', () => {

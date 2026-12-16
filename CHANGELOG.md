@@ -2,6 +2,10 @@
 
 Newest first. The version shows on the title screen.
 
+## 0.16.353 — 2026-12-16
+- Intern is now Tier 2.
+- Haunted Lake is now Tier 2 and 6/6.
+
 ## 0.16.352 — 2026-12-16
 - New Azure units: Swordsman (T1, 0/4: whenever this is attacked, it gains +1 Attack permanently) and Archeologist (T2, 2/2: Avenge (4): Gain a Blue Gem).
 
