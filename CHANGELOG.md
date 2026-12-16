@@ -2,6 +2,9 @@
 
 Newest first. The version shows on the title screen.
 
+## 0.16.354 — 2026-12-16
+- Charza has its pixel art.
+
 ## 0.16.353 — 2026-12-16
 - Intern is now Tier 2.
 - Haunted Lake is now Tier 2 and 6/6.

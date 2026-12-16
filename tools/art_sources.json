@@ -1851,13 +1851,12 @@
    }
   },
   "charza": {
-   "src": "I/Icons/dragon wing.png",
+   "src": "L/charza.png",
    "px": true,
    "retro": {
-    "src": "I/Icons/dragon wing.png",
-    "px": true,
-    "K": 6
-   }
+    "copy": "L/charza.png"
+   },
+   "clear": true
   },
   "dweller": {
    "src": "L/dweller.png",
