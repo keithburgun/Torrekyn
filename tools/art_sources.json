@@ -2201,6 +2201,14 @@
     "copy": "L/privateer.png"
    },
    "clear": true
+  },
+  "rich_kid": {
+   "src": "L/rich_kid.png",
+   "px": true,
+   "retro": {
+    "copy": "L/rich_kid.png"
+   },
+   "clear": true
   }
  }
 }
