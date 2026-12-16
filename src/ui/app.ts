@@ -112,6 +112,7 @@ export class App {
   /** the cloud-save sign-in window: which form, and any message to show */
   account: { msg: string; ok?: boolean; busy?: boolean } | null = null;
   viewer: ViewerState | null = null; // card viewer open
+  matchInfo = false; // the Match screen: your hero, record, trinkets and this game's upgrades
   /** the Stats screen (tabs: Stats, Achievements, Match History; list: the matches, null while loading) */
   history: { tab: StatsTab; list: MatchMeta[] | null; msg: string } | null = null;
   get achOpen() { return !!this.history; }
@@ -196,7 +197,7 @@ export class App {
     window.addEventListener('keydown', (e) => {
       if ((e.target as HTMLElement).tagName === 'INPUT') return;
       if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'z' && !e.shiftKey) { e.preventDefault(); this.undo(); return; }
-      if (e.key === 'Escape') { this.sheet = null; this.targeting = null; this.sel = null; this.viewer = null; this.history = null; this.render(); }
+      if (e.key === 'Escape') { this.matchInfo = false; this.sheet = null; this.targeting = null; this.sel = null; this.viewer = null; this.history = null; this.render(); }
     });
     this.render();
   }
@@ -252,6 +253,7 @@ export class App {
     html += this.tutHtml();
     if (this.options) html += this.optionsHtml();
     if (this.account) html += this.accountHtml();
+    if (this.matchInfo && this.g) html += this.matchInfoHtml();
     if (this.viewer) html += cardViewerHtml(this.viewer, this.g);
     if (this.history) html += statsPanelHtml(this.history.tab, this.history.list, this.history.msg);
     if (this.replayView) html += replayHtml(this.replayView.rec, !this.combat, this.replayView.msg);
@@ -1043,6 +1045,7 @@ export class App {
   private renderOverlays() {
     let el = this.stage.querySelector<HTMLElement>('#ovl');
     let html = '';
+    if (this.matchInfo && this.g) html += this.matchInfoHtml();
     if (this.options) html += this.optionsHtml();
     if (this.account) html += this.accountHtml();
     if (this.viewer) html += cardViewerHtml(this.viewer, this.g);
@@ -1177,12 +1180,11 @@ export class App {
       const st = this.powerStatus(h);
       return `<div class="tip-power"><b>${esc(h.power)}</b> ${h.passive ? '(Passive)' : `(${powerCost(g, p, h)}g)`}${st.note ? ` · <i>${esc(st.note)}</i>` : ''}<br>${esc(h.text)}</div>`;
     }).join('');
-    const ups = upgradeLines(p); // ("this game" upgrades: Spells, Eggs, Root, Shop bonuses...)
     const hint = powers.length > 1 ? 'Click your hero to choose a power.' : main ? (p.usedPowers.includes(main.id) ? 'Used this turn.' : '') : '';
     let h = `<div class="my-hero ${state}" ${act} style="left:${L.cx - 35}px;top:${L.heroY - 35}px">
       <div class="hero-portrait" style="background-image:url('${heroArt(p.hero)}')"><div class="hp">${p.health}</div></div>
       ${costBadge}${this.heroCountHtml()}
-      ${powers.length || ups.length ? `<div class="tip">${tipRows}${hint ? `<i>${hint}</i>` : ''}${ups.length ? `<div class="tip-ups"><b>This game</b>${ups.map((x) => `<div>${esc(x)}</div>`).join('')}</div>` : ''}</div>` : ''}
+      ${powers.length ? `<div class="tip">${tipRows}${hint ? `<i>${hint}</i>` : ''}</div>` : ''}
     </div>`;
     p.trinkets.forEach((t, i) => {
       const td = trinketDef(t);
@@ -1214,9 +1216,11 @@ export class App {
       </div>
       <button class="gear" data-act="options" style="left:${L.gear.x}px;top:${L.gear.y}px;width:${L.gear.size}px;height:${L.gear.size}px;font-size:${Math.round(L.gear.size * 0.5)}px" title="Options" aria-label="Options"></button>
       ${this.tribesHtml()}
-      <button class="btn cards-btn" data-act="cards" style="left:${L.cardsBtn.x}px;top:${L.cardsBtn.y}px${ph ? `;width:${ph.cardsW - 104}px` : ''}">Cards</button>
-      <button class="btn undo-btn" data-act="undo" ${this.canUndo() ? '' : 'disabled'} title="Undo (Ctrl+Z). Anything that showed you something new, like a Refresh or a random effect, can't be undone." aria-label="Undo"
-        style="${ph ? `left:${L.cardsBtn.x + ph.cardsW - 92}px;top:${L.cardsBtn.y}px;width:92px` : `left:${L.cardsBtn.x}px;top:${L.cardsBtn.y + 56}px`}">Undo</button>
+      <button class="btn cards-btn side-btn" data-act="cards" style="left:${L.cardsBtn.x}px;top:${L.cardsBtn.y}px${ph ? `;width:${ph.cardsW - 172}px` : ''}">Cards</button>
+      <button class="btn undo-btn side-btn" data-act="undo" ${this.canUndo() ? '' : 'disabled'} title="Undo (Ctrl+Z). Anything that showed you something new, like a Refresh or a random effect, can't be undone." aria-label="Undo"
+        style="${ph ? `left:${L.cardsBtn.x + ph.cardsW - 80}px;top:${L.cardsBtn.y}px;width:80px` : `left:${L.cardsBtn.x}px;top:${L.cardsBtn.y + 44}px`}">Undo</button>
+      <button class="btn match-btn side-btn" data-act="match-info" title="This match: your hero, battles, trinkets and upgrades" aria-label="Match"
+        style="${ph ? `left:${L.cardsBtn.x + ph.cardsW - 168}px;top:${L.cardsBtn.y}px;width:84px` : `left:${L.cardsBtn.x}px;top:${L.cardsBtn.y + 88}px`}">Match</button>
       ${this.sheet ? this.sheetHtml() : ''}`;
   }
 
@@ -1439,6 +1443,49 @@ export class App {
       <div class="pop-cardwrap">${tabs}<div class="pop-card ${tab ? 'rel-shown' : ''}" data-card="${v.cardId}" data-golden="${v.golden ? 1 : 0}">${shownHtml}</div></div>${!L.portrait && ench ? ench : ''}${actions ? `<div class="actions">${actions}</div>` : ''}${kws ? `<div class="pop-kw ${kwSide}">${kws}</div>` : ''}</div>`;
   }
 
+  /** The Match screen (the Match button, under Undo): everything about your game so far, scrollable — your hero and
+   *  powers, your battles, trinkets and quests, this game's upgrades, the factions and the Anomaly */
+  matchInfoHtml() {
+    const g = this.g!, p = this.me;
+    const h = heroDef(p.hero);
+    const r = p.record ?? { w: 0, l: 0, d: 0 };
+    const sec = (title: string, body: string) => `<section class="mi-sec"><div class="mi-label">${esc(title)}</div>${body}</section>`;
+    const powers = powersOf(p).map((hd) => {
+      const st = this.powerStatus(hd);
+      return `<div class="mi-item"><div class="mi-name">${esc(hd.power)} <span class="mi-sub">${hd.passive ? 'Passive' : `${powerCost(g, p, hd)} Gold`}${st.note ? ` · ${esc(st.note)}` : ''}</span></div><div class="mi-text">${esc(hd.text)}</div></div>`;
+    }).join('');
+    const stat = (n: number | string, label: string, cls = '') => `<div class="mi-stat ${cls}"><b>${n}</b><span>${esc(label)}</span></div>`;
+    const trinkets = p.trinkets.map((tid) => {
+      const td = trinketDef(tid);
+      return `<div class="mi-item"><div class="mi-name">${esc(td.name)} <span class="mi-sub">${td.greater ? 'Greater' : 'Lesser'} Trinket${td.progress ? ` · ${esc(td.progress(p))}` : ''}</span></div><div class="mi-text">${esc(td.text)}</div></div>`;
+    }).join('');
+    const quests = p.quests.map((q) => `<div class="mi-item"><div class="mi-name">${q.kind === 'bill' ? 'Demons' : 'Kindred'} quest <span class="mi-sub">${Math.min(q.have, q.need)}/${q.need}${q.have >= q.need ? ' · Done' : ''}</span></div></div>`).join('');
+    const ups = upgradeLines(p);
+    const an = g.anomaly ? anomalyDef(g.anomaly) : undefined;
+    const rules = [
+      `<div class="mi-text"><b>Factions:</b> ${g.tribes.map((t) => esc(TRIBE_NAMES[t])).join(', ')}</div>`,
+      an ? `<div class="mi-item"><div class="mi-name">Anomaly: ${esc(an.name)}</div><div class="mi-text">${esc(an.text)}</div></div>` : '',
+      g.daily ? `<div class="mi-item"><div class="mi-name">Daily Challenge: ${esc(dailyRuleName(g.daily))}</div></div>` : '',
+    ].join('');
+    return `<div class="modal match-modal" data-act="match-close"><div class="panel match-panel">
+      <h2 class="mi-title">Match</h2>
+      <div class="mi-scroll">
+        <section class="mi-sec mi-hero">
+          <div class="hero-portrait" style="background-image:url('${heroArt(p.hero)}')"></div>
+          <div class="mi-htx"><div class="mi-hn">${esc(h?.name ?? 'You')}</div><div class="mi-sub">${h?.title ? esc(h.title) : ''}</div>
+            <div class="mi-stats">${stat(p.health, 'Health', 'hp')}${stat(p.tier, 'Shop Tier')}${stat(g.round, 'Turn')}</div></div>
+        </section>
+        ${powers ? sec(powersOf(p).length > 1 ? 'Hero Powers' : 'Hero Power', powers) : ''}
+        ${sec('Battles', `<div class="mi-stats">${stat(r.w, 'Won', 'w')}${stat(r.l, 'Lost', 'l')}${stat(r.d, r.d === 1 ? 'Tie' : 'Ties')}</div>`)}
+        ${trinkets ? sec('Trinkets', trinkets) : ''}
+        ${quests ? sec('Quests', quests) : ''}
+        ${sec('This game', ups.length ? `<div class="mi-ups">${ups.map((x) => `<div>${esc(x)}</div>`).join('')}</div>` : '<div class="mi-text mi-none">No upgrades yet.</div>')}
+        ${sec('Rules', rules)}
+      </div>
+      <div class="mi-actions"><button class="btn big" data-act="match-close">Close</button></div>
+    </div></div>`;
+  }
+
   /** Phones: details for your hero power or a trinket, with a big Use button where it applies. */
   sheetHtml() {
     const p = this.me;
@@ -1457,9 +1504,7 @@ export class App {
           <div class="sheet-sub">${esc(hd.name)} · ${hd.passive ? 'Passive' : `${cost} gold, once per turn`}${st.note ? ` · ${esc(st.note)}` : ''}</div>
           <div class="sheet-body">${esc(hd.text)}</div>${use ? `<div class="sheet-actions">${use}</div>` : ''}</div>`;
       }).join('');
-      const ups = upgradeLines(p);
-      const upsHtml = ups.length ? `<div class="sheet-power"><div class="sheet-title">This game</div><div class="sheet-body">${ups.map((x) => esc(x)).join('<br>')}</div></div>` : '';
-      return `<div class="modal sheet-wrap" data-act="sheet-close"><div class="panel sheet">${blocks}${upsHtml}
+      return `<div class="modal sheet-wrap" data-act="sheet-close"><div class="panel sheet">${blocks}
         <div class="sheet-actions"><button class="btn big" data-act="sheet-close">Close</button></div></div></div>`;
     } else {
       const td = trinketDef(s.id);
@@ -2646,6 +2691,8 @@ export class App {
         break;
       }
       case 'undo': this.undo(); break;
+      case 'match-info': this.matchInfo = true; this.options = false; this.render(); break;
+      case 'match-close': if (e.target === el || el.tagName === 'BUTTON') { this.matchInfo = false; this.render(); } break;
       case 'upgrade': this.result(upgrade(g!, p!), sfx.upgrade, 'upgrades'); this.commit(); break;
       case 'reroll': this.result(reroll(g!, p!), sfx.refresh, 'rerolls'); this.sel = null; this.commit(); break;
       case 'freeze': toggleFreeze(p!); sfx.click(); if (p!.frozen) bump('freezes'); this.commit(); if (p!.frozen) this.freezeFx(); break;

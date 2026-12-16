@@ -2,6 +2,11 @@
 
 Newest first. The version shows on the title screen.
 
+## 0.16.362 — 2026-12-16
+- New Match button under Undo: a scrollable screen with your hero and powers, Health, Shop Tier, battles won/lost, trinkets, quests, everything upgraded this game, the factions and the Anomaly.
+- The hero tooltip (and the phone hero sheet) no longer lists this game's upgrades; they're on the Match screen.
+- Cards and Undo are shorter on PC, so all three buttons fit.
+
 ## 0.16.361 — 2026-12-16
 - New pixel art for Frizzy Bird and Fledgeling.
 

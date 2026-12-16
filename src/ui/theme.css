@@ -1279,3 +1279,42 @@ html:not(.bg-sad) #stage.game-bg:not(.bg-night) .dcv .dc-fine { color: #f4e6ff; 
 .ach-toast .at-label { font-size: 16px; }
 .ach-toast .at-name { font-size: 24px; line-height: 1; }
 .ach-toast .at-desc { font-size: 18px; }
+
+/* ---- the side buttons (Cards, Undo, Match): shorter on PC, so the three fit where two were ---- */
+#stage:not(.portrait) .side-btn { height: 38px; padding-top: 0; padding-bottom: 0; display: flex; align-items: center; justify-content: center; }
+
+/* ---- the Match screen: your hero, battles, trinkets, this game's upgrades, the rules; scrolls when it's long ---- */
+#stage .match-modal { display: flex; align-items: center; justify-content: center; z-index: 75; }
+#stage .match-modal .match-panel { width: min(720px, calc(100% - 32px)); max-height: calc(100% - 40px); display: flex; flex-direction: column;
+  padding: calc(6 * var(--u)) calc(8 * var(--u)); box-sizing: border-box; }
+#stage .match-panel .mi-title { font-family: var(--display); font-size: var(--fs-head) !important; color: var(--title); text-align: center; margin: 0 0 calc(4 * var(--u)); font-weight: normal; }
+#stage .match-panel .mi-scroll { overflow-y: auto; min-height: 0; flex: 1; padding-right: calc(3 * var(--u)); }
+#stage .match-panel .mi-sec { padding: calc(4 * var(--u)) 0; border-top: 1px solid rgba(255, 255, 255, .14); }
+#stage .match-panel .mi-sec:first-child { border-top: 0; }
+#stage .match-panel .mi-label { font-family: var(--display); font-size: calc(10 * var(--u)) !important; color: var(--title); margin-bottom: calc(2 * var(--u)); }
+#stage .match-panel .mi-hero { display: flex; gap: calc(6 * var(--u)); align-items: center; }
+#stage .match-panel .mi-hero .hero-portrait { position: relative; width: 96px; height: 96px; flex: none; }
+#stage .match-panel .mi-hn { font-family: var(--display); font-size: calc(10 * var(--u)) !important; color: var(--body); }
+#stage .match-panel :is(.mi-text, .mi-name, .mi-ups, .mi-sub) { font-family: var(--text); font-size: var(--fs-text) !important; line-height: 0.85; color: var(--body); }
+#stage .match-panel .mi-name { color: var(--title); }
+#stage .match-panel .mi-sub { color: var(--frame); opacity: .85; }
+#stage .match-panel .mi-item + .mi-item { margin-top: calc(3 * var(--u)); }
+#stage .match-panel .mi-ups div + div { margin-top: calc(1.5 * var(--u)); }
+#stage .match-panel .mi-none { opacity: .7; }
+#stage .match-panel .mi-stats { display: flex; gap: calc(8 * var(--u)); margin-top: calc(2 * var(--u)); }
+#stage .match-panel .mi-stat { display: flex; flex-direction: column; align-items: center; min-width: 56px; }
+#stage .match-panel .mi-stat b { font-family: var(--display); font-size: calc(12 * var(--u)) !important; color: var(--body); font-weight: normal; line-height: 1; }
+#stage .match-panel .mi-stat span { font-family: var(--text); font-size: var(--fs-text) !important; line-height: 0.85; color: var(--frame); }
+#stage .match-panel .mi-stat.w b { color: #7fd36b; }
+#stage .match-panel .mi-stat.l b, #stage .match-panel .mi-stat.hp b { color: #e8545a; }
+#stage .match-panel .mi-actions { display: flex; justify-content: center; padding-top: calc(4 * var(--u)); }
+#stage .match-btn { position: absolute; padding: 8px 16px; }
+#stage.portrait .match-btn { min-height: 98px; padding: 0; }
+#stage:not(.portrait) .match-btn { width: 130px; }
+#stage .match-panel .mi-label { font-size: calc(8 * var(--u)) !important; line-height: 1; }
+#stage .match-panel .mi-title { line-height: 1; }
+#stage .match-panel :is(.mi-text, .mi-name, .mi-ups, .mi-sub, .mi-stat span) { line-height: calc(9.5 * var(--u)) !important; }
+#stage .match-panel .mi-label { font-size: calc(8 * var(--u)) !important; }
+#stage .match-panel .mi-hn { font-size: calc(9 * var(--u)) !important; line-height: 1; }
+#stage .match-panel .mi-title { font-size: calc(16 * var(--u)) !important; }
+#stage.portrait .side-btn { font-size: 38px !important; padding: 0; letter-spacing: 0; }
