@@ -2,6 +2,9 @@
 
 Newest first. The version shows on the title screen.
 
+## 0.16.355 — 2026-12-16
+- Swordsman and Archeologist have their pixel art.
+
 ## 0.16.354 — 2026-12-16
 - Charza has its pixel art.
 
