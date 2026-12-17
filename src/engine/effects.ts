@@ -1154,10 +1154,15 @@ export const EFFECTS: Record<string, Effect> = {
     deathrattle: (c) => { for (let i = 0; i < c.m; i++) { const t = c.c.randomEnemy(c.side); if (t) c.c.damage(t, 5, c.self); } },
   },
   miner: {
-    // Bulldozer: Rally: get and play a Red Gem (Golden: 2): played at once, on a random friendly unit as Red Gems are;
-    // none is kept in hand
-    rallyShop: (c) => { for (let i = 0; i < c.m; i++) playGemOn(c, 'red_gem', pick(c.g, c.board)); },
-    rally: (c) => { for (let i = 0; i < c.m; i++) playGemOn(cctx(c), 'red_gem', pick(c.g, c.side.units.filter((u) => u.hp > 0))); },
+    // Bulldozer: Rally: play a Red Gem (on a random friendly unit, as Red Gems are: no card) and get another to your hand
+    // (Golden: 2 of each; the card only in a real battle)
+    rallyShop: (c) => { for (let i = 0; i < c.m; i++) { playGemOn(c, 'red_gem', pick(c.g, c.board)); gain(c, 'red_gem'); } },
+    rally: (c) => {
+      for (let i = 0; i < c.m; i++) {
+        playGemOn(cctx(c), 'red_gem', pick(c.g, c.side.units.filter((u) => u.hp > 0)));
+        if (c.side.persistent) gain(c, 'red_gem');
+      }
+    },
   },
 
   bill_milton: {

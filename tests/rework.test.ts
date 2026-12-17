@@ -291,7 +291,7 @@ describe('rework 2', () => {
     expect([b.atk - before[0], b.hp - before[1]]).toEqual([7, 7]);
   });
 
-  it('Bulldozer: Rally gets and plays a Red Gem, on a random friendly unit; none kept (twice with Gem Wizard)', () => {
+  it('Bulldozer: Rally plays a Red Gem on a random friendly unit (twice with Gem Wizard) and gets one more to hand', () => {
     const { g, p, o } = setup();
     p.hand = [];
     const dozer = u(g, 'miner', 1, 100);
@@ -300,7 +300,7 @@ describe('rework 2', () => {
     const c = fight(g, p, o, p.board, [u(g, 'skel', 0, 1000)]);
     const before = c.sides[0].units.reduce((t, x) => t + x.atk, 0);
     c.attackNow(c.sides[0].units[0]);
-    expect(p.hand.filter((x) => x.cardId === 'red_gem').length).toBe(0);
+    expect(p.hand.filter((x) => x.cardId === 'red_gem').length).toBe(1); // the one kept (not played)
     // one Red Gem, played twice (Gem Wizard): +1 Attack twice in all
     expect(c.sides[0].units.reduce((t, x) => t + x.atk, 0) - before).toBe(2);
   });

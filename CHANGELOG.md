@@ -2,6 +2,9 @@
 
 Newest first. The version shows on the title screen.
 
+## 0.16.366 — 2026-12-17
+- Bulldozer: "Rally: Play a Red Gem and get another." One is played at once (no card); a second goes to your hand.
+
 ## 0.16.365 — 2026-12-17
 Balance pass:
 - Vampire 12/1. Computer 1/1, "Avenge (4): Play a White Gem." Factory Bot 10/10.

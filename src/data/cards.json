@@ -1281,8 +1281,8 @@
    "tier": 4,
    "atk": 4,
    "hp": 15,
-   "text": "Rally: Get and play a Red Gem.",
-   "goldenText": "Rally: Get and play 2 Red Gems.",
+   "text": "Rally: Play a Red Gem and get another.",
+   "goldenText": "Rally: Play 2 Red Gems and get 2 more.",
    "keywords": []
   },
   {

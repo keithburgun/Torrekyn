@@ -167,4 +167,15 @@ describe('0.16.351', () => {
     c2.resolveDeaths();
     expect(side.units[0].kw).toContain('venomous');
   });
+
+  it('Bulldozer: Rally plays a Red Gem (no card) and gets another to your hand', () => {
+    const { g, p, o } = setup();
+    p.hand = [];
+    const b = u(g, 'miner', 4, 1000);
+    const g0 = p.goldNextTurn;
+    const c = fight(g, p, o, [b], [u(g, 'skel', 0, 1000)]);
+    c.attackNow(c.sides[0].units[0]);
+    expect(p.goldNextTurn).toBe(g0 + 1); // the one played
+    expect(p.hand.map((x) => x.cardId)).toEqual(['red_gem']); // the one kept
+  });
 });
