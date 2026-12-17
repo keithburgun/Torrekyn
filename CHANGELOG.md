@@ -2,6 +2,9 @@
 
 Newest first. The version shows on the title screen.
 
+## 0.16.368 — 2026-12-17
+- The Factions chip (bottom left) has a lighter inside, so the black Monsters square is easy to see.
+
 ## 0.16.367 — 2026-12-17
 - Kerrick's "No Ability" is never offered as a new Hero Power (Identity Crisis, Abragail, Different Power Time, New Power).
 

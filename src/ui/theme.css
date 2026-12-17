@@ -1327,3 +1327,6 @@ html:not(.bg-sad) #stage.game-bg:not(.bg-night) .hero-modal .hero-anomaly { colo
 #stage .hero-modal .hero-anomaly { max-width: 820px; margin: 4px auto 0; text-align: center; }
 #stage .hero-modal .hero-anomaly b { color: #9c1028; font-weight: normal; }
 html.bg-sad #stage .hero-modal .hero-anomaly b { color: var(--title); }
+/* the Factions chip: a lighter inside, so the black (Monsters) square stands out */
+#stage .tribes-chip:not(.anomaly-chip) { border-image: url('../assets/ui/panel.png') 12 / calc(3 * var(--u)) stretch;
+  background: #5a5560 padding-box; background-clip: padding-box; }
