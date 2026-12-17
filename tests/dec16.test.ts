@@ -3,7 +3,7 @@ import { describe, it, expect } from 'vitest';
 import { newGame, play, sell, buy, endTurnEffects } from '../src/engine/game';
 import { CARDS, def, isMergeable, makeUnit, CONFIG } from '../src/engine/core';
 import { battlecryTimes } from '../src/engine/effects';
-import { HEROES } from '../src/engine/heroes';
+import { HEROES, freshPowers } from '../src/engine/heroes';
 import { Combat } from '../src/engine/combat';
 import type { GameState, Player, Unit } from '../src/engine/types';
 
@@ -177,5 +177,9 @@ describe('0.16.351', () => {
     c.attackNow(c.sides[0].units[0]);
     expect(p.goldNextTurn).toBe(g0 + 1); // the one played
     expect(p.hand.map((x) => x.cardId)).toEqual(['red_gem']); // the one kept
+  });
+
+  it("Kerrick's No Ability is never offered as a new Hero Power (Identity Crisis, Abragail, Different Power Time)", () => {
+    for (let seed = 1; seed <= 20; seed++) expect(freshPowers(newGame(seed)).map((h) => h.id)).not.toContain('kerrick');
   });
 });

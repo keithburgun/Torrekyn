@@ -2,6 +2,9 @@
 
 Newest first. The version shows on the title screen.
 
+## 0.16.367 — 2026-12-17
+- Kerrick's "No Ability" is never offered as a new Hero Power (Identity Crisis, Abragail, Different Power Time, New Power).
+
 ## 0.16.366 — 2026-12-17
 - Bulldozer: "Rally: Play a Red Gem and get another." One is played at once (no card); a second goes to your hand.
 

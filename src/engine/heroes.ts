@@ -85,7 +85,8 @@ function heroAvenge(s: Side, id: string, n: number): boolean {
 export function freshPowers(g: GameState): HeroDef[] {
   const taken = new Set<string>();
   for (const q of g.players) if (q.alive) { if (q.hero) taken.add(q.hero); q.powers.forEach((x) => taken.add(x)); }
-  return HEROES.filter((h) => h.id !== 'abragail' && !h.startOnly && !taken.has(h.id) && (!h.needsTribe || g.tribes.includes(h.needsTribe)));
+  // (never Abragail's, and never Kerrick's "No Ability": there's nothing to gain)
+  return HEROES.filter((h) => h.id !== 'abragail' && h.id !== 'kerrick' && !h.startOnly && !taken.has(h.id) && (!h.needsTribe || g.tribes.includes(h.needsTribe)));
 }
 
 export const HEROES: HeroDef[] = [
