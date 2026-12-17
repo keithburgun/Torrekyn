@@ -80,6 +80,7 @@ describe('every ability changes something', () => {
             const side = c.sides[0];
             const cu = side.units[2];
             cu.killedBy = c.sides[1].units[1];
+            if (id === 'chosen_name') cu.kw = cu.kw.filter((k) => k !== 'venomous'); // (its Avenge gives back a used-up Doomstrike)
             const fp = () => snap(g, p, [c.sides.map((s) => s.units.map((u) => [u.cardId, u.atk, u.hp, u.kw])), side.secrets, side.alabaster]);
             const before = fp();
             if (hook === 'deathrattle') {

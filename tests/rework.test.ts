@@ -148,17 +148,14 @@ describe('rework', () => {
   });
 
 
-  it('Computer: Start of Turn plays a White Gem (Golden: two)', () => {
-    for (const golden of [false, true]) {
-      const { g, p } = setup();
-      const comp = u(g, 'computer'); comp.golden = golden;
-      const az = u(g, 'shield_azure'), kin = u(g, 'skel');
-      p.board = [comp, az];
-      const [a0, h0] = [az.atk, az.hp];
-      startTurn(g, p);
-      expect([az.atk - a0, az.hp - h0]).toEqual(golden ? [8, 8] : [4, 4]);
-      void kin;
-    }
+  it('Computer: 1/1, Avenge (4): play a White Gem (Golden: two)', () => {
+    expect([def('computer').atk, def('computer').hp, EFFECTS.computer.avenge]).toEqual([1, 1, [4, 4]]);
+    const { g, p, o } = setup();
+    const comp = u(g, 'computer', 0, 999);
+    const c = fight(g, p, o, [comp, ...Array.from({ length: 4 }, () => u(g, 'skel', 0, 1))], [u(g, 'skel', 1, 999)]);
+    c.run();
+    // after 4 friendly deaths its White Gem gives it (the only Alcove unit left) +4/+4
+    expect(c.frames.some((f) => f.sides[0].some((x) => x.cardId === 'computer' && x.atk >= 4))).toBe(true);
   });
 
   it('Enchantress: Flurry; attacking and killing a unit improves your Potato Gems; Scout is Neutral', () => {
@@ -167,22 +164,22 @@ describe('rework', () => {
     expect(def('scout').tribe).toBe('neutral');
   });
 
-  it('Doomstrike: a defender killed in the exchange still Doomstrikes its attacker; it is used up, Poisonous is not', () => {
-    for (const kw of ['venomous', 'poisonous']) {
+  it('Doomstrike: a defender killed in the exchange still Doomstrikes its attacker; it is used up', () => {
+    for (const kw of ['venomous']) {
       const { g, p, o } = setup();
       const big = u(g, 'skel', 50, 100); big.kw = [];
       const small = u(g, 'skel', 1, 1); small.kw = [kw as Keyword];
       const c = fight(g, p, o, [big], [small]);
       expect(c.run()).toBe(-1); // both die: the 100-Health attacker to a 1-Attack hit
     }
-    for (const [kw, kills] of [['venomous', 1], ['poisonous', 2]] as const) {
+    for (const [kw, kills] of [['venomous', 1]] as const) {
       const { g, p, o } = setup();
       const snake = u(g, 'skel', 1, 100); snake.kw = [kw as Keyword];
       const foes = [u(g, 'skel', 0, 50), u(g, 'skel', 0, 50)];
       for (const x of foes) x.kw = [];
       const c = fight(g, p, o, [snake], foes);
       c.run();
-      // Doomstrike kills one and is gone (the other takes its 1s); Poisonous kills both
+      // Doomstrike kills one and is gone (the other takes its 1s)
       expect(c.frames.filter((f) => (f.fx ?? []).some((x) => x.k === 'venom')).length).toBe(kills);
     }
   });
@@ -323,11 +320,12 @@ describe('rework 2', () => {
 
 
   // ===== Workbook 3: Tier 6, Poisonous, reworks =====
-  it('Poisonous kills every unit it damages (Doomstrike only the first)', () => {
+  it('Adder (Poisonous is gone): Doomstrike, and each attacking kill gives it Doomstrike back, so it kills every unit it attacks', () => {
     const { g, p, o } = setup();
     const c = fight(g, p, o, [u(g, 'adder', 1, 1000)], [u(g, 'skel', 0, 500), u(g, 'skel', 0, 500), u(g, 'skel', 0, 500)]);
-    expect(c.run()).toBe(0);
-    expect(c.sides[0].units[0].kw).toContain('poisonous');
+    const ad = c.sides[0].units[0];
+    for (let i = 0; i < 3; i++) { c.attackNow(ad); expect(ad.kw).toContain('venomous'); }
+    expect(c.sides[1].units.filter((x) => x.hp > 0)).toHaveLength(0);
   });
 
   it('Adder: a kill gives its Attack and max Health to a unit in hand', () => {

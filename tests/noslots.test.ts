@@ -482,8 +482,8 @@ describe('v0.12 card changes', () => {
     const { EFFECTS } = await import('../src/engine/effects');
     expect([def('scientist').tier, def('scientist').atk, def('scientist').hp]).toEqual([3, 4, 1]);
     expect([def('funeral').atk, def('funeral').hp]).toEqual([12, 1]);
-    expect(EFFECTS.restore.avenge).toEqual([2, 2]);
-    expect(def('restore').text).toContain('Avenge (2)');
+    expect(typeof EFFECTS.restore.battlecry).toBe('function');
+    expect(def('restore')).toMatchObject({ tier: 2, atk: 2, hp: 2, text: 'Arrive: Gain a Pink Gem and improve your Pink Gems.' });
   });
 });
 
@@ -561,16 +561,16 @@ describe('v0.12.3 Kindred', () => {
       expect([k.atk, k.hp, n.atk, n.hp]).toEqual([2 + m, 2 + m, 2 + m, 2 + m]); // stats are for good
       expect(k.kw).not.toContain('divineShield'); expect(n.kw).not.toContain('divineShield');
     }
-    expect(def('honeysuckle_kindred').tier).toBe(5);
   });
 
-  it('Honeysuckle: Deathrattle gains 2 random Kindred units (Golden: 4)', () => {
+  it('Honeysuckle: Tier 4 20/14; Deathrattle gains a random Kindred unit (Golden: 2)', () => {
+    expect([def('honeysuckle_kindred').tier, def('honeysuckle_kindred').atk, def('honeysuckle_kindred').hp]).toEqual([4, 20, 14]);
     for (const golden of [false, true]) {
       const { g, p, o } = setup();
       p.hand = [];
       fight(g, p, o, [U(g, 'honeysuckle_kindred', 1, 1, golden)], [U(g, 'skel', 5, 999)]).run();
       const got = p.hand.filter((u) => def(u.cardId).tribe === 'kindred');
-      expect(got.length).toBe(golden ? 4 : 2);
+      expect(got.length).toBe(golden ? 2 : 1);
     }
   });
 
@@ -706,7 +706,7 @@ describe('v0.12.4 cards', () => {
   it('Googa (was Amalgam) is a Tier 2 Neutral 3/2 of every faction; Beast Vine (Tier 5 Brambor 50/50) too', async () => {
     const { isTribe } = await import('../src/engine/core');
     const { g } = setup();
-    expect([def('amalgam').tier, def('amalgam').tribe, def('amalgam').atk, def('amalgam').hp]).toEqual([4, 'neutral', 7, 7]);
+    expect([def('amalgam').tier, def('amalgam').tribe, def('amalgam').atk, def('amalgam').hp]).toEqual([4, 'neutral', 9, 9]);
     for (const t of ['kindred', 'brambor', 'cloister', 'alcove', 'demons', 'azure', 'neverending'] as const) {
       expect(isTribe(U(g, 'amalgam'), t)).toBe(true);
       expect(isTribe(U(g, 'beast_vine'), t)).toBe(true);
@@ -1112,7 +1112,7 @@ describe('new units (v0.12.39)', () => {
     const sh = U(g, 'stat_hacker');
     p.board = [sh, o];
     activate(g, p, 0, o.uid);
-    expect([o.atk, o.hp]).toEqual([40, 40]);
+    expect([o.atk, o.hp]).toEqual([50, 50]); // (Graywood, was Stat Hacker 8)
     expect(def('buzz_boink').name).toBe('Bzbznq#');
   });
 

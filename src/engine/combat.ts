@@ -2,7 +2,7 @@
  * Battle simulation, following Hearthstone: Battlegrounds conventions:
  *  - the side with more units attacks first (coin flip if equal), sides alternate;
  *  - each side's units attack left-to-right; targets are random, Taunt first;
- *  - Bubble absorbs one hit; Doomstrike kills on damage (one use), Poisonous always does; Reborn returns at 1 Health;
+ *  - Bubble absorbs one hit; Doomstrike kills on damage (one use); Reborn returns at 1 Health;
  *  - Flurry attacks twice; deaths resolve left-to-right, attacking side first.
  */
 import { CARDS, addEnch, addKw, addTempKw, cloneUnit, def, effStats, has, isTribe, makeUnit, mult, ownerBonus, pick, rand, removeKw, sample, tribeOf, CONFIG, TMP_KW } from './core';
@@ -377,16 +377,16 @@ export class Combat {
     t.taken = (t.taken ?? 0) + amount;
     this.tally(source, 'ltDealt', amount);
     this.tally(t, 'ltTaken', amount);
-    // Doomstrike / Poisonous only work while their unit is alive: a Deathrattle's damage (Gargoil's 10s) is plain
+    // Doomstrike only works while their unit is alive: a Deathrattle's damage (Gargoil's 10s) is plain
     // damage. In an attack both hits land together, so a defender killed by the attacker still strikes back with it.
     // Doomstrike is used up by any damage it deals to a unit, even when that damage alone was enough to kill it
-    if (source && (source.hp > 0 || this.inExchange) && (has(source, 'venomous') || has(source, 'poisonous'))) {
+    if (source && (source.hp > 0 || this.inExchange) && has(source, 'venomous')) {
       if (t.hp > 0) {
         t.taken = (t.taken ?? 0) + t.hp;
         t.hp = 0;
         this.addFx({ k: 'venom', to: t.id });
       }
-      if (!has(source, 'poisonous')) removeKw(source, 'venomous'); // Poisonous is never used up
+      removeKw(source, 'venomous');
     }
     if (t.hp <= 0 && source && !t.killedBy) {
       t.killedBy = source;

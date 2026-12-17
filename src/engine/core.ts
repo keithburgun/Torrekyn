@@ -106,7 +106,7 @@ export function has(b: { kw: Keyword[] }, k: Keyword): boolean {
 }
 /** the unit-memory flag that marks a keyword as "until your next turn" (from a Gem), per keyword */
 export const TMP_KW: Partial<Record<Keyword, string>> = {
-  divineShield: 'tmpShield', reborn: 'tmpReborn', windfury: 'tmpTwin', taunt: 'tmpTaunt', venomous: 'tmpVenom', poisonous: 'tmpPoison',
+  divineShield: 'tmpShield', reborn: 'tmpReborn', windfury: 'tmpTwin', taunt: 'tmpTaunt', venomous: 'tmpVenom',
 };
 export function addKw(b: { kw: Keyword[]; mem?: Record<string, number | undefined> }, k: Keyword) {
   if (!b.kw.includes(k)) b.kw.push(k);

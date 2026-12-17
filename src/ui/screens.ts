@@ -102,7 +102,6 @@ const ABILITIES: [string, (c: CardDef) => boolean][] = [
   ['Bubble', (c) => c.keywords.includes('divineShield') || /bubble/i.test(c.text)],
   ['Reborn', (c) => c.keywords.includes('reborn') || /reborn/i.test(c.text)],
   ['Doomstrike', (c) => c.keywords.includes('venomous') || /doomstrike/i.test(c.text)],
-  ['Poisonous', (c) => c.keywords.includes('poisonous') || /poisonous/i.test(c.text)],
   ['Mergeable', (c) => /mergeable/i.test(c.text)],
   // anything to do with Refreshing the Shop (and Soda Truck, whose Soda gives free Refreshes)
   ['Refresh', (c) => /refresh/i.test(c.text) || /\bsoda\b/i.test(c.text)],

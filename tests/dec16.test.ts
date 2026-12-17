@@ -1,7 +1,7 @@
 /** 0.16.351: Mergeable, and the December 16 units. */
 import { describe, it, expect } from 'vitest';
 import { newGame, play, sell, buy, endTurnEffects } from '../src/engine/game';
-import { def, isMergeable, makeUnit, CONFIG } from '../src/engine/core';
+import { CARDS, def, isMergeable, makeUnit, CONFIG } from '../src/engine/core';
 import { battlecryTimes } from '../src/engine/effects';
 import { HEROES } from '../src/engine/heroes';
 import { Combat } from '../src/engine/combat';
@@ -62,7 +62,7 @@ describe('0.16.351', () => {
     const h0 = p.health;
     expect(buy(g, p, 0).ok).toBe(true);
     expect(p.health).toBe(h0 - 2);
-    expect(def('lake')).toMatchObject({ name: 'Haunted Lake', tribe: 'monsters', tier: 2, atk: 6, hp: 6 });
+    expect(def('lake')).toMatchObject({ name: 'Haunted Lake', tribe: 'monsters', tier: 2, atk: 3, hp: 6 });
   });
 
   it('Sea Queen: Arrives twice; Recurring Nightmare passes on its Deathrattle, which Sea Queen doubles', () => {
@@ -137,5 +137,34 @@ describe('0.16.351', () => {
     expect(may.locked!(g, p)).toBe('No opponent fought yet');
     p.record = { w: 0, l: 1, d: 0 };
     expect(may.locked!(g, p)).toBe('Your last opponent had no units');
+  });
+
+  it('0.16.365 numbers, and no Poisonous left', () => {
+    const want: Record<string, [number, number, number]> = {
+      vampire: [3, 12, 1], computer: [3, 1, 1], robot_boy: [4, 10, 10], honeysuckle_kindred: [4, 20, 14], stat_hacker: [6, 8, 8],
+      mechazoid_omnicron: [6, 10, 10], amalgam: [4, 9, 9], shotgun: [5, 5, 7], golden_light: [5, 6, 4], restore: [2, 2, 2],
+      tank: [6, 20, 10], tinker: [2, 2, 5], time_cannot_destroy: [5, 16, 16], lake: [2, 3, 6], printer_3d: [2, 2, 2],
+    };
+    for (const [id, [t, a, h]] of Object.entries(want)) expect([id, def(id).tier, def(id).atk, def(id).hp]).toEqual([id, t, a, h]);
+    expect(def('rust_angel').tier).toBe(6);
+    expect(def('stat_hacker').name).toBe('Graywood');
+    expect(def('mechazoid_omnicron').keywords).not.toContain('venomous');
+    expect(CARDS.some((c) => (c.keywords as string[]).includes('poisonous') || /poisonous/i.test(c.text))).toBe(false);
+  });
+
+  it('3D Printer: Mergeable; Deathrattle summons a Twinbot. Chosen Name gets Doomstrike back on Avenge (1)', () => {
+    expect(isMergeable('printer_3d')).toBe(true);
+    const { g, p, o } = setup();
+    const c = fight(g, p, o, [u(g, 'printer_3d', 0, 1)], [u(g, 'skel', 1, 1000)]);
+    c.run();
+    expect(c.frames.some((f) => f.sides[0].some((x) => x.cardId === 'left_twinbot' || x.cardId === 'right_twinbot'))).toBe(true);
+    const s2 = setup();
+    const cn = u(s2.g, 'chosen_name', 1, 1000);
+    const c2 = fight(s2.g, s2.p, s2.o, [cn, u(s2.g, 'skel', 0, 1)], [u(s2.g, 'skel', 0, 5), u(s2.g, 'skel', 1, 1000)]);
+    const side = c2.sides[0];
+    side.units[0].kw = [];
+    c2.damage(side.units[1], 5);
+    c2.resolveDeaths();
+    expect(side.units[0].kw).toContain('venomous');
   });
 });

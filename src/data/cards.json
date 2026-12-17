@@ -200,7 +200,7 @@
    "name": "Haunted Lake",
    "tribe": "monsters",
    "tier": 2,
-   "atk": 6,
+   "atk": 3,
    "hp": 6,
    "text": "When you buy this, you take 2 damage.",
    "goldenText": "When you buy this, you take 2 damage.",
@@ -303,7 +303,7 @@
    "id": "time_cannot_destroy",
    "name": "Time Cannot Destroy",
    "tribe": "azure",
-   "tier": 4,
+   "tier": 5,
    "atk": 16,
    "hp": 16,
    "text": "Avenge (4): Gain Reborn and Taunt.",
@@ -414,8 +414,8 @@
    "name": "Shotgun",
    "tribe": "brambor",
    "tier": 5,
-   "atk": 3,
-   "hp": 1,
+   "atk": 5,
+   "hp": 7,
    "text": "Whenever you play a Spell, give your other units +2 Attack.",
    "goldenText": "Whenever you play a Spell, give your other units +4 Attack.",
    "keywords": []
@@ -569,22 +569,22 @@
    "id": "restore",
    "name": "Restore",
    "tribe": "kindred",
-   "tier": 5,
-   "atk": 10,
-   "hp": 10,
-   "text": "Avenge (2): Gain a Pink Gem and improve your Pink Gems.",
-   "goldenText": "Avenge (2): Gain 2 Pink Gems and improve your Pink Gems twice.",
+   "tier": 2,
+   "atk": 2,
+   "hp": 2,
+   "text": "Arrive: Gain a Pink Gem and improve your Pink Gems.",
+   "goldenText": "Arrive: Gain 2 Pink Gems and improve your Pink Gems twice.",
    "keywords": []
   },
   {
    "id": "honeysuckle_kindred",
    "name": "Honeysuckle",
    "tribe": "kindred",
-   "tier": 5,
-   "atk": 40,
-   "hp": 30,
-   "text": "Deathrattle: Gain 2 random Kindred units.",
-   "goldenText": "Deathrattle: Gain 4 random Kindred units.",
+   "tier": 4,
+   "atk": 20,
+   "hp": 14,
+   "text": "Deathrattle: Gain a random Kindred unit.",
+   "goldenText": "Deathrattle: Gain 2 random Kindred units.",
    "keywords": []
   },
   {
@@ -777,10 +777,10 @@
    "tier": 5,
    "atk": 5,
    "hp": 5,
-   "text": "Poisonous.",
-   "goldenText": "Poisonous.",
+   "text": "Doomstrike. Avenge (1): Gain Doomstrike.",
+   "goldenText": "Doomstrike. Avenge (1): Gain Doomstrike.",
    "keywords": [
-    "poisonous"
+    "venomous"
    ]
   },
   {
@@ -1007,9 +1007,9 @@
    "id": "tinker",
    "name": "Tinker",
    "tribe": "alcove",
-   "tier": 1,
-   "atk": 1,
-   "hp": 1,
+   "tier": 2,
+   "atk": 2,
+   "hp": 5,
    "text": "When you Refresh the Shop, give Doomstrike, Bubble, Reborn or Flurry to a random unit in it.",
    "goldenText": "When you Refresh the Shop, twice give Doomstrike, Bubble, Reborn or Flurry to a random unit in it.",
    "keywords": []
@@ -1063,10 +1063,10 @@
    "name": "Computer",
    "tribe": "alcove",
    "tier": 3,
-   "atk": 10,
-   "hp": 10,
-   "text": "Start of Turn: Play a White Gem.",
-   "goldenText": "Start of Turn: Play 2 White Gems.",
+   "atk": 1,
+   "hp": 1,
+   "text": "Avenge (4): Play a White Gem.",
+   "goldenText": "Avenge (4): Play 2 White Gems.",
    "keywords": []
   },
   {
@@ -1085,8 +1085,8 @@
    "name": "Factory Bot",
    "tribe": "alcove",
    "tier": 4,
-   "atk": 20,
-   "hp": 20,
+   "atk": 10,
+   "hp": 10,
    "text": "End of Turn: Gain a random Neutral unit.",
    "goldenText": "End of Turn: Gain 2 random Neutral units.",
    "keywords": []
@@ -1143,8 +1143,8 @@
    "name": "Golden Light",
    "tribe": "alcove",
    "tier": 5,
-   "atk": 1,
-   "hp": 1,
+   "atk": 6,
+   "hp": 4,
    "text": "When this kills a unit, gain a random Tier 5 unit.",
    "goldenText": "When this kills a unit, gain 2 random Tier 5 units.",
    "keywords": []
@@ -1476,8 +1476,8 @@
    "name": "Vampire",
    "tribe": "neutral",
    "tier": 3,
-   "atk": 17,
-   "hp": 19,
+   "atk": 12,
+   "hp": 1,
    "text": "Whenever another friendly Deathrattle unit dies, this gains +1 Health permanently.",
    "goldenText": "Whenever another friendly Deathrattle unit dies, this gains +2 Health permanently.",
    "keywords": []
@@ -1637,9 +1637,9 @@
    "id": "tank",
    "name": "Tank",
    "tribe": "alcove",
-   "tier": 7,
-   "atk": 35,
-   "hp": 25,
+   "tier": 6,
+   "atk": 20,
+   "hp": 10,
    "text": "Rally: Deal damage equal to this unit's Attack to the units adjacent to the target.",
    "goldenText": "Rally: Deal damage equal to double this unit's Attack to the units adjacent to the target.",
    "keywords": []
@@ -1704,8 +1704,8 @@
    "name": "Googa",
    "tribe": "neutral",
    "tier": 4,
-   "atk": 7,
-   "hp": 7,
+   "atk": 9,
+   "hp": 9,
    "text": "",
    "goldenText": "",
    "keywords": [],
@@ -1729,10 +1729,10 @@
    "tier": 7,
    "atk": 15,
    "hp": 30,
-   "text": "Poisonous. When this kills a unit while attacking, give its Attack and max Health to a unit in your hand.",
-   "goldenText": "Poisonous. When this kills a unit while attacking, give double its Attack and max Health to a unit in your hand.",
+   "text": "Doomstrike. After this kills a unit while attacking, give the target's max stats to a unit in your hand and gain Doomstrike.",
+   "goldenText": "Doomstrike. After this kills a unit while attacking, give double the target's max stats to a unit in your hand and gain Doomstrike.",
    "keywords": [
-    "poisonous"
+    "venomous"
    ]
   },
   {
@@ -1797,13 +1797,13 @@
   },
   {
    "id": "stat_hacker",
-   "name": "Stat Hacker 8",
+   "name": "Graywood",
    "tribe": "alcove",
-   "tier": 5,
+   "tier": 6,
    "atk": 8,
    "hp": 8,
-   "text": "Activate (1): Set a unit's stats to 40/40.",
-   "goldenText": "Activate (1): Set a unit's stats to 80/80.",
+   "text": "Activate (1): Set a unit's stats to 50/50.",
+   "goldenText": "Activate (1): Set a unit's stats to 100/100.",
    "keywords": []
   },
   {
@@ -1926,8 +1926,8 @@
    "tier": 4,
    "atk": 10,
    "hp": 10,
-   "text": "Activate (1): Give another unit +10/+10.",
-   "goldenText": "Activate (1): Give another unit +20/+20.",
+   "text": "Activate (2): Give your units +1/+2.",
+   "goldenText": "Activate (2): Give your units +2/+4.",
    "keywords": []
   },
   {
@@ -2369,17 +2369,27 @@
    "id": "mechazoid_omnicron",
    "name": "Mechazoid Omnicron",
    "tribe": "alcove",
-   "tier": 7,
-   "atk": 30,
-   "hp": 30,
-   "text": "Flurry. Reborn. Bubble. Doomstrike. Mergeable.",
-   "goldenText": "Flurry. Reborn. Bubble. Doomstrike. Mergeable.",
+   "tier": 6,
+   "atk": 10,
+   "hp": 10,
+   "text": "Flurry. Reborn. Bubble. Mergeable.",
+   "goldenText": "Flurry. Reborn. Bubble. Mergeable.",
    "keywords": [
     "windfury",
     "reborn",
-    "divineShield",
-    "venomous"
+    "divineShield"
    ]
+  },
+  {
+   "id": "printer_3d",
+   "name": "3D Printer",
+   "tribe": "alcove",
+   "tier": 2,
+   "atk": 2,
+   "hp": 2,
+   "text": "Mergeable. Deathrattle: Summon a random Twinbot.",
+   "goldenText": "Mergeable. Deathrattle: Summon 2 random Twinbots.",
+   "keywords": []
   },
   {
    "id": "white_gem",
@@ -3181,7 +3191,7 @@
    "id": "rust_angel",
    "name": "Rust Angel",
    "tribe": "monsters",
-   "tier": 7,
+   "tier": 6,
    "atk": 10,
    "hp": 10,
    "text": "Bubble. This unit's Bubble takes 3 hits to break.",

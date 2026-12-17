@@ -40,7 +40,6 @@ export const KW_ICON: Record<Keyword, [string, string]> = {
   divineShield: ['✦', 'Bubble'],
   reborn: ['☥', 'Reborn'],
   venomous: ['☠', 'Doomstrike'],
-  poisonous: ['☣', 'Poisonous'],
   windfury: ['〰', 'Flurry'],
   resilient: ['◈', 'Resilient'],
 };
@@ -50,7 +49,6 @@ export const KEYWORD_HELP: Record<string, string> = {
   'Bubble': 'The first damage this takes is ignored.',
   Reborn: 'Comes back with 1 Health the first time it dies.',
   Doomstrike: 'Destroys any unit it damages (once).',
-  Poisonous: 'Destroys any unit it damages (every time).',
   Flurry: 'Attacks twice.',
   Resilient: 'Takes half damage (rounded down).',
   Mission: "This unit's own goal: when it's reached, the reward happens once, and the card says Done!",
@@ -135,7 +133,7 @@ export function abilityTags(cardId: string): string[] {
   if (e.onSell) tags.push('Sell');
   if (e.target === undefined && e.onPlay) tags.push('Play');
   if (e.target === 'alcove') tags.push('Merge');
-  if (!tags.length && d.text && !/^((Taunt|Bubble|Reborn|Doomstrike|Poisonous|Resilient|Flurry|Mergeable)[.,]?\s*)+$/i.test(d.text)) tags.push('Passive');
+  if (!tags.length && d.text && !/^((Taunt|Bubble|Reborn|Doomstrike|Resilient|Flurry|Mergeable)[.,]?\s*)+$/i.test(d.text)) tags.push('Passive');
   return tags;
 }
 
@@ -232,7 +230,7 @@ export function formatText(text: string): string {
   let t = esc(text);
   // a number that's no longer its printed value (an improved Gem, Privateer's buff): green, like a buffed stat
   t = t.replace(/\u2045([^\u2046]*)\u2046/g, '<span class="mod-num">$1</span>');
-  t = t.replace(/(Arrive|Spells?\b|Deathrattle|Rally|Avenge ?\(\d+\)|Start of (Combat|Turn)|End of Turn|Bubble|Taunt|Reborn|Doomstrike|Poisonous|Discover|Quest|Mission|Flurry|Resilient|Mergeable|Merge)/g, '<b>$1</b>');
+  t = t.replace(/(Arrive|Spells?\b|Deathrattle|Rally|Avenge ?\(\d+\)|Start of (Combat|Turn)|End of Turn|Bubble|Taunt|Reborn|Doomstrike|Discover|Quest|Mission|Flurry|Resilient|Mergeable|Merge)/g, '<b>$1</b>');
   return t.replace(/\n/g, '<br>');
 }
 

@@ -52,9 +52,10 @@ describe('Kindred and Gems', () => {
     expect(w.atk).toBe(6);
   });
 
-  it('Restore: Avenge (2): a Pink Gem and improve your Pink Gems', () => {
-    const { g, p, o } = setup();
-    fight(g, p, o, [U(g, 'restore', 1, 999), U(g, 'skel', 1, 1), U(g, 'skel', 1, 1)], [U(g, 'skel', 5, 999)]).run();
+  it('Restore: Arrive: a Pink Gem and improve your Pink Gems', () => {
+    const { g, p } = setup();
+    p.board = []; p.hand = [U(g, 'restore')];
+    play(g, p, 0, 0);
     expect(p.hand.filter((u) => u.cardId === 'pink_gem').length).toBeGreaterThanOrEqual(1);
     expect(gemLevel(p, 'pink_gem')).toBeGreaterThanOrEqual(1);
   });

@@ -1,8 +1,8 @@
 export type Tribe =
   | 'neverending' | 'azure' | 'kindred' | 'brambor' | 'cloister' | 'alcove' | 'demons' | 'dragons' | 'monsters' | 'neutral';
 
-/** Doomstrike is used up by its first kill; Poisonous never is */
-export type Keyword = 'taunt' | 'divineShield' | 'reborn' | 'venomous' | 'poisonous' | 'windfury' | 'resilient';
+/** Doomstrike is used up by its first kill */
+export type Keyword = 'taunt' | 'divineShield' | 'reborn' | 'venomous' | 'windfury' | 'resilient';
 
 export const BONUS_KEYWORDS: Keyword[] = ['taunt', 'divineShield', 'reborn', 'venomous', 'windfury'];
 

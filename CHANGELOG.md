@@ -2,6 +2,19 @@
 
 Newest first. The version shows on the title screen.
 
+## 0.16.365 — 2026-12-17
+Balance pass:
+- Vampire 12/1. Computer 1/1, "Avenge (4): Play a White Gem." Factory Bot 10/10.
+- Honeysuckle: Tier 4, 20/14, Deathrattle gains 1 random Kindred unit.
+- Stat Hacker 8 is now Graywood: Tier 6, sets a unit's stats to 50/50.
+- Mechazoid Omnicron: Tier 6, 10/10, no Doomstrike.
+- Googa 9/9, Shotgun 5/7, Golden Light 6/4.
+- Restore: Tier 2, 2/2, "Arrive: Gain a Pink Gem and improve your Pink Gems."
+- Rust Angel Tier 6. Tank Tier 6, 20/10. Tinker Tier 2, 2/5. Time Cannot Destroy Tier 5. Haunted Lake 3/6.
+- Wishing Well: "Activate (2): Give your units +1/+2."
+- Poisonous is gone. Adder: "Doomstrike. After this kills a unit while attacking, give the target's max stats to a unit in your hand and gain Doomstrike." Chosen Name: "Doomstrike. Avenge (1): Gain Doomstrike."
+- New Tier 2 Alcove unit: 3D Printer (2/2). Mergeable. Deathrattle: Summon a random Twinbot.
+
 ## 0.16.364 — 2026-12-17
 - The hero Vesper (The pale prince) is renamed Nosferatu.
 

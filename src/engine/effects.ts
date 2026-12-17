@@ -419,7 +419,8 @@ export const EFFECTS: Record<string, Effect> = {
     },
   },
   wishing_well: {
-    activate: { cost: 1, target: 'other', run: (c) => buff(c.target, 10 * c.m, 10 * c.m) },
+    // Activate (2): your units +1/+2 (Golden +2/+4)
+    activate: { cost: 2, run: (c) => { for (const u of c.board) buff(u, c.m, 2 * c.m); } },
   },
   ash: {
     // Reborn. Deathrattle: your Neverending units +2/+4 (Golden +4/+8), for this battle
@@ -781,9 +782,8 @@ export const EFFECTS: Record<string, Effect> = {
     endTurn: (c) => { for (let i = 0; i < c.m; i++) gain(c, 'pink_gem'); },
   },
   restore: {
-    // Avenge (2): a Pink Gem, and your Pink Gems improve (Golden: 2 of each)
-    avenge: [2, 2],
-    avengeFn: (c) => { for (let i = 0; i < c.m; i++) gain(c, 'pink_gem'); if (c.side.persistent) improveGem(c.p, 'pink_gem', c.m); },
+    // Arrive: a Pink Gem, and your Pink Gems improve (Golden: 2 of each)
+    battlecry: (c) => { for (let i = 0; i < c.m; i++) gain(c, 'pink_gem'); improveGem(c.p, 'pink_gem', c.m); },
   },
   charlie: {
     // Deathrattle: your Pink Gems improve (Golden: twice)
@@ -791,8 +791,8 @@ export const EFFECTS: Record<string, Effect> = {
   },
   gem_wizard_kindred: {}, // Gem Wizard (Kindred): +5/+5 whenever you play a Gem (game.ts castSpell; playGemOn in battle)
   honeysuckle_kindred: {
-    // Deathrattle: Gain a random Kindred unit (Golden: 2)
-    deathrattle: (c) => { for (let i = 0; i < 2 * c.m; i++) gain(c, randomTribeUpTo(c, 'kindred')); }, // 2 (Golden: 4), up to your Tier like every "random" card
+    // Deathrattle: Gain a random Kindred unit (Golden: 2), up to your Tier like every "random" card
+    deathrattle: (c) => { for (let i = 0; i < c.m; i++) gain(c, randomTribeUpTo(c, 'kindred')); },
   },
   devotion: {
     // When you sell this (like Exploit): the Quest starts
@@ -860,7 +860,7 @@ export const EFFECTS: Record<string, Effect> = {
     // Potato Gem (a Spell): Shop units have +2 Health for the rest of the game (+1 per improvement)
     battlecry: (c) => { if (!c.combat || c.side?.persistent) addShopBuff(c.p, 'all', 0, potatoHp(c.p) * c.m, 'Potato Gem'); },
   },
-  chosen_name: {}, // Chosen Name: just Doomstrike (a keyword)
+  chosen_name: { avenge: [1, 1], avengeFn: (c) => addKw(c.self, 'venomous') }, // Doomstrike. Avenge (1): Doomstrike again
   starchmage: {}, // a Potato Gem you gain brings another (game.ts gainCard)
   andromeda_robin: {
     // Enchantress: Flurry (a keyword). When it attacks and kills a unit, your Potato Gems improve (Golden: twice)
@@ -1023,7 +1023,15 @@ export const EFFECTS: Record<string, Effect> = {
     onBattlecry: (c) => buff(c.self, 2 * c.m, 4 * c.m),
   },
   // Start of Turn: play a White Gem (Golden: two). (The Gem has no target; it's "played on" the Computer only for the bookkeeping)
-  computer: { startTurn: (c) => { for (let i = 0; i < c.m; i++) playGemOn(c, 'white_gem', c.self); } },
+  computer: {
+    // Avenge (4): play a White Gem (Golden: 2)
+    avenge: [4, 4],
+    avengeFn: (c) => { const cc = cctx(c); for (let i = 0; i < c.m; i++) playGemOn(cc, 'white_gem', c.self); },
+  },
+  printer_3d: {
+    // Mergeable. Deathrattle: summon a random Twinbot (Golden: 2)
+    deathrattle: (c) => { for (let i = 0; i < c.m; i++) c.c.spawn(c.side, pick(c.g, ['left_twinbot', 'right_twinbot'])!, false, c.pos + i); },
+  },
   virus: {
     soc: (c) => {
       for (const t of sample(c.g, c.c.enemy(c.side).units.filter((u) => u.hp > 0), c.m)) t.hp = 1;
@@ -1336,8 +1344,8 @@ export const EFFECTS: Record<string, Effect> = {
   },
   consumer: {}, // whenever a card reaches your hand (bought or gained, Spells too): your units +1/+1 (game.ts gainCard)
   stat_hacker: {
-    // Activate (1): a unit of yours (this one too) becomes 40/40 (Golden: 80/80)
-    activate: { cost: 1, target: 'any', run: (c) => { const t = c.target; if (t) { t.atk = 40 * c.m; t.hp = 40 * c.m; } } },
+    // Graywood. Activate (1): a unit of yours (this one too) becomes 50/50 (Golden: 100/100)
+    activate: { cost: 1, target: 'any', run: (c) => { const t = c.target; if (t) { t.atk = 50 * c.m; t.hp = 50 * c.m; } } },
   },
   gunner: {
     // one of Taunt / Bubble / Doomstrike / Reborn it doesn't have yet (Golden: two)
@@ -1567,8 +1575,9 @@ export const EFFECTS: Record<string, Effect> = {
   },
   trapdoor: {}, // in your hand: grows when you play a Cloister unit (game.ts play)
   adder: {
-    // Poisonous. When it attacks and kills a unit, a random unit in your hand gets that unit's Attack and max Health (Golden: double)
-    onAttackKill: (c, _dead, atk, maxHp) => buff(pick(c.g, handUnits(c.p)), atk * c.m, maxHp * c.m),
+    // Doomstrike. After it kills a unit while attacking: a random unit in your hand gets that unit's max stats (Golden:
+    // double), and this gets Doomstrike back
+    onAttackKill: (c, _dead, atk, maxHp) => { buff(pick(c.g, handUnits(c.p)), atk * c.m, maxHp * c.m); addKw(c.self, 'venomous'); },
   },
   potato_lord: {
     // whenever you buy a unit, its Health is added to its Attack (Golden: twice)

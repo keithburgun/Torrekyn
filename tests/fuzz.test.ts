@@ -10,7 +10,7 @@ import { HEROES, pickTrinket, trinketDef } from '../src/engine/heroes';
 import { profileForSkill } from '../src/engine/personas';
 import type { GameState, Player, Unit } from '../src/engine/types';
 
-const KW = new Set(['taunt', 'divineShield', 'reborn', 'venomous', 'poisonous', 'windfury']);
+const KW = new Set(['taunt', 'divineShield', 'reborn', 'venomous', 'windfury']);
 const IDS = new Set(CARDS.map((c) => c.id));
 const problems = new Map<string, number>();
 const note = (k: string) => problems.set(k, (problems.get(k) ?? 0) + 1);
