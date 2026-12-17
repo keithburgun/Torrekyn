@@ -44,7 +44,7 @@ export interface Side {
   alabaster?: number;
   /** The Owl Trinket's Owls already summoned this battle */
   owlsOut?: number;
-  /** Vesper's Reflection has made its copy this battle */
+  /** Nosferatu's Reflection has made its copy this battle */
   vesperOut?: number;
   /** Beetle Basket: Taunt Beetles still waiting for room in this battle (taken from the player when the battle starts) */
   basket?: number;
@@ -607,7 +607,7 @@ export class Combat {
       if (!this.spawn(s, 'owl', false, s.units.length)) break;
       this.snap('trigger', { note: 'The Owl Trinket: Summon an Owl' });
     }
-    // Vesper's Reflection (from Turn 7): once each battle, when there's room, a copy of your highest-Attack unit
+    // Nosferatu's Reflection (from Turn 7): once each battle, when there's room, a copy of your highest-Attack unit
     if (!s.vesperOut && this.g.round >= VESPER_TURN && powersOf(s.owner).some((h) => h.id === 'vesper')
       && s.units.length < CONFIG.boardSize && this.enemy(s).units.some((u) => u.hp > 0)) {
       const best = s.units.filter((u) => u.hp > 0).reduce<CUnit | null>((b, u) => (!b || u.atk > b.atk ? u : b), null);

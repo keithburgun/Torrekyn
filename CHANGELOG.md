@@ -2,6 +2,9 @@
 
 Newest first. The version shows on the title screen.
 
+## 0.16.364 — 2026-12-17
+- The hero Vesper (The pale prince) is renamed Nosferatu.
+
 ## 0.16.363 — 2026-12-16
 - Permanent Crystal Egg gains made in battle are named "Crystal Egg" in the Enchantments panel (not whichever card acted last).
 - The army you last fought (opponent view): Taunt units stand forward, as on the board.
