@@ -2,6 +2,9 @@
 
 Newest first. The version shows on the title screen.
 
+## 0.16.369 — 2026-12-17
+- Card viewer: Flurry and Resilient are now filters, like the other keywords.
+
 ## 0.16.368 — 2026-12-17
 - The Factions chip (bottom left) has a lighter inside, so the black Monsters square is easy to see.
 
