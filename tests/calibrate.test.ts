@@ -10,7 +10,7 @@ import fs from 'node:fs';
 import { newGame, selectHero, endTurn, human } from '../src/engine/game';
 import { pick, sample } from '../src/engine/core';
 import { BASELINE } from '../src/engine/ai';
-import { PERSONAS, personaProfile, profileForSkill, EXPERT_ELO } from '../src/engine/personas';
+import { PERSONAS, personaProfile, profileForSkill, EXPERT_ELO, LADDER_LOW } from '../src/engine/personas';
 import type { BotProfile } from '../src/engine/types';
 import { arena } from './arena.test';
 
@@ -77,7 +77,10 @@ describe.skipIf(!process.env.CALIBRATE)('persona Elo', () => {
         g.players.forEach((q, j) => { if (i !== j && pl < (q.placement || 1)) w[who[i]][who[j]]++; });
       });
     }
-    const elo = fitElo(w, 0, EXPERT_ELO);
+    // anchored so the weakest persona is LADDER_LOW (the strong ones' free stats lift the top as far as it goes)
+    const fit = fitElo(w, 0, EXPERT_ELO);
+    const shift = LADDER_LOW - Math.min(...fit.slice(0, PERSONAS.length));
+    const elo = fit.map((x) => x + shift);
     const out: Record<string, number> = {};
     PERSONAS.forEach((p, i) => { out[p.id] = elo[i]; });
     fs.writeFileSync('src/data/personaElo.json', JSON.stringify(out, null, 1));

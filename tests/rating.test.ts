@@ -38,15 +38,15 @@ describe('personas and rating', () => {
     g.phase = 'over';
     // win: everyone else knocked out
     g.players.forEach((p, i) => { p.alive = i === 0; p.placement = i + 1; });
-    const win = ratingChange(g, { rating: 1000, games: 20, peak: 1000, history: [] });
+    const win = ratingChange(g, { rating: 600, games: 20, peak: 600, history: [] });
     expect(win.delta).toBeGreaterThan(20);
     // knocked out first: everyone else still alive
     g.players.forEach((p, i) => { p.alive = i !== 0; p.placement = i === 0 ? 6 : 0; });
-    const last = ratingChange(g, { rating: 1000, games: 20, peak: 1000, history: [] });
+    const last = ratingChange(g, { rating: 600, games: 20, peak: 600, history: [] });
     expect(last.delta).toBeLessThan(0);
-    expect(Math.abs(last.delta)).toBeLessThanOrEqual(win.delta); // a 1000 player is expected to lose to these bots (the lobby depends on the seed)
+    expect(Math.abs(last.delta)).toBeLessThanOrEqual(win.delta); // a 600 player is expected to lose to these bots (the lobby depends on the seed)
     // provisional games move twice as fast
-    const prov = ratingChange(g, { rating: 1000, games: 0, peak: 1000, history: [] });
+    const prov = ratingChange(g, { rating: 600, games: 0, peak: 600, history: [] });
     expect(Math.abs(prov.delta - last.delta * 2)).toBeLessThanOrEqual(1);
   });
 });

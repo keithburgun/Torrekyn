@@ -1052,24 +1052,15 @@ export function endTurnEffects(g: GameState, p: Player) {
 }
 
 /**
- * Bots cheat, scaled to your rating: every End of Turn their units in hand and army get +X/+X.
- * In full (from turn 14): rating 1000: +1/+1, 1250: +3/+3, 1500: +6/+6, then +1 more per 200 rating (1700: +7,
- * 1900: +8, 2100: +9...), at most +12 (2700) (in between, in proportion;
- * nothing at 750 or below). Nothing before turn 4; it ramps up linearly from +0/+0 on turn 4 to that full amount
- * on turn 14, and each
- * time a bot gets it, each of its units gets its own random 30% to 180% of it (rounded; the same number for Attack and Health).
- * It's a special gain that triggers nothing (no Turtlepult, no "whenever this gains" effects).
- * Only in rated games (a rating was given), so test and balance simulations play fair.
+ * The stronger bots cheat: each persona has its own free stats (BotProfile.bonus, personas.ts), part of what its
+ * measured rating is. Every End of Turn its units in hand and army get +X/+X: nothing before turn 5, then up
+ * linearly to the full bonus on turn 14, and each unit gets its own random 30% to 180% of it (rounded; the same
+ * number for Attack and Health). A special gain that triggers nothing (no Turtlepult, no "whenever this gains").
  */
-export function botBonusFor(rating: number): number {
-  const x = rating <= 1000 ? (rating - 750) / 250 : rating <= 1250 ? 1 + 2 * (rating - 1000) / 250
-    : rating <= 1500 ? 3 + 3 * (rating - 1250) / 250
-    : 6 + (rating - 1500) / 200; // above 1500: slowly, +1 per 200 rating
-  return Math.max(0, Math.min(12, x));
-}
+const BONUS_FROM = 4, BONUS_FULL = 14;
 function botBonus(g: GameState, p: Player) {
-  if (p.human || g.rating === undefined) return;
-  const full = botBonusFor(g.rating) * Math.min(1, Math.max(0, g.round - 4) / 10);
+  if (p.human || !p.bot?.bonus) return;
+  const full = p.bot.bonus * Math.min(1, Math.max(0, g.round - BONUS_FROM) / (BONUS_FULL - BONUS_FROM));
   if (!full) return;
   peebSync(g, p); // settle real Health gains first, so marking these as seen can't swallow one
   for (const u of [...p.board, ...handUnits(p)]) {

@@ -6,7 +6,7 @@
  */
 import { store } from '../save/store';
 import type { GameState } from '../engine/types';
-import { ELO_STRETCH, ladderFromRaw, personaById, personaElo } from '../engine/personas';
+import { ELO_STRETCH, personaById, personaElo } from '../engine/personas';
 
 const KEY = 'torrekin-rating';
 export const START_RATING = 1250;
@@ -35,10 +35,12 @@ export function getRating(): RatingState {
         }
         // v3: new players started mid-ladder (1400 then); anyone below that moved up to it (the bottom bots got stronger)
         if ((r.v ?? 1) < 3 && r.rating < 1400) { r.rating = 1400; r.peak = Math.max(r.peak, 1400); }
-        // v4: the ladder runs 500-2000 now: the same strength, on the stretched scale
+        // v4: the ladder runs 500-2000 now. The old scale had the Expert at 1500 and the weakest bot at 536, and
+        // those two are 2000 and 500 now: the same place on the ladder, new numbers
         if ((r.v ?? 1) < 4) {
-          r.rating = ladderFromRaw(r.rating); r.peak = ladderFromRaw(r.peak);
-          for (const h of r.history) { h.rating = ladderFromRaw(h.rating); h.delta = Math.round(h.delta * ELO_STRETCH); }
+          const to4 = (x: number) => Math.round(500 + (x - 536) * 1500 / 964);
+          r.rating = to4(r.rating); r.peak = to4(r.peak);
+          for (const h of r.history) { h.rating = to4(h.rating); h.delta = Math.round(h.delta * 1500 / 964); }
         }
         r.v = SCALE_VERSION;
         save(r);

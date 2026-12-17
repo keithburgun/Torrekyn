@@ -87,6 +87,8 @@ export interface BotProfile {
   favs?: Tribe[];
   /** chance to level the Tavern on a turn it means to, when that costs 4 Gold (cheaper: likelier; dearer: less) */
   tech?: number;
+  /** free stats: at full strength (from turn 14) its units get about +bonus/+bonus each End of Turn (game.ts botBonus) */
+  bonus?: number;
 }
 
 export interface Player {

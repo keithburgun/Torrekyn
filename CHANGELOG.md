@@ -2,6 +2,10 @@
 
 Newest first. The version shows on the title screen.
 
+## 0.16.371 — 2026-12-17
+- Bots' free stats now belong to each bot (not to your rating): the stronger the bot, the more it gets, from +1/+1 (bunnihooligan) up to +32/+32 (norikajims) per End of Turn at full strength (from turn 5, full on turn 14; each unit gets 30-180% of it). The bottom 13 bots get none.
+- Re-measured with the free stats (4,000 games): the Expert now really is far stronger (82% of lobbies won), and the measured ladder spans about 1,210 points, so the 500-2000 scale is stretched only x1.24 (was x1.56).
+
 ## 0.16.370 — 2026-12-17
 - Resilient: Old Skull-Arms and The Mayor. Flurry: Assassin Bug and Beetle Buster. Leafbug's Arrive can give Flurry instead of Taunt.
 - Bots re-spaced and re-measured (4,000 games): their ratings now run from 500 (SOYO_OKA!) to 2000 (norikajims, the Expert), fairly evenly. The shown scale is the measured one stretched, and the win-chance formula is stretched with it, so rating changes stay true.

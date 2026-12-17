@@ -806,26 +806,27 @@ describe('Golden Light', () => {
 });
 
 describe('bot bonus', () => {
-  it('bots get +X/+X at End of Turn by your rating (in full +1 at 1000, +3 at 1250, +6 at 1500+; from turn 4, full on turn 14), 30-180% of it each time; none unrated or for you; triggers nothing', async () => {
-    const { botBonusFor, newGame, endTurnEffects } = await import('../src/engine/game');
-    expect([700, 875, 1000, 1125, 1250, 1375, 1500, 1600, 1700, 1900, 2100, 2700, 3200].map(botBonusFor)).toEqual([0, 0.5, 1, 2, 3, 4.5, 6, 6.5, 7, 8, 9, 12, 12]);
-    for (const rating of [undefined, 1250]) {
-      const g = newGame(5, 'You', undefined, rating === undefined ? {} : { rating });
+  it('bots get their own free stats at End of Turn (persona bonus; from turn 5, full on turn 14), 30-180% of it each time; none without a bonus or for you; triggers nothing', async () => {
+    const { newGame, endTurnEffects } = await import('../src/engine/game');
+    for (const bonus of [0, 3]) {
+      const g = newGame(5, 'You');
       const bot = g.players[1], me = g.players[0];
+      bot.bot = { ...bot.bot, bonus };
       const mk = (id: string) => ({ uid: g.nextUid++, cardId: id, golden: false, atk: 2, hp: 2, kw: [], mem: {} });
       bot.board = [mk('ash')]; bot.hand = [mk('ash')]; me.board = [mk('ash')];
       g.round = 14;
       endTurnEffects(g, bot); endTurnEffects(g, me);
       for (const u of [bot.board[0], bot.hand[0]]) {
         const n = u.atk - 2;
-        if (rating) { expect(n).toBeGreaterThanOrEqual(1); expect(n).toBeLessThanOrEqual(5); } else expect(n).toBe(0);
+        if (bonus) { expect(n).toBeGreaterThanOrEqual(1); expect(n).toBeLessThanOrEqual(5); } else expect(n).toBe(0);
         expect(u.hp).toBe(2 + n); // +X/+X: the same number for both stats
       }
       expect(me.board[0].atk).toBe(2);
     }
-    // at rating 1500 (+6 in full): many End of Turns land between 30% and 180% of the ramped amount, and use the range
-    const g = newGame(6, 'You', undefined, { rating: 1500 });
+    // a +6 bonus: many End of Turns land between 30% and 180% of the ramped amount, and use the range
+    const g = newGame(6, 'You');
     const bot = g.players[1];
+    bot.bot = { ...bot.bot, bonus: 6 };
     for (const r of [1, 4, 9, 14, 18]) {
       const seen = new Set<number>();
       for (let k = 0; k < 60; k++) {
