@@ -1167,7 +1167,7 @@ describe('new units (v0.12.39)', () => {
       const { g, p } = setup();
       p.hand = [U(g, 'gunner', undefined, undefined, golden)];
       play(g, p, 0, 0);
-      const got = p.board[0].kw.filter((k) => ['taunt', 'divineShield', 'venomous', 'reborn'].includes(k));
+      const got = p.board[0].kw.filter((k) => ['windfury', 'divineShield', 'venomous', 'reborn'].includes(k));
       expect(got.length).toBe(golden ? 2 : 1);
     }
   });

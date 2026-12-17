@@ -31,7 +31,7 @@ import { dust } from './fx';
 import type { FxEvent } from '../engine/fx';
 import { battleIntro, recruitWipe, fadeOut, fadeClear, fadeIn } from './transitions';
 import { getRating, isProvisional, rateGame, seatRating, setRatingDebug } from './rating';
-import { EXPERT_ELO, PERSONAS, personaById, personaElo } from '../engine/personas';
+import { LADDER_HIGH, PERSONAS, personaById, personaElo } from '../engine/personas';
 import { bump, dailyTriesOn, dailyWonOn, evaluate, newGameStarted, noteGame, onUnlock, recordCombat, recordDaily, recordGameEnd, type AchievementDef } from './achievements';
 import { dailyRuleName, dailyRuleText, dailySetup, todayStr, type DailySetup } from '../engine/daily';
 import { currentLayout, getMode, LANDSCAPE, setMode, type Layout, type LayoutMode } from './layout';
@@ -744,7 +744,7 @@ export class App {
 
   ratingBadge() {
     const r = getRating();
-    return `<div class="rating-badge" title="Your rating. The Expert bot is ${EXPERT_ELO}. ${isProvisional(r) ? `Provisional: ${r.games}/10 games played.` : `${r.games} games, best ${r.peak}.`}">
+    return `<div class="rating-badge" title="Your rating. The Expert bot is ${LADDER_HIGH}. ${isProvisional(r) ? `Provisional: ${r.games}/10 games played.` : `${r.games} games, best ${r.peak}.`}">
       <span class="rb-label">Rating</span><span class="rb-num">${r.rating}</span></div>`;
   }
 
@@ -1256,7 +1256,7 @@ export class App {
     // one row each: a label and its choices (a longer note goes in the row's tooltip); two columns, one on phones
     const row = (label: string, ctl: string, tip = '') => `<div class="opt-line"${tip ? ` title="${esc(tip)}"` : ''}><span class="opt-label">${label}</span><div class="opt-ctl">${ctl}</div></div>`;
     const ratingCtl = `<div class="seg rating-adjust">${[-100, -25].map((d) => `<button class="btn" data-act="rating-adj" data-d="${d}">${d}</button>`).join('')}<b class="rating-val">${getRating().rating}</b>${[25, 100].map((d) => `<button class="btn" data-act="rating-adj" data-d="${d}">+${d}</button>`).join('')}</div>`;
-    const bots = `Bots: weakest about ${Math.round(Math.min(...PERSONAS.map(personaElo)))}, Expert ${EXPERT_ELO}, strongest about ${Math.round(Math.max(...PERSONAS.map(personaElo)))}.`;
+    const bots = `Bots: weakest about ${Math.round(Math.min(...PERSONAS.map(personaElo)))}, Expert ${LADDER_HIGH}, strongest about ${Math.round(Math.max(...PERSONAS.map(personaElo)))}.`;
     return `<div class="modal" style="z-index:80"><div class="panel options">
       <h2>Options</h2>
       <div class="opt-cols">

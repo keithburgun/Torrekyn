@@ -977,9 +977,11 @@
    "tier": 5,
    "atk": 25,
    "hp": 5,
-   "text": "Deathrattle: Give this unit's Attack to two other friendly units.",
-   "goldenText": "Deathrattle: Give double this unit's Attack to two other friendly units.",
-   "keywords": []
+   "text": "Flurry. Deathrattle: Give this unit's Attack to two other friendly units.",
+   "goldenText": "Flurry. Deathrattle: Give double this unit's Attack to two other friendly units.",
+   "keywords": [
+    "windfury"
+   ]
   },
   {
    "id": "left_twinbot",
@@ -1662,9 +1664,11 @@
    "tier": 7,
    "atk": 50,
    "hp": 5,
-   "text": "Start of Combat: When there is room, summon two random Tier 5 units.",
-   "goldenText": "Start of Combat: When there is room, summon four random Tier 5 units.",
-   "keywords": []
+   "text": "Resilient. Start of Combat: When there is room, summon two random Tier 5 units.",
+   "goldenText": "Resilient. Start of Combat: When there is room, summon four random Tier 5 units.",
+   "keywords": [
+    "resilient"
+   ]
   },
   {
    "id": "peebnup_bubber",
@@ -1915,8 +1919,8 @@
    "tier": 1,
    "atk": 1,
    "hp": 3,
-   "text": "Arrive: Gain Taunt, Bubble, Doomstrike or Reborn at random.",
-   "goldenText": "Arrive: Gain two of Taunt, Bubble, Doomstrike or Reborn at random.",
+   "text": "Arrive: Gain Flurry, Bubble, Doomstrike or Reborn at random.",
+   "goldenText": "Arrive: Gain two of Flurry, Bubble, Doomstrike or Reborn at random.",
    "keywords": []
   },
   {
@@ -2049,9 +2053,11 @@
    "tier": 2,
    "atk": 5,
    "hp": 3,
-   "text": "Whenever this kills a unit, give a unit in your hand +3/+3.",
-   "goldenText": "Whenever this kills a unit, give a unit in your hand +6/+6.",
-   "keywords": []
+   "text": "Flurry. Whenever this kills a unit, give a unit in your hand +3/+3.",
+   "goldenText": "Flurry. Whenever this kills a unit, give a unit in your hand +6/+6.",
+   "keywords": [
+    "windfury"
+   ]
   },
   {
    "id": "charlie",
@@ -3115,9 +3121,11 @@
    "tier": 4,
    "atk": 2,
    "hp": 6,
-   "text": "Whenever this takes damage, it gains +1/+3 permanently.",
-   "goldenText": "Whenever this takes damage, it gains +2/+6 permanently.",
-   "keywords": []
+   "text": "Resilient. Whenever this takes damage, it gains +1/+3 permanently.",
+   "goldenText": "Resilient. Whenever this takes damage, it gains +2/+6 permanently.",
+   "keywords": [
+    "resilient"
+   ]
   },
   {
    "id": "cyanotoad",

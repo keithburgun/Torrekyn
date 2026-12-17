@@ -15,12 +15,12 @@ describe('personas and rating', () => {
     expect(new Set(rivals.map((p) => p.persona)).size).toBe(5);
   });
 
-  it('the Expert persona is 1500, at the top; the low ladder reaches down below 700', () => {
+  it('the Expert persona is 2000, at the top; the ladder reaches down to 500', () => {
     const elos = PERSONAS.map(personaElo);
-    expect(elos[0]).toBe(1500);
-    expect(Math.max(...elos) - 1500).toBeLessThan(40); // (measured: neighbours can swap within the noise)
-    expect(personaElo(PERSONAS[PERSONAS.length - 1]) - Math.min(...elos)).toBeLessThan(40);
-    expect(Math.min(...elos)).toBeLessThan(700);
+    expect(elos[0]).toBe(2000);
+    expect(Math.max(...elos)).toBe(2000);
+    expect(personaElo(PERSONAS[PERSONAS.length - 1]) - Math.min(...elos)).toBeLessThan(60); // (measured: neighbours can swap within the noise)
+    expect(Math.min(...elos)).toBe(500);
   });
 
   it('skill 1 is the Expert profile, skill 0 has every habit off and makes mistakes', () => {

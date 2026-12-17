@@ -2,6 +2,12 @@
 
 Newest first. The version shows on the title screen.
 
+## 0.16.370 — 2026-12-17
+- Resilient: Old Skull-Arms and The Mayor. Flurry: Assassin Bug and Beetle Buster. Leafbug's Arrive can give Flurry instead of Taunt.
+- Bots re-spaced and re-measured (4,000 games): their ratings now run from 500 (SOYO_OKA!) to 2000 (norikajims, the Expert), fairly evenly. The shown scale is the measured one stretched, and the win-chance formula is stretched with it, so rating changes stay true.
+- Matchmaking: half your rivals are within 100 points of you, a quarter 100-250 away, a quarter 250-500 away.
+- Ratings move to the new scale once (the same strength, new numbers); new players start at 1250.
+
 ## 0.16.369 — 2026-12-17
 - Card viewer: Flurry and Resilient are now filters, like the other keywords.
 

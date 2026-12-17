@@ -1353,10 +1353,10 @@ export const EFFECTS: Record<string, Effect> = {
     activate: { cost: 1, target: 'any', run: (c) => { const t = c.target; if (t) { t.atk = 50 * c.m; t.hp = 50 * c.m; } } },
   },
   gunner: {
-    // one of Taunt / Bubble / Doomstrike / Reborn it doesn't have yet (Golden: two)
+    // one of Flurry / Bubble / Doomstrike / Reborn it doesn't have yet (Golden: two)
     battlecry: (c) => {
       for (let i = 0; i < c.m; i++) {
-        const k = pick(c.g, (['taunt', 'divineShield', 'venomous', 'reborn'] as Keyword[]).filter((x) => !has(c.self, x)));
+        const k = pick(c.g, (['windfury', 'divineShield', 'venomous', 'reborn'] as Keyword[]).filter((x) => !has(c.self, x)));
         if (k) addKw(c.self, k);
       }
     },

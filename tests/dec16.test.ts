@@ -4,6 +4,7 @@ import { newGame, play, sell, buy, endTurnEffects } from '../src/engine/game';
 import { CARDS, def, isMergeable, makeUnit, CONFIG } from '../src/engine/core';
 import { battlecryTimes } from '../src/engine/effects';
 import { HEROES, freshPowers } from '../src/engine/heroes';
+import { PERSONAS, personaElo, matchPersonas } from '../src/engine/personas';
 import { Combat } from '../src/engine/combat';
 import type { GameState, Player, Unit } from '../src/engine/types';
 
@@ -181,5 +182,22 @@ describe('0.16.351', () => {
 
   it("Kerrick's No Ability is never offered as a new Hero Power (Identity Crisis, Abragail, Different Power Time)", () => {
     for (let seed = 1; seed <= 20; seed++) expect(freshPowers(newGame(seed)).map((h) => h.id)).not.toContain('kerrick');
+  });
+
+  it('Bots run from 500 to 2000; matchmaking: half within 100, a quarter 100-250, a quarter 250-500', () => {
+    const elos = PERSONAS.map(personaElo).sort((a, b) => a - b);
+    expect([elos[0], elos[elos.length - 1]]).toEqual([500, 2000]);
+    for (let i = 1; i < elos.length; i++) expect(elos[i] - elos[i - 1]).toBeLessThan(200); // no big holes
+    let s = 777;
+    const rnd = () => ((s = (s * 1103515245 + 12345) % 2147483648) / 2147483648);
+    const R = 1250, tally = [0, 0, 0, 0];
+    for (let i = 0; i < 4000; i++) for (const p of matchPersonas(R, 5, rnd)) {
+      const d = Math.abs(personaElo(p) - R);
+      tally[d <= 100 ? 0 : d <= 250 ? 1 : d <= 500 ? 2 : 3]++;
+    }
+    const tot = tally.reduce((a, b) => a + b, 0);
+    // (a 5-bot lobby can run out of near bots, so the bands come out a little wider than 50/25/25)
+    expect(tally[0] / tot).toBeGreaterThan(0.3);
+    expect(tally[3] / tot).toBeLessThan(0.05);
   });
 });
