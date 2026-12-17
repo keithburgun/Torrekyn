@@ -1330,3 +1330,5 @@ html.bg-sad #stage .hero-modal .hero-anomaly b { color: var(--title); }
 /* the Factions chip: a lighter inside, so the black (Monsters) square stands out */
 #stage .tribes-chip:not(.anomaly-chip) { border-image: url('../assets/ui/panel.png') 12 / calc(3 * var(--u)) stretch;
   background: #5a5560 padding-box; background-clip: padding-box; }
+/* a battle played on the Shop screen: its Speed / Pause / Skip take the place of Cards / Undo / Match */
+#stage:has(.combat-ctl.onshop) .side-btn { visibility: hidden; }

@@ -2,6 +2,9 @@
 
 Newest first. The version shows on the title screen.
 
+## 0.16.372 — 2026-12-17
+- During a battle, Cards / Undo / Match are hidden, so they no longer peek out behind Speed / Pause / Skip.
+
 ## 0.16.371 — 2026-12-17
 - Bots' free stats now belong to each bot (not to your rating): the stronger the bot, the more it gets, from +1/+1 (bunnihooligan) up to +32/+32 (norikajims) per End of Turn at full strength (from turn 5, full on turn 14; each unit gets 30-180% of it). The bottom 13 bots get none.
 - Re-measured with the free stats (4,000 games): the Expert now really is far stronger (82% of lobbies won), and the measured ladder spans about 1,210 points, so the 500-2000 scale is stretched only x1.24 (was x1.56).
