@@ -2,6 +2,14 @@
 
 Newest first. The version shows on the title screen.
 
+## 0.16.377 — 2026-12-18
+- Victory / Defeat: your hero's portrait sits beside the word (greyed on a Defeat).
+- Pixel art everywhere: the last smooth leftovers are gone.
+  - No rounded corners anywhere (the Rating change's pill, the card viewer's search box, the Factions chip, stats boxes, phones' Begin Battle).
+  - Every battle effect is now a pixel sprite (tools/fx_sprites.py): hits, Bubble gained and popping (and its shards), stat glows, Reborn, Doomstrike, summons, Gems, the flying balls, Shotgun's bullets and muzzle flash, hero bursts, the triple's flash and sparks, the kill X and keyword gains.
+  - Soft glows and blurred shadows replaced by hard ones (title logo, card flashes, knockout banner, freeze, achievement pop-up); the triple's spinning rays are gone.
+  - Characters the pixel fonts don't have (arrows, ◀ ▶ ▲ ▼, ✕, the lock, the trophy, snowflakes) are drawn as pixel icons.
+
 ## 0.16.376 — 2026-12-18
 - New Tier 3 Kindred unit: Manager (3/5). "Taunt. Whenever a unit with Taunt is attacked, give your units +1/+1." (Golden: +2/+2). The stats last for the battle.
 

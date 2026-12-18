@@ -1334,3 +1334,74 @@ html.bg-sad #stage .hero-modal .hero-anomaly b { color: var(--title); }
 #stage:has(.combat-ctl.onshop) .side-btn { visibility: hidden; }
 /* a zoomed card (on phones, the one with keyword panels beside it sits very high) never covers an open panel */
 #stage:has(.panel.options, .match-modal, .inspect-panel, .cv-filters, .panel.achv) .popover:not(.cv-zoom) { z-index: 45 !important; }
+
+/* ── The end of the game: your hero beside Victory / Defeat ── */
+#stage .over-head { display: flex; align-items: center; justify-content: center; gap: 28px; }
+#stage .over-head h2 { margin: 0; }
+#stage .over-hero { width: 112px; height: 112px; flex: none; background: center / cover no-repeat; image-rendering: pixelated;
+  box-shadow: 0 0 0 4px var(--ink-dark), 0 0 0 8px var(--frame-dk); }
+#stage .over-head:not(.won) .over-hero { filter: grayscale(0.6) brightness(0.8); }
+#stage.portrait .over-hero { width: 150px; height: 150px; }
+
+/* ── Pixel art only (0.16.377): no rounded corners, no soft glows or blurred shadows ── */
+/* (the dice keep their round pips: they're a 3D model) */
+#stage *:not([class*="d6-"]):not(.pip), #stage *::before, #stage *::after { border-radius: 0 !important; }
+#stage .logo img { filter: drop-shadow(0 10px 0 rgba(0, 0, 0, 0.5)); }
+#stage .gear, #stage #mute-btn { box-shadow: none !important; }
+#stage .rating-change .rc-delta { padding: 0 10px; }
+#stage svg.pix-ico { display: inline-block; width: auto; height: 0.7em; vertical-align: 0.05em; overflow: visible; }
+#stage .rc-arrow svg.pix-ico { height: 0.6em; }
+#stage .ach-icon svg.pix-ico { height: 1em; color: #ffcf4a; }
+#stage .ach:not(.done) .ach-icon svg.pix-ico { color: #8a8494; }
+#stage .ach-icon { filter: none !important; }
+#stage .hero-lock svg.pix-ico { height: 1em; color: var(--body); filter: drop-shadow(0 3px 0 var(--ink-dark)); }
+#stage .snowflake { text-shadow: none !important; color: #d8f8ff; }
+#stage .snowflake svg.pix-ico { height: 14px; }
+/* the cards' own flashes: brighter, no soft glow */
+@keyframes activate { 0% { transform: none; filter: none; } 35% { transform: scale(1.13) translateY(-6px); filter: brightness(1.25); } 100% { transform: none; filter: none; } }
+@keyframes buff-flash { 30% { transform: scale(1.08); filter: brightness(1.25); } }
+#stage .triple-card { filter: none !important; }
+#stage .triple-rays { display: none !important; }
+/* battle effects: pixel sprites (tools/fx_sprites.py), scaled up a whole number of times */
+#stage :is(.fx.impact, .fx.shield-pop, .fx.shield-gain, .fx.shatter-flash, .fx.shard, .fx.buff-glow, .fx.venom-pop, .fx.summon-burst, .fx.reborn-burst,
+  .fx.gem-pop, .fx.muzzle, .fx.hero-bolt, .fx.kill-pop, .fx.kw-gain, .fx.puff, .fx.puff-ring, .projectile, .fx-orb, .hero-burst, .triple-flash, .triple-spark, .bullet) {
+  border: 0 !important; box-shadow: none !important; filter: none !important; text-shadow: none !important; clip-path: none !important;
+  background-color: transparent !important; background-position: center !important; background-size: 100% 100% !important; background-repeat: no-repeat !important;
+  image-rendering: pixelated; font-size: 0 !important; color: transparent; }
+#stage .bullet::before { display: none; }
+#stage .fx.impact { width: 75px; height: 75px; background-image: url('../assets/fx/impact.png') !important; }
+#stage .fx.impact.big { width: 120px; height: 120px; }
+#stage :is(.fx.shield-pop, .fx.shield-gain) { width: 190px; height: 230px; background-image: url('../assets/fx/shield.png') !important; }
+#stage .fx.shatter-flash { width: 220px; height: 260px; background-image: url('../assets/fx/shatter.png') !important; }
+#stage .fx.shard { width: 16px; height: 16px; background-image: url('../assets/fx/shard.png') !important; }
+#stage .fx.buff-glow { width: 190px; height: 230px; background-image: url('../assets/fx/buff.png') !important; }
+#stage .fx.venom-pop { width: 170px; height: 170px; background-image: url('../assets/fx/venom.png') !important; }
+#stage .fx.summon-burst { width: 200px; height: 200px; background-image: url('../assets/fx/summon.png') !important; }
+#stage .fx.reborn-burst { width: 130px; height: 360px; background-image: url('../assets/fx/reborn.png') !important; }
+#stage .fx.gem-pop { width: 88px; height: 88px; background-image: url('../assets/fx/gem.png') !important; }
+#stage .fx.muzzle { width: 45px; height: 45px; background-image: url('../assets/fx/muzzle.png') !important; }
+#stage .fx.hero-bolt { width: 27px; height: 27px; background-image: url('../assets/fx/orb_hero.png') !important; }
+#stage .fx.kill-pop { width: 84px; height: 84px; background-image: url('../assets/fx/kill.png') !important; }
+#stage .fx.kw-gain { width: 54px; height: 60px; background-image: url('../assets/fx/taunt.png') !important; }
+#stage .fx.kw-gain.kg-reborn { background-image: url('../assets/ui/kw_reborn.png') !important; }
+#stage .fx.kw-gain.kg-venomous { background-image: url('../assets/ui/kw_venomous.png') !important; }
+#stage .projectile { width: 36px; height: 36px; background-image: url('../assets/fx/orb.png') !important; }
+#stage .projectile.trail { width: 27px; height: 27px; }
+#stage .projectile.hero { background-image: url('../assets/fx/orb_hero.png') !important; }
+#stage .projectile.kill { background-image: url('../assets/fx/orb_kill.png') !important; }
+#stage .fx-orb { width: 27px; height: 27px; background-image: url('../assets/fx/orb_gold.png') !important; }
+#stage .fx-orb.dot { width: 9px; height: 9px; background-image: url('../assets/fx/orb.png') !important; }
+#stage .hero-burst { width: 44px; height: 44px; margin: -22px 0 0 -22px; background-image: url('../assets/fx/burst.png') !important; }
+#stage .triple-flash { width: 682px; height: 682px; background-image: url('../assets/fx/flash.png') !important; }
+#stage .triple-spark { width: 15px; height: 15px; background-image: url('../assets/fx/spark.png') !important; }
+#stage .bullet { width: 24px; height: 9px; background-image: url('../assets/fx/bullet.png') !important; }
+#stage .fx.puff { background-image: url('../assets/fx/orb.png') !important; }
+#stage .fx.puff-ring { background-image: url('../assets/fx/impact.png') !important; }
+/* the last soft shadows: hard-edged instead */
+#stage .ko-banner { box-shadow: 0 0 0 4px var(--title, #d02639), 0 8px 0 rgba(0, 0, 0, 0.5) !important; }
+#stage .slot-plate.buffed { box-shadow: none !important; background: rgba(255, 127, 191, 0.16) !important; }
+#stage .freeze-sheet { box-shadow: inset 0 0 0 3px #e6fbff, inset 0 0 0 6px rgba(143, 220, 242, 0.7) !important; }
+#stage .freeze-sheet::after { background: linear-gradient(115deg, transparent 46%, rgba(255, 255, 255, 0.85) 46% 54%, transparent 54%) !important; }
+#stage .overflow-pill { box-shadow: 0 3px 0 rgba(0, 0, 0, 0.5) !important; }
+#stage .ach-toast { box-shadow: 0 6px 0 rgba(0, 0, 0, 0.45) !important; }
+#stage .freeze-sheet { background: rgba(200, 244, 255, 0.6) !important; }

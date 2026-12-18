@@ -1,3 +1,4 @@
+import { PIX } from './pixicons';
 import { heroDef } from '../engine/heroes';
 import { store } from '../save/store';
 import type { CombatFrame, CombatFrameUnit, CombatFx, CombatResult, GameState } from '../engine/types';
@@ -135,9 +136,9 @@ export class CombatPlayer {
       <div class="combat-name mine" style="left:${this.L.combat.myHero.x - this.av.mine / 2}px;top:${this.L.combat.myHero.y - this.av.mine / 2}px"><div class="avatar" id="avatar-me" style="background-image:url('${heroArt(meP.hero)}')"><div class="hpb">${Math.max(0, this.hpBefore(0))}</div></div><div>${esc(meP.name)}</div></div>
       ${replay ? '' : `<div class="vs-banner" style="left:${this.L.cx}px;top:${this.L.combat.banner}px">ROUND ${round} · BATTLE</div>`}
       ${replay ? `${replay.extraHtml ?? ''}<div class="abs replay-bar" style="left:${this.L.cx}px;top:${this.L.combat.banner}px">
-        <button class="btn" data-cact="prev" ${replay.prev ? '' : 'disabled'} title="Previous turn">◀</button>
+        <button class="btn" data-cact="prev" ${replay.prev ? '' : 'disabled'} title="Previous turn">${PIX.back}</button>
         <div class="rb-turn">${esc(replay.label)}</div>
-        <button class="btn" data-cact="next" ${replay.next ? '' : 'disabled'} title="Next turn">▶</button>
+        <button class="btn" data-cact="next" ${replay.next ? '' : 'disabled'} title="Next turn">${PIX.play}</button>
         <button class="btn" data-cact="exit">Exit</button>
       </div>` : ''}
       <div class="abs combat-ctl" style="right:30px;bottom:30px;display:flex;gap:10px">
@@ -874,14 +875,14 @@ export class CombatPlayer {
         } else if (u.atk < before.atk) this.float(x, y, `${u.atk - before.atk} atk`, 'dmg');
         if (before.kw.includes('divineShield') && !u.kw.includes('divineShield')) this.shatter(x + this.L.cardW / 2, y + this.L.cardH / 2);
         if (!before.kw.includes('divineShield') && u.kw.includes('divineShield')) unitSfx.bubble(), this.spot('shield-gain', x + this.L.cardW / 2, y + this.L.cardH / 2, this.t(650));
-        if (!before.kw.includes('taunt') && u.kw.includes('taunt')) this.spot('kw-gain', x + this.L.cardW / 2, y + 30, this.t(800), '🛡');
-        if (!before.kw.includes('reborn') && u.kw.includes('reborn')) this.spot('kw-gain', x + this.L.cardW / 2, y + 30, this.t(800), '☥');
-        if (!before.kw.includes('venomous') && u.kw.includes('venomous')) this.spot('kw-gain', x + this.L.cardW / 2, y + 30, this.t(800), '☠');
+        if (!before.kw.includes('taunt') && u.kw.includes('taunt')) this.spot('kw-gain kg-taunt', x + this.L.cardW / 2, y + 30, this.t(800));
+        if (!before.kw.includes('reborn') && u.kw.includes('reborn')) this.spot('kw-gain kg-reborn', x + this.L.cardW / 2, y + 30, this.t(800));
+        if (!before.kw.includes('venomous') && u.kw.includes('venomous')) this.spot('kw-gain kg-venomous', x + this.L.cardW / 2, y + 30, this.t(800));
       }
       if (before && u.avenge !== undefined && before.avenge !== u.avenge) el.querySelector('.avenge-count')?.classList.add('tick');
       if (fxFor(id, 'splash')) this.spot('impact', x + this.L.cardW / 2, y + this.L.cardH / 2, this.t(380));
       if (fxFor(id, 'venom')) this.spot('venom-pop', x + this.L.cardW / 2, y + this.L.cardH / 2, this.t(700));
-      if (fxFor(id, 'kill')) this.spot('kill-pop', x + this.L.cardW / 2, y + this.L.cardH / 2, this.t(700), '✖');
+      if (fxFor(id, 'kill')) this.spot('kill-pop', x + this.L.cardW / 2, y + this.L.cardH / 2, this.t(700));
     }
     this.showHand(f, instant);
     if (instant) return;

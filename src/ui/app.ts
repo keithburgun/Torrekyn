@@ -1,3 +1,4 @@
+import { pixSvg, PIX } from './pixicons';
 import { CARDS, CONFIG, def, displayName, has, isMergeable, isSpell, isTribe, TRIBE_NAMES } from '../engine/core';
 import { SHARE_URL } from '../config';
 import { store } from '../save/store';
@@ -84,8 +85,6 @@ const ordinal = (n: number) => n + (n === 1 ? 'st' : n === 2 ? 'nd' : n === 3 ? 
 
 /** Interface style: 'smooth' (rounded; the default) or 'pixel' (square pixel-art frames). A new storage key, so everyone starts on Smooth again. */
 /** Pixel-drawn icons for the Tavern buttons (Keith's pixel art; each row is "x,y,width" runs), drawn solid black at any size */
-const pixSvg = (w: number, h: number, runs: string) => `<svg viewBox="0 0 ${w} ${h}" shape-rendering="crispEdges" fill="currentColor" aria-hidden="true">${runs
-  .trim().split(/\s+/).map((r) => { const [x, y, rw = '1'] = r.split(','); return `<rect x="${x}" y="${y}" width="${rw}" height="1"/>`; }).join('')}</svg>`;
 const PIX_ICON = {
   up: pixSvg(11, 14, '5,0,1 4,1,3 3,2,5 2,3,7 1,4,9 0,5,11 0,6,11 0,7,11 3,8,5 3,9,5 3,10,5 3,11,5 3,12,5 3,13,5'),
   refresh: pixSvg(12, 14, '4,0,5 2,1,9 1,2,10 1,3,3 8,3,4 0,4,3 10,4,2 0,5,2 11,5,1 0,6,2 5,6,5 0,7,2 5,7,4 0,8,2 5,8,6 0,9,3 5,9,2 8,9,4 1,10,3 5,10,1 8,10,4 1,11,11 2,12,9 4,13,5'),
@@ -932,7 +931,7 @@ export class App {
     }
     if (this.toBattle) { /* the battle is about to play: what it won comes after */ }
     else if ((p.discovers.length || p.trinketOffer) && this.modalHidden) {
-      h += `<button class="btn primary modal-return" data-act="modal-show">${p.discovers.length ? 'Back to your Discover' : 'Back to the Trinkets'} ▲</button>`;
+      h += `<button class="btn primary modal-return" data-act="modal-show">${p.discovers.length ? 'Back to your Discover' : 'Back to the Trinkets'} ${PIX.up}</button>`;
     } else if (p.discovers.length) h += this.discoverHtml();
     else if (p.trinketOffer) h += this.trinketHtml();
     if (!p.discovers.length && !p.trinketOffer) this.modalHidden = false;
@@ -1139,7 +1138,7 @@ export class App {
       if (!t || t === 'Active') continue;
       const locked = h.unlocks && /^\d+\/\d+$/.test(t);
       const cls = t === 'Ready' ? ' on ready' : t === 'Used' ? ' used' : '';
-      return `${locked ? '<div class="hero-lock" aria-hidden="true">🔒</div>' : ''}<div class="hero-count${cls}" title="${esc(h.power)}">${esc(t)}</div>`;
+      return `${locked ? `<div class="hero-lock" aria-hidden="true">${PIX.lock}</div>` : ''}<div class="hero-count${cls}" title="${esc(h.power)}">${esc(t)}</div>`;
     }
     return '';
   }
@@ -1376,10 +1375,10 @@ export class App {
         ? `<button class="btn" disabled>Unlocks at Tier ${u.mem.unlockTier}</button>`
         : isSpell(u) ? `<button class="btn primary" data-act="play">Cast</button>`
         : `<button class="btn primary" data-act="play" ${p.board.length >= CONFIG.boardSize ? 'disabled' : ''}>Play</button>`;
-      if (s.zone === 'board') actions = `<button class="btn" data-act="left" ${s.idx === 0 || u.mem.locked ? 'disabled' : ''}>◀</button>
+      if (s.zone === 'board') actions = `<button class="btn" data-act="left" ${s.idx === 0 || u.mem.locked ? 'disabled' : ''}>${PIX.back}</button>
         ${activation(u.cardId) ? `<button class="btn primary" data-act="activate" data-idx="${s.idx}" ${activateBlocked(this.g!, p, u) ? 'disabled' : ''}>Activate <span class="cost">${activation(u.cardId)!.cost}<span class="coin"></span></span></button>` : ''}
         <button class="btn primary" data-act="sell" ${u.mem.locked ? 'disabled' : ''}>Sell <span class="cost">+${sellValue(u, p)}<span class="coin"></span></span></button>
-        <button class="btn" data-act="right" ${s.idx >= p.board.length - 1 || u.mem.locked ? 'disabled' : ''}>▶</button>`;
+        <button class="btn" data-act="right" ${s.idx >= p.board.length - 1 || u.mem.locked ? 'disabled' : ''}>${PIX.play}</button>`;
     }
     // place it beside the card (above it for cards in hand)
     // phones get a much bigger card (zoomed in CSS) and big buttons; numbers here match styles.css
@@ -1398,7 +1397,7 @@ export class App {
         : bigCardHtml(v, '', this.me);
     const shownId = tab ? rel[tab - 1] : v.cardId;
     // (◀ ▶ sit on the card's edges, with a count on top: no extra height)
-    const tabs = rel.length ? `<button class="btn rel-arrow prev" data-act="rel-prev" aria-label="Previous">◀</button><button class="btn rel-arrow next" data-act="rel-next" aria-label="Next">▶</button><div class="btn rel-count">${tab ? 'Related · ' : ''}${tab + 1}/${rel.length + 1}</div>` : '';
+    const tabs = rel.length ? `<button class="btn rel-arrow prev" data-act="rel-prev" aria-label="Previous">${PIX.back}</button><button class="btn rel-arrow next" data-act="rel-next" aria-label="Next">${PIX.play}</button><div class="btn rel-count">${tab ? 'Related · ' : ''}${tab + 1}/${rel.length + 1}</div>` : '';
     // where its gains came from: under the card (on a phone, at the top of the side column)
     const enchN = tab ? 0 : enchRows(p, u, s.zone).length;
     const ench = enchN ? enchPanelHtml(p, u, s.zone) : '';
@@ -1529,7 +1528,7 @@ export class App {
   discoverHtml() {
     const d = this.me.discovers[0];
     if (d.powers) {
-      return `<div class="modal"><button class="btn modal-hide" data-act="modal-hide" title="Look at your army, then come back">Look at army ▼</button><h2 class="disc-title">${esc(d.reason)}</h2><div class="choices pairs">${d.options.map((id, i) => {
+      return `<div class="modal"><button class="btn modal-hide" data-act="modal-hide" title="Look at your army, then come back">Look at army ${PIX.down}</button><h2 class="disc-title">${esc(d.reason)}</h2><div class="choices pairs">${d.options.map((id, i) => {
         const h = heroDef(id)!;
         return `<div class="choice herocard" data-act="discover" data-idx="${i}">
           <div class="hero-portrait" style="background-image:url('${heroArt(h.id)}')"></div>
@@ -1539,7 +1538,7 @@ export class App {
         </div>`;
       }).join('')}</div></div>`;
     }
-    return `<div class="modal"><button class="btn modal-hide" data-act="modal-hide" title="Look at your army, then come back">Look at army ▼</button><h2 class="disc-title">${esc(d.reason)}</h2><div class="choices">${d.options.map((id, i) => {
+    return `<div class="modal"><button class="btn modal-hide" data-act="modal-hide" title="Look at your army, then come back">Look at army ${PIX.down}</button><h2 class="disc-title">${esc(d.reason)}</h2><div class="choices">${d.options.map((id, i) => {
       // with the stats it will have once it's yours (War Mech's Deathrattles and so on), not its base stats
       const u = d.units?.[i] ?? offeredUnit(id, !!d.golden, this.me);
       return `<div class="choice" data-act="discover" data-idx="${i}">${bigCardHtml(u, '', this.me)}</div>`;
@@ -1550,7 +1549,7 @@ export class App {
     const p = this.me;
     const offer = p.trinketOffer!;
     const greater = trinketDef(offer[0]).greater;
-    return `<div class="modal"><button class="btn modal-hide" data-act="modal-hide" title="Look at your army, then come back">Look at army ▼</button><h2 class="trinket-title ${greater ? 'greater' : ''}"><i class="tk-ico"></i><span>${greater ? 'Greater' : 'Lesser'} Trinket</span><i class="tk-ico"></i></h2>
+    return `<div class="modal"><button class="btn modal-hide" data-act="modal-hide" title="Look at your army, then come back">Look at army ${PIX.down}</button><h2 class="trinket-title ${greater ? 'greater' : ''}"><i class="tk-ico"></i><span>${greater ? 'Greater' : 'Lesser'} Trinket</span><i class="tk-ico"></i></h2>
       <div class="hint lead">${p.trinketFree ? 'Devotion: choose one, free.' : `Choose one to buy. You have ${p.gold} gold.`}</div>
       <div class="choices pairs">${offer.map((id) => {
         const t = trinketDef(id);
@@ -1624,7 +1623,7 @@ export class App {
     const place = p.placement || 1;
     const c = this.lastRating;
     const rating = c ? `<div class="rating-change ${c.delta >= 0 ? 'up' : 'down'}">
-        <span class="rc-label">Rating</span><span class="rc-from">${c.before}</span><span class="rc-arrow">→</span><span class="rc-to">${c.after}</span>
+        <span class="rc-label">Rating</span><span class="rc-from">${c.before}</span><span class="rc-arrow">${PIX.arrow}</span><span class="rc-to">${c.after}</span>
         <span class="rc-delta">${c.delta >= 0 ? '+' : ''}${c.delta}</span></div>` : '';
     // the top half (top 3 of 6) is a win
     // (a Daily Challenge is won only by finishing 1st)
@@ -1642,7 +1641,7 @@ export class App {
     };
     const army = p.board.map((u, i) => `<div class="over-card">${bigCardHtml(unitView(p, u, 'board', i), '', p)}${lt(u)}</div>`).join('');
     const dailyLine = daily ? `<div class="dc-over">Daily Challenge · ${esc(dailyRuleName(daily))}${won ? '' : ' · finish 1st to win'}</div>` : '';
-    return `<div class="modal over-modal"><h2 class="${won ? 'over-win' : 'over-lose'}">${daily ? (won ? 'Challenge Won!' : 'Challenge Failed') : won ? 'Victory!' : 'Defeat'}</h2>
+    return `<div class="modal over-modal"><div class="over-head${won ? ' won' : ''}"><div class="over-hero" style="background-image:url('${heroArt(p.hero)}')"></div><h2 class="${won ? 'over-win' : 'over-lose'}">${daily ? (won ? 'Challenge Won!' : 'Challenge Failed') : won ? 'Victory!' : 'Defeat'}</h2></div>
       <div class="hint lead" style="font-size:26px">You finished ${ordinal(place)}</div>
       ${dailyLine}${rating}
       <div class="over-stats">${stat(this.g!.round, this.g!.round === 1 ? 'Turn played' : 'Turns played')}${stat(r.w, r.w === 1 ? 'Battle won' : 'Battles won', 'w')}${stat(r.l, r.l === 1 ? 'Battle lost' : 'Battles lost', 'l')}${r.d ? stat(r.d, r.d === 1 ? 'Tie' : 'Ties') : ''}</div>
@@ -1789,7 +1788,7 @@ export class App {
       for (let k = 0; k < 9; k++) {
         const f = document.createElement('div');
         f.className = 'snowflake';
-        f.textContent = k % 3 ? '❄' : '•';
+        f.innerHTML = k % 3 ? PIX.snow : PIX.dot;
         f.style.left = `${x + 10 + Math.random() * (w - 20)}px`;
         f.style.top = `${y + h * (0.55 + Math.random() * 0.4)}px`;
         f.style.setProperty('--dx', `${(Math.random() - 0.5) * 50}px`);
@@ -2266,7 +2265,7 @@ export class App {
     holder.style.maxWidth = `${Math.max(200, r.width - (L.portrait ? 120 : 24) * scale)}px`;
     const t = document.createElement('div');
     t.className = 'ach-toast';
-    t.innerHTML = `<div class="ach-icon">🏆</div><div><div class="at-label">Achievement unlocked${this.achQueue.length ? ` · ${this.achQueue.length} more` : ''}</div><div class="at-name">${esc(a.name)}</div><div class="at-desc">${esc(a.desc)}</div></div>`;
+    t.innerHTML = `<div class="ach-icon">${PIX.trophy}</div><div><div class="at-label">Achievement unlocked${this.achQueue.length ? ` · ${this.achQueue.length} more` : ''}</div><div class="at-name">${esc(a.name)}</div><div class="at-desc">${esc(a.desc)}</div></div>`;
     t.addEventListener('click', () => t.classList.add('out'));
     holder.appendChild(t);
     const life = this.achQueue.length ? 2200 : 3400;

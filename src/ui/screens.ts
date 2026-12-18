@@ -1,4 +1,5 @@
 /** Extra screens: tribe announcement, card viewer, achievements. */
+import { PIX } from './pixicons';
 import { ALL_TRIBES, CARDS, TRIBE_NAMES, def } from '../engine/core';
 import { EFFECTS } from '../engine/effects';
 import type { CardDef, GameState, Tribe } from '../engine/types';
@@ -293,7 +294,7 @@ function achievementsBody() {
     const done = isUnlocked(a.id);
     const pr = progress(a);
     return `<div class="ach ${done ? 'done' : ''}">
-      <div class="ach-icon">${done ? '🏆' : '🔒'}</div>
+      <div class="ach-icon">${done ? PIX.trophy : PIX.lock}</div>
       <div class="ach-text"><div class="ach-name">${esc(a.name)}</div><div class="ach-desc">${esc(a.desc)}</div>
       ${a.stat && !done ? `<div class="ach-bar"><div style="width:${Math.round(pr * 100)}%"></div></div><div class="ach-num">${statValue(a).toLocaleString()} / ${a.target!.toLocaleString()}</div>` : ''}</div>
     </div>`;

@@ -6,6 +6,7 @@
  * the final standings are added. Matches live in IndexedDB (the last MAX_MATCHES); a match can be exported to a JSON
  * file and imported again (from you or anyone else).
  */
+import { PIX } from './pixicons';
 import { def } from '../engine/core';
 import type { CombatResult, CombatFrameUnit, GameState } from '../engine/types';
 import { heroDef } from '../engine/heroes';
@@ -279,7 +280,7 @@ export function historyBody(list: MatchMeta[] | null, msg = '') {
           <div class="hint" style="padding:0;text-align:left">${when(m.at)} · ${m.rounds} round${m.rounds === 1 ? '' : 's'}${m.rating ? ` · Rating ${m.rating.delta >= 0 ? '+' : ''}${m.rating.delta}` : ''}${m.v !== APP_VERSION ? ` · v${esc(m.v)}` : ''}</div></div>
         <div class="mh-btns"><button class="btn primary" data-act="rp-open" data-id="${esc(m.id)}">Watch</button>
           <button class="btn" data-act="rp-export" data-id="${esc(m.id)}">Export</button>
-          <button class="btn" data-act="rp-delete" data-id="${esc(m.id)}" title="Delete">✕</button></div>
+          <button class="btn" data-act="rp-delete" data-id="${esc(m.id)}" title="Delete">${PIX.cross}</button></div>
       </div>`).join('');
   return `<div class="mh-bar"><button class="btn" data-act="rp-import">Import Replay</button><span class="hint" style="padding:0">${list ? `${list.length} of the last ${MAX_MATCHES} matches kept on this device` : ''}</span></div>
     ${msg ? `<div class="mh-msg">${esc(msg)}</div>` : ''}
@@ -298,11 +299,11 @@ export function replayHtml(rec: MatchRecord, canWatch: boolean, msg = '') {
     return `<div class="rp-round"><span class="rp-rn">Round ${b.round}</span><span class="rp-hero sm" style="background-image:url('${heroArt(opp?.hero)}')"></span>
       <span class="rp-vs">vs ${b.r.b === -1 && b.meSide === 0 ? 'the Ghost of ' : ''}${esc(opp?.name ?? '?')}</span>
       <span class="rp-res ${o.cls}">${o.label}</span><span class="rp-hp">Health ${Math.max(0, b.health[0] ?? 0)}</span>
-      <button class="btn primary" data-act="rp-watch" data-i="${i}" ${canWatch ? '' : 'disabled'}>▶ Watch</button></div>`;
+      <button class="btn primary" data-act="rp-watch" data-i="${i}" ${canWatch ? '' : 'disabled'}>${PIX.play} Watch</button></div>`;
   }).join('');
   return `<div class="modal" style="z-index:87"><div class="panel achv rp">
     <div class="cv-head"><h2>Replay</h2><span class="cv-count">${esc(heroName(rec.hero))} · ${rec.place ? `${ordinal(rec.place)} place` : 'unfinished'} · ${when(rec.at)}</span>
-      <button class="btn" data-act="rp-watch" data-i="0" data-all="1" ${canWatch && rec.battles.length ? '' : 'disabled'}>▶ Watch all</button>
+      <button class="btn" data-act="rp-watch" data-i="0" data-all="1" ${canWatch && rec.battles.length ? '' : 'disabled'}>${PIX.play} Watch all</button>
       <button class="btn" data-act="rp-export" data-id="${esc(rec.id)}">Export</button>
       <button class="btn" data-act="rp-close">Close</button></div>
     ${msg ? `<div class="mh-msg">${esc(msg)}</div>` : ''}
