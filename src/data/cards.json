@@ -2899,6 +2899,17 @@
    "cost": 2
   },
   {
+   "id": "esperanta",
+   "name": "Esperanta",
+   "tribe": "neutral",
+   "tier": 5,
+   "atk": 3,
+   "hp": 5,
+   "text": "Your Arrives trigger an extra time.",
+   "goldenText": "Your Arrives trigger two extra times.",
+   "keywords": []
+  },
+  {
    "id": "sea_queen",
    "name": "Sea Queen",
    "tribe": "neutral",

@@ -2,6 +2,10 @@
 
 Newest first. The version shows on the title screen.
 
+## 0.16.374 — 2026-12-18
+- New Tier 5 Neutral unit: Esperanta (3/5). Your Arrives trigger an extra time (Golden: two extra times). Doesn't add up with Sea Queen.
+- Screenshot baselines are made on GitHub's machines (Actions > Update screenshots).
+
 ## 0.16.373 — 2026-12-18
 - Phones: opening Options, Cards, Match, Stats or an opponent's army puts away a zoomed card, and a zoomed card is never drawn over those screens.
 - Robot Boy's pet says "Doomstrike." (it always had it).

@@ -209,4 +209,17 @@ describe('0.16.351', () => {
       if (!c.token) { expect(names.has(c.name), `two cards named ${c.name}`).toBe(false); names.add(c.name); }
     }
   });
+
+  it('Esperanta: your Arrives trigger an extra time (Golden: two); not with Sea Queen on top', () => {
+    const { g, p } = setup();
+    const sd = u(g, 'shield_dealer');
+    p.board = [u(g, 'esperanta')];
+    expect(battlecryTimes(p, sd)).toBe(2);
+    p.board = [u(g, 'esperanta', undefined, undefined, true)];
+    expect(battlecryTimes(p, sd)).toBe(3);
+    p.board = [u(g, 'esperanta'), u(g, 'sea_queen')];
+    expect(battlecryTimes(p, sd)).toBe(2);
+    p.board = [u(g, 'esperanta')];
+    expect(battlecryTimes(p, u(g, 'crystal_egg'))).toBe(1); // (a Spell)
+  });
 });
