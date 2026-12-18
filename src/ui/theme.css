@@ -1349,7 +1349,7 @@ html.bg-sad #stage .hero-modal .hero-anomaly b { color: var(--title); }
 #stage .logo img { filter: drop-shadow(0 10px 0 rgba(0, 0, 0, 0.5)); }
 #stage .gear, #stage #mute-btn { box-shadow: none !important; }
 #stage .rating-change .rc-delta { padding: 0 10px; }
-#stage svg.pix-ico { display: inline-block; width: auto; height: 0.7em; vertical-align: 0.05em; overflow: visible; }
+#stage svg.pix-ico { display: inline-block; flex: none; align-self: center; width: auto; height: 0.7em; max-height: 0.7em; vertical-align: 0.05em; overflow: visible; }
 #stage .rc-arrow svg.pix-ico { height: 0.6em; }
 #stage .ach-icon svg.pix-ico { height: 1em; color: #ffcf4a; }
 #stage .ach:not(.done) .ach-icon svg.pix-ico { color: #8a8494; }
@@ -1405,3 +1405,6 @@ html.bg-sad #stage .hero-modal .hero-anomaly b { color: var(--title); }
 #stage .overflow-pill { box-shadow: 0 3px 0 rgba(0, 0, 0, 0.5) !important; }
 #stage .ach-toast { box-shadow: 0 6px 0 rgba(0, 0, 0, 0.45) !important; }
 #stage .freeze-sheet { background: rgba(200, 244, 255, 0.6) !important; }
+/* the Trinket choice's text: one font pixel (1/16 em) tighter between lines than the usual 0.75em */
+#stage .trinketcard .tt { line-height: 0.6875em; }
+#stage svg.pix-ico.flat { height: 0.4em; max-height: 0.4em; } /* (▲ ▼: wide and short) */

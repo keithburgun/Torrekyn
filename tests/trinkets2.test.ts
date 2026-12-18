@@ -37,7 +37,7 @@ describe('new Trinkets', () => {
   });
 
   it('"each faction" effects never hit an All Types unit more than once', () => {
-    // Eggstravaganza: alone on the board, Amalgam gets its 7 Crystal Eggs once, not once per faction
+    // Life of Egg: alone on the board, Amalgam gets its 7 Crystal Eggs once, not once per faction
     {
       const { g, p } = setup('eggstravaganza');
       const am = makeUnit(g, 'amalgam');
@@ -158,7 +158,7 @@ describe('new Trinkets', () => {
     expect(isTribe(p.hand[0], 'monsters')).toBe(true);
   });
 
-  it('Eggstravaganza and Creature of Egg: eggs on a unit of each faction; a Dragon dying hatches an Egg Monster', () => {
+  it('Life of Egg and Creature of Egg: eggs on a unit of each faction; a Dragon dying hatches an Egg Monster', () => {
     const { g, p, o } = setup('eggstravaganza');
     p.trinkets.push('creature_of_egg');
     const dr = makeUnit(g, 'pepper'); dr.kw = [];

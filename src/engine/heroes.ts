@@ -522,7 +522,7 @@ export const TRINKETS: TrinketDef[] = [
       c.snap('trigger', { source: a.id, note: `Monster Kibble: +${n} Attack` });
     },
     progress: (p) => `+${p.heroMem.kibble ?? 4}` },
-  { id: 'eggstravaganza', name: 'Eggstravaganza', cost: 0, greater: true, needsTribe: 'dragons', text: 'End of Turn: Play 7 Crystal Eggs on a friendly unit of each faction.',
+  { id: 'eggstravaganza', name: 'Life of Egg', cost: 0, greater: true, needsTribe: 'dragons', text: 'End of Turn: Play 7 Crystal Eggs on a friendly unit of each faction.',
     endTurn: (g, p) => {
       for (const u of onePerFaction(g, p.board)) playEggs({ g, p, self: u, m: 1, board: p.board }, u, 7);
     } },

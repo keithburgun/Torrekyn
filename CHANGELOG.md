@@ -2,6 +2,11 @@
 
 Newest first. The version shows on the title screen.
 
+## 0.16.379 — 2026-12-18
+- The Trinket choice's text: one pixel less between lines.
+- The Greater Trinket Eggstravaganza is now called Life of Egg.
+- The ▲ ▼ pixel icons (Look at army, Back to your Discover) are the right size again.
+
 ## 0.16.378 — 2026-12-18
 - Kayasha's hero power Big Spender is now called The Twenty Pages. It no longer flashes on screen with every buy: only when it reaches 20 and gives its Triple Reward.
 
