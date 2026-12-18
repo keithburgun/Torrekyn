@@ -1364,8 +1364,8 @@
    "tier": 2,
    "atk": 1,
    "hp": 1,
-   "text": "When you sell this, Discover a Tier 1 unit (improves each turn).",
-   "goldenText": "When you sell this, Discover a Tier 1 unit twice (improves each turn).",
+   "text": "When you sell this, gain a Tier 1 unit. End of Turn: Improve this.",
+   "goldenText": "When you sell this, gain 2 Tier 1 units. End of Turn: Improve this twice.",
    "keywords": []
   },
   {

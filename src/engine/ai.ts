@@ -267,18 +267,18 @@ export function spellScore(g: GameState | undefined, p: Player, id: string): num
   return v * Math.sqrt(3 / cost);
 }
 
-/** cards the bot keeps in hand for now: Larva hatches there, Green Ninja joins from there, Scout grows before it's sold */
+/** cards the bot keeps in hand for now: Larva hatches there, Green Ninja joins from there */
 function holdInHand(p: Player, u: Unit): boolean {
   if (!on(p, 'hold') || p.hand.length >= handLimit(p) - 1) return false;
   if ((u.cardId === 'larva' && !u.mem.done) || u.cardId === 'orange_ninja') return true;
-  if (u.cardId === 'scout') return scoutTier(u) < Math.min(CONFIG.maxTier, p.tier + 1);
   return false;
 }
 
 /** sell this card the moment it's on the board? */
 function sellNow(p: Player, u: Unit): boolean {
   if (SELL_NOW.includes(u.cardId)) return true;
-  if (on(p, 'hold') && u.cardId === 'scout') return true;
+  // Scout grows on the board at End of Turn: sold once it's a Tier above the Shop's (or at the top)
+  if (on(p, 'hold') && u.cardId === 'scout') return scoutTier(u) >= Math.min(CONFIG.maxTier, p.tier + 1);
   return false;
 }
 

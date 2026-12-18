@@ -223,3 +223,21 @@ describe('0.16.351', () => {
     expect(battlecryTimes(p, u(g, 'crystal_egg'))).toBe(1); // (a Spell)
   });
 });
+
+describe('0.16.375: Scout', () => {
+  it('grows at End of Turn only on the board, not in hand; selling gains a random unit of its Tier', async () => {
+    const { startTurn } = await import('../src/engine/game');
+    const { scoutTier } = await import('../src/engine/effects');
+    const { g, p } = setup();
+    const inHand = u(g, 'scout'); const onBoard = u(g, 'scout');
+    p.hand = [inHand]; p.board = [onBoard];
+    for (let i = 0; i < 2; i++) { endTurnEffects(g, p); startTurn(g, p); }
+    expect(scoutTier(inHand)).toBe(1);
+    expect(scoutTier(onBoard)).toBe(3);
+    p.hand = []; p.gold = 0;
+    sell(g, p, p.board.indexOf(onBoard));
+    expect(p.hand.length).toBe(1);
+    expect(def(p.hand[0].cardId).tier).toBe(3);
+    expect(def(p.hand[0].cardId).spell).toBeFalsy();
+  });
+});

@@ -2,6 +2,9 @@
 
 Newest first. The version shows on the title screen.
 
+## 0.16.375 — 2026-12-18
+- Scout: "When you sell this, gain a Tier 1 unit. End of Turn: Improve this." (Golden: gain 2, improves twice). It now grows only while on the board, at End of Turn — not in your hand — and selling gives a random unit of its Tier instead of a Discover.
+
 ## 0.16.374 — 2026-12-18
 - New Tier 5 Neutral unit: Esperanta (3/5). Your Arrives trigger an extra time (Golden: two extra times). Doesn't add up with Sea Queen.
 - Screenshot baselines are made on GitHub's machines (Actions > Update screenshots).

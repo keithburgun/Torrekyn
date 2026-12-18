@@ -252,7 +252,6 @@ export function startTurn(g: GameState, p: Player) {
     const e = EFFECTS[u.cardId]?.startTurn;
     if (e) withFx(g, p, { unit: u }, 'Start of turn', () => e({ g, p, self: u, m: mult(u), board: p.board }));
   }
-  for (const u of [...p.hand, ...p.board]) if (u.cardId === 'scout') withFx(g, p, { unit: u }, 'Growing up', () => { u.mem.age = (u.mem.age ?? 0) + 1; });
   for (const u of [...p.hand]) {
     // Slime (larva): after 3 turns in hand (Golden: 2) it becomes a random Golden Tier 5 unit, in the same spot
     // in your hand (it isn't "gained": no gain effects; the Slime's copy goes back to the pool)

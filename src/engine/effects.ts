@@ -1212,10 +1212,13 @@ export const EFFECTS: Record<string, Effect> = {
     },
   },
   scout: {
+    // When you sell this, gain a random unit of its Tier (Golden: 2). End of Turn (on the board, not in hand): it
+    // improves, one Tier (Golden: two)
     onSell: (c) => {
       const tier = scoutTier(c.self);
-      discover(c, (id) => def(id).tier === tier, `Scout: Discover a Tier ${tier} unit`, c.m);
+      for (let i = 0; i < c.m; i++) gain(c, drawFromPool(c.g, (id) => { const e = def(id); return e.tier === tier && !e.spell && !e.token; }));
     },
+    endTurn: (c) => { c.self.mem.age = (c.self.mem.age ?? 0) + 1; },
   },
   // Banners (Spells)
   silver_banner: {
