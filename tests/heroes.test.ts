@@ -3,7 +3,7 @@
  */
 import { describe, it, expect } from 'vitest';
 import { newGame, selectHero, human, buy, play, sell, chooseDiscover, startTurn } from '../src/engine/game';
-import { ALL_TRIBES, CARDS, def, isTribe, makeUnit } from '../src/engine/core';
+import { ALL_TRIBES, CARDS, def, isSpell, isTribe, makeUnit } from '../src/engine/core';
 import { EFFECTS } from '../src/engine/effects';
 import { HEROES, heroHooks, buyCost, canUseHeroPower, useHeroPower, powerCost, heroDef, trinketDef } from '../src/engine/heroes';
 import { Combat } from '../src/engine/combat';
@@ -35,7 +35,7 @@ describe('hero powers', () => {
   it('covers every hero', () => {
     const tested = ['andromeda_robin', 'gelf_lanz', 'derby_pocket', 'bunny_wizard', 'croh_vosh', 'may_danaris', 'locas_clare', 'venice_gorn',
       'omar_evans', 'eve_williams', 'abragail', 'bill_milton', 'clover', 'trevor_l', 'mazrael_bettencourt',
-      'lori_ann_davis', 'robot_boy_hero', 'zara', 'marn_torf', 'oren_bark', 'tom_judith_hero', 'kerrick', 'vesper', 'kayasha', 'chant']; // zara..oren_bark: tests/noslots.test.ts
+      'lori_ann_davis', 'robot_boy_hero', 'zara', 'marn_torf', 'oren_bark', 'tom_judith_hero', 'kerrick', 'vesper', 'kayasha', 'chant', 'agneth_sparrow']; // zara..oren_bark: tests/noslots.test.ts
     expect(HEROES.map((h) => h.id).sort()).toEqual([...tested].sort());
   });
 
@@ -83,6 +83,17 @@ describe('hero powers', () => {
     expect(heroFx()).toBe(0);
     p.shop = [unit(g, firstOf((id) => def(id).tier === 3 && !def(id).spell))]; p.hand = []; buy(g, p, 0);
     expect(heroFx()).toBe(1);
+  });
+
+  it('Agneth Sparrow: (1) get a random Spell the Shop could offer', () => {
+    const { g, p } = setup('agneth_sparrow');
+    expect(heroDef('agneth_sparrow')!.cost).toBe(1);
+    p.hand = []; p.gold = 5; p.tier = 2;
+    useHeroPower(g, p);
+    expect(p.gold).toBe(4);
+    expect(p.hand.length).toBe(1);
+    expect(isSpell(p.hand[0].cardId)).toBe(true);
+    expect(def(p.hand[0].cardId).tier).toBeLessThanOrEqual(2);
   });
 
   it('Chant: 65 Health; on Turn 8, a Greater Trinket choice (and the usual one on Turn 9)', () => {

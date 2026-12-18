@@ -194,6 +194,14 @@
     0.42,
     0.5
    ]
+  },
+  "agneth_sparrow": {
+   "src": "L/agneth_sparrow.png",
+   "crop": [
+    0.47,
+    0.45,
+    0.8
+   ]
   }
  },
  "cards": {

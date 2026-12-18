@@ -2,6 +2,9 @@
 
 Newest first. The version shows on the title screen.
 
+## 0.16.383 — 2026-12-18
+- New hero: Agneth Sparrow (60 Health). Pocket Magic (1 Gold): "Get a random Spell." (one the Shop could offer: up to your Shop's Tier, from this game's factions). With art.
+
 ## 0.16.382 — 2026-12-18
 - Pixel art keeps square pixels: Reborn's pillar now rises and grows evenly instead of being stretched tall; the Reborn and Doomstrike keyword pop-ups are square (they were 10% taller); the hero cards' corner swirls are no longer stretched on tall cards (the frame's corners now take in the whole swirl).
 

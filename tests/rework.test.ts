@@ -10,6 +10,7 @@ import type { GameState, Player, Unit } from '../src/engine/types';
 
 function setup(seed = 31) {
   const g = newGame(seed);
+  g.anomaly = undefined; // (no Anomaly in the way: whichever one the seed picks)
   for (const p of g.players) { p.hero = undefined; p.powers = []; p.trinkets = []; p.discovers = []; p.trinketOffer = null; }
   return { g, p: g.players[0], o: g.players[1] };
 }
@@ -260,10 +261,15 @@ describe('rework 2', () => {
         mid.kw = ['taunt'];
         const c = fight(g, p, o, [sk, u(g, 'skel', 0, 999)], [left, mid, right]);
         const [lid, , rid] = c.sides[1].units.map((x) => x.id);
+        const sid = c.sides[0].units[0].id;
         c.run();
-        // the first time the side units are hurt, it's Sickle's Rally: each loses exactly k
-        const f = c.frames.find((fr) => fr.sides[1].some((x) => x.id === lid && x.hp < 100))!;
-        expect(f.sides[1].filter((x) => x.id === lid || x.id === rid).map((x) => 100 - x.hp)).toEqual([k, k]);
+        // after Sickle's first attack, the first time the side units are hurt it's its Rally: each loses exactly k
+        // (from wherever they were: an enemy that attacked Sickle first took its hit back)
+        const at = c.frames.findIndex((fr) => fr.kind === 'attack' && (fr as { attacker?: number }).attacker === sid);
+        const hpOf = (fr: (typeof c.frames)[number], id: number) => fr.sides[1].find((x) => x.id === id)!.hp;
+        const base = [hpOf(c.frames[at], lid), hpOf(c.frames[at], rid)];
+        const f = c.frames.slice(at).find((fr) => hpOf(fr, lid) < base[0])!;
+        expect([base[0] - hpOf(f, lid), base[1] - hpOf(f, rid)]).toEqual([k, k]);
       }
     }
   });

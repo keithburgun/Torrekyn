@@ -4,7 +4,7 @@
  * Each hook is called from game.ts / combat.ts.
  */
 import { anom } from './anomalies';
-import { addKw, addEnch, onePerFaction, def, effStats, handUnits, isSpell, isTribe, log, makeUnit, noteHave, ownerBonus, pick, rand, sample, ALL_TRIBES, CONFIG, handLimit } from './core';
+import { addKw, addEnch, onePerFaction, def, effStats, handUnits, isSpell, isTribe, log, makeUnit, noteHave, ownerBonus, pick, rand, sample, ALL_TRIBES, CONFIG, SPELLS, handLimit } from './core';
 import type { GameState, Player, Tribe, Unit } from './types';
 import type { CUnit, Side, Combat } from './combat';
 import { EFFECTS, GEMS, hasBattlecry, playEggs, spendGold } from './effects';
@@ -365,6 +365,16 @@ export const HEROES: HeroDef[] = [
     text: `On Turn ${CHANT_TURN}, choose a Greater Trinket.`,
     startTurn: (g, p) => { if (g.round === CHANT_TURN) offerTrinkets(g, p, true); },
     progress: (g) => (g.round < CHANT_TURN ? `Turn ${CHANT_TURN}` : null),
+  },
+  {
+    id: 'agneth_sparrow', name: 'Agneth Sparrow', title: 'The horned sorcerer', power: 'Pocket Magic', avatar: 25, health: 60, cost: 1,
+    text: 'Get a random Spell.',
+    // any Spell the Shop could offer now: up to your Shop's Tier, and from the factions in this game
+    use: (g, p) => {
+      const pool = SPELLS.filter((d) => d.tier <= p.tier && (!d.tribe || d.tribe === 'neutral' || g.tribes.includes(d.tribe))).map((d) => d.id);
+      const id = pick(g, pool);
+      if (id) gainNew(g, p, id);
+    },
   },
 ];
 
