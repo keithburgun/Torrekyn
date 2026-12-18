@@ -690,6 +690,15 @@ export class Combat {
       this.perm(t, (u) => { u.atk += m; }, m, 0);
       this.snap('trigger', { source: t.id, note: `Swordsman: +${m} Attack` });
     }
+    // Manager: whenever a friendly unit with Taunt is attacked, your units get +1/+1 (Golden +2/+2) for this battle
+    if (t.hp > 0 && has(t, 'taunt')) {
+      const tSide = this.sides[t.side];
+      for (const mg of tSide.units.filter((w) => w.cardId === 'manager' && w.hp > 0)) {
+        const m = mult(mg);
+        for (const w of tSide.units) if (w.hp > 0) { w.atk += m; w.hp += m; }
+        this.snap('trigger', { source: mg.id, note: `Manager: +${m}/+${m}` });
+      }
+    }
     const idx = side.units.indexOf(a);
     let invuln = 0;
     for (const u of side.units) if (u.cardId === 'vulnerability' && u.hp > 0) invuln = Math.max(invuln, u.golden ? 2 : 1);

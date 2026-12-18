@@ -737,6 +737,7 @@ export const EFFECTS: Record<string, Effect> = {
   elemental: {
     onSellOther: (c, sold) => { if (isTribe(sold, 'kindred')) buff(c.self, sold.atk * c.m, sold.hp * c.m); },
   },
+  manager: {}, // whenever a unit with Taunt is attacked, your units get +1/+1 for the battle: combat.ts attackOnce
   defender: {}, // a Kindred unit you play gets Bubble until next turn (game.ts play)
   therapist: {
     // your Kindred units +2/+2 (Golden +4/+4); if you lost your last battle, again

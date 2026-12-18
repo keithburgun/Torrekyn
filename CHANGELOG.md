@@ -2,6 +2,9 @@
 
 Newest first. The version shows on the title screen.
 
+## 0.16.376 — 2026-12-18
+- New Tier 3 Kindred unit: Manager (3/5). "Taunt. Whenever a unit with Taunt is attacked, give your units +1/+1." (Golden: +2/+2). The stats last for the battle.
+
 ## 0.16.375 — 2026-12-18
 - Scout: "When you sell this, gain a Tier 1 unit. End of Turn: Improve this." (Golden: gain 2, improves twice). It now grows only while on the board, at End of Turn — not in your hand — and selling gives a random unit of its Tier instead of a Discover.
 

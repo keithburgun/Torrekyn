@@ -241,3 +241,20 @@ describe('0.16.375: Scout', () => {
     expect(def(p.hand[0].cardId).spell).toBeFalsy();
   });
 });
+
+describe('0.16.376: Manager', () => {
+  it('a Kindred T3 Taunt unit: whenever a friendly Taunt unit is attacked, your units get +1/+1 for the battle', () => {
+    expect(def('manager')).toMatchObject({ tribe: 'kindred', tier: 3 });
+    const { g, p, o } = setup();
+    const mg = u(g, 'manager', 0, 50); const tank = u(g, 'corn_snail', 0, 50); tank.kw = ['taunt'];
+    const plain = u(g, 'corn_snail', 0, 50); plain.kw = [];
+    const foe = u(g, 'corn_snail', 1, 100); foe.kw = [];
+    const c = fight(g, p, o, [mg, tank, plain], [foe]);
+    const mine = c.sides[0].units;
+    const enemy = c.sides[1].units[0];
+    const before = mine.map((x) => x.atk);
+    (c as any).attackOnce(enemy);
+    expect(mine.map((x) => x.atk)).toEqual(before.map((a) => a + 1)); // one Taunt unit attacked → +1 each
+    expect(mg.atk).toBe(0); // only for the battle
+  });
+});

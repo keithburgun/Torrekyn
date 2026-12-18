@@ -2150,6 +2150,19 @@
    "keywords": []
   },
   {
+   "id": "manager",
+   "name": "Manager",
+   "tribe": "kindred",
+   "tier": 3,
+   "atk": 3,
+   "hp": 5,
+   "text": "Taunt. Whenever a unit with Taunt is attacked, give your units +1/+1.",
+   "goldenText": "Taunt. Whenever a unit with Taunt is attacked, give your units +2/+2.",
+   "keywords": [
+    "taunt"
+   ]
+  },
+  {
    "id": "consumer",
    "name": "Consumer",
    "tribe": "demons",
