@@ -66,6 +66,8 @@ export interface Effect {
   onDamaged?(c: CCtx): void;
   /** another unit on this side took damage (Arachna Witch) */
   onFriendlyDamaged?(c: CCtx, u: CUnit): void;
+  /** another friendly Monster dealt damage (Old Skull-Arms) */
+  onFriendlyMonsterDealt?(c: CCtx, u: CUnit): void;
   onShieldLost?(c: CCtx, u: CUnit): void;
   onRallyFriendly?(c: CCtx, u: CUnit): void;
   /** this attacked and killed `dead` (its Attack and max Health just before the hit) */
@@ -1567,6 +1569,36 @@ export const EFFECTS: Record<string, Effect> = {
       }
     },
   },
+  song_of_birds: {
+    rallyShop: (c) => { for (const u of onePerFaction(c.g, c.board)) buff(u, c.m, 2 * c.m); },
+    // Rally: one random unit of each faction in your army (not Neutral) gets +1/+2 (Golden +2/+4) for the battle
+    rally: (c) => {
+      const byTribe = new Map<string, CUnit[]>();
+      for (const u of c.side.units) {
+        if (u.hp <= 0) continue;
+        const t = tribeOf(u);
+        if (t === 'neutral') continue;
+        byTribe.set(t, [...(byTribe.get(t) ?? []), u]);
+      }
+      for (const us of byTribe.values()) buff(pick(c.g, us)!, c.m, 2 * c.m);
+    },
+  },
+  phalanx: {
+    // Deathrattle: one random unit of each faction in your army (not Neutral) gets +3/+3 (Golden +6/+6) for good
+    deathrattle: (c) => {
+      const byTribe = new Map<string, CUnit[]>();
+      for (const u of c.side.units) {
+        if (u.hp <= 0 || u === c.self) continue;
+        const t = tribeOf(u);
+        if (t === 'neutral') continue;
+        byTribe.set(t, [...(byTribe.get(t) ?? []), u]);
+      }
+      for (const us of byTribe.values()) {
+        const u = pick(c.g, us)!;
+        c.c.perm(u, (x) => buff(x, 3 * c.m, 3 * c.m), 3 * c.m, 3 * c.m);
+      }
+    },
+  },
   assassin_bug: {
     // whenever it kills a unit (any way), a random unit in your hand gets +3/+3 for good (Golden +6/+6)
     onKill: (c) => { if (c.side.persistent) buff(pick(c.g, handUnits(c.p)), 3 * c.m, 3 * c.m); },
@@ -1719,7 +1751,8 @@ export const EFFECTS: Record<string, Effect> = {
     // whenever you summon a unit during combat, double its Attack (Golden: triple)
     onSummonFriendly: (c, u) => { if (u.atk > 0) { u.atk *= c.m === 2 ? 3 : 2; c.c.snap('trigger', { source: c.self.id, note: `Coconut Crab: ${def(u.cardId).name}'s Attack ${c.m === 2 ? 'tripled' : 'doubled'}` }); } },
   },
-  skull_arms: { onDamaged: (c) => { const n = c.m; c.c.perm(c.self, (u) => { u.atk += n; u.hp += 3 * n; }, n, 3 * n); } },
+  // whenever another friendly Monster deals damage, +2/+2 for good (Golden +4/+4)
+  skull_arms: { onFriendlyMonsterDealt: (c) => { const n = 2 * c.m; c.c.perm(c.self, (u) => { u.atk += n; u.hp += n; }, n, n); } },
   cyanotoad: {
     onSell: (c) => { const t = pick(c.g, c.p.board.filter((u) => u !== c.self)); if (t) buff(t, c.self.atk * c.m, c.self.hp * c.m); },
   },

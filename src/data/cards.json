@@ -2945,6 +2945,30 @@
    "keywords": []
   },
   {
+   "id": "phalanx",
+   "name": "Phalanx",
+   "tribe": "neutral",
+   "tier": 4,
+   "atk": 4,
+   "hp": 8,
+   "text": "Taunt. Deathrattle: Give a friendly unit of each faction +3/+3 permanently.",
+   "goldenText": "Taunt. Deathrattle: Give a friendly unit of each faction +6/+6 permanently.",
+   "keywords": [
+    "taunt"
+   ]
+  },
+  {
+   "id": "song_of_birds",
+   "name": "Song of Birds",
+   "tribe": "neutral",
+   "tier": 2,
+   "atk": 1,
+   "hp": 4,
+   "text": "Rally: Give a friendly unit of each faction +1/+2.",
+   "goldenText": "Rally: Give a friendly unit of each faction +2/+4.",
+   "keywords": []
+  },
+  {
    "id": "incubator",
    "name": "Incubator",
    "tribe": "dragons",
@@ -3145,8 +3169,8 @@
    "tier": 4,
    "atk": 2,
    "hp": 6,
-   "text": "Resilient. Whenever this takes damage, it gains +1/+3 permanently.",
-   "goldenText": "Resilient. Whenever this takes damage, it gains +2/+6 permanently.",
+   "text": "Resilient. Whenever another friendly Monster deals damage, this gains +2/+2 permanently.",
+   "goldenText": "Resilient. Whenever another friendly Monster deals damage, this gains +4/+4 permanently.",
    "keywords": [
     "resilient"
    ]

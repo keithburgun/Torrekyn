@@ -2,6 +2,11 @@
 
 Newest first. The version shows on the title screen.
 
+## 0.16.380 — 2026-12-18
+- Old Skull-Arms: "Resilient. Whenever another friendly Monster deals damage, this gains +2/+2 permanently." (Golden +4/+4.)
+- New Tier 4 Neutral unit: Phalanx (4/8). "Taunt. Deathrattle: Give a friendly unit of each faction +3/+3 permanently." (Golden +6/+6.)
+- New Tier 2 Neutral unit: Song of Birds (1/4). "Rally: Give a friendly unit of each faction +1/+2." (Golden +2/+4; for the battle.)
+
 ## 0.16.379 — 2026-12-18
 - The Trinket choice's text: one pixel less between lines.
 - The Greater Trinket Eggstravaganza is now called Life of Egg.

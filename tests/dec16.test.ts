@@ -258,3 +258,60 @@ describe('0.16.376: Manager', () => {
     expect(mg.atk).toBe(0); // only for the battle
   });
 });
+
+describe('0.16.380: Old Skull-Arms', () => {
+  it('whenever another friendly Monster deals damage, it gains +2/+2 for good; its own hits and taking damage do nothing', () => {
+    const { g, p, o } = setup();
+    const sk = u(g, 'skull_arms', 0, 50); sk.kw = [];
+    const mon = CARDS.find((d) => d.tribe === 'monsters' && d.tier === 1 && !d.token)!.id;
+    const m = u(g, mon, 3, 50); m.kw = [];
+    const foe = u(g, 'corn_snail', 1, 100); foe.kw = [];
+    p.board = [m, sk];
+    const c = fight(g, p, o, [m, sk], [foe]);
+    const [cm, csk] = c.sides[0].units;
+    const enemy = c.sides[1].units[0];
+    (c as any).attackOnce(cm, enemy); // the Monster hits (and is hit back): +2/+2
+    expect([csk.atk, csk.hp]).toEqual([2, 52]);
+    (c as any).attackOnce(enemy, csk); // Skull-Arms is hit, and hits back itself: nothing
+    expect([csk.atk, csk.hp]).toEqual([2, 51]);
+    expect([sk.atk, sk.hp]).toEqual([2, 52]); // for good
+  });
+});
+
+describe('0.16.380: Phalanx', () => {
+  it('a Tier 4 Neutral Taunt unit; Deathrattle: one friendly unit of each faction gets +3/+3 for good', () => {
+    expect(def('phalanx')).toMatchObject({ tribe: 'neutral', tier: 4, keywords: ['taunt'] });
+    const { g, p, o } = setup();
+    const ph = u(g, 'phalanx', 0, 1);
+    const tribeUnit = (t: string) => CARDS.find((d) => d.tribe === t && d.tier === 1 && !d.token && !d.spell)!.id;
+    const a1 = u(g, tribeUnit('monsters'), 0, 50), a2 = u(g, tribeUnit('monsters'), 0, 50), b = u(g, tribeUnit('azure'), 0, 50);
+    for (const x of [a1, a2, b]) x.kw = [];
+    p.board = [ph, a1, a2, b];
+    const foe = u(g, 'corn_snail', 5, 100); foe.kw = [];
+    const c = fight(g, p, o, [ph, a1, a2, b], [foe]);
+    (c as any).attackOnce(c.sides[1].units[0], c.sides[0].units[0]);
+    (c as any).resolveDeaths();
+    const gained = [a1, a2, b].map((x) => x.atk);
+    expect(gained.filter((n) => n === 3).length).toBe(2); // one Monster, the Azure unit
+    expect(b.atk).toBe(3);
+  });
+});
+
+describe('0.16.380: Song of Birds', () => {
+  it('a Tier 2 Neutral 1/4; Rally: one friendly unit of each faction gets +1/+2 for the battle', () => {
+    expect(def('song_of_birds')).toMatchObject({ tribe: 'neutral', tier: 2, atk: 1, hp: 4 });
+    const { g, p, o } = setup();
+    const sb = u(g, 'song_of_birds', 1, 50); sb.kw = [];
+    const tribeUnit = (t: string) => CARDS.find((d) => d.tribe === t && d.tier === 1 && !d.token && !d.spell)!.id;
+    const a1 = u(g, tribeUnit('monsters'), 0, 50), a2 = u(g, tribeUnit('monsters'), 0, 50), b = u(g, tribeUnit('azure'), 0, 50);
+    for (const x of [a1, a2, b]) x.kw = [];
+    p.board = [sb, a1, a2, b];
+    const foe = u(g, 'corn_snail', 0, 100); foe.kw = [];
+    const c = fight(g, p, o, [sb, a1, a2, b], [foe]);
+    const [, c1, c2, cb] = c.sides[0].units;
+    (c as any).attackOnce(c.sides[0].units[0], c.sides[1].units[0]);
+    expect([c1, c2].filter((x) => x.atk === 1 && x.hp === 52).length).toBe(1);
+    expect([cb.atk, cb.hp]).toEqual([1, 52]);
+    expect(b.atk).toBe(0); // only for the battle
+  });
+});
