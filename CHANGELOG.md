@@ -2,6 +2,9 @@
 
 Newest first. The version shows on the title screen.
 
+## 0.16.381 — 2026-12-18
+- New hero: Chant (65 Health). Festival Dance: "On Turn 8, choose a Greater Trinket." (an extra one: the usual Greater Trinket still comes on Turn 9). With art.
+
 ## 0.16.380 — 2026-12-18
 - Old Skull-Arms: "Resilient. Whenever another friendly Monster deals damage, this gains +2/+2 permanently." (Golden +4/+4.)
 - New Tier 4 Neutral unit: Phalanx (4/8). "Taunt. Deathrattle: Give a friendly unit of each faction +3/+3 permanently." (Golden +6/+6.)

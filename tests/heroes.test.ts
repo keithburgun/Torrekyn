@@ -2,7 +2,7 @@
  * Every hero power, checked against what its text says.
  */
 import { describe, it, expect } from 'vitest';
-import { newGame, selectHero, human, buy, play, sell, chooseDiscover } from '../src/engine/game';
+import { newGame, selectHero, human, buy, play, sell, chooseDiscover, startTurn } from '../src/engine/game';
 import { ALL_TRIBES, CARDS, def, isTribe, makeUnit } from '../src/engine/core';
 import { EFFECTS } from '../src/engine/effects';
 import { HEROES, heroHooks, buyCost, canUseHeroPower, useHeroPower, powerCost, heroDef, trinketDef } from '../src/engine/heroes';
@@ -35,7 +35,7 @@ describe('hero powers', () => {
   it('covers every hero', () => {
     const tested = ['andromeda_robin', 'gelf_lanz', 'derby_pocket', 'bunny_wizard', 'croh_vosh', 'may_danaris', 'locas_clare', 'venice_gorn',
       'omar_evans', 'eve_williams', 'abragail', 'bill_milton', 'clover', 'trevor_l', 'mazrael_bettencourt',
-      'lori_ann_davis', 'robot_boy_hero', 'zara', 'marn_torf', 'oren_bark', 'tom_judith_hero', 'kerrick', 'vesper', 'kayasha']; // zara..oren_bark: tests/noslots.test.ts
+      'lori_ann_davis', 'robot_boy_hero', 'zara', 'marn_torf', 'oren_bark', 'tom_judith_hero', 'kerrick', 'vesper', 'kayasha', 'chant']; // zara..oren_bark: tests/noslots.test.ts
     expect(HEROES.map((h) => h.id).sort()).toEqual([...tested].sort());
   });
 
@@ -83,6 +83,17 @@ describe('hero powers', () => {
     expect(heroFx()).toBe(0);
     p.shop = [unit(g, firstOf((id) => def(id).tier === 3 && !def(id).spell))]; p.hand = []; buy(g, p, 0);
     expect(heroFx()).toBe(1);
+  });
+
+  it('Chant: 65 Health; on Turn 8, a Greater Trinket choice (and the usual one on Turn 9)', () => {
+    const { g, p } = setup('chant');
+    expect(p.health).toBe(65);
+    g.round = 7; p.trinketOffer = null; startTurn(g, p);
+    expect(p.trinketOffer).toBeNull();
+    g.round = 8; startTurn(g, p);
+    const offer = p.trinketOffer as string[] | null;
+    expect(offer?.length).toBeGreaterThan(0);
+    expect(offer!.every((id) => trinketDef(id).greater)).toBe(true);
   });
 
   it('Tom Judith: the left-most and right-most units gain +2/+1 and attack before Start of Combat', () => {

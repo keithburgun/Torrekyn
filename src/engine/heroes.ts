@@ -70,6 +70,8 @@ const BATTLECRIES_FOR_COFFEE = 4;
 export const VESPER_TURN = 7;
 /** Kayasha's The Twenty Pages: a Triple Reward per this many Tiers of cards bought */
 const KAYASHA_TIERS = 20;
+/** Chant's Festival Dance: an extra Greater Trinket choice on this turn (the usual one comes on Turn 9) */
+const CHANT_TURN = 8;
 const SALES_FOR_LEAVES = 4;
 const ZUZUNI_FOR_RESEARCH = 3;
 const POT_SIZE = 3;
@@ -357,6 +359,12 @@ export const HEROES: HeroDef[] = [
       }
     },
     progress: (g, p) => `${p.heroMem.kayasha ?? 0}/${KAYASHA_TIERS}`,
+  },
+  {
+    id: 'chant', name: 'Chant', title: 'The festival dancer', power: 'Festival Dance', avatar: 24, health: 65, passive: true, startOnly: true,
+    text: `On Turn ${CHANT_TURN}, choose a Greater Trinket.`,
+    startTurn: (g, p) => { if (g.round === CHANT_TURN) offerTrinkets(g, p, true); },
+    progress: (g) => (g.round < CHANT_TURN ? `Turn ${CHANT_TURN}` : null),
   },
 ];
 

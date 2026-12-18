@@ -133,6 +133,7 @@ describe('every ability changes something', () => {
     const { g } = setup(33);
     g.rating = 1500; g.round = 10;
     const bot = g.players.find((x) => !x.human)!;
+    bot.bot!.bonus = 10; // (a strong bot: every unit is sure to get something)
     const big = makeUnit(g, 'amalgam'); big.atk = 30;
     const bub = makeUnit(g, 'amalgam'); bub.kw = ['divineShield'];
     const av = makeUnit(g, 'honeysuckle_brambor');

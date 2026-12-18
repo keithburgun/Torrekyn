@@ -11,6 +11,7 @@ function setup(trinket: string, seed = 3) {
   const g = newGame(seed, 'You', ['monsters', 'dragons', 'brambor', 'azure', 'neverending']);
   selectHero(g, g.players[0].heroOffer![0]);
   const p = g.players[0];
+  p.hero = undefined; p.powers = []; p.heroMem = {}; // (no hero power in the way: whichever hero the seed offers first)
   p.hand = []; p.board = []; p.discovers = [];
   p.trinketOffer = [trinket];
   p.gold = 20;
@@ -78,8 +79,9 @@ describe('new Trinkets', () => {
   it('Sack of Potatoes: 2 Brambor now, 2 more each turn', () => {
     const { g, p } = setup('sack_of_potatoes');
     expect(p.hand.filter((u) => isTribe(u, 'brambor')).length).toBe(2);
+    p.hand = []; // (so the new ones can't make a triple with these)
     startTurn(g, p);
-    expect(p.hand.filter((u) => isTribe(u, 'brambor')).length).toBe(4);
+    expect(p.hand.filter((u) => isTribe(u, 'brambor')).length).toBe(2);
   });
 
   it('Pumpkin (trinket): a Pumpkin', () => {

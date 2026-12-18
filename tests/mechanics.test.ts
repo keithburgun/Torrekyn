@@ -6,7 +6,7 @@ import { newGame as ng, human, buy, play, sell, combatDamage, selectHero } from 
 const newGame = (s: number, _name?: string, tribes?: Tribe[]) => {
   const g = ng(s, 'You', tribes);
   selectHero(g, human(g).heroOffer![0]);
-  for (const p of g.players) { p.powers = []; p.hand = []; }
+  for (const p of g.players) { p.hero = undefined; p.powers = []; p.hand = []; p.discovers = []; p.trinketOffer = null; p.heroMem = {}; }
   return g;
 };
 import { def, isTribe, makeUnit } from '../src/engine/core';
