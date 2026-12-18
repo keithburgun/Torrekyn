@@ -29,6 +29,8 @@ export interface HeroDef {
   /** cost that changes during the game (Locas Clare); overrides `cost` */
   costFn?(g: GameState, p: Player): number;
   passive?: boolean;
+  /** onBuyCard shows itself on screen (heroFx) only when it does something worth showing, not on every buy */
+  quietBuy?: boolean;
   target?: boolean; // active power needs a friendly target
   targetShop?: boolean; // active power needs a unit in the Tavern
   /** not offered when this tribe is banned (HS convention for tribe heroes) */
@@ -66,7 +68,7 @@ export interface HeroDef {
 const BATTLECRIES_FOR_COFFEE = 4;
 /** Nosferatu's (was Vesper) Reflection starts on this Turn */
 export const VESPER_TURN = 7;
-/** Kayasha's Big Spender: a Triple Reward per this many Tiers of cards bought */
+/** Kayasha's The Twenty Pages: a Triple Reward per this many Tiers of cards bought */
 const KAYASHA_TIERS = 20;
 const SALES_FOR_LEAVES = 4;
 const ZUZUNI_FOR_RESEARCH = 3;
@@ -341,14 +343,17 @@ export const HEROES: HeroDef[] = [
     progress: (g) => (g.round >= VESPER_TURN ? 'Active' : `Turn ${VESPER_TURN}`), // ('Active' shows no badge: once on, it's simply always on)
   },
   {
-    id: 'kayasha', name: 'Kayasha', title: 'The undying bookkeeper', power: 'Big Spender', avatar: 23, health: 60, passive: true,
+    id: 'kayasha', name: 'Kayasha', title: 'The undying bookkeeper', power: 'The Twenty Pages', avatar: 23, health: 60, passive: true, quietBuy: true,
     text: `After you buy ${KAYASHA_TIERS} Tiers' worth of cards, get a Triple Reward (Discover a unit from a Tier higher). (Repeats.)`,
     onBuyCard: (g, p, cardId) => {
+      // counting up is silent: the power shows on screen only when it reaches 20
       p.heroMem.kayasha = (p.heroMem.kayasha ?? 0) + (def(cardId).tier ?? 1);
       while (p.heroMem.kayasha >= KAYASHA_TIERS) {
-        p.heroMem.kayasha -= KAYASHA_TIERS;
-        const tier = Math.min(CONFIG.maxTier, p.tier + 1);
-        queueDiscover(g, p, discoverOptions(g, (id) => def(id).tier === tier), `Big Spender: Triple Reward! Discover a Tier ${tier} unit`);
+        heroFx(g, p, heroDef('kayasha')!, () => {
+          p.heroMem.kayasha -= KAYASHA_TIERS;
+          const tier = Math.min(CONFIG.maxTier, p.tier + 1);
+          queueDiscover(g, p, discoverOptions(g, (id) => def(id).tier === tier), `The Twenty Pages: Triple Reward! Discover a Tier ${tier} unit`);
+        });
       }
     },
     progress: (g, p) => `${p.heroMem.kayasha ?? 0}/${KAYASHA_TIERS}`,
@@ -694,7 +699,7 @@ const trinketsOf = (p: Player) => (p.trinkets ?? []).map((id) => TRINKETS.find((
 export const heroHooks = {
   discount: (p: Player, cardId: string) => powersOf(p).reduce((s, h) => s + (h.discount?.(p, cardId) ?? 0), 0),
   onBuy: (g: GameState, p: Player, u: Unit) => { for (const h of powersOf(p)) if (h.onBuy) heroFx(g, p, h, () => h.onBuy!(g, p, u)); },
-  onBuyCard: (g: GameState, p: Player, cardId: string) => { for (const h of powersOf(p)) if (h.onBuyCard) heroFx(g, p, h, () => h.onBuyCard!(g, p, cardId)); },
+  onBuyCard: (g: GameState, p: Player, cardId: string) => { for (const h of powersOf(p)) if (h.onBuyCard) { if (h.quietBuy) h.onBuyCard(g, p, cardId); else heroFx(g, p, h, () => h.onBuyCard!(g, p, cardId)); } },
   onPlay: (g: GameState, p: Player, u: Unit) => {
     for (const h of powersOf(p)) if (h.onPlay) heroFx(g, p, h, () => h.onPlay!(g, p, u));
     for (const t of trinketsOf(p)) if (t.onPlay) trinketFx(g, p, t, () => t.onPlay!(g, p, u));

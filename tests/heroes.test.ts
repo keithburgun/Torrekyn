@@ -74,6 +74,17 @@ describe('hero powers', () => {
     expect(p.heroMem.kayasha).toBe(1);
   });
 
+  it('Kayasha: The Twenty Pages shows on screen only when it reaches 20, not on every buy', () => {
+    const { g, p } = setup('kayasha');
+    expect(heroDef('kayasha')!.power).toBe('The Twenty Pages');
+    p.human = true; p.tier = 3;
+    const heroFx = () => (p.fx ?? []).filter((e) => e.hero).length;
+    for (let i = 0; i < 6; i++) { p.shop = [unit(g, firstOf((id) => def(id).tier === 3 && !def(id).spell))]; p.hand = []; buy(g, p, 0); }
+    expect(heroFx()).toBe(0);
+    p.shop = [unit(g, firstOf((id) => def(id).tier === 3 && !def(id).spell))]; p.hand = []; buy(g, p, 0);
+    expect(heroFx()).toBe(1);
+  });
+
   it('Tom Judith: the left-most and right-most units gain +2/+1 and attack before Start of Combat', () => {
     const { g, p } = setup('tom_judith_hero');
     const mine = [unit(g, 'skel', 3, 5), unit(g, 'skel', 1, 1), unit(g, 'skel', 4, 6)];

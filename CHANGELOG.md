@@ -2,6 +2,9 @@
 
 Newest first. The version shows on the title screen.
 
+## 0.16.378 — 2026-12-18
+- Kayasha's hero power Big Spender is now called The Twenty Pages. It no longer flashes on screen with every buy: only when it reaches 20 and gives its Triple Reward.
+
 ## 0.16.377 — 2026-12-18
 - Victory / Defeat: your hero's portrait sits beside the word (greyed on a Defeat).
 - Pixel art everywhere: the last smooth leftovers are gone.
