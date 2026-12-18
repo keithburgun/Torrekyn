@@ -1332,3 +1332,5 @@ html.bg-sad #stage .hero-modal .hero-anomaly b { color: var(--title); }
   background: #5a5560 padding-box; background-clip: padding-box; }
 /* a battle played on the Shop screen: its Speed / Pause / Skip take the place of Cards / Undo / Match */
 #stage:has(.combat-ctl.onshop) .side-btn { visibility: hidden; }
+/* a zoomed card (on phones, the one with keyword panels beside it sits very high) never covers an open panel */
+#stage:has(.panel.options, .match-modal, .inspect-panel, .cv-filters, .panel.achv) .popover:not(.cv-zoom) { z-index: 45 !important; }

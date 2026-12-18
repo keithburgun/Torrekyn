@@ -77,7 +77,6 @@ describe('Item Shop, Mining Robot, five factions', () => {
       const { g, p } = setup();
       p.tier = 3; p.board = []; reroll(g, p);
       const units = () => p.shop.filter((x) => !isSpell(x)).length, spells = () => p.shop.filter((x) => isSpell(x)).length;
-      expect(def('item_shop').tier).toBe(3);
       expect([units(), spells()]).toEqual([4, 1]);
       const before = p.shop.map((x) => x.uid);
       p.hand = [makeUnit(g, 'item_shop', golden)];
@@ -107,7 +106,6 @@ describe('Item Shop, Mining Robot, five factions', () => {
       play(g, p, 0, 2, t.uid);
       expect(t.hp - hp1).toBe(3); // the second Gem this turn: once
     }
-    expect(def('gem_wizard').text).toBe('Your Red Gems trigger an extra time.');
   });
   it('Golden Devotion offers a Greater Trinket', () => {
     const { g, p } = setup();

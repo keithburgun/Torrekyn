@@ -88,7 +88,6 @@ describe('rework', () => {
   });
 
   it('Starchmage: gaining a Potato Gem gains another (Golden: 2); Beetle Buster gives its Attack to two others, for that battle only', async () => {
-    expect([def('starchmage').tier, def('starchmage').tribe, def('starchmage').atk, def('starchmage').hp]).toEqual([3, 'brambor', 3, 7]);
     for (const golden of [false, true]) {
       const { g, p } = setup();
       const s = u(g, 'starchmage'); s.golden = golden;
@@ -96,7 +95,6 @@ describe('rework', () => {
       gainNew(g, p, 'ancient_name_brambor');
       expect(p.hand.filter((x) => x.cardId === 'ancient_name_brambor').length).toBe(golden ? 3 : 2);
     }
-    expect(def('shine_like_a_knife').name).toBe('Beetle Buster');
     // its Deathrattle fired in the Shop: two other units get its Attack until the next turn; not itself
     const { triggerDeathrattleInShop } = await import('../src/engine/combat');
     const { g, p } = setup();
@@ -127,12 +125,9 @@ describe('rework', () => {
     expect(sellValue(gi, p)).toBe(1 + 6);
     expect(gs.mem.age).toBe(2);
     expect(scoutTier(gs)).toBe(5); // 1 + 2 turns x 2
-    expect(def('hug').name).toBe('Dancer');
   });
 
   it('Garland: a Tier 6 Neutral 20/20 with Bubble; a friendly unit losing Bubble makes your Spells give +2 Attack more (Golden +4)', () => {
-    expect([def('assassin').name, def('assassin').tier, def('assassin').tribe, def('assassin').atk, def('assassin').hp]).toEqual(['Garland', 6, 'neutral', 20, 20]);
-    expect(def('assassin').keywords).toEqual(['divineShield']);
     for (const golden of [false, true]) {
       const { g, p, o } = setup();
       p.spellAtk = 0;
@@ -149,7 +144,6 @@ describe('rework', () => {
 
 
   it('Computer: 1/1, Avenge (4): play a White Gem (Golden: two)', () => {
-    expect([def('computer').atk, def('computer').hp, EFFECTS.computer.avenge]).toEqual([1, 1, [4, 4]]);
     const { g, p, o } = setup();
     const comp = u(g, 'computer', 0, 999);
     const c = fight(g, p, o, [comp, ...Array.from({ length: 4 }, () => u(g, 'skel', 0, 1))], [u(g, 'skel', 1, 999)]);
@@ -159,9 +153,7 @@ describe('rework', () => {
   });
 
   it('Enchantress: Flurry; attacking and killing a unit improves your Potato Gems; Scout is Neutral', () => {
-    expect(def('andromeda_robin').keywords).toEqual(['windfury']);
     expect(typeof EFFECTS.andromeda_robin.onAttackKill).toBe('function');
-    expect(def('scout').tribe).toBe('neutral');
   });
 
   it('Doomstrike: a defender killed in the exchange still Doomstrikes its attacker; it is used up', () => {
@@ -237,7 +229,6 @@ describe('rework', () => {
     c.run();
     expect(ph).toBeTruthy();
     // the Gem changed it somehow (stats, Reborn, Bubble or Flurry), or a Red/Potato Gem buffed a slot/neighbours
-    expect(def('phoenix').atk).toBe(20);
   });
 
   it('a whole turn with Gem cards in every hand still plays out', () => {
@@ -493,7 +484,6 @@ describe('Caravan', () => {
     const orig = c.spawnUnit.bind(c);
     c.spawnUnit = (...a: Parameters<typeof c.spawnUnit>) => { const r = orig(...a); if (r) summoned.push(r.cardId); return r; };
     c.run();
-    expect(def('abandon').name).toBe('Caravan');
     const got = p.hand.filter((x) => isTribe(x.cardId, 'neverending') && !def(x.cardId).spell); // (units: what it summons may leave Gems)
     expect(got.length).toBe(1); // 6 deaths: one Avenge (4)
     expect(summoned).toEqual([got[0].cardId]); // summoned from hand when Caravan died

@@ -83,7 +83,6 @@ describe('Tier 6 Shop, secret Tier 7', () => {
   it('Shinobi: Bubble; Avenge (3): 2 Green Gems on itself and it attacks at once (Golden: 4 Gems)', async () => {
     const { EFFECTS } = await import('../src/engine/effects');
     expect(EFFECTS.omar_evans.avenge).toEqual([3, 3]);
-    expect([def('omar_evans').tier, def('omar_evans').atk, def('omar_evans').hp]).toEqual([6, 25, 25]);
     const { g, p, o } = setup();
     const sh = u(g, 'omar_evans', 0, 99);
     const mates = Array.from({ length: 3 }, () => u(g, 'skel', 0, 1));
@@ -97,7 +96,6 @@ describe('Tier 6 Shop, secret Tier 7', () => {
 
   it('Hunter: Start of Combat deals 10 damage to an enemy unit without Taunt and gives it Taunt (Golden: 2 units)', async () => {
     const { EFFECTS } = await import('../src/engine/effects');
-    expect([def('hunter').tier, def('hunter').atk, def('hunter').hp]).toEqual([5, 10, 1]);
     for (const golden of [false, true]) {
       const { g, p, o } = setup();
       const foes = [u(g, 'skel', 1, 50), u(g, 'skel', 1, 50), u(g, 'skel', 1, 50), u(g, 'skel', 1, 50)];
@@ -126,7 +124,6 @@ describe('Tier 6 Shop, secret Tier 7', () => {
 
   it('Authorant Venn: a Tier 7 Neutral 19/19; Arrive, Deathrattle and Rally each gain a random Tier 6 unit (Golden: 2)', async () => {
     const { triggerDeathrattleInShop, triggerRallyInShop } = await import('../src/engine/combat');
-    expect([def('authorant_venn').tier, def('authorant_venn').tribe, def('authorant_venn').atk, def('authorant_venn').hp]).toEqual([7, 'neutral', 19, 19]);
     for (const golden of [false, true]) {
       const n = golden ? 2 : 1;
       const { g, p } = setup();

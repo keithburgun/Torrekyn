@@ -1487,6 +1487,12 @@ export class App {
     </div></div>`;
   }
 
+  /** a full-screen panel is opening (Options, Cards, Match, Stats, an opponent's army): put away the zoomed card */
+  private closeZoom() {
+    this.sel = null;
+    this.hover = null;
+  }
+
   /** Phones: details for your hero power or a trinket, with a big Use button where it applies. */
   sheetHtml() {
     const p = this.me;
@@ -2621,7 +2627,7 @@ export class App {
       case 'rules': this.screen = 'rules'; this.render(); break;
       case 'title': this.screen = 'title'; this.render(); break;
       case 'menu': this.options = false; this.screen = 'title'; this.render(); break;
-      case 'options': unitSfx.panelOpen(); this.options = true; this.render(); break;
+      case 'options': unitSfx.panelOpen(); this.closeZoom(); this.options = true; this.render(); break;
       case 'close-options': unitSfx.panelClose(); this.options = false; this.render(); break;
       case 'sfx-onoff': setAudioPrefs({ sfxOn: el.dataset.mode === 'on' }); if (el.dataset.mode === 'on') sfx.buy(); this.render(); break;
       case 'music-onoff': setAudioPrefs({ musicOn: el.dataset.mode === 'on' }); this.render(); break;
@@ -2657,7 +2663,7 @@ export class App {
         if (this.screen === 'tribes' && this.g?.anomaly) { this.screen = 'anomaly'; this.anomalyFlashed = false; this.render(); sfx.lightning(); }
         else { this.screen = 'hero'; this.render(); }
         break;
-      case 'cards': this.options = false; this.viewer = { fromGame: this.screen === 'shop' && !!this.g, onlyMatch: this.screen === 'shop', tribe: '', tier: 0, ability: '', golden: false, q: '' }; this.render(); break;
+      case 'cards': this.closeZoom(); this.options = false; this.viewer = { fromGame: this.screen === 'shop' && !!this.g, onlyMatch: this.screen === 'shop', tribe: '', tier: 0, ability: '', golden: false, q: '' }; this.render(); break;
       case 'cv-close': this.viewer = null; this.render(); break;
       case 'cv-tab': if (this.viewer) {
         this.viewer.tab = el.dataset.v as ViewerState['tab'];
@@ -2672,10 +2678,10 @@ export class App {
       case 'cv-golden': if (this.viewer) { this.viewer.golden = (el as HTMLInputElement).checked; this.render(); } break;
       case 'cv-match': if (this.viewer) { this.viewer.onlyMatch = (el as HTMLInputElement).checked; this.render(); } break;
       case 'achievements': this.openStats('achievements'); break;
-      case 'stats': this.openStats('stats'); break;
+      case 'stats': this.closeZoom(); this.openStats('stats'); break;
       case 'stats-tab': this.openStats(el.dataset.v as StatsTab); break;
       case 'stats-close': this.history = null; this.render(); break;
-      case 'history': this.openStats('history'); break;
+      case 'history': this.closeZoom(); this.openStats('history'); break;
       case 'rp-open': void getMatch(el.dataset.id!).then((rec) => { if (rec) { this.replayView = { rec, msg: '' }; this.render(); } }); break;
       case 'over-replay': { const rec = liveMatch(this.g); if (rec) { this.replayView = { rec, msg: '' }; this.render(); } break; }
       case 'rp-close': this.replayView = null; this.render(); break;
@@ -2693,7 +2699,7 @@ export class App {
         break;
       }
       case 'undo': this.undo(); break;
-      case 'match-info': this.matchInfo = true; this.options = false; this.render(); break;
+      case 'match-info': this.closeZoom(); this.matchInfo = true; this.options = false; this.render(); break;
       case 'match-close': if (e.target === el || el.tagName === 'BUTTON') { this.matchInfo = false; this.render(); } break;
       case 'upgrade': this.result(upgrade(g!, p!), sfx.upgrade, 'upgrades'); this.commit(); break;
       case 'reroll': this.result(reroll(g!, p!), sfx.refresh, 'rerolls'); this.sel = null; this.commit(); break;
@@ -2776,7 +2782,7 @@ export class App {
         this.commit();
         break;
       }
-      case 'inspect': this.inspect = Number(el.dataset.id); this.render(); break;
+      case 'inspect': this.closeZoom(); this.inspect = Number(el.dataset.id); this.render(); break;
       case 'close-inspect': this.inspect = null; this.render(); break;
     }
   }

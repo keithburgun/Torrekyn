@@ -1866,8 +1866,8 @@
    "tier": 1,
    "atk": 1,
    "hp": 1,
-   "text": "End of Turn: Gain a random Neutral unit.",
-   "goldenText": "End of Turn: Gain 2 random Neutral units.",
+   "text": "Doomstrike. End of Turn: Gain a random Neutral unit.",
+   "goldenText": "Doomstrike. End of Turn: Gain 2 random Neutral units.",
    "keywords": [
     "venomous"
    ],

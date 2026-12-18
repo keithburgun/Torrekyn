@@ -1,7 +1,7 @@
 {
   "name": "torrekin",
   "private": true,
-  "version": "0.16.372",
+  "version": "0.16.373",
   "type": "module",
   "scripts": {
     "dev": "vite",
@@ -9,6 +9,9 @@
     "preview": "vite preview",
     "art": "node tools/gen-art.mjs",
     "test": "vitest run",
+    "test:fuzz": "FUZZ=15 FUZZC=3000 vitest run tests/fuzz.test.ts --testTimeout=0",
+    "test:visual": "playwright test",
+    "test:visual:update": "playwright test --update-snapshots",
     "cards": "python3 tools/import_cards.py",
     "tauri": "tauri",
     "release": "node tools/release.mjs",
@@ -20,6 +23,7 @@
   },
   "devDependencies": {
     "@capacitor/cli": "^8.6.0",
+    "@playwright/test": "1.63.0",
     "@tauri-apps/cli": "^2.12.4",
     "typescript": "^5.9.3",
     "vite": "^6.4.5",

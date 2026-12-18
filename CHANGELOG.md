@@ -2,6 +2,11 @@
 
 Newest first. The version shows on the title screen.
 
+## 0.16.373 — 2026-12-18
+- Phones: opening Options, Cards, Match, Stats or an opponent's army puts away a zoomed card, and a zoomed card is never drawn over those screens.
+- Robot Boy's pet says "Doomstrike." (it always had it).
+- Testing (TESTING.md): screenshot tests of 13 key screens at PC, phone and phone-sideways sizes (Playwright, compared with saved pictures); the bug-hunting fuzzers run on every push and now fail on any broken rule; tests no longer pin cards' exact stats (a card-data check instead).
+
 ## 0.16.372 — 2026-12-17
 - During a battle, Cards / Undo / Match are hidden, so they no longer peek out behind Speed / Pause / Skip.
 

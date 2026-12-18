@@ -33,11 +33,7 @@ describe('Spells', () => {
 
   it('the conversions: Gems are Tier 3 Spells for 2, Banners Tier 2, Shield Tier 1 for 1', () => {
     for (const id of ['tourmaline', 'pink_gem', 'ancient_name_brambor', 'green_gem', 'red_gem', 'purple_gem', 'white_gem']) expect([def(id).spell, def(id).tier, def(id).cost]).toEqual([true, 3, 2]);
-    expect([def('silver_banner').spell, def('silver_banner').tier, def('silver_banner').cost]).toEqual([true, 2, 2]);
-    expect([def('gold_banner').spell, def('gold_banner').tier, def('gold_banner').cost]).toEqual([true, 4, 4]);
     expect(CARDS.some((c) => c.id === 'red_banner')).toBe(false);
-    expect([def('shield_neutral').spell, def('shield_neutral').tier, def('shield_neutral').cost]).toEqual([true, 1, 1]);
-    expect([def('omni_gem').spell, def('omni_gem').tier, def('omni_gem').cost]).toEqual([true, 4, 4]);
   });
 
   it("buying costs the Spell's price (Haste: Health), and it goes to your hand; casting uses it up", () => {
@@ -89,7 +85,6 @@ describe('Spells', () => {
     p.health = 3; cast(g, p, 'heal_up'); expect(p.health).toBe(13);
     cast(g, p, 'heal_up'); expect(p.health).toBe(20); // up to 20
     p.health = 24; cast(g, p, 'heal_up'); expect(p.health).toBe(24); // never lowers it
-    expect(def('scope').name).toBe('Soda');
   });
 
   it('Growth Sprout (Tier 1), Potential (your Tier), Last of Our Kind (your most common faction)', () => {
@@ -120,7 +115,6 @@ describe('Spells', () => {
   });
 
   it('Gem Siphon (Tier 4, 2 Gold): the Gems played on the units either side move onto the chosen one', () => {
-    expect([def('gem_siphon').tier, def('gem_siphon').cost]).toEqual([4, 2]);
     const { g, p } = setup();
     const a = U(g, 'skel', 1, 1), t = U(g, 'skel', 1, 1), b = U(g, 'skel', 1, 1), far = U(g, 'skel', 1, 1);
     p.board = [a, t, b, far];
@@ -145,7 +139,6 @@ describe('Spells', () => {
   it('Seance (T2, 4 Gold): every unit a Spell gives stats to gets an additional +1/+1, Gems however they are played', () => {
     const { g, p } = setup();
     const o = g.players[1];
-    expect([def('seance').spell, def('seance').tier, def('seance').cost]).toEqual([true, 2, 4]);
     const t = U(g, 'skel', 1, 1), other = U(g, 'skel', 1, 1);
     p.board = [t, other];
     cast(g, p, 'seance');
@@ -239,8 +232,6 @@ describe('Spells', () => {
   });
 
   it('Corn Snail (Tier 1 Kindred 2/2): after 3 Spells played while it is in your army, +6/+6, only once; Librarian is a Tier 3 2/4', () => {
-    expect([def('librarian').tier, def('librarian').atk, def('librarian').hp]).toEqual([3, 2, 4]);
-    expect([def('corn_snail').tribe, def('corn_snail').tier, def('corn_snail').atk, def('corn_snail').hp]).toEqual(['kindred', 1, 2, 2]);
     for (const golden of [false, true]) {
       const { g, p } = setup();
       const s = makeUnit(g, 'corn_snail', golden);
@@ -269,7 +260,6 @@ describe('Spells', () => {
   });
 
   it('Ballooneer (Tier 4 Azure 2/2): Rally gives another Azure unit +2/+2 and the Rally, which then spreads', () => {
-    expect([def('ballooneer').tribe, def('ballooneer').tier, def('ballooneer').atk, def('ballooneer').hp]).toEqual(['azure', 4, 2, 2]);
     const { g, p } = setup();
     const o = g.players[1];
     const b = U(g, 'ballooneer', 1, 100), k1 = U(g, 'knight', 1, 100), k2 = U(g, 'knight', 1, 100);
@@ -284,7 +274,6 @@ describe('Spells', () => {
 
   it('Royal Guard: Deathrattle, summon 2 Bulwarks (Golden: 4); Gelf Lanz is 10/20; Lake says Done! once it has doubled', async () => {
     const { unitCounter } = await import('../src/engine/fx');
-    expect([def('gelf_lanz').atk, def('gelf_lanz').hp]).toEqual([10, 20]);
     for (const golden of [false, true]) {
       const { g, p } = setup();
       const o = g.players[1];
@@ -362,8 +351,6 @@ describe('Spells', () => {
 
   it('Sword (T1 Spell, 1): +4 Attack on a unit; Swordfactory (T4, 2): 3 Swords; Favor (T4, 2): that faction +3/+3 in the Tavern for good', async () => {
     const { reroll } = await import('../src/engine/game');
-    expect([def('sword').spell, def('sword').tier, def('sword').cost]).toEqual([true, 1, 1]);
-    expect([def('swordfactory').tier, def('swordfactory').cost, def('favor').tier, def('favor').cost]).toEqual([4, 2, 4, 2]);
     const { g, p } = setup();
     const k = makeUnit(g, 'knight');
     p.board = [k]; p.hand = [makeUnit(g, 'sword'), makeUnit(g, 'swordfactory'), makeUnit(g, 'favor')];
@@ -421,11 +408,9 @@ describe('Spells', () => {
     expect(p.discovers.length).toBe(0);
   });
 
-  it('Chosen Name is 5/5', () => { expect([def('chosen_name').atk, def('chosen_name').hp]).toEqual([5, 5]); });
 
   it('Igloo Tank (Tier 3 Azure 1/8 Taunt): each Azure unit appearing in the Tavern: it and the Igloo get +2 Attack', async () => {
     const { reroll } = await import('../src/engine/game');
-    expect([def('igloo_tank').tribe, def('igloo_tank').tier, def('igloo_tank').atk, def('igloo_tank').hp, def('igloo_tank').keywords]).toEqual(['azure', 3, 1, 8, ['taunt']]);
     const { g, p } = setup();
     const ig = makeUnit(g, 'igloo_tank');
     p.board = [ig]; p.tier = 5; p.gold = 99;
@@ -440,7 +425,6 @@ describe('Spells', () => {
 
   it('Hack Factory (Tier 2 Alcove 2/3): End of Turn, the unit to its left becomes a random unit exactly one Tier higher (Golden: two)', async () => {
     const { endTurnEffects } = await import('../src/engine/game');
-    expect([def('hack_factory').tribe, def('hack_factory').tier, def('hack_factory').atk, def('hack_factory').hp]).toEqual(['alcove', 2, 2, 3]);
     for (let seed = 1; seed < 40; seed++) {
       const { g, p } = setup(seed);
       const l = makeUnit(g, 'memory'), hf = makeUnit(g, 'hack_factory'), r = makeUnit(g, 'skeleton');
@@ -514,8 +498,6 @@ describe('Spells', () => {
 
   it('Castleabra (Tier 3 Neverending 4/4): Deathrattle: Neverending units +1/+1 for the rest of the game, everywhere they show', async () => {
     const { effStats } = await import('../src/engine/core');
-    expect([def('castleabra').tribe, def('castleabra').tier, def('castleabra').atk, def('castleabra').hp]).toEqual(['neverending', 3, 4, 4]);
-    expect([def('skeleton').name, def('thicket').name, def('sickle').tribe]).toEqual(['Party Guy', 'Earthen Husk', 'cloister']);
     for (const golden of [false, true]) {
       const { g, p } = setup();
       const o = g.players[1];
@@ -617,7 +599,6 @@ describe('Tripplyxth', () => {
     p.gold = 50;
     const a = makeUnit(g, 'knight'), b = makeUnit(g, 'knight'), lone = makeUnit(g, 'pyro');
     p.board = [a, lone]; p.hand = [b, makeUnit(g, 'tripplyxth')];
-    expect(def('tripplyxth')).toMatchObject({ tier: 5, cost: 6, spell: true });
     expect(validTargets(p, 'tripplyxth')).toEqual([a]); // only a unit you have exactly 2 of
     play(g, p, 1, 0, a.uid);
     expect([...p.board, ...p.hand].some((u) => u.cardId === 'knight' && u.golden)).toBe(true);

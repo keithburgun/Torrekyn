@@ -1,0 +1,2 @@
+/* applied only while a visual test takes its screenshot: hide what changes every release (the version number) */
+#stage .version, #stage .game-version { visibility: hidden !important; }

@@ -126,7 +126,6 @@ describe('cards rewritten without slots', () => {
     const pw = U(g, 'patchwork', 2, 2);
     p.board = [pw];
     p.shop = [U(g, 'doctor')];
-    expect(def('doctor').tribe).toBe('kindred');
     buy(g, p, 0);
     expect([pw.atk, pw.hp]).toEqual([7, 7]);
   });
@@ -195,7 +194,6 @@ describe('cards rewritten without slots', () => {
   it('Hideout (was Elder): Start of Combat gives other Brambor units its Attack', () => {
     const { g, p, o } = setup();
     const br = U(g, 'sapling', 2, 50);
-    expect(def('sapling').tribe).toBe('brambor');
     const c = fight(g, p, o, [U(g, 'elder', 6, 50), br, U(g, 'skel', 1, 50)], [U(g, 'skel', 1, 999)]);
     c.run();
     const f = c.frames[afterSoc(c)];
@@ -205,7 +203,6 @@ describe('cards rewritten without slots', () => {
   });
 
   it('Researcher: Arrive: Discover a Spell (up to your Tier; Golden: 2)', () => {
-    expect([def('researcher').tier, def('researcher').tribe, def('researcher').atk, def('researcher').hp]).toEqual([5, 'neutral', 10, 7]);
     for (const golden of [false, true]) {
       const { g, p } = setup();
       p.tier = 2; p.board = []; p.hand = [U(g, 'researcher', undefined, undefined, golden)];
@@ -271,7 +268,6 @@ describe('v0.10.2 changes', () => {
     [a, b, c].forEach((x) => (x.kw = []));
     p.board = [a, b, c];
     p.hand = [U(g, 'shield_neutral')];
-    expect([def('shield_neutral').spell, def('shield_neutral').tier, def('shield_neutral').cost]).toEqual([true, 1, 1]);
     expect(play(g, p, 0, 3, b.uid).ok).toBe(true);
     expect([a.kw.includes('taunt'), b.kw.includes('taunt'), c.kw.includes('taunt')]).toEqual([false, true, false]);
     expect([b.hp, p.board.length, p.hand.length]).toEqual([5, 3, 0]);
@@ -319,7 +315,6 @@ describe('Larva', () => {
 
 describe('v0.10.4 changes', () => {
   it('Planter (organizer, 2/2): Start of Combat plays a Potato Gem (Golden: 2): Shop units +2 Health for good', () => {
-    expect([def('organizer').name, def('organizer').atk, def('organizer').hp, def('organizer').keywords]).toEqual(['Planter', 2, 2, []]);
     for (const golden of [false, true]) {
       const { g, p, o } = setup();
       p.hand = []; p.shopBuff = [];
@@ -344,7 +339,6 @@ describe('v0.10.4 changes', () => {
 
   it('stats: Omar Evans has no Doomstrike; Green Ninja is 5/2; every Gem is a Tier 3 Spell for 2 Gold', () => {
     expect(def('omar_evans').keywords).not.toContain('venomous');
-    expect([def('orange_ninja').atk, def('orange_ninja').hp]).toEqual([5, 2]);
     for (const id of ['tourmaline', 'red_gem', 'ancient_name_brambor', 'purple_gem', 'pink_gem', 'green_gem', 'white_gem']) expect([def(id).spell, def(id).tier, def(id).cost]).toEqual([true, 3, 2]);
   });
 });
@@ -365,7 +359,6 @@ it('Therapist: Arrive gives your Kindred units +2/+2, twice if you lost your las
     const { g, p } = setup();
     p.lostLast = lost;
     const kin = U(g, 'doctor', 2, 2), other = U(g, 'ash', 2, 2);
-    expect(def('doctor').tribe).toBe('kindred');
     p.board = [kin, other];
     const th = U(g, 'therapist', undefined, undefined, golden);
     const [a0, h0] = [th.atk, th.hp];
@@ -432,8 +425,6 @@ describe('v0.11.6 changes', () => {
   });
 
   it('Ash is a Tier 5 8/12 with Reborn; Deathrattle: your Neverending units +2/+4 (Golden +4/+8)', () => {
-    expect([def('ash').tier, def('ash').atk, def('ash').hp]).toEqual([5, 8, 12]);
-    expect(def('ash').keywords).toEqual(['reborn']);
     for (const golden of [false, true]) {
       const { g, p, o } = setup();
       const ne = U(g, 'ashlie', 1, 50), other = U(g, 'conjurer', 1, 50);
@@ -474,23 +465,16 @@ describe('New Power (Greater Trinket)', () => {
 });
 
 describe('v0.12 card changes', () => {
-  it('Bulwark is 1/2 (Lake is now Haunted Lake: see dec16.test.ts)', () => {
-    expect([def('shield_azure').atk, def('shield_azure').hp]).toEqual([1, 2]);
-  });
 
   it('stats: Scientist Tier 3 4/1, Funeral 5/1; Restore is Avenge (2)', async () => {
     const { EFFECTS } = await import('../src/engine/effects');
-    expect([def('scientist').tier, def('scientist').atk, def('scientist').hp]).toEqual([3, 4, 1]);
-    expect([def('funeral').atk, def('funeral').hp]).toEqual([12, 1]);
     expect(typeof EFFECTS.restore.battlecry).toBe('function');
-    expect(def('restore')).toMatchObject({ tier: 2, atk: 2, hp: 2, text: 'Arrive: Gain a Pink Gem and improve your Pink Gems.' });
   });
 });
 
 describe('Bzbznq#', () => {
   it('a Tier 5 Alcove 11/11; End of Turn: your Spells give an extra +1/+1 this game (Golden: +2/+2)', async () => {
     const { endTurnEffects } = await import('../src/engine/game');
-    expect([def('buzz_boink').tier, def('buzz_boink').tribe, def('buzz_boink').atk, def('buzz_boink').hp]).toEqual([5, 'alcove', 11, 11]);
     expect(def('buzz_boink').keywords).toEqual([]);
     for (const golden of [false, true]) {
       const { g, p } = setup();
@@ -564,7 +548,6 @@ describe('v0.12.3 Kindred', () => {
   });
 
   it('Honeysuckle: Tier 4 20/14; Deathrattle gains a random Kindred unit (Golden: 2)', () => {
-    expect([def('honeysuckle_kindred').tier, def('honeysuckle_kindred').atk, def('honeysuckle_kindred').hp]).toEqual([4, 20, 14]);
     for (const golden of [false, true]) {
       const { g, p, o } = setup();
       p.hand = [];
@@ -578,7 +561,6 @@ describe('v0.12.3 Kindred', () => {
     for (const golden of [false, true]) {
       const { g, p } = setup();
       const e = U(g, 'elemental', undefined, undefined, golden);
-      expect([def('elemental').tier, def('elemental').tribe, def('elemental').atk, def('elemental').hp]).toEqual([7, 'kindred', 10, 10]);
       p.board = [e, U(g, 'therapist', 3, 5), U(g, 'ash', 4, 4)];
       sell(g, p, 1);
       const m = golden ? 2 : 1;
@@ -593,7 +575,6 @@ describe('v0.12.3 Kindred', () => {
     for (const golden of [false, true]) {
       const { g, p, o } = setup();
       const pb = U(g, 'peebnup_bubber', 8, 8, golden);
-      expect([def('peebnup_bubber').tier, def('peebnup_bubber').tribe]).toEqual([5, 'kindred']);
       const k = U(g, 'therapist', 2, 2); k.kw = [];
       p.board = [pb, k]; p.hand = [U(g, 'pink_gem')];
       peebSync(g, p); // (in a real game, units on the board have always been seen)
@@ -706,12 +687,10 @@ describe('v0.12.4 cards', () => {
   it('Googa (was Amalgam) is a Tier 2 Neutral 3/2 of every faction; Beast Vine (Tier 5 Brambor 50/50) too', async () => {
     const { isTribe } = await import('../src/engine/core');
     const { g } = setup();
-    expect([def('amalgam').tier, def('amalgam').tribe, def('amalgam').atk, def('amalgam').hp]).toEqual([4, 'neutral', 9, 9]);
     for (const t of ['kindred', 'brambor', 'cloister', 'alcove', 'demons', 'azure', 'neverending'] as const) {
       expect(isTribe(U(g, 'amalgam'), t)).toBe(true);
       expect(isTribe(U(g, 'beast_vine'), t)).toBe(true);
     }
-    expect(def('larva').name).toBe('Slime');
   });
 
   it('Beast Vine: Arrive and Deathrattle gain 2 random Gems (Golden: 4)', async () => {
@@ -743,7 +722,6 @@ describe('v0.12.4 cards', () => {
   it('Owl: 2/4, +1/+2 for each Owl summoned this game; Owl Summoner (Tier 5, Reborn) summons Owls', async () => {
     const { effStats } = await import('../src/engine/core');
     const { g, p, o } = setup();
-    expect([def('owl').atk, def('owl').hp]).toEqual([2, 4]);
     const a = U(g, 'owl'), b = U(g, 'owl');
     p.hand = [a, b];
     play(g, p, 0, 0);
@@ -751,7 +729,6 @@ describe('v0.12.4 cards', () => {
     play(g, p, 0, 1);
     expect(effStats(p, a, 'board')).toMatchObject({ atk: 4, hp: 8 });
     // in battle: Owl Summoner (Reborn) dies twice and summons 2 Owls; the Owls in the fight grow with each
-    expect([def('owl_summoner').tier, def('owl_summoner').tribe, def('owl_summoner').keywords]).toEqual([5, 'cloister', ['reborn']]);
     const own = U(g, 'owl_summoner', 1, 1); own.kw = ['reborn', 'taunt'];
     const c = fight(g, p, o, [own, U(g, 'owl', 2, 4)], [U(g, 'skel', 1, 999)]);
     c.run();
@@ -1114,11 +1091,9 @@ describe('new units (v0.12.39)', () => {
     p.board = [sh, o];
     activate(g, p, 0, o.uid);
     expect([o.atk, o.hp]).toEqual([50, 50]); // (Graywood, was Stat Hacker 8)
-    expect(def('buzz_boink').name).toBe('Bzbznq#');
   });
 
   it('Robolo, Trooper, Trained Drake, Academic; Front and Center is Winchip', () => {
-    expect(def('front_and_center').name).toBe('Winchip');
     const { g, p, o } = setup();
     // Robolo: six Robos; with 5 others still there, only 2 fit (7 max): 4 missed, Alcove units +4/+4
     const alc = U(g, 'buzz_boink', 1, 50); alc.kw = [];
@@ -1282,7 +1257,6 @@ describe('Gems (v0.13.2)', () => {
     expect(k1.atk + k2.atk).toBe(2 + 4); // one Azure unit
     expect(d.atk).toBe(5); // the Cloister unit
     expect(n.atk).toBe(1); // Neutral isn't a faction
-    expect(def('white_gem').tier).toBe(3);
   });
 
   it('Ancient Name: Arrive and Deathrattle', () => {
@@ -1296,10 +1270,6 @@ describe('Gems (v0.13.2)', () => {
     p.board = [goo]; p.hand = [U(g, 'white_gem')];
     play(g, p, 0, 1);
     expect([goo.atk, goo.hp]).toEqual([5, 5]);
-  });
-
-  it('Broken Land is 19/29', () => {
-    expect([def('broken_land').atk, def('broken_land').hp]).toEqual([19, 29]);
   });
 });
 

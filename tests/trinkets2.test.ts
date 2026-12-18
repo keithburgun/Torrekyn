@@ -129,7 +129,6 @@ describe('new Trinkets', () => {
     const { g, p, o } = setup('iron_anvil');
     const n = makeUnit(g, 'scout'); n.atk = 2; n.hp = 3;
     const all = makeUnit(g, 'amalgam'); all.atk = 2; all.hp = 3;
-    expect(def('scout').tribe).toBe('neutral');
     const c = fight(g, p, o, [n, all], [makeUnit(g, 'beetle')]);
     expect(c.frames[1].sides[0].map((u) => [u.atk, u.hp])).toEqual([[6, 9], [2, 3]]);
   });

@@ -1,16 +1,19 @@
-// Bug-hunting fuzzers (off by default; they take a while):
+// Bug-hunting fuzzers. Every push runs a small batch (npm run test:fuzz: 15 games, 3,000 battles, about 15 seconds);
+// a bigger hunt takes longer:
 //   FUZZ=150 npx vitest run tests/fuzz.test.ts --testTimeout=0     full bot games with rule checks after every round
 //   FUZZC=20000 npx vitest run tests/fuzz.test.ts --testTimeout=0  random battles between armies of every card (Golden too)
-import { it as vit } from 'vitest';
+// Any broken rule (an impossible stat, a unit in two places, a pool count out of range, a crash, a game that never
+// ends) fails the test, and the list of what broke is printed.
+import { it as vit, expect } from 'vitest';
 const it = (name: string, fn: () => void, t?: number) => (/full games/.test(name) ? (process.env.FUZZ ? vit : vit.skip) : (process.env.FUZZC ? vit : vit.skip))(name, fn, t);
 import { newGame, selectHero, endTurn } from '../src/engine/game';
-import { CARDS, CONFIG, makeUnit, def } from '../src/engine/core';
+import { CARDS, CONFIG, makeUnit, def, isSpell } from '../src/engine/core';
 import { runCombat } from '../src/engine/combat';
 import { HEROES, pickTrinket, trinketDef } from '../src/engine/heroes';
 import { profileForSkill } from '../src/engine/personas';
 import type { GameState, Player, Unit } from '../src/engine/types';
 
-const KW = new Set(['taunt', 'divineShield', 'reborn', 'venomous', 'windfury']);
+const KW = new Set(['taunt', 'divineShield', 'reborn', 'venomous', 'windfury', 'resilient']);
 const IDS = new Set(CARDS.map((c) => c.id));
 const problems = new Map<string, number>();
 const note = (k: string) => problems.set(k, (problems.get(k) ?? 0) + 1);
@@ -19,7 +22,7 @@ function checkUnit(u: Unit, where: string) {
   if (!IDS.has(u.cardId)) note(`${where}: unknown card ${u.cardId}`);
   for (const [k, v] of [['atk', u.atk], ['hp', u.hp]] as const) if (!Number.isFinite(v) || !Number.isInteger(v)) note(`${where}: ${u.cardId} ${k}=${v}`);
   if (u.atk < 0) note(`${where}: ${u.cardId} negative atk ${u.atk}`);
-  if (u.hp < 1 && where !== 'shop') note(`${where}: ${u.cardId} hp ${u.hp}`);
+  if (u.hp < 1 && where !== 'shop' && !isSpell(u.cardId)) note(`${where}: ${u.cardId} hp ${u.hp}`); // (a Spell has no Health)
   for (const k of u.kw) if (!KW.has(k)) note(`${where}: ${u.cardId} bad keyword ${k}`);
   if (new Set(u.kw).size !== u.kw.length) note(`${where}: ${u.cardId} duplicate keywords ${u.kw}`);
   if (where === 'shop' && def(u.cardId).tier > CONFIG.maxTier) note(`shop offers Tier ${def(u.cardId).tier} ${u.cardId}`);
@@ -27,6 +30,11 @@ function checkUnit(u: Unit, where: string) {
 }
 function check(g: GameState) {
   const uids = new Map<number, string>();
+  // the Shop's pool: never below zero, never more copies than it started with
+  for (const [id, n] of Object.entries(g.pool)) {
+    const start = CONFIG.copiesPerTier[def(id).tier] ?? 0;
+    if (!Number.isInteger(n) || n < 0 || n > start) note(`pool ${id} = ${n} (starts at ${start})`);
+  }
   for (const p of g.players) {
     if (!Number.isFinite(p.gold) || p.gold < 0) note(`gold ${p.gold} (${p.hero})`);
     if (!Number.isFinite(p.health)) note(`health ${p.health}`);
@@ -79,6 +87,7 @@ it('fuzz full games', () => {
   console.log('heroes seen', [...heroCount].map(([h, n]) => `${h}:${n}`).join(' '), 'missing', HEROES.filter((h) => !heroCount.has(h.id)).map((h) => h.id));
   console.log('trinkets taken at random', trinketsSeen.size);
   console.log([...problems].sort((a, b) => b[1] - a[1]).map(([k, n]) => `${n}x ${k}`).slice(0, 60).join('\n'));
+  expect({ stuck, errors, problems: [...problems.keys()].slice(0, 20) }).toEqual({ stuck: 0, errors: 0, problems: [] });
 }, 3600000);
 
 it('fuzz random combats with every card (golden too)', () => {
@@ -110,4 +119,5 @@ it('fuzz random combats with every card (golden too)', () => {
   }
   console.log(`combats ${n}, avg frames ${(frames / n).toFixed(1)}, ties ${ties}, stalemates ${stale}`);
   console.log([...problems].sort((a, b) => b[1] - a[1]).map(([k, n]) => `${n}x ${k}`).slice(0, 60).join('\n'));
+  expect([...problems.keys()].slice(0, 20)).toEqual([]);
 }, 3600000);
