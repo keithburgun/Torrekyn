@@ -2,6 +2,9 @@
 
 Newest first. The version shows on the title screen.
 
+## 0.16.382 — 2026-12-18
+- Pixel art keeps square pixels: Reborn's pillar now rises and grows evenly instead of being stretched tall; the Reborn and Doomstrike keyword pop-ups are square (they were 10% taller); the hero cards' corner swirls are no longer stretched on tall cards (the frame's corners now take in the whole swirl).
+
 ## 0.16.381 — 2026-12-18
 - New hero: Chant (65 Health). Festival Dance: "On Turn 8, choose a Greater Trinket." (an extra one: the usual Greater Trinket still comes on Turn 9). With art.
 
