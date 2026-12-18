@@ -4,7 +4,8 @@
  * report shows the saved picture, the new one and the difference.
  *
  *   npm run test:visual            compare (starts its own dev server)
- *   npm run test:visual:update     the change was meant: save the new pictures as the baseline
+ *   npm run test:visual:update     the change was meant: save the new pictures as the baseline (on this machine)
+ *   GitHub, Actions > "Update screenshots" > Run workflow: remake the committed baselines on GitHub's machines
  *   npx playwright show-report     look at the last run's differences
  */
 import { defineConfig, devices } from '@playwright/test';
@@ -13,8 +14,10 @@ const PORT = 5299;
 
 export default defineConfig({
   testDir: 'tests/visual',
-  // one baseline per size, the same on every machine (no "-linux" suffix)
-  snapshotPathTemplate: '{testDir}/__screens__/{projectName}/{arg}{ext}',
+  // one baseline per size. The committed ones (__screens__) are made on GitHub's machines (the "Update screenshots"
+  // workflow), since every machine draws fonts a little differently; runs anywhere else use __screens__-local
+  // (not committed: npm run test:visual:update makes them there first)
+  snapshotPathTemplate: `{testDir}/__screens__${process.env.CI ? '' : '-local'}/{projectName}/{arg}{ext}`,
   timeout: 60_000,
   fullyParallel: true,
   workers: process.env.CI ? 2 : 3,

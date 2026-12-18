@@ -38,8 +38,11 @@ Every run is the same game (seeded randomness, a fixed clock); the version numbe
 
 - A change bigger than a tiny tolerance fails: the report shows the saved picture, the new one and the difference.
   On GitHub, the failed run keeps them as a download (`visual-differences`).
-- **When the change was meant** (a new layout, a new colour): `npm run test:visual:update` saves the new pictures.
-  Look at them before committing — that's the review.
+- **When the change was meant** (a new layout, a new colour): on GitHub, Actions > **Update screenshots** > Run
+  workflow. It retakes the pictures on GitHub's own machines and commits them; look at them in that commit — that's
+  the review. (Every machine draws fonts a little differently, so the committed pictures always come from GitHub.)
+- On your own machine, `npm run test:visual:update` once makes local pictures (in `__screens__-local`, not
+  committed); after that `npm run test:visual` compares against them.
 - New screens: add a `test(...)` to `screens.spec.ts`, run the update once, check the pictures.
 
 Locally, Playwright needs Chromium: `npx playwright install chromium` (once).

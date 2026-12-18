@@ -11,3 +11,4 @@ balance.json
 dist-itch/
 test-results/
 playwright-report/
+tests/visual/__screens__-local/
