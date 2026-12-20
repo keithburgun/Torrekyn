@@ -99,6 +99,8 @@ const cardIdByName = (name: string) => idByName.get(name);
 export class App {
   stage: HTMLElement;
   g: GameState | null = null;
+  /** when the factions reveal began (a redraw after it's over shows the badges without playing it again) */
+  private tribesAt = 0;
   screen: 'title' | 'rules' | 'daily' | 'tribes' | 'anomaly' | 'hero' | 'shop' | 'combat' | 'over' | 'replay' = 'title';
   sel: Sel | null = null;
   hover: Sel | null = null;
@@ -242,7 +244,7 @@ export class App {
     else if (this.screen === 'rules') html = this.rulesHtml();
     else if (this.screen === 'hero') html = this.heroSelectHtml();
     else if (this.screen === 'daily') { const d = this.dailyNext ?? dailySetup(); html = dailyAnnounceHtml(d, dailyWonOn(d.date), dailyTriesOn(d.date)); }
-    else if (this.screen === 'tribes') html = tribesAnnounceHtml(this.g!);
+    else if (this.screen === 'tribes') html = tribesAnnounceHtml(this.g!, Date.now() - this.tribesAt > 3200);
     else if (this.screen === 'anomaly') { html = anomalyAnnounceHtml(this.g!, !this.anomalyFlashed); this.anomalyFlashed = true; }
     else if (this.screen === 'shop') { this.tutSync(); html = this.shopHtml(); }
     else if (this.screen === 'combat') html = this.battleHtml();
@@ -2298,7 +2300,11 @@ export class App {
     // sounds timed with the announcement animation
     const inN = this.g.tribes.length;
     for (let i = 0; i < inN; i++) setTimeout(() => this.screen === 'tribes' && sfx.reveal(), 260 + i * 220);
-    for (let i = 0; i < 7 - inN; i++) setTimeout(() => this.screen === 'tribes' && sfx.ban(), 1300 + i * 260);
+    for (let i = 0; i < ALL_TRIBES.length - inN; i++) setTimeout(() => this.screen === 'tribes' && sfx.ban(), 1300 + i * 260);
+    // a failsafe: once the reveal is over, every badge is shown for certain (a reveal that stalled partway, as one did in a
+    // Common Ground game, left the last badge of each row invisible, still taking its space)
+    this.tribesAt = Date.now();
+    setTimeout(() => { if (this.screen === 'tribes') this.stage.querySelector('.announce')?.classList.add('revealed'); }, 3200);
   }
 
   /** a game saved before a keyword was retired (Bounty Hunter): drop keywords the game no longer has */

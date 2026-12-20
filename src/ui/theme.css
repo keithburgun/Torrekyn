@@ -1411,3 +1411,12 @@ html.bg-sad #stage .hero-modal .hero-anomaly b { color: var(--title); }
 /* pixel sprites only ever scale the same on both axes (square pixels): Reborn's pillar rises and grows evenly, it isn't stretched */
 @keyframes pillar { 0% { opacity: 0; transform: translate(-50%, -40%) scale(0.6); } 35% { opacity: 1; transform: translate(-50%, -50%) scale(1); } 100% { opacity: 0; transform: translate(-50%, -55%) scale(1); } }
 #stage .fx.kw-gain.kg-reborn, #stage .fx.kw-gain.kg-venomous { width: 54px; height: 54px; } /* (9x9 icons, x6) */
+/* Replays: "Replay · Turn X" in the dark red of the screen titles (gold was too light on the sky); the hero portraits in the
+   pixel holder frame, like everywhere else */
+#stage .replay-bar .rb-turn { color: #8e1424; }
+#stage .combat-name .avatar, #stage .combat-name.enemy .avatar { box-shadow: none !important; border: 0; position: relative;
+  background-size: 85% 85% !important; background-position: center !important; background-repeat: no-repeat !important; background-color: transparent; }
+#stage .combat-name .avatar::before { content: ''; position: absolute; inset: 0; background: url('../assets/ui/holder.png') center / 100% 100% no-repeat; image-rendering: pixelated; pointer-events: none; }
+#stage .combat-name .avatar .hpb { z-index: 1; }
+/* the factions reveal: a badge whose pop-in never ran still ends up shown (see app.ts newGame) */
+#stage .announce.revealed .tribe-badge { animation: none !important; opacity: 1 !important; transform: none !important; }

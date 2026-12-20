@@ -22,14 +22,14 @@ const FACE_ART: Record<string, [number, number]> = {
 };
 const faceSize = (t: Tribe) => { const [w, h] = FACE_ART[t] ?? [24, 24]; return `--fw:${w};--fh:${h}`; };
 
-export function tribesAnnounceHtml(g: GameState) {
+export function tribesAnnounceHtml(g: GameState, revealed = false) {
   const banned = ALL_TRIBES.filter((t) => !g.tribes.includes(t));
   const badge = (t: Tribe, i: number, on: boolean) => `
     <div class="tribe-badge ${on ? 'in' : 'out'} t-${t}" style="animation-delay:${on ? 200 + i * 220 : 1000 + i * 260}ms">
       <div class="tb-face" style="background-image:url('${tribeFace(t)}');${faceSize(t)}"></div>
       <div class="tb-name">${esc(TRIBE_NAMES[t])}</div>
     </div>`;
-  return `<div class="announce">
+  return `<div class="announce${revealed ? ' revealed' : ''}">
     <h2 class="an-title">This Match</h2>
     <div class="an-label in">~ In play ~</div>
     <div class="an-row">${g.tribes.map((t, i) => badge(t, i, true)).join('')}</div>
