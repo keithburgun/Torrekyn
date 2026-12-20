@@ -2,6 +2,9 @@
 
 Newest first. The version shows on the title screen.
 
+## 0.16.385 — 2026-12-20
+- Kerrick: 99 Health (was 100).
+
 ## 0.16.384 — 2026-12-20
 - Identity Crisis offers only Hero Powers that can do something the turn you get them. Never offered now: Coffee Run (Derby), Sow Seeds (Venice), Leaf Cloak (Omar), Golden Parachute (Bill), Deep Research (Lori-Ann), Into the Pot (Marn), The Twenty Pages (Kayasha). Only when they'd work: New Friends (Shop Tier 4+), Read the Material (below Tier 6), Reflection (Turn 7+).
 

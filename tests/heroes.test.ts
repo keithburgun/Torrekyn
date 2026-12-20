@@ -39,9 +39,9 @@ describe('hero powers', () => {
     expect(HEROES.map((h) => h.id).sort()).toEqual([...tested].sort());
   });
 
-  it('Kerrick: 100 Health, no ability', () => {
+  it('Kerrick: 99 Health, no ability', () => {
     const { p } = setup('kerrick');
-    expect(p.health).toBe(100);
+    expect(p.health).toBe(99);
     expect(heroDef('kerrick')!.passive).toBe(true);
   });
 

@@ -340,7 +340,7 @@ export const HEROES: HeroDef[] = [
     },
   },
   {
-    id: 'kerrick', name: 'Kerrick', title: 'Forgot to Have a Power', power: 'No Ability', avatar: 21, health: 100, passive: true,
+    id: 'kerrick', name: 'Kerrick', title: 'Forgot to Have a Power', power: 'No Ability', avatar: 21, health: 99, passive: true,
     text: '',
   },
   {
