@@ -28,8 +28,16 @@ export interface FxEvent {
   counters: { key: string; text: string }[];
   /** part of a run of repeated Arrive effects: played at double speed */
   fast?: boolean;
+  /** words floated up from the source (Hill Sorc: "+1 Attack") */
+  float?: string;
   /** units that became a different card (Hack Factory): shown as a fade to white and back, not as stat changes */
   transforms?: number[];
+}
+
+/** a unit's effect that changes nothing you can see on the cards (Hill Sorc): it lights up and floats `float` */
+export function unitPing(g: GameState, p: Player, u: Unit, label: string, float: string) {
+  if (!tracking(g, p)) return;
+  (p.fx ??= []).push({ phase, src: u.uid, name: def(u.cardId).name, label, float, buffs: [], gains: [], summons: [], gold: 0, goldNext: 0, counters: [] });
 }
 
 /** a hero power that kicks in without changing anything by itself (e.g. Derby Pocket's extra Arrive): just show it */

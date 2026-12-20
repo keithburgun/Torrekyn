@@ -2,6 +2,9 @@
 
 Newest first. The version shows on the title screen.
 
+## 0.16.389 — 2026-12-20
+- Hill Sorc: playing it floats "+1 Attack" or "+1 Health" (Golden +2), whichever your Spells now give.
+
 ## 0.16.388 — 2026-12-20
 - This Match reveals the factions one by one again (0.16.386 showed them all at once: its failsafe thought the reveal was long over).
 

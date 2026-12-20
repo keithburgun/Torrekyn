@@ -1923,6 +1923,8 @@ export class App {
         lab.style.left = `${src.x}px`;
         lab.style.top = `${src.y - src.h / 2 - 8}px`;
         this.stage.appendChild(lab);
+        // (from the middle of the card, the label covers its top; once a just-played card has landed)
+        if (e.float) { const at = { ...src }; setTimeout(() => this.floatText(at.x, at.y, e.float!, 'buff'), this.fxHurry ? 0 : 250); }
         for (const c of e.counters) this.popCounter(c.key, c.text, stale, !e.hero);
         if (e.hero) {
           // a hero power going off is an event: big flash, a burst of light and its own sound
@@ -2547,7 +2549,7 @@ export class App {
         this.pendingFx = this.pendingFx.filter((e) => {
           if (e.phase !== 'combat') return true;
           e.gains = e.gains.filter((uid) => !inBattle.has(uid));
-          return e.gains.length + e.summons.length + e.buffs.length + e.counters.length > 0 || e.gold !== 0 || e.goldNext !== 0;
+          return e.gains.length + e.summons.length + e.buffs.length + e.counters.length > 0 || e.gold !== 0 || e.goldNext !== 0 || !!e.float;
         });
       }
       if (this.seen) {

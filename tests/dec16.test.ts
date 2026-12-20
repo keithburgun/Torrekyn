@@ -315,3 +315,17 @@ describe('0.16.380: Song of Birds', () => {
     expect(b.atk).toBe(0); // only for the battle
   });
 });
+
+describe('0.16.389: Hill Sorc', () => {
+  it('playing it shows a float saying which it picked: "+1 Attack" or "+1 Health"', async () => {
+    const { play } = await import('../src/engine/game');
+    for (let seed = 0; seed < 6; seed++) {
+      const { g, p } = setup(seed);
+      p.human = true; p.fx = []; p.spellAtk = 0; p.spellHp = 0;
+      p.hand = [u(g, 'hill_sorc')]; p.board = [];
+      play(g, p, 0, 0);
+      const ev = (p.fx ?? []).find((e) => e.name === 'Hill Sorc');
+      expect(ev?.float).toBe(p.spellAtk ? '+1 Attack' : '+1 Health');
+    }
+  });
+});

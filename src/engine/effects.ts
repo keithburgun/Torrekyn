@@ -11,7 +11,7 @@ import { ALL_TRIBES, SPELLS, TRIBE_NAMES, addEnch, addKw, addTempKw, TMP_KW, add
 import type { CUnit, Combat, Side } from './combat';
 import { shopHooks } from './hooks';
 import { anom } from './anomalies';
-import { withFx } from './fx';
+import { unitPing, withFx } from './fx';
 import {
   destroyUnit, discoverOptions, gainNew, gainCard, inPlay, returnToPool, maxGoldFor, queueDiscover, randomCardOfTier, sellUnit, drawFromPool, runBattlecry, fitItemShop,
 } from './game';
@@ -1345,7 +1345,7 @@ export const EFFECTS: Record<string, Effect> = {
     battlecry: (c) => {
       const atk = rand(c.g) < 0.5;
       // (a float on it says which it was)
-      withFx(c.g, c.p, { unit: c.self as Unit }, `Spells +${c.m} ${atk ? 'Attack' : 'Health'}`, () => undefined);
+      unitPing(c.g, c.p, c.self as Unit, 'Arrive', `+${c.m} ${atk ? 'Attack' : 'Health'}`);
       if (atk) c.p.spellAtk = (c.p.spellAtk ?? 0) + c.m;
       else c.p.spellHp = (c.p.spellHp ?? 0) + c.m;
     },
