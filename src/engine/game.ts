@@ -236,7 +236,7 @@ export function startTurn(g: GameState, p: Player) {
   // Anomalies at the start of a turn
   if (anom(p, 'escalator') && g.round > 1 && g.round % 2 === 1 && p.tier < maxTierOf(p)) { techUp(p); heroHooks.onTierUp(g, p); log(p, `Escalator: your Shop is now Tier ${p.tier}.`); }
   if (anom(p, 'power_shuffle') && g.round > 1) {
-    const opts = sample(g, freshPowers(g), 3).map((h) => h.id);
+    const opts = sample(g, freshPowers(g, p), 3).map((h) => h.id);
     queuePowerDiscover(g, p, opts, 'Identity Crisis: Discover a Hero Power to replace yours', p.powers[0] ?? p.hero);
   }
   if (anom(p, 'shared_t5') && g.round === 1) {

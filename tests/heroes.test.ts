@@ -85,6 +85,22 @@ describe('hero powers', () => {
     expect(heroFx()).toBe(1);
   });
 
+  it('Identity Crisis offers only powers that do something the turn you get them', async () => {
+    const { freshPowers } = await import('../src/engine/heroes');
+    const { g, p } = setup('kerrick');
+    g.tribes = [...ALL_TRIBES];
+    for (const q of g.players) { q.hero = q === p ? 'kerrick' : undefined; q.powers = []; }
+    p.tier = 1; g.round = 2;
+    const early = freshPowers(g, p).map((h) => h.id);
+    for (const id of ['derby_pocket', 'venice_gorn', 'omar_evans', 'bill_milton', 'lori_ann_davis', 'marn_torf', 'kayasha', 'bunny_wizard', 'vesper']) expect(early).not.toContain(id);
+    for (const id of ['oren_bark', 'agneth_sparrow', 'tom_judith_hero', 'zara', 'gelf_lanz']) expect(early).toContain(id);
+    p.tier = 6; g.round = 9;
+    const late = freshPowers(g, p).map((h) => h.id);
+    expect(late).toContain('bunny_wizard'); expect(late).toContain('vesper'); expect(late).not.toContain('zara');
+    // (other ways of getting a new power keep the whole list)
+    expect(freshPowers(g).map((h) => h.id)).toContain('derby_pocket');
+  });
+
   it('Agneth Sparrow: (1) get a random Spell the Shop could offer', () => {
     const { g, p } = setup('agneth_sparrow');
     expect(heroDef('agneth_sparrow')!.cost).toBe(1);

@@ -29,6 +29,9 @@ export interface HeroDef {
   /** cost that changes during the game (Locas Clare); overrides `cost` */
   costFn?(g: GameState, p: Player): number;
   passive?: boolean;
+  /** Identity Crisis (a new power each turn) offers only powers that can do something the turn you get them:
+   * false = never (it builds up over turns, or pays off on a later turn); a function = only when it says so */
+  thisTurn?: false | ((g: GameState, p: Player) => boolean);
   /** onBuyCard shows itself on screen (heroFx) only when it does something worth showing, not on every buy */
   quietBuy?: boolean;
   target?: boolean; // active power needs a friendly target
@@ -86,11 +89,13 @@ function heroAvenge(s: Side, id: string, n: number): boolean {
 }
 
 /** Hero Powers nobody alive has (and that still mean something mid-game: not the "start of the game" ones) (as their hero or a power they've gained), whose faction is in play: what Abragail and New Power choose from */
-export function freshPowers(g: GameState): HeroDef[] {
+export function freshPowers(g: GameState, forTurn?: Player): HeroDef[] {
   const taken = new Set<string>();
   for (const q of g.players) if (q.alive) { if (q.hero) taken.add(q.hero); q.powers.forEach((x) => taken.add(x)); }
   // (never Abragail's, and never Kerrick's "No Ability": there's nothing to gain)
-  return HEROES.filter((h) => h.id !== 'abragail' && h.id !== 'kerrick' && !h.startOnly && !taken.has(h.id) && (!h.needsTribe || g.tribes.includes(h.needsTribe)));
+  return HEROES.filter((h) => h.id !== 'abragail' && h.id !== 'kerrick' && !h.startOnly && !taken.has(h.id) && (!h.needsTribe || g.tribes.includes(h.needsTribe))
+    // forTurn: a power held for one turn only (Identity Crisis) must be able to do something this turn
+    && (!forTurn || (h.thisTurn !== false && (!h.thisTurn || h.thisTurn(g, forTurn)))));
 }
 
 export const HEROES: HeroDef[] = [
@@ -110,7 +115,7 @@ export const HEROES: HeroDef[] = [
     },
   },
   {
-    id: 'derby_pocket', name: 'Derby Pocket', title: 'Ex-Business Demon intern', power: 'Coffee Run', avatar: 2, health: 60, passive: true,
+    id: 'derby_pocket', name: 'Derby Pocket', title: 'Ex-Business Demon intern', power: 'Coffee Run', avatar: 2, health: 60, passive: true, thisTurn: false,
     text: `After you play ${BATTLECRIES_FOR_COFFEE} Arrive units, your first Arrive each turn happens an extra time.`,
     onPlay: (g, p, u) => {
       if (!hasBattlecry(u.cardId)) return;
@@ -123,7 +128,7 @@ export const HEROES: HeroDef[] = [
     unlocks: true,
   },
   {
-    id: 'bunny_wizard', name: 'Bunny Wizard', title: 'A very soft healer', power: 'New Friends', avatar: 3, health: 64, cost: 1, needsTribe: 'kindred',
+    id: 'bunny_wizard', name: 'Bunny Wizard', title: 'A very soft healer', power: 'New Friends', avatar: 3, health: 64, cost: 1, needsTribe: 'kindred', thisTurn: (g, p) => p.tier >= 4,
     text: 'Discover a Kindred unit. (Unlocks at Shop Tier 4.)',
     locked: (g, p) => (p.tier < 4 ? 'Unlocks at Shop Tier 4' : null),
     use: (g, p) => queueDiscover(g, p, discoverOptions(g, (id) => isTribe(id, 'kindred') && def(id).tier <= p.tier), 'New Friends: Discover a Kindred unit'),
@@ -163,7 +168,7 @@ export const HEROES: HeroDef[] = [
     },
   },
   {
-    id: 'venice_gorn', name: 'Venice Gorn', title: 'Potato farmer', power: 'Sow Seeds', avatar: 7, health: 56, cost: 2,
+    id: 'venice_gorn', name: 'Venice Gorn', title: 'Potato farmer', power: 'Sow Seeds', avatar: 7, health: 56, cost: 2, thisTurn: false,
     text: 'Plant a seed. In 2 turns it sprouts into a random unit from 1 Tier higher than your Shop.',
     use: (g, p) => { p.heroSeeds.push(2); },
     startTurn: (g, p) => {
@@ -177,7 +182,7 @@ export const HEROES: HeroDef[] = [
     progress: (g, p) => (p.heroSeeds.length ? `${p.heroSeeds.length} planted` : null),
   },
   {
-    id: 'omar_evans', name: 'Omar Evans', title: 'Bug ninja of the green', power: 'Leaf Cloak', avatar: 8, health: 62, passive: true, needsTribe: ZUZUNI,
+    id: 'omar_evans', name: 'Omar Evans', title: 'Bug ninja of the green', power: 'Leaf Cloak', avatar: 8, health: 62, passive: true, needsTribe: ZUZUNI, thisTurn: false,
     text: `After you sell ${SALES_FOR_LEAVES} units, Discover a Cloister unit. (Repeats.)`,
     onSell: (g, p) => {
       p.heroMem.leaves = (p.heroMem.leaves ?? 0) + 1;
@@ -215,7 +220,7 @@ export const HEROES: HeroDef[] = [
     progress: (g, p) => (g.round < 4 ? `Turn ${g.round}/4` : null),
   },
   {
-    id: 'bill_milton', name: 'Bill Milton', title: 'CEO of the Business Demons', power: 'Golden Parachute', avatar: 11, health: 62, passive: true, needsTribe: 'demons',
+    id: 'bill_milton', name: 'Bill Milton', title: 'CEO of the Business Demons', power: 'Golden Parachute', avatar: 11, health: 62, passive: true, needsTribe: 'demons', thisTurn: false,
     text: 'Whenever you buy a Business Demon, gain 1 Gold next turn.',
     onBuy: (g, p, u) => { if (isTribe(u, 'demons')) p.goldNextTurn += 1; },
   },
@@ -260,7 +265,7 @@ export const HEROES: HeroDef[] = [
     },
   },
   {
-    id: 'lori_ann_davis', name: 'Lori-Ann Davis', title: 'Zuzuni researcher', power: 'Deep Research', avatar: 15, health: 70, passive: true, needsTribe: ZUZUNI,
+    id: 'lori_ann_davis', name: 'Lori-Ann Davis', title: 'Zuzuni researcher', power: 'Deep Research', avatar: 15, health: 70, passive: true, needsTribe: ZUZUNI, thisTurn: false,
     text: `After you play ${ZUZUNI_FOR_RESEARCH} Cloister units, upgrading your Shop costs 3 less. (Repeats.)`,
     onPlay: (g, p, u) => {
       if (!isTribe(u, ZUZUNI)) return;
@@ -279,12 +284,12 @@ export const HEROES: HeroDef[] = [
     onGain: (g, p) => { gainNew(g, p, 'orbo_pet'); },
   },
   {
-    id: 'zara', name: 'Zara', title: 'Student of healing magic', power: 'Read the Material', avatar: 17, health: 70, passive: true,
+    id: 'zara', name: 'Zara', title: 'Student of healing magic', power: 'Read the Material', avatar: 17, health: 70, passive: true, thisTurn: (g, p) => p.tier < CONFIG.maxTier,
     text: 'After you increase your Shop Tier, gain 2 Gold.',
     onTierUp: (g, p) => { p.gold += 2; },
   },
   {
-    id: 'marn_torf', name: 'Marn Torf', title: 'Magic chef', power: 'Into the Pot', avatar: 18, health: 60, cost: 0, targetShop: true,
+    id: 'marn_torf', name: 'Marn Torf', title: 'Magic chef', power: 'Into the Pot', avatar: 18, health: 60, cost: 0, targetShop: true, thisTurn: false,
     text: `Remove a unit from the Shop. After you've removed ${POT_SIZE}, Discover a unit from their factions.`,
     use: (g, p, t) => {
       if (!t) return;
@@ -339,13 +344,13 @@ export const HEROES: HeroDef[] = [
     text: '',
   },
   {
-    id: 'vesper', name: 'Nosferatu', title: 'The pale prince', power: 'Reflection', avatar: 22, health: 50, passive: true,
+    id: 'vesper', name: 'Nosferatu', title: 'The pale prince', power: 'Reflection', avatar: 22, health: 50, passive: true, thisTurn: (g) => g.round >= 7,
     text: `When you have room in combat, summon a copy of your highest-Attack unit. (Once each battle; unlocks on Turn ${VESPER_TURN}.)`,
     // see Combat.fireBaubles
     progress: (g) => (g.round >= VESPER_TURN ? 'Active' : `Turn ${VESPER_TURN}`), // ('Active' shows no badge: once on, it's simply always on)
   },
   {
-    id: 'kayasha', name: 'Kayasha', title: 'The undying bookkeeper', power: 'The Twenty Pages', avatar: 23, health: 60, passive: true, quietBuy: true,
+    id: 'kayasha', name: 'Kayasha', title: 'The undying bookkeeper', power: 'The Twenty Pages', avatar: 23, health: 60, passive: true, quietBuy: true, thisTurn: false,
     text: `After you buy ${KAYASHA_TIERS} Tiers' worth of cards, get a Triple Reward (Discover a unit from a Tier higher). (Repeats.)`,
     onBuyCard: (g, p, cardId) => {
       // counting up is silent: the power shows on screen only when it reaches 20

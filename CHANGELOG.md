@@ -2,6 +2,9 @@
 
 Newest first. The version shows on the title screen.
 
+## 0.16.384 — 2026-12-20
+- Identity Crisis offers only Hero Powers that can do something the turn you get them. Never offered now: Coffee Run (Derby), Sow Seeds (Venice), Leaf Cloak (Omar), Golden Parachute (Bill), Deep Research (Lori-Ann), Into the Pot (Marn), The Twenty Pages (Kayasha). Only when they'd work: New Friends (Shop Tier 4+), Read the Material (below Tier 6), Reflection (Turn 7+).
+
 ## 0.16.383 — 2026-12-18
 - New hero: Agneth Sparrow (60 Health). Pocket Magic (1 Gold): "Get a random Spell." (one the Shop could offer: up to your Shop's Tier, from this game's factions). With art.
 
