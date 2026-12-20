@@ -43,7 +43,7 @@ export function newGame(seed: number, humanName = 'You', tribes?: Tribe[], opts:
     g.tribes = [...daily.tribes];
     g.daily = { date: daily.date, hero: daily.hero, rule: daily.rule, ...(daily.turns ? { turns: daily.turns } : {}) };
   }
-  // an Anomaly (about one game in three, when they're on): a rule for the whole game
+  // an Anomaly (about one game in five, when they're on): a rule for the whole game
   if (opts.anomaly) g.anomaly = opts.anomaly;
   else if (!daily && opts.anomalies && rand(g) < ANOMALY_CHANCE) {
     const a = pick(g, ANOMALIES)!;

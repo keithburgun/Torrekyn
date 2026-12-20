@@ -2,6 +2,9 @@
 
 Newest first. The version shows on the title screen.
 
+## 0.16.387 — 2026-12-20
+- Anomalies are rarer: 1 game in 5 (20%) has one, down from 1 in 3.
+
 ## 0.16.386 — 2026-12-20
 - Replays: "Replay · Turn X" is dark red (the gold was too light on the sky); the two heroes' portraits have the pixel holder frame, like everywhere else.
 - This Match (the factions reveal): every badge is sure to show once the reveal is over (in one Common Ground game the last badge of each row stayed invisible, which also pushed both rows off center); a redraw afterwards doesn't replay it. The ban sounds count all 9 factions.

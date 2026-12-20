@@ -1,5 +1,5 @@
 /**
- * Anomalies: about one game in three starts with one, a rule that holds for the whole game, for every player.
+ * Anomalies: about one game in five starts with one, a rule that holds for the whole game, for every player.
  * The game keeps its id (g.anomaly) and every player carries a copy (p.anomaly), so rules that only see the player
  * (costs, sell values, Arrive counts) can check it.
  */
@@ -9,7 +9,7 @@ import { ALL_TRIBES, TRIBE_NAMES } from './core';
 export interface AnomalyDef { id: string; name: string; text: string }
 
 /** how often a game has one (when they're on in Options) */
-export const ANOMALY_CHANCE = 1 / 3;
+export const ANOMALY_CHANCE = 1 / 5;
 
 export const ANOMALIES: AnomalyDef[] = [
   { id: 'double_first_buy', name: 'Two for One', text: 'The first time you buy a unit each turn, get an extra copy of it.' },
