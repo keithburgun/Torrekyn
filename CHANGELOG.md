@@ -2,6 +2,9 @@
 
 Newest first. The version shows on the title screen.
 
+## 0.16.390 — 2026-12-20
+- Mazrael (1000 Years Old): Discovers a Tier 2, 4 and 6 unit (was 3, 4 and 5); each unlocks when your Shop reaches its Tier.
+
 ## 0.16.389 — 2026-12-20
 - Hill Sorc: playing it floats "+1 Attack" or "+1 Health" (Golden +2), whichever your Spells now give.
 

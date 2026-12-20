@@ -394,17 +394,17 @@ describe('hero powers', () => {
     expect(s.units.filter((u) => u.kw.includes('reborn')).length).toBe(1);
   });
 
-  it('Mazrael: skips turn 1 and Discovers Tier 3, 4 and 5 units that unlock at those Tavern Tiers', () => {
+  it('Mazrael: skips turn 1 and Discovers Tier 2, 4 and 6 units that unlock at those Shop Tiers', () => {
     const g2 = newGame(5, 'You', ALL_TRIBES);
     selectHero(g2, 'mazrael_bettencourt');
     const m = human(g2);
     expect(m.shop.length).toBe(0);
     expect(m.gold).toBe(0);
-    expect(m.discovers.map((d) => d.unlockTier)).toEqual([3, 4, 5]);
+    expect(m.discovers.map((d) => d.unlockTier)).toEqual([2, 4, 6]);
     for (let i = 0; i < 3; i++) chooseDiscover(g2, m, 0);
-    expect(m.hand.map((u) => def(u.cardId).tier)).toEqual([3, 4, 5]);
-    expect(play(g2, m, 0, 0)).toEqual({ ok: false, reason: 'Unlocks at Shop Tier 3' });
-    m.tier = 3;
+    expect(m.hand.map((u) => def(u.cardId).tier)).toEqual([2, 4, 6]);
+    expect(play(g2, m, 0, 0)).toEqual({ ok: false, reason: 'Unlocks at Shop Tier 2' });
+    m.tier = 2;
     expect(play(g2, m, 0, 0).ok).toBe(true);
     expect(m.board[0].mem.unlockTier).toBeUndefined();
     expect(play(g2, m, 0, 1).ok).toBe(false); // the Tier 4 one still waits
