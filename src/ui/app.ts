@@ -2296,6 +2296,7 @@ export class App {
     newGameStarted();
     if (tutorial) return;
     this.screen = 'tribes';
+    this.tribesAt = Date.now(); // (before the first draw: the reveal plays)
     this.commit();
     // sounds timed with the announcement animation
     const inN = this.g.tribes.length;
@@ -2303,7 +2304,6 @@ export class App {
     for (let i = 0; i < ALL_TRIBES.length - inN; i++) setTimeout(() => this.screen === 'tribes' && sfx.ban(), 1300 + i * 260);
     // a failsafe: once the reveal is over, every badge is shown for certain (a reveal that stalled partway, as one did in a
     // Common Ground game, left the last badge of each row invisible, still taking its space)
-    this.tribesAt = Date.now();
     setTimeout(() => { if (this.screen === 'tribes') this.stage.querySelector('.announce')?.classList.add('revealed'); }, 3200);
   }
 

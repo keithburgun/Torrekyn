@@ -95,6 +95,18 @@ test.describe('screens', () => {
     await expect(page).toHaveScreenshot('hero-select.png');
   });
 
+  test('This Match reveals the factions one by one', async ({ page }) => {
+    // (a bug in 0.16.386 showed them all at once)
+    await page.locator('button:visible', { hasText: /^\s*New Game\s*$/ }).first().click();
+    await page.waitForTimeout(150);
+    const op = () => page.evaluate(() => [...document.querySelectorAll('.tribe-badge')].map((e) => Number(getComputedStyle(e).opacity)));
+    const early = await op();
+    expect(early.length).toBe(9);
+    expect(early[early.length - 1]).toBeLessThan(0.5); // the last banned faction hasn't appeared yet
+    await page.waitForTimeout(3500);
+    expect((await op()).every((o) => o === 1)).toBe(true); // and in the end, every one is shown
+  });
+
   test('Shop, turn 1', async ({ page }) => {
     await toShop(page);
     await expect(page).toHaveScreenshot('shop-turn1.png');

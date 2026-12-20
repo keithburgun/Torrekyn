@@ -2,6 +2,9 @@
 
 Newest first. The version shows on the title screen.
 
+## 0.16.388 — 2026-12-20
+- This Match reveals the factions one by one again (0.16.386 showed them all at once: its failsafe thought the reveal was long over).
+
 ## 0.16.387 — 2026-12-20
 - Anomalies are rarer: 1 game in 5 (20%) has one, down from 1 in 3.
 
