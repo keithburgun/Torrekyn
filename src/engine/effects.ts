@@ -595,7 +595,7 @@ export const EFFECTS: Record<string, Effect> = {
   rich_kid: { onSell: (c) => { for (let i = 0; i < c.m; i++) gain(c, 'coin'); } },
   bartender: { endTurn: (c) => { if (c.p.gold > 0) buff(c.self, c.m, 2 * c.m); } },
   cfo: { onBuy: (c, u) => { if (u !== c.self && isTribe(u, 'demons')) c.p.gold += c.m; } },
-  esperanta: {}, // your Arrives trigger an extra time: battlecryTimes
+  esperanta: {}, // Flaming Yardstick: your Arrives trigger an extra time: battlecryTimes
   sea_queen: {}, // your Deathrattles and Arrives trigger twice: battlecryTimes, and the Deathrattle count in combat.ts
   mechazoid_omnicron: {}, // Mergeable (game.ts play)
   magic_muscleman: {
@@ -1132,7 +1132,8 @@ export const EFFECTS: Record<string, Effect> = {
   },
   treasure: {}, // sell value
   biker: {
-    onDamaged: (c) => buff(c.self, 2 * c.m, 3 * c.m),
+    // Taunt. Whenever this takes damage, another friendly unit +2/+3 (Golden +4/+6)
+    onDamaged: (c) => { const t = pick(c.g, c.side.units.filter((u) => u !== c.self && u.hp > 0)); if (t) buff(t, 2 * c.m, 3 * c.m); },
   },
   investor: {
     endTurn: (c) => { c.p.maxGoldBonus += c.m; },
@@ -1822,7 +1823,7 @@ export function gemTimes(g: GameState, p: Player, gemId: string, board: Body[], 
 export function battlecryTimes(p: Player, u: Body): number {
   const echo = anom(p, 'echo') && !isSpell(u.cardId) ? 1 : 0; // (Echoes, an Anomaly: every unit's Arrive once more)
   let t = 1;
-  // Sea Queen, Esperanta: your Arrives trigger twice (Golden: three times); not a Spell's (or a Gem's) effect.
+  // Sea Queen, Flaming Yardstick (esperanta): your Arrives trigger twice (Golden: three times); not a Spell's (or a Gem's) effect.
   // They don't add up (two of them: still twice)
   if (!isSpell(u.cardId)) for (const b of p.board) if ((b.cardId === 'sea_queen' || b.cardId === 'esperanta') && b !== u) t = Math.max(t, b.golden ? 3 : 2);
   if (u.cardId !== 'red_gem') return t + echo;

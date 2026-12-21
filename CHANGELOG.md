@@ -2,6 +2,11 @@
 
 Newest first. The version shows on the title screen.
 
+## 0.16.395 — 2026-12-21
+- Esperanta is now called Flaming Yardstick.
+- Derby Pocket's Coffee Run: "After you play 4 Arrive units, get a Flaming Yardstick." (once). (It replaces the extra first Arrive each turn, and with it 0.16.394's "Power Unlocked!".)
+- Biker: "Taunt. Whenever this takes damage, give another friendly unit +2/+3." (Golden +4/+6; for the battle.)
+
 ## 0.16.394 — 2026-12-21
 - Golden Tinker: "...to a random unit in it, twice." (the "twice" moved to the end).
 - Derby Pocket (Coffee Run): when the 4th Arrive unlocks it, "Power Unlocked!" floats up and it's Ready for your next Arrive that same turn (it used to show Used right away, though it hadn't done anything yet).

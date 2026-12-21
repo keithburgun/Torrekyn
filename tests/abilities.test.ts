@@ -204,10 +204,13 @@ describe('every ability changes something', () => {
     fightOf(g, p, o, p.board, [U(g, 'skel', 1, 30)]).run();
     expect(warlock.hp).toBeGreaterThan(100);
     expect(p.board[1].atk).toBeGreaterThan(1); // the Azure Shield got +3/+3 for good
-    const c = fightOf(g, p, o, [U(g, 'biker', 1, 30)], [U(g, 'skel', 1, 30)]);
+    // Biker: Taunt; whenever it takes damage, another friendly unit gets +2/+3 (not itself)
+    expect(U(g, 'biker').kw).toContain('taunt');
+    const c = fightOf(g, p, o, [U(g, 'biker', 1, 30), U(g, 'skel', 0, 50)], [U(g, 'skel', 1, 30)]);
     c.run();
-    const b = c.frames.find((f) => f.kind === 'hit')!.sides[0][0];
-    expect(b.atk).toBeGreaterThan(1);
+    const f = c.frames.find((fr) => fr.kind === 'hit')!;
+    expect(f.sides[0][0].atk).toBe(1);
+    expect(c.frames.some((fr) => fr.sides[0].some((x) => x.cardId === 'skel' && x.atk >= 2 && x.hp >= 53))).toBe(true);
   });
 
   it('Drill Sgt.: every 8 Gold you spend gets a random Gem (Golden: 2)', async () => {

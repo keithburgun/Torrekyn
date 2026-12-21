@@ -176,33 +176,20 @@ describe('hero powers', () => {
     expect(isTribe(p.hand[0], 'azure')).toBe(true);
   });
 
-  it('Derby Pocket: after 4 Arrive units, the first Arrive each turn happens an extra time (and it is Ready right away)', () => {
+  it('Derby Pocket: after 4 Arrive units, get a Flaming Yardstick (once)', () => {
     const { g, p } = setup('derby_pocket');
     expect(heroDef('derby_pocket')!.health).toBe(60);
-    const dummy = unit(g, firstOf((id) => !EFFECTS[id]), 1, 1);
-    // Sapling's Arrive gives 1 Gold next turn each time it happens
-    const playGem = () => { p.board = [dummy]; p.hand = [unit(g, 'sapling')]; expect(play(g, p, 0, 1).ok).toBe(true); };
-    p.battlecryUnitsThisTurn = 0; p.arrivesRunThisTurn = 0;
-    p.goldNextTurn = 0;
-    p.human = true; p.fx = [];
-    for (let i = 0; i < 4; i++) playGem();
-    expect(p.goldNextTurn).toBe(4);
-    expect(p.heroMem.coffee).toBe(4);
-    // unlocked by the 4th: it says so, and it's Ready (not Used) for the next Arrive this very turn
-    expect((p.fx ?? []).some((e) => e.hero && e.float === 'Power Unlocked!')).toBe(true);
-    expect(heroDef('derby_pocket')!.progress!(g, p)).toBe('Ready');
-    playGem(); // the first Arrive since it unlocked: twice
-    expect(p.goldNextTurn).toBe(6);
-    expect(heroDef('derby_pocket')!.progress!(g, p)).toBe('Used');
-    playGem(); // then once
-    expect(p.goldNextTurn).toBe(7);
-    startTurn(g, p); p.battlecryUnitsThisTurn = 0; p.arrivesRunThisTurn = 0; // a new turn
-    p.goldNextTurn = 0;
-    expect(heroDef('derby_pocket')!.progress!(g, p)).toBe('Ready');
-    playGem(); // the first Arrive this turn: twice
-    expect(p.goldNextTurn).toBe(2);
-    playGem(); // the second: once
-    expect(p.goldNextTurn).toBe(3);
+    expect(def('esperanta').name).toBe('Flaming Yardstick');
+    const yard = () => p.hand.filter((u) => u.cardId === 'esperanta').length;
+    const playArrive = () => { p.board = []; p.hand = p.hand.filter((u) => u.cardId === 'esperanta'); p.hand.push(unit(g, 'sapling')); expect(play(g, p, p.hand.length - 1, 0).ok).toBe(true); };
+    for (let i = 0; i < 3; i++) playArrive();
+    expect(yard()).toBe(0);
+    expect(heroDef('derby_pocket')!.progress!(g, p)).toBe('3/4');
+    playArrive();
+    expect(yard()).toBe(1);
+    expect(heroDef('derby_pocket')!.progress!(g, p)).toBeNull();
+    for (let i = 0; i < 6; i++) playArrive();
+    expect(yard()).toBe(1); // only the once
   });
 
   it('Bunny Wizard: locked until Tier 4, then Discovers a Kindred unit', () => {
@@ -419,12 +406,11 @@ describe('hero powers', () => {
     expect(play(g2, m, 0, 1).ok).toBe(false); // the Tier 4 one still waits
   });
 
-  it('Derby Pocket + Crown of Echoes: an Arrive triggers 3 times (each adds one extra), not 4', () => {
-    const { g, p } = setup('derby_pocket');
-    p.heroMem.coffee = 99;
-    p.arrivesRunThisTurn = 0; // (its first Arrive this turn)
+  it('Flaming Yardstick + Crown of Echoes: an Arrive triggers 3 times (each adds one extra), not 4', () => {
+    const { g, p } = setup('kerrick');
+    p.arrivesRunThisTurn = 0;
     p.trinkets = ['crown_of_echoes'];
-    p.board = [];
+    p.board = [unit(g, 'esperanta')];
     p.hand = [unit(g, 'pickaxe')];
     const before = p.battlecriesThisTurn;
     play(g, p, 0, 0);

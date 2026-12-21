@@ -178,20 +178,18 @@ describe('heroes', () => {
     expect(powerCost(g, p, heroDef('gelf_lanz')!)).toBe(1);
   });
 
-  it('Derby Pocket: after 5 Arrive units, the first Arrive each turn (in the Tavern) happens twice', async () => {
+  it('Derby Pocket: the 4th Arrive unit you play brings a Flaming Yardstick; no extra Arrives from the power itself', async () => {
     const { heroHooks } = await import('../src/engine/heroes');
     const { g, p } = withPower('derby_pocket');
-    for (let i = 0; i < 5; i++) {
+    for (let i = 0; i < 4; i++) {
       p.arrivesRunThisTurn = 0;
       expect(heroHooks.battlecryExtra(p, true)).toBe(0);
       p.hand = [makeUnit(g, 'ashlie')];
       play(g, p, 0, 0);
       p.board = [];
     }
+    expect(p.hand.map((u) => u.cardId)).toContain('esperanta');
     p.arrivesRunThisTurn = 1;
-    expect(heroHooks.battlecryExtra(p, true)).toBe(1);
-    expect(heroHooks.battlecryExtra(p)).toBe(0); // not Arrives in battle
-    p.arrivesRunThisTurn = 2;
     expect(heroHooks.battlecryExtra(p, true)).toBe(0);
   });
 

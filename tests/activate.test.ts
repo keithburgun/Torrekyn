@@ -85,14 +85,15 @@ describe('Activate', () => {
     expect(activate(g, p, 1, witch.uid).ok).toBe(true);
     expect([witch.atk, witch.hp]).toEqual([3, 3]);
   });
-  it('Slinger on a unit whose Rally is battle-only (Bully) runs it in the Shop: Biker gains from the damage', () => {
+  it('Slinger on a unit whose Rally is battle-only (Bully) runs it in the Shop: Biker, hit, gives another unit +2/+3', () => {
     const { g, p } = setup();
-    const bully = U(g, 'bully', 4, 4), biker = U(g, 'biker', 2, 5), other = U(g, 'knight', 3, 3);
-    p.board = [U(g, 'slinger'), bully, biker, other];
+    const sl = U(g, 'slinger'), bully = U(g, 'bully', 4, 4), biker = U(g, 'biker', 2, 5), other = U(g, 'knight', 3, 3);
+    p.board = [sl, bully, biker, other];
+    const before = [sl, bully, other].map((x) => [x.atk, x.hp]);
     expect(activate(g, p, 0, bully.uid).ok).toBe(true);
-    expect([biker.atk, biker.hp]).toEqual([4, 8]); // +2/+3 (until the battle is over, like any gain from damage)
-    expect([other.atk, other.hp]).toEqual([3, 3]); // damage in the Shop doesn't stay
-    expect([bully.atk, bully.hp]).toEqual([4, 4]);
+    expect([biker.atk, biker.hp]).toEqual([2, 5]); // not itself; damage in the Shop doesn't stay
+    const gained = [sl, bully, other].map((x, i) => [x.atk - before[i][0], x.hp - before[i][1]]).filter(([a, h]) => a || h);
+    expect(gained).toEqual([[2, 3]]); // one other unit (until the battle is over, like any gain from damage)
     expect(p.board).toHaveLength(4);
   });
 });
@@ -132,14 +133,14 @@ describe('Deathrattles in the Tavern (Mausoleum)', () => {
   });
 });
 
-describe('Keeper with Derby Pocket', () => {
-  it("Coffee Run doubles the first Arrive of the turn, Keeper's included", async () => {
+describe('Keeper with Flaming Yardstick', () => {
+  it("an Arrive Keeper sets off triggers an extra time too", async () => {
     const { g, p } = setup();
-    p.powers = ['derby_pocket']; p.heroMem.coffee = 99; p.arrivesRunThisTurn = 0; p.battlecryUnitsThisTurn = 0;
-    const keeper = U(g, 'keeper'), ash = U(g, 'ashlie');
-    p.board = [keeper, ash];
+    p.arrivesRunThisTurn = 0; p.battlecryUnitsThisTurn = 0;
+    const keeper = U(g, 'keeper'), ash = U(g, 'ashlie'), yard = U(g, 'esperanta');
+    p.board = [keeper, ash, yard];
     const before = p.battlecriesThisTurn;
     expect(activate(g, p, 0, ash.uid).ok).toBe(true);
-    expect(p.battlecriesThisTurn - before).toBe(2); // the first Arrive this turn: twice
+    expect(p.battlecriesThisTurn - before).toBe(2);
   });
 });

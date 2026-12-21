@@ -1224,9 +1224,11 @@
    "tier": 3,
    "atk": 3,
    "hp": 11,
-   "text": "Whenever this takes damage, it gains +2/+3.",
-   "goldenText": "Whenever this takes damage, it gains +4/+6.",
-   "keywords": []
+   "text": "Taunt. Whenever this takes damage, give another friendly unit +2/+3.",
+   "goldenText": "Taunt. Whenever this takes damage, give another friendly unit +4/+6.",
+   "keywords": [
+    "taunt"
+   ]
   },
   {
    "id": "investor",
@@ -2913,7 +2915,7 @@
   },
   {
    "id": "esperanta",
-   "name": "Esperanta",
+   "name": "Flaming Yardstick",
    "tribe": "neutral",
    "tier": 5,
    "atk": 3,

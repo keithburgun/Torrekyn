@@ -211,7 +211,7 @@ describe('0.16.351', () => {
     }
   });
 
-  it('Esperanta: your Arrives trigger an extra time (Golden: two); not with Sea Queen on top', () => {
+  it('Flaming Yardstick: your Arrives trigger an extra time (Golden: two); not with Sea Queen on top', () => {
     const { g, p } = setup();
     const sd = u(g, 'shield_dealer');
     p.board = [u(g, 'esperanta')];
