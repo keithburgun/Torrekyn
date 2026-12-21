@@ -2249,6 +2249,14 @@
     "copy": "L/shield_dealer.png"
    },
    "clear": true
+  },
+  "printer_3d": {
+   "src": "L/printer_3d.png",
+   "px": true,
+   "retro": {
+    "copy": "L/printer_3d.png"
+   },
+   "clear": true
   }
  }
 }

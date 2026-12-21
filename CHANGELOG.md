@@ -2,6 +2,9 @@
 
 Newest first. The version shows on the title screen.
 
+## 0.16.406 — 2026-12-21
+- 3D Printer has its art.
+
 ## 0.16.405 — 2026-12-21
 - The waving title logo is gone: the logo is the still picture again (with its hard pixel shadow).
 
