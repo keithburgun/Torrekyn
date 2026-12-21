@@ -881,7 +881,7 @@
     "px": true,
     "K": 10
    },
-   "_note": "Blacksmith (was Jeweler: X/ruby.png)"
+   "_note": "Blacksmith (was Jeweler: X/ruby.png). 0.16.400: mirrored (faces the other way) and recoloured silver by hand, in tools/art_retro/cards/jeweler.png and public/art/v2/cards/jeweler.webp: rebuilding from the source would undo it"
   },
   "treasure": {
    "src": "T/treasurechest.png",
