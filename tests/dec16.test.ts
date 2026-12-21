@@ -1,6 +1,7 @@
 /** 0.16.351: Mergeable, and the December 16 units. */
 import { describe, it, expect } from 'vitest';
-import { newGame, play, sell, buy, endTurnEffects } from '../src/engine/game';
+import { newGame, play, sell, buy, endTurnEffects, checkTriples } from '../src/engine/game';
+import { unitCounter } from '../src/engine/fx';
 import { CARDS, def, isMergeable, makeUnit, CONFIG } from '../src/engine/core';
 import { battlecryTimes } from '../src/engine/effects';
 import { HEROES, freshPowers } from '../src/engine/heroes';
@@ -327,5 +328,33 @@ describe('0.16.389: Hill Sorc', () => {
       const ev = (p.fx ?? []).find((e) => e.name === 'Hill Sorc');
       expect(ev?.float).toBe(p.spellAtk ? '+1 Attack' : '+1 Health');
     }
+  });
+});
+
+describe('0.16.391: a triple never sets you back', () => {
+  const triple = (seed: number, id: string, mems: Record<string, number>[]) => {
+    const { g, p } = setup(seed);
+    p.hand = mems.map((m) => { const x = u(g, id); Object.assign(x.mem, m); return x; }); p.board = [];
+    checkTriples(g, p);
+    const gold = p.hand.find((x) => x.golden && x.cardId === id)!;
+    expect(gold).toBeTruthy();
+    return gold;
+  };
+  it('Slime: two with 1 turn left + a new one = a Golden one with 1 turn left (not 2)', () => {
+    const gold = triple(1, 'larva', [{ turns: 2 }, { turns: 2 }, {}]);
+    expect((gold.golden ? 2 : 3) - (gold.mem.turns ?? 0)).toBe(1);
+    expect(unitCounter(gold)).toBe('1 turn left');
+    // never less than the best of the three either way: a fresh triple keeps the Golden 2 turns
+    expect(unitCounter(triple(2, 'larva', [{}, {}, {}]))).toBe('2 turns left');
+  });
+  it('progress toward a goal keeps the best of the three (Missions, Corn Snail, Sorrow Cave, Drill Sgt.)', () => {
+    expect(triple(3, 'crypt_drake', [{ mission: 7 }, { mission: 2 }, {}]).mem.mission).toBe(7);
+    expect(triple(4, 'corn_snail', [{ spells: 2 }, {}, { spells: 1 }]).mem.spells).toBe(2);
+    expect(triple(5, 'courier', [{}, { spent: 4 }, {}]).mem.spent).toBe(4);
+    expect(triple(7, 'drill_sgt', [{ spent8: 6 }, {}, {}]).mem.spent8).toBe(6);
+  });
+  it('abilities a copy picked up carry over, added together (Deathrattles, Rallies, Recurring Nightmare)', () => {
+    const gold = triple(8, 'corn_snail', [{ rattle: 1, dr_skeleton: 2 }, { nightmare: 1 }, { balloon1: 1, leap: 1 }]);
+    expect(gold.mem).toMatchObject({ rattle: 1, dr_skeleton: 2, nightmare: 1, balloon1: 1, leap: 1 });
   });
 });

@@ -461,6 +461,34 @@ export function drainOverflow(g: GameState, p: Player) {
   while (p.overflow?.length && p.hand.length < handLimit(p)) gainCard(g, p, p.overflow.shift()!);
 }
 
+/** abilities a copy picked up (Deathrattles, Rallies, Leapfrog, Recurring Nightmare, Pumpkin's collection, Crystal Egg stats): added up */
+const TRIPLE_SUM = /^(rattle|nightmare|leap|balloon\d+|dr_.+|eggA|eggH)$/;
+/** progress toward a goal: the Golden copy starts as far along as the furthest of the three (never set back by tripling) */
+const TRIPLE_PROGRESS: Record<string, string> = { mission: 'mDone', spells: 'done', spent: '', spent8: '', turns: '' };
+/** marks that stay if any copy had them */
+const TRIPLE_ANY = ['allTypes', 'starch'];
+
+/** what the three copies had built up, carried to the Golden one (checkTriples) */
+function tripleMem(gold: Unit, three: Unit[]) {
+  for (const u of three) for (const [k, n] of Object.entries(u.mem)) if (TRIPLE_SUM.test(k)) gold.mem[k] = (gold.mem[k] ?? 0) + n;
+  for (const k of TRIPLE_ANY) if (three.some((u) => u.mem[k])) gold.mem[k] = 1;
+  for (const [k, doneKey] of Object.entries(TRIPLE_PROGRESS)) {
+    // a copy that already finished (a Mission done, Corn Snail grown) got its reward: the Golden one works on its own,
+    // bigger reward from the best of the others; it's only finished if all three were
+    const open = doneKey ? three.filter((u) => !u.mem[doneKey]) : three;
+    if (doneKey && !open.length) { gold.mem[doneKey] = 1; gold.mem[k] = Math.max(...three.map((u) => u.mem[k] ?? 0)); continue; }
+    const best = Math.max(0, ...open.map((u) => u.mem[k] ?? 0));
+    if (best) gold.mem[k] = best;
+  }
+  // Slime: counts turns toward a goal that's shorter when Golden (3 turns, Golden 2): it keeps the fewest turns left
+  // of the three (two with 1 turn left make a Golden one with 1 turn left), never more than its own 2
+  if (gold.cardId === 'larva') {
+    const left = Math.min(...three.map((u) => 3 - (u.mem.turns ?? 0)));
+    gold.mem.turns = Math.max(0, 2 - Math.max(0, Math.min(2, left)));
+    if (!gold.mem.turns) delete gold.mem.turns;
+  }
+}
+
 export function checkTriples(g: GameState, p: Player) {
   for (;;) {
     const counts = new Map<string, Unit[]>();
@@ -499,6 +527,7 @@ export function checkTriples(g: GameState, p: Player) {
     if (sum('sellBonus')) gold.mem.sellBonus = 2 * sum('sellBonus');
     if (sum('age')) gold.mem.age = sum('age');
     if (sum('imp')) gold.mem.imp = sum('imp');
+    tripleMem(gold, three);
     gold.mem.tripleReward = 1;
     p.hand.push(gold);
     if (p.human) (p.tripleEvents ??= []).push({ cardId: d.id, uids: three.map((u) => u.uid), goldenUid: gold.uid });

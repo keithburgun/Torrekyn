@@ -2,6 +2,12 @@
 
 Newest first. The version shows on the title screen.
 
+## 0.16.391 — 2026-12-21
+- A triple never sets you back. The Golden copy starts as far along as the furthest of the three:
+  - Slime: two with 1 turn left plus a new one make a Golden Slime with 1 turn left (it used to start over at 2).
+  - Missions (Crypt Drake, Planner, Devilsaur, White Worm), Corn Snail's Spells, Sorrow Cave's and Drill Sgt.'s Gold spent: the best progress of the three carries over.
+  - Abilities a copy picked up carry over, added together: gained Deathrattles and Rallies, Leapfrog, Recurring Nightmare, Pumpkin's collected Deathrattles, Crystal Egg stats.
+
 ## 0.16.390 — 2026-12-20
 - Mazrael (1000 Years Old): Discovers a Tier 2, 4 and 6 unit (was 3, 4 and 5); each unlocks when your Shop reaches its Tier.
 
