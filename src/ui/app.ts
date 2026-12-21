@@ -57,6 +57,14 @@ interface HeroTargeting { kind: 'hero'; id: string; shop?: boolean }
 /** aiming an Activate unit's ability at another of your units (`uid`: the unit being activated) */
 interface ActTargeting { kind: 'act'; uid: number }
 
+/** the title logo (116x57 pixel art), cut into 5 upright slices on whole pixels that bob up and down one after another,
+ * a wave (theme.css .logo-wave); each slice shows its part of the same image */
+const LOGO_W = 116;
+function logoWaveHtml(src: string) {
+  const cuts = [0, 23, 46, 70, 93, LOGO_W];
+  return `<div class="logo-wave" style="--logo:url('${src}')">${cuts.slice(0, -1).map((x, i) => `<i style="--x:${x};--w:${cuts[i + 1] - x};--i:${i}"></i>`).join('')}</div>`;
+}
+
 // ---- layout: see layout.ts (landscape mirrors Battlegrounds on PC; portrait is for phones) ----
 let L: Layout = LANDSCAPE;
 const boardCardX = (i: number) => L.slotX(i) + (L.slotW - L.cardW) / 2;
@@ -553,7 +561,7 @@ export class App {
     const saved = loadSave();
     const canContinue = saved && saved.phase !== 'over';
     return `<div class="title-wrap">
-      <h1 class="logo"><img src="${art('art/logo.png')}" alt="Torrekin" draggable="false"></h1>
+      <h1 class="logo" aria-label="Torrekin">${logoWaveHtml(art('art/logo.png'))}</h1>
       <div class="menu">
         ${canContinue ? `<div class="continue-row"><button class="btn big primary" data-act="continue">Continue</button>${this.savePeekHtml(saved!)}<span class="rb-portrait">${this.ratingBadge()}</span></div>` : ''}
         <div class="new-row"><button class="btn big ${canContinue ? '' : 'primary'}" data-act="new">New Game</button>${this.ratingBadge()}</div>

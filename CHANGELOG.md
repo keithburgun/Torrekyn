@@ -2,6 +2,9 @@
 
 Newest first. The version shows on the title screen.
 
+## 0.16.402 — 2026-12-21
+- The title logo waves: cut into 5 upright slices that bob up and down 5 pixels, one after another, on a loop (a whole pixel at a time, so it stays sharp; still for players who've asked for reduced motion). Its shadow is a hard pixel one now too.
+
 ## 0.16.401 — 2026-12-21
 - Owl: an Owl coming back from Reborn counts as an Owl summoned (your Owls grow, this game, like for any other summoned Owl).
 

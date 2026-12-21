@@ -1439,3 +1439,14 @@ html.bg-sad #stage .hero-modal .hero-anomaly b { color: var(--title); }
 #stage.portrait .ctl-h:first-child { display: none; }
 #stage.portrait .ctl-label { grid-column: 1 / -1; margin-top: 6px; }
 #stage.portrait .ctl-h:first-child + .ctl-h { grid-column: 1; }
+
+/* ── The title logo waves (0.16.402): 5 upright slices, each bobbing 5 pixels of the logo's art, one after the other.
+   It moves a whole art pixel at a time (steps), so the pixels stay sharp. --lp: one art pixel on screen. ── */
+#stage .logo .logo-wave { --lp: 5px; display: flex; width: calc(116 * var(--lp)); height: calc(57 * var(--lp)); margin: 0 auto;
+  filter: drop-shadow(0 10px 0 rgba(0, 0, 0, 0.5)); }
+#stage.portrait .logo .logo-wave { --lp: 7px; }
+#stage .logo .logo-wave i { flex: none; width: calc(var(--w) * var(--lp)); height: 100%; background-image: var(--logo); background-repeat: no-repeat;
+  background-size: calc(116 * var(--lp)) 100%; background-position: calc(var(--x) * var(--lp) * -1) 0; image-rendering: pixelated;
+  animation: logo-wave 1.6s steps(5, jump-none) infinite alternate both; animation-delay: calc(var(--i) * -0.32s); }
+@keyframes logo-wave { from { transform: translateY(calc(2 * var(--lp))); } to { transform: translateY(calc(-3 * var(--lp))); } }
+@media (prefers-reduced-motion: reduce) { #stage .logo .logo-wave i { animation: none; } }
