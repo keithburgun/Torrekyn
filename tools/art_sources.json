@@ -2257,6 +2257,14 @@
     "copy": "L/printer_3d.png"
    },
    "clear": true
+  },
+  "song_of_birds": {
+   "src": "L/song_of_birds.png",
+   "px": true,
+   "retro": {
+    "copy": "L/song_of_birds.png"
+   },
+   "clear": true
   }
  }
 }

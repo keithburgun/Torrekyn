@@ -2,6 +2,9 @@
 
 Newest first. The version shows on the title screen.
 
+## 0.16.407 — 2026-12-21
+- Song of Birds has its art.
+
 ## 0.16.406 — 2026-12-21
 - 3D Printer has its art.
 
