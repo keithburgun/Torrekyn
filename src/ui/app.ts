@@ -1,3 +1,4 @@
+import { ACTIONS, startInput, onAction, captureNext, capturing, candidates, moveFocus, focusedEl, clearFocus, restoreFocus, kbBind, padBind, keyName, padName, setBind, resetBinds, type Action } from './input';
 import { pixSvg, PIX } from './pixicons';
 import { CARDS, CONFIG, def, displayName, has, isMergeable, isSpell, isTribe, TRIBE_NAMES } from '../engine/core';
 import { SHARE_URL } from '../config';
@@ -110,6 +111,9 @@ export class App {
   targeting: Targeting | HeroTargeting | ActTargeting | null = null;
   inspect: number | null = null; // player id shown in rival modal
   options = false; // options window open
+  /** Options > Controls (rebinding keys and controller buttons); `rebinding`: the action waiting for its new key */
+  controls = false;
+  rebinding: Action | null = null;
   /** the cloud-save sign-in window: which form, and any message to show */
   account: { msg: string; ok?: boolean; busy?: boolean } | null = null;
   viewer: ViewerState | null = null; // card viewer open
@@ -151,6 +155,11 @@ export class App {
       else this.cancelDrag();
     }));
     stage.addEventListener('click', (e) => this.onClick(e));
+    // keyboard hotkeys and controllers (input.ts); the mouse moving hides the controller's highlight
+    startInput();
+    onAction((a) => { try { this.onInput(a); } catch (err) { this.reportError(err); } });
+    window.addEventListener('pointermove', (e) => { if (e.pointerType === 'mouse' && (Math.abs(e.movementX) + Math.abs(e.movementY) > 2)) clearFocus(); });
+    new MutationObserver(() => restoreFocus(stage)).observe(stage, { childList: true, subtree: true });
     stage.addEventListener('mouseover', (e) => this.onHover(e));
     stage.addEventListener('mousemove', (e) => { this.mouse = { x: e.clientX, y: e.clientY }; });
     stage.addEventListener('contextmenu', (e) => {
@@ -252,7 +261,7 @@ export class App {
     // the version, small and faint in the bottom-right corner while playing (for bug reports and screenshots)
     if (this.screen === 'shop' || this.screen === 'combat') html += `<div class="game-version">${esc(versionLabel())}</div>`;
     html += this.tutHtml();
-    if (this.options) html += this.optionsHtml();
+    if (this.options) html += this.controls ? this.controlsHtml() : this.optionsHtml();
     if (this.account) html += this.accountHtml();
     if (this.matchInfo && this.g) html += this.matchInfoHtml();
     if (this.viewer) html += cardViewerHtml(this.viewer, this.g);
@@ -1048,7 +1057,7 @@ export class App {
     let el = this.stage.querySelector<HTMLElement>('#ovl');
     let html = '';
     if (this.matchInfo && this.g) html += this.matchInfoHtml();
-    if (this.options) html += this.optionsHtml();
+    if (this.options) html += this.controls ? this.controlsHtml() : this.optionsHtml();
     if (this.account) html += this.accountHtml();
     if (this.viewer) html += cardViewerHtml(this.viewer, this.g);
     if (this.history) html += statsPanelHtml(this.history.tab, this.history.list, this.history.msg);
@@ -1279,6 +1288,7 @@ export class App {
       </div>
       ${this.cloudRowHtml() ? `<div class="opt-cloud">${this.cloudRowHtml()}</div>` : ''}
       <div class="opt-actions">
+        <button class="btn" data-act="controls">Controls</button>
         <button class="btn" data-act="cards">Card Viewer</button>
         <button class="btn" data-act="stats">Stats</button>
         ${this.screen === 'title' ? '<button class="btn" data-act="tutorial">Tutorial</button>' : ''}
@@ -1286,6 +1296,76 @@ export class App {
         <button class="btn primary" data-act="close-options">Done</button>
       </div>
     </div></div>`;
+  }
+
+  /** Options > Controls: every action's key (or extra mouse button) and controller button; click one, then press the new one */
+  controlsHtml() {
+    const pads = (navigator.getGamepads?.() ?? []).filter((p) => p && p.connected) as Gamepad[];
+    const cell = (a: Action, dev: 'kb' | 'pad') => {
+      const waiting = this.rebinding === a;
+      const label = waiting ? 'Press…' : dev === 'kb' ? keyName(kbBind(a)) : padName(padBind(a));
+      return `<button class="btn bind${waiting ? ' on' : ''}" data-act="rebind" data-a="${a}" data-dev="${dev}">${esc(label)}</button>`;
+    };
+    return `<div class="modal" style="z-index:80"><div class="panel options controls">
+      <h2>Controls</h2>
+      <p class="hint ctl-note">${this.rebinding ? 'Press a key, a mouse button (not left click) or a controller button for it. Esc cancels.' : 'Click a key or button, then press the new one.'} ${pads.length ? `Controller: ${esc(pads[0].id.replace(/\s*\(.*$/, '').slice(0, 40))}.` : 'No controller found (press a button on it to wake it).'}</p>
+      <div class="ctl-grid">
+        <span class="ctl-h">Action</span><span class="ctl-h">Keyboard / Mouse</span><span class="ctl-h">Controller</span>
+        ${ACTIONS.map((x) => `<span class="ctl-label">${esc(x.label)}</span>${cell(x.id, 'kb')}${cell(x.id, 'pad')}`).join('')}
+      </div>
+      <p class="hint ctl-note">The left stick always moves the highlight too. Ctrl+Z undoes as well.</p>
+      <div class="opt-actions">
+        <button class="btn" data-act="binds-reset">Reset to defaults</button>
+        <button class="btn primary" data-act="controls-close">Done</button>
+      </div>
+    </div></div>`;
+  }
+
+  /** a hotkey, mouse button or controller button (input.ts) */
+  private onInput(a: Action) {
+    if (this.busy) return;
+    const root = this.stage;
+    const cs = () => candidates(root);
+    const find = (sel: string) => cs().find((el) => el.matches(sel)) ?? null;
+    const primary = () => {
+      for (const sel of ['[data-act="continue"]', '[data-act="to-hero"]', '[data-act="controls-close"]', '[data-act="close-options"]', '[data-act="tut-next"]',
+        '[data-act="daily-go"]', '[data-act="end-turn"]', '.btn.primary', '.btn.big']) { const el = find(sel); if (el) return el; }
+      return null;
+    };
+    const press = (el: HTMLElement | null) => { if (el) this.pressEl(el); return !!el; };
+    switch (a) {
+      case 'up': case 'down': case 'left': case 'right': moveFocus(root, a, primary()); return;
+      case 'select': { const f = focusedEl(); if (f && cs().includes(f)) press(f); else moveFocus(root, 'down', primary()); return; }
+      case 'primary': press(primary()); return;
+      case 'refresh': press(find('[data-act="reroll"]')); return;
+      case 'upgrade': press(find('[data-act="upgrade"]')); return;
+      case 'freeze': press(find('[data-act="freeze"]')); return;
+      case 'undo': if (this.screen === 'shop' && !this.options) this.undo(); return;
+      case 'options': if (!press(find('[data-act="options"]')) && this.options) press(find('[data-act="close-options"], [data-act="controls-close"]')); return;
+      case 'cards': press(find('[data-act="cards"]')); return;
+      case 'pause': press(find('[data-cact="pause"]')); return;
+      case 'skip': press(find('[data-cact="skip"]')); return;
+      case 'speed': press(find('[data-cact="speed"]')); return;
+      case 'back': {
+        if (this.controls) { this.controls = false; this.rebinding = null; this.render(); return; }
+        const close = find('[data-act="close-options"], [data-act$="-close"], [data-act="close-inspect"], [data-act="cancel-target"], [data-act="cv-close"], [data-act="new-no"], [data-act="modal-show"], [data-act="title"], [data-cact="exit"]');
+        if (press(close)) return;
+        // (what Esc always did: put away what's open)
+        this.matchInfo = false; this.sheet = null; this.targeting = null; this.sel = null; this.viewer = null; this.history = null; this.render();
+      }
+    }
+  }
+
+  /** press something on screen for a hotkey or the controller: a card is tapped (selected, or a target), anything else clicked */
+  private pressEl(el: HTMLElement) {
+    if (el.matches('.card[data-zone]') && !el.dataset.act && this.screen === 'shop') {
+      const zone = el.dataset.zone as Zone;
+      if (!['shop', 'hand', 'board', 'placing'].includes(zone)) { el.click(); return; }
+      const pt = { x: parseFloat(el.style.left) + el.offsetWidth / 2, y: parseFloat(el.style.top) + el.offsetHeight / 2 };
+      this.finish({ zone, idx: Number(el.dataset.idx), x: pt.x, y: pt.y, el, pointerId: -1 }, pt, false);
+      return;
+    }
+    el.click();
   }
 
   /** Options: cloud save status, sign in / out */
@@ -1944,6 +2024,30 @@ export class App {
         }
         // 2. orbs fly to each target; buffs, new units and new cards land
         let longest = 0;
+        // first, a card it took from your hand (Builder's discard) hops up and into it; what it gives then hops out of it
+        let after = 0;
+        for (const uid of e.discards ?? []) {
+          const el = card(uid);
+          if (!el || !srcEl) continue;
+          const dur = this.fxHurry ? 160 : 560 * speed;
+          const c = this.centre(el);
+          const fly = el.cloneNode(true) as HTMLElement;
+          fly.classList.remove('pad-focus', 'selected');
+          fly.style.transition = 'none';
+          fly.style.zIndex = '70';
+          el.parentElement?.appendChild(fly);
+          el.remove(); // (gone from the hand: the others close up as the new cards come)
+          const dx = src.x - c.x, dy = src.y - c.y;
+          fly.animate([
+            { transform: 'none' },
+            { transform: `translate(${dx * 0.25}px, ${-c.h * 0.55}px) scale(1.06)`, offset: 0.35 },
+            { transform: `translate(${dx}px, ${dy}px) scale(0.3)`, opacity: 1, offset: 0.88 },
+            { transform: `translate(${dx}px, ${dy}px) scale(0.15)`, opacity: 0 },
+          ], { duration: dur, easing: 'cubic-bezier(.45, 0, .55, 1)', fill: 'both' }).finished.then(() => fly.remove()).catch(() => fly.remove());
+          setTimeout(() => { sfx.puff(); srcEl.classList.remove('buff-flash'); void srcEl.offsetWidth; srcEl.classList.add('buff-flash'); }, dur * 0.88);
+          after = Math.max(after, dur + (this.fxHurry ? 20 : 120));
+        }
+        const out = after ? src : undefined;
         const targets: { uid: number; kind: 'buff' | 'gain' | 'summon'; b?: FxEvent['buffs'][number] }[] = [
           ...e.buffs.map((b) => ({ uid: b.uid, kind: 'buff' as const, b })), ...e.summons.map((uid) => ({ uid, kind: 'summon' as const })), ...e.gains.map((uid) => ({ uid, kind: 'gain' as const })),
         ];
@@ -1953,9 +2057,9 @@ export class App {
           if (t.kind === 'gain') {
             // one card at a time: each lands before the next is drawn
             const dur = this.fxHurry ? 140 : 420 * speed;
-            const delay = drawn++ * (dur + (this.fxHurry ? 10 : 40));
+            const delay = after + drawn++ * (dur + (this.fxHurry ? 10 : 40));
             longest = Math.max(longest, dur + delay);
-            dealer.draw(t.uid, delay, dur);
+            dealer.draw(t.uid, delay, dur, out);
             return;
           }
           const dur = this.fxHurry ? 120 : 340 * speed;
@@ -2113,7 +2217,8 @@ export class App {
     };
     // to begin with, the hand is centred on what's there (the redraw laid it out with the cards still to come)
     if (coming.size) layout(260);
-    const draw = (uid: number, delay: number, dur: number) => {
+    /** `from`: it hops out of the card at that point (Builder), instead of flying up from below the screen */
+    const draw = (uid: number, delay: number, dur: number, from?: { x: number; y: number }) => {
       const u = hand.find((x) => x.uid === uid);
       if (!u || !coming.has(uid)) return;
       setTimeout(() => {
@@ -2140,12 +2245,17 @@ export class App {
         layout(Math.max(140, dur * 0.6), uid);
         const below = L.H + h * 0.6 - (L.handY + h / 2);
         const tilt = i % 2 ? 7 : -7;
-        void w;
-        fly.animate([
+        const fx0 = from ? from.x - (x + w / 2) : 0, fy0 = from ? from.y - (L.handY + h / 2) : 0;
+        fly.animate(from ? [
+          { transform: `translate(${fx0}px, ${fy0}px) scale(0.3)` },
+          { transform: `translate(${fx0 * 0.55}px, ${Math.min(fy0, 0) * 0.55 - h * 0.6}px) scale(0.95) rotate(${tilt}deg)`, offset: 0.45 },
+          { transform: `translate(0px, -${Math.round(h * 0.08)}px) rotate(${-tilt / 3}deg)`, offset: 0.8 },
+          { transform: 'none' },
+        ] : [
           { transform: `translate(${tilt * 3}px, ${below}px) rotate(${tilt}deg)` },
           { transform: `translate(0px, -${Math.round(h * 0.1)}px) rotate(${-tilt / 3}deg)`, offset: 0.7 },
           { transform: 'none' },
-        ], { duration: dur, easing: 'cubic-bezier(.2, .8, .3, 1)', fill: 'both' }).finished.then(() => {
+        ], { duration: from ? dur * 1.25 : dur, easing: from ? 'cubic-bezier(.3, .6, .4, 1)' : 'cubic-bezier(.2, .8, .3, 1)', fill: 'both' }).finished.then(() => {
           if (real === fly) {
             // End of Turn: the flying copy stays as the card in the hand
             fly.getAnimations().forEach((a) => a.cancel());
@@ -2549,7 +2659,7 @@ export class App {
         this.pendingFx = this.pendingFx.filter((e) => {
           if (e.phase !== 'combat') return true;
           e.gains = e.gains.filter((uid) => !inBattle.has(uid));
-          return e.gains.length + e.summons.length + e.buffs.length + e.counters.length > 0 || e.gold !== 0 || e.goldNext !== 0 || !!e.float;
+          return e.gains.length + e.summons.length + e.buffs.length + e.counters.length + (e.discards?.length ?? 0) > 0 || e.gold !== 0 || e.goldNext !== 0 || !!e.float;
         });
       }
       if (this.seen) {
@@ -2636,6 +2746,21 @@ export class App {
       case 'menu': this.options = false; this.screen = 'title'; this.render(); break;
       case 'options': unitSfx.panelOpen(); this.closeZoom(); this.options = true; this.render(); break;
       case 'close-options': unitSfx.panelClose(); this.options = false; this.render(); break;
+      case 'controls': this.controls = true; this.rebinding = null; this.render(); break;
+      case 'controls-close': captureNext(null); this.controls = false; this.rebinding = null; this.render(); break;
+      case 'binds-reset': captureNext(null); resetBinds(); this.rebinding = null; this.render(); break;
+      case 'rebind': {
+        const a = el.dataset.a as Action;
+        this.rebinding = a;
+        // the next key / mouse button / controller button is its new one (Esc cancels)
+        captureNext((dev, v) => {
+          if (!(dev === 'kb' && v === 'Escape')) setBind(dev, a, v);
+          this.rebinding = null;
+          this.render();
+        });
+        this.render();
+        break;
+      }
       case 'sfx-onoff': setAudioPrefs({ sfxOn: el.dataset.mode === 'on' }); if (el.dataset.mode === 'on') sfx.buy(); this.render(); break;
       case 'music-onoff': setAudioPrefs({ musicOn: el.dataset.mode === 'on' }); this.render(); break;
       case 'sfx-vol': setAudioPrefs({ sfxVol: audioPrefs().sfxVol + Number(el.dataset.d) }); sfx.buy(); this.render(); break;

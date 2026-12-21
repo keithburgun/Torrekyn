@@ -358,3 +358,16 @@ describe('0.16.391: a triple never sets you back', () => {
     expect(gold.mem).toMatchObject({ rattle: 1, dr_skeleton: 2, nightmare: 1, balloon1: 1, leap: 1 });
   });
 });
+
+describe('0.16.393: Builder shows what it discards', () => {
+  it('its End of Turn event names the discarded card (so it can fly into the Builder) and the Gems it gave', () => {
+    const { g, p } = setup(3);
+    p.human = true; p.fx = [];
+    const b = u(g, 'builder'); p.board = [b];
+    const junk = u(g, 'corn_snail'); p.hand = [junk];
+    endTurnEffects(g, p);
+    const ev = (p.fx ?? []).find((e) => e.name === 'Builder')!;
+    expect(ev.discards).toEqual([junk.uid]);
+    expect(ev.gains.length).toBe(2);
+  });
+});

@@ -32,6 +32,8 @@ export interface FxEvent {
   float?: string;
   /** units that became a different card (Hack Factory): shown as a fade to white and back, not as stat changes */
   transforms?: number[];
+  /** cards it took out of your hand (Builder's discard): they fly into the source before what it gives comes out */
+  discards?: number[];
 }
 
 /** a unit's effect that changes nothing you can see on the cards (Hill Sorc): it lights up and floats `float` */
@@ -162,8 +164,10 @@ export function withFx<T>(g: GameState, p: Player, who: { unit?: Unit; hero?: bo
       const kw = a.kw.filter((k) => !b.kw.includes(k));
       if (a.atk !== b.atk || a.hp !== b.hp || kw.length) ev.buffs.push({ uid, atk: a.atk - b.atk, hp: a.hp - b.hp, kw });
     }
+    // a card that left your hand without going anywhere you can see (not played to your army): taken by the effect
+    for (const [uid, b] of before.units) if (b.zone === 'hand' && !after.units.has(uid)) (ev.discards ??= []).push(uid);
     for (const [k, t] of after.counters) if (before.counters.get(k) !== t && t) ev.counters.push({ key: k, text: t });
-    if (ev.buffs.length || ev.transforms?.length || ev.gains.length || ev.summons.length || ev.gold || ev.goldNext || ev.counters.length) (p.fx ??= []).push(ev);
+    if (ev.buffs.length || ev.transforms?.length || ev.gains.length || ev.summons.length || ev.gold || ev.goldNext || ev.counters.length || ev.discards?.length) (p.fx ??= []).push(ev);
     peebSync(g, p);
   }
 }

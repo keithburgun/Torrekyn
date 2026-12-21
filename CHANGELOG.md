@@ -2,6 +2,15 @@
 
 Newest first. The version shows on the title screen.
 
+## 0.16.393 — 2026-12-21
+- Controllers and keyboard hotkeys.
+  - Space presses the screen's main button (Continue, Choose Your Hero, Begin Battle, Done...). R refreshes the Shop, U upgrades it, F freezes it, Backspace undoes, O opens Options, C the Card Viewer, S skips a battle, P pauses it, B changes its speed, Esc goes back / closes.
+  - The arrow keys (or a controller's D-pad / left stick) move a highlight between everything you can press; Enter (A) presses it. On a card it selects it, like a tap.
+  - Controller: A select, B back, X refresh, Y Continue / Begin Battle, LB upgrade, RB freeze, LT undo, RT skip, Right Stick pause, Menu Options, View Card Viewer.
+  - Options > Controls: rebind any action to any key, extra mouse button (middle, right, back, forward) or controller button; Reset to defaults.
+- Builder: the card it discards hops up and into the Builder, then the Gems hop out of it into your hand (they used to land over the old card while it vanished behind them).
+- Computer: "Start of Combat: Play a White Gem." (Golden: 2) (was Avenge (4)).
+
 ## 0.16.392 — 2026-12-21
 - In a battle (and in replays) the opponent's name is dark red, readable on the light sky.
 

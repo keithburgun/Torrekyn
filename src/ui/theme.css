@@ -1422,3 +1422,20 @@ html.bg-sad #stage .hero-modal .hero-anomaly b { color: var(--title); }
 #stage .announce.revealed .tribe-badge { animation: none !important; opacity: 1 !important; transform: none !important; }
 /* the opponent's name in a battle (and in a replay): dark red, readable on the light sky */
 #stage.in-battle .enemy-keeper .tk-name, #stage .combat-name.enemy > div:not(.avatar) { color: #8e1424; }
+
+/* ── Controller / keyboard highlight (input.ts): a hard pixel outline around what Select would press ── */
+#stage .pad-focus { outline: calc(2 * var(--u)) solid #fff7d6 !important; outline-offset: calc(1 * var(--u)); box-shadow: 0 0 0 calc(4 * var(--u)) #201f23 !important; z-index: 60; }
+#stage .card.pad-focus { z-index: 60 !important; }
+
+/* ── Options > Controls ── */
+#stage .panel.controls { width: min(1100px, 94%) !important; max-height: 92%; overflow-y: auto; }
+#stage .ctl-grid { display: grid; grid-template-columns: 1.3fr 1fr 1fr; gap: 4px 14px; align-items: center; margin: 8px 0 10px; }
+#stage .ctl-h { font-size: 30px !important; color: var(--frame); }
+#stage .ctl-label { font-size: 34px !important; text-align: left; line-height: 0.75; }
+#stage .btn.bind { padding: 2px 10px !important; font-size: 30px !important; min-width: 0; min-height: 0 !important; height: auto !important; line-height: 0.9; }
+#stage .btn.bind.on { color: #ffe38a; }
+#stage .ctl-note { font-size: 28px !important; margin: 4px 0; }
+#stage.portrait .ctl-grid { grid-template-columns: 1fr 1fr; }
+#stage.portrait .ctl-h:first-child { display: none; }
+#stage.portrait .ctl-label { grid-column: 1 / -1; margin-top: 6px; }
+#stage.portrait .ctl-h:first-child + .ctl-h { grid-column: 1; }

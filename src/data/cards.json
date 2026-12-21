@@ -1067,8 +1067,8 @@
    "tier": 3,
    "atk": 1,
    "hp": 1,
-   "text": "Avenge (4): Play a White Gem.",
-   "goldenText": "Avenge (4): Play 2 White Gems.",
+   "text": "Start of Combat: Play a White Gem.",
+   "goldenText": "Start of Combat: Play 2 White Gems.",
    "keywords": []
   },
   {

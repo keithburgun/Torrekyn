@@ -144,13 +144,18 @@ describe('rework', () => {
   });
 
 
-  it('Computer: 1/1, Avenge (4): play a White Gem (Golden: two)', () => {
-    const { g, p, o } = setup();
-    const comp = u(g, 'computer', 0, 999);
-    const c = fight(g, p, o, [comp, ...Array.from({ length: 4 }, () => u(g, 'skel', 0, 1))], [u(g, 'skel', 1, 999)]);
-    c.run();
-    // after 4 friendly deaths its White Gem gives it (the only Alcove unit left) +4/+4
-    expect(c.frames.some((f) => f.sides[0].some((x) => x.cardId === 'computer' && x.atk >= 4))).toBe(true);
+  it('Computer: 1/1, Start of Combat: play a White Gem (Golden: two)', () => {
+    for (const golden of [false, true]) {
+      const { g, p, o } = setup();
+      const comp = u(g, 'computer', 0, 999); comp.golden = golden;
+      const c = fight(g, p, o, [comp], [u(g, 'skel', 0, 999)]);
+      c.run();
+      // before anyone attacks, its White Gem gives it (the only unit of its faction) +4/+4 (twice if Golden)
+      const first = c.frames.find((f) => f.kind === 'attack');
+      const at = c.frames.slice(0, first ? c.frames.indexOf(first) : undefined).map((f) => f.sides[0].find((x) => x.cardId === 'computer')?.atk ?? 0);
+      expect(Math.max(...at)).toBe(golden ? 8 : 4);
+      expect(comp.atk).toBe(0); // (for the battle only)
+    }
   });
 
   it('Enchantress: Flurry; attacking and killing a unit improves your Potato Gems; Scout is Neutral', () => {

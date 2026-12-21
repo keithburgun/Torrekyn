@@ -95,6 +95,17 @@ test.describe('screens', () => {
     await expect(page).toHaveScreenshot('hero-select.png');
   });
 
+  test('keyboard: Space presses the screen\'s main button, the arrows and Enter move and press the highlight', async ({ page }) => {
+    await page.keyboard.press('Space'); // New Game
+    await page.waitForTimeout(300);
+    expect(await page.evaluate(() => (window as unknown as { torrekin: { screen: string } }).torrekin.screen)).toBe('tribes');
+    await page.keyboard.press('ArrowDown'); // shows the highlight (on Choose Your Hero)
+    expect(await page.locator('.pad-focus').count()).toBe(1);
+    await page.keyboard.press('Enter');
+    await page.waitForTimeout(300);
+    expect(await page.evaluate(() => (window as unknown as { torrekin: { screen: string } }).torrekin.screen)).not.toBe('tribes');
+  });
+
   test('This Match reveals the factions one by one', async ({ page }) => {
     // (a bug in 0.16.386 showed them all at once)
     await page.locator('button:visible', { hasText: /^\s*New Game\s*$/ }).first().click();

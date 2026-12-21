@@ -1028,9 +1028,8 @@ export const EFFECTS: Record<string, Effect> = {
   },
   // Start of Turn: play a White Gem (Golden: two). (The Gem has no target; it's "played on" the Computer only for the bookkeeping)
   computer: {
-    // Avenge (4): play a White Gem (Golden: 2)
-    avenge: [4, 4],
-    avengeFn: (c) => { const cc = cctx(c); for (let i = 0; i < c.m; i++) playGemOn(cc, 'white_gem', c.self); },
+    // Start of Combat: play a White Gem (Golden: 2)
+    soc: (c) => { const cc = cctx(c); for (let i = 0; i < c.m; i++) playGemOn(cc, 'white_gem', c.self); },
   },
   printer_3d: {
     // Mergeable. Deathrattle: summon a random Twinbot (Golden: 2)
