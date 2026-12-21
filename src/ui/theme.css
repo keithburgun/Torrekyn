@@ -1420,3 +1420,5 @@ html.bg-sad #stage .hero-modal .hero-anomaly b { color: var(--title); }
 #stage .combat-name .avatar .hpb { z-index: 1; }
 /* the factions reveal: a badge whose pop-in never ran still ends up shown (see app.ts newGame) */
 #stage .announce.revealed .tribe-badge { animation: none !important; opacity: 1 !important; transform: none !important; }
+/* the opponent's name in a battle (and in a replay): dark red, readable on the light sky */
+#stage.in-battle .enemy-keeper .tk-name, #stage .combat-name.enemy > div:not(.avatar) { color: #8e1424; }

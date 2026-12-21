@@ -2,6 +2,9 @@
 
 Newest first. The version shows on the title screen.
 
+## 0.16.392 — 2026-12-21
+- In a battle (and in replays) the opponent's name is dark red, readable on the light sky.
+
 ## 0.16.391 — 2026-12-21
 - A triple never sets you back. The Golden copy starts as far along as the furthest of the three:
   - Slime: two with 1 turn left plus a new one make a Golden Slime with 1 turn left (it used to start over at 2).
