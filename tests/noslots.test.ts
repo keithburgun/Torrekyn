@@ -738,6 +738,20 @@ describe('v0.12.4 cards', () => {
     // the Owl brought in started at 4/8 (2 played Owls) and grew with each of the 2 summoned
     expect(Math.max(...seen.map((u) => u.atk))).toBe(6);
   });
+
+  it('Owl: an Owl coming back from Reborn counts as an Owl summoned (and the Owls fighting grow)', () => {
+    const { g, p, o } = setup();
+    p.owlsSummoned = 0;
+    const rb = U(g, 'owl', 1, 1); rb.kw = ['reborn', 'taunt'];
+    const other = U(g, 'owl', 2, 999); other.kw = [];
+    const c = fight(g, p, o, [rb, other], [U(g, 'skel', 1, 999)]);
+    const oid = c.sides[0].units[1].id;
+    c.run();
+    expect(p.owlsSummoned).toBe(1);
+    // the other Owl grew +1/+2 when it came back
+    const seen = c.frames.flatMap((f) => f.sides[0]).filter((u) => u.id === oid);
+    expect(Math.max(...seen.map((u) => u.atk))).toBe(3);
+  });
 });
 
 describe('splash attacks', () => {

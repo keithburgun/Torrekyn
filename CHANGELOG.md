@@ -2,6 +2,9 @@
 
 Newest first. The version shows on the title screen.
 
+## 0.16.401 — 2026-12-21
+- Owl: an Owl coming back from Reborn counts as an Owl summoned (your Owls grow, this game, like for any other summoned Owl).
+
 ## 0.16.400 — 2026-12-21
 - Blacksmith's art faces the other way and is silver now.
 

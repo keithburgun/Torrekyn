@@ -529,6 +529,11 @@ export class Combat {
           const d = def(u.cardId);
           const m = u.golden ? 2 : 1;
           if (s.units.length < CONFIG.boardSize) {
+            // an Owl coming back counts as an Owl summoned: the Owls fighting grow, and it comes back counting itself
+            if (u.cardId === 'owl') {
+              s.owner.owlsSummoned = (s.owner.owlsSummoned ?? 0) + 1;
+              for (const o of s.units) if (o.cardId === 'owl' && o.hp > 0) { o.atk += mult(o); o.hp += 2 * mult(o); }
+            }
             // Minion (horseman) comes back with its full stats (as it started the battle), a Golden one with double its base
             // stats (20/20); others with 1 Health
             const full = u.cardId === 'horseman';
