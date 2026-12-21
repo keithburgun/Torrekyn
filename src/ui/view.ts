@@ -230,7 +230,8 @@ export function formatText(text: string): string {
   let t = esc(text);
   // a number that's no longer its printed value (an improved Gem, Privateer's buff): green, like a buffed stat
   t = t.replace(/\u2045([^\u2046]*)\u2046/g, '<span class="mod-num">$1</span>');
-  t = t.replace(/(Arrive|Spells?\b|Deathrattle|Rally|Avenge ?\(\d+\)|Start of (Combat|Turn)|End of Turn|Bubble|Taunt|Reborn|Doomstrike|Discover|Quest|Mission|Flurry|Resilient|Mergeable|Merge)/g, '<b>$1</b>');
+  // (a plural is marked whole, its ending too: "Arrives", "Deathrattles", "Rallies")
+  t = t.replace(/(Arrives?|Spells?\b|Deathrattles?|Rall(?:y|ies)|Avenge ?\(\d+\)|Start of (Combat|Turn)|End of Turn|Bubbles?|Taunt|Reborn|Doomstrikes?|Discovers?|Quests?|Missions?|Flurry|Resilient|Mergeable|Merge)/g, '<b>$1</b>');
   return t.replace(/\n/g, '<br>');
 }
 

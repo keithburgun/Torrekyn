@@ -386,3 +386,13 @@ describe('0.16.399: Beetle cards show your Beetles as they are now', () => {
     expect(html).not.toContain('2/2 Beetle');
   });
 });
+
+describe('0.16.403: keywords in the plural are marked whole', () => {
+  it('"Arrives", "Deathrattles", "Rallies" are bold (red) with their ending', async () => {
+    const { formatText } = await import('../src/ui/view');
+    expect(formatText('Your Arrives trigger an extra time.')).toContain('<b>Arrives</b>');
+    expect(formatText('Your Deathrattles trigger twice.')).toContain('<b>Deathrattles</b>');
+    expect(formatText('Your Rallies trigger twice.')).toContain('<b>Rallies</b>');
+    expect(formatText('Arrive: Gain 1 Gold.')).toContain('<b>Arrive</b>:');
+  });
+});

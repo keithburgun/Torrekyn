@@ -2,6 +2,9 @@
 
 Newest first. The version shows on the title screen.
 
+## 0.16.403 — 2026-12-21
+- Card text: a keyword in the plural is red as a whole word, ending included ("Arrives", "Deathrattles", "Rallies", "Bubbles", "Missions"...).
+
 ## 0.16.402 — 2026-12-21
 - The title logo waves: cut into 5 upright slices that bob up and down 5 pixels, one after another, on a loop (a whole pixel at a time, so it stays sharp; still for players who've asked for reduced motion). Its shadow is a hard pixel one now too.
 
