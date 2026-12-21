@@ -2,6 +2,9 @@
 
 Newest first. The version shows on the title screen.
 
+## 0.16.399 — 2026-12-21
+- Cards that summon Beetles (Chalk Digger, Yip Kite, Desert Peeper, Black Thatch, Beetle Basket) show your Beetles' stats as they are now ("Summon a 37/37 Beetle"), in green when your Beetles have been improved.
+
 ## 0.16.398 — 2026-12-21
 - Consumer: "Whenever you buy a card, give your units +1/+1." (Golden +2/+2) (cards gained other ways don't count any more).
 

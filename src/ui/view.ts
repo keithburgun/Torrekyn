@@ -312,6 +312,11 @@ export function bigCardHtml(u: { cardId: string; golden: boolean; atk: number; h
     const n = privateerN(p) * (u.golden ? 2 : 1), base = u.golden ? 2 : 1;
     text = text.replace(/\+\d+\/\+\d+/, n === base ? `+${n}/+${n}` : mod(`+${n}/+${n}`));
   }
+  // the Beetles it summons, as yours are now (Yip Kite, Desert Peeper, Beetle Ghost, Beetle Boost make them bigger): "37/37 Beetle"
+  if (p && (p.beetleAtk || p.beetleHp)) {
+    const b = def('beetle');
+    text = text.replace(new RegExp(`\\b${b.atk}/${b.hp}( Beetles?)`, 'g'), (_m, rest) => `${mod(`${b.atk + (p.beetleAtk ?? 0)}/${b.hp + (p.beetleHp ?? 0)}`)}${rest}`);
+  }
   // the Pumpkin lists the Deathrattles it has collected
   const gained = Object.entries(u.mem ?? {}).filter(([k]) => k.startsWith('dr_')).map(([k, n]) => `${def(k.slice(3)).name}${n > 1 ? ` x${n}` : ''}`);
   if (gained.length) text += ` Deathrattles: ${gained.join(', ')}.`;

@@ -373,3 +373,16 @@ describe('0.16.393: Builder shows what it discards', () => {
     expect(ev.gains.length).toBe(2);
   });
 });
+
+describe('0.16.399: Beetle cards show your Beetles as they are now', () => {
+  it('"Summon a 2/2 Beetle" says 37/37 (marked as changed) when your Beetles have +35/+35', async () => {
+    const { bigCardHtml } = await import('../src/ui/view');
+    const { g, p } = setup();
+    const c = u(g, 'chalk_digger');
+    expect(bigCardHtml(c, '', p)).toContain('2/2 Beetle');
+    p.beetleAtk = 35; p.beetleHp = 35;
+    const html = bigCardHtml(c, '', p);
+    expect(html).toContain('<span class="mod-num">37/37</span> Beetle');
+    expect(html).not.toContain('2/2 Beetle');
+  });
+});
