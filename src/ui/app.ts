@@ -17,7 +17,7 @@ import {
 import { HEROES, buyCost, canUseHeroPower, heroDef, heroHealth, mainActive, pickTrinket, powerCost, powersOf, trinketDef, useHeroPower, type HeroDef } from '../engine/heroes';
 import type { CombatResult, GameState, Player, Unit } from '../engine/types';
 import { CombatPlayer, SPEEDS, speedSetting } from './combatView';
-import { art, bigCardHtml, cardArt, cardHtml, offeredUnit, setStat, statOf, esc, getArtStyle, heroArt, relatedCards, relatedCardHtml, textInfo, setArtStyle, unitView, KEYWORD_HELP, KW_ICON, keywordPanelsHtml, enchRows, enchPanelHtml, type ArtStyle } from './view';
+import { art, logoWaveHtml, bigCardHtml, cardArt, cardHtml, offeredUnit, setStat, statOf, esc, getArtStyle, heroArt, relatedCards, relatedCardHtml, textInfo, setArtStyle, unitView, KEYWORD_HELP, KW_ICON, keywordPanelsHtml, enchRows, enchPanelHtml, type ArtStyle } from './view';
 import { clearSave, loadSave, save } from './save';
 import { debugOn, setDebug } from './debug';
 import { handCursor, setHandCursor } from './cursor';
@@ -56,14 +56,6 @@ interface Targeting { kind: 'play'; handIdx: number; pos: number; spell?: boolea
 interface HeroTargeting { kind: 'hero'; id: string; shop?: boolean }
 /** aiming an Activate unit's ability at another of your units (`uid`: the unit being activated) */
 interface ActTargeting { kind: 'act'; uid: number }
-
-/** the title logo (116x57 pixel art), cut into 5 upright slices on whole pixels that bob up and down one after another,
- * a wave (theme.css .logo-wave); each slice shows its part of the same image */
-const LOGO_W = 116;
-function logoWaveHtml(src: string) {
-  const cuts = [0, 23, 46, 70, 93, LOGO_W];
-  return `<div class="logo-wave" style="--logo:url('${src}')">${cuts.slice(0, -1).map((x, i) => `<i style="--x:${x};--w:${cuts[i + 1] - x};--i:${i}"></i>`).join('')}</div>`;
-}
 
 // ---- layout: see layout.ts (landscape mirrors Battlegrounds on PC; portrait is for phones) ----
 let L: Layout = LANDSCAPE;

@@ -2,6 +2,9 @@
 
 Newest first. The version shows on the title screen.
 
+## 0.16.404 — 2026-12-21
+- The title logo shows again (0.16.402's waving logo looked for its picture in the wrong folder in the built game, so it was blank).
+
 ## 0.16.403 — 2026-12-21
 - Card text: a keyword in the plural is red as a whole word, ending included ("Arrives", "Deathrattles", "Rallies", "Bubbles", "Missions"...).
 

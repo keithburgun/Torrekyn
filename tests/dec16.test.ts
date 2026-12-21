@@ -396,3 +396,17 @@ describe('0.16.403: keywords in the plural are marked whole', () => {
     expect(formatText('Arrive: Gain 1 Gold.')).toContain('<b>Arrive</b>:');
   });
 });
+
+describe('0.16.404: the title logo shows in the built game', () => {
+  it("its slices' picture is an absolute address (a url() in a CSS variable is read from the stylesheet's folder, not the page's)", async () => {
+    const g = globalThis as unknown as { document?: { baseURI: string } };
+    const had = g.document;
+    g.document = { baseURI: 'https://example.test/game/index.html' };
+    try {
+      const { logoWaveHtml } = await import('../src/ui/view');
+      const html = logoWaveHtml('art/logo.png');
+      expect(html).toContain("--logo:url('https://example.test/game/art/logo.png')");
+      expect((html.match(/<i /g) ?? []).length).toBe(5);
+    } finally { g.document = had; }
+  });
+});

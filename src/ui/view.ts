@@ -429,3 +429,14 @@ export function preloadArt() {
   const worker = async () => { while (next < urls.length) await load(urls[next++], 3); };
   for (let i = 0; i < 6; i++) void worker();
 }
+
+/** the title logo (116x57 pixel art), cut into 5 upright slices on whole pixels that bob up and down one after another,
+ * a wave (theme.css .logo-wave); each slice shows its part of the same image */
+const LOGO_W = 116;
+export function logoWaveHtml(src: string) {
+  const cuts = [0, 23, 46, 70, 93, LOGO_W];
+  // made absolute: a url() inside a CSS variable is read relative to the stylesheet that uses it (assets/), not the page
+  // (relative, the built game looked for assets/art/logo.png, and showed no logo at all)
+  const abs = new URL(src, document.baseURI).href;
+  return `<div class="logo-wave" style="--logo:url('${abs}')">${cuts.slice(0, -1).map((x, i) => `<i style="--x:${x};--w:${cuts[i + 1] - x};--i:${i}"></i>`).join('')}</div>`;
+}
