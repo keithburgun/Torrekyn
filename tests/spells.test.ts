@@ -448,6 +448,18 @@ describe('Spells', () => {
       expect(def(l.cardId).tier).toBe(t0 + 2);
       expect(r.cardId).toBe('skeleton');
     }
+    // up to Tier 7: a Tier 6 unit becomes a Tier 7 one; a Tier 7 one stays as it is
+    for (let seed = 1; seed < 10; seed++) {
+      const { g, p } = setup(seed);
+      const six = CARDS.find((d) => d.tier === 6 && !d.token && !d.spell)!.id;
+      const l = makeUnit(g, six), hf = makeUnit(g, 'hack_factory');
+      p.board = [l, hf];
+      endTurnEffects(g, p);
+      expect(def(l.cardId).tier).toBe(7);
+      const id7 = l.cardId;
+      endTurnEffects(g, p);
+      expect(l.cardId).toBe(id7);
+    }
   });
 
   it('Faris (Tier 2 Neutral 6/1): +3 Attack and Bubble whenever a friendly unit is summoned in battle', () => {

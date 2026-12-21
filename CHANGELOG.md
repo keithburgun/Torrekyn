@@ -2,6 +2,10 @@
 
 Newest first. The version shows on the title screen.
 
+## 0.16.396 — 2026-12-21
+- Chant's hero power is now called Shaker.
+- Hack Factory goes up to Tier 7: a Tier 6 unit beside it becomes a random Tier 7 unit ("(up to Tier 7!)").
+
 ## 0.16.395 — 2026-12-21
 - Esperanta is now called Flaming Yardstick.
 - Derby Pocket's Coffee Run: "After you play 4 Arrive units, get a Flaming Yardstick." (once). (It replaces the extra first Arrive each turn, and with it 0.16.394's "Power Unlocked!".)

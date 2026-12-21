@@ -1400,15 +1400,15 @@ export const EFFECTS: Record<string, Effect> = {
     onSummonFriendly: (c) => { c.self.atk += 3 * c.m; addKw(c.self, 'divineShield'); },
   },
   hack_factory: {
-    // End of Turn: the unit to its left becomes a random unit exactly one Tier higher, up to Tier 6
-    // (Golden: two Tiers higher; one when two would pass Tier 6). A Tier 6 unit stays as it is
+    // End of Turn: the unit to its left becomes a random unit exactly one Tier higher, up to Tier 7
+    // (Golden: two Tiers higher; one when two would pass Tier 7). A Tier 7 unit stays as it is
     endTurn: (c) => {
       const i = c.board.indexOf(c.self);
       for (const t of [c.board[i - 1]]) {
         if (!t) continue;
         const tier = def(t.cardId).tier;
         const pool = (at: number) => CARDS.filter((d) => !d.token && !d.spell && !d.hidden && d.tier === at && (d.tribe === 'neutral' || c.g.tribes.includes(d.tribe))).map((d) => d.id);
-        const ids = c.m === 2 && tier + 2 <= 6 && pool(tier + 2).length ? pool(tier + 2) : tier + 1 <= 6 ? pool(tier + 1) : []; // (never into the secret Tier 7)
+        const ids = c.m === 2 && tier + 2 <= 7 && pool(tier + 2).length ? pool(tier + 2) : tier + 1 <= 7 ? pool(tier + 1) : []; // (up to Tier 7)
         const id = pick(c.g, ids);
         if (!id) continue;
         const nd = def(id), m = t.golden ? 2 : 1;
