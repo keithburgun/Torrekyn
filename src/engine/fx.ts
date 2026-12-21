@@ -43,9 +43,9 @@ export function unitPing(g: GameState, p: Player, u: Unit, label: string, float:
 }
 
 /** a hero power that kicks in without changing anything by itself (e.g. Derby Pocket's extra Arrive): just show it */
-export function heroPing(g: GameState, p: Player, name: string, label: string) {
+export function heroPing(g: GameState, p: Player, name: string, label: string, float?: string) {
   if (!tracking(g, p)) return;
-  (p.fx ??= []).push({ phase, hero: true, name, label, buffs: [], gains: [], summons: [], gold: 0, goldNext: 0, counters: [] });
+  (p.fx ??= []).push({ phase, hero: true, name, label, ...(float ? { float } : {}), buffs: [], gains: [], summons: [], gold: 0, goldNext: 0, counters: [] });
 }
 
 /** Progress shown on a card ("2/4"), if it has one. */

@@ -2,6 +2,10 @@
 
 Newest first. The version shows on the title screen.
 
+## 0.16.394 — 2026-12-21
+- Golden Tinker: "...to a random unit in it, twice." (the "twice" moved to the end).
+- Derby Pocket (Coffee Run): when the 4th Arrive unlocks it, "Power Unlocked!" floats up and it's Ready for your next Arrive that same turn (it used to show Used right away, though it hadn't done anything yet).
+
 ## 0.16.393 — 2026-12-21
 - Controllers and keyboard hotkeys.
   - Space presses the screen's main button (Continue, Choose Your Hero, Begin Battle, Done...). R refreshes the Shop, U upgrades it, F freezes it, Backspace undoes, O opens Options, C the Card Viewer, S skips a battle, P pauses it, B changes its speed, Esc goes back / closes.

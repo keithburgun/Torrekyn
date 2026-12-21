@@ -8,7 +8,7 @@ import { addKw, addEnch, onePerFaction, def, effStats, handUnits, isSpell, isTri
 import type { GameState, Player, Tribe, Unit } from './types';
 import type { CUnit, Side, Combat } from './combat';
 import { EFFECTS, GEMS, hasBattlecry, playEggs, spendGold } from './effects';
-import { fxHooks, withFx } from './fx';
+import { fxHooks, heroPing, withFx } from './fx';
 import { shopHooks } from './hooks';
 import { discoverOptions, drawFromPool, gainCard, gainNew, queueDiscover, queuePowerDiscover, randomCardOfTier, returnToPool, techUp } from './game';
 
@@ -120,11 +120,18 @@ export const HEROES: HeroDef[] = [
     onPlay: (g, p, u) => {
       if (!hasBattlecry(u.cardId)) return;
       p.heroMem.coffee = (p.heroMem.coffee ?? 0) + 1;
+      // just unlocked: it's Ready for your next Arrive this turn (the Arrives already run this turn don't use it up)
+      if (p.heroMem.coffee === BATTLECRIES_FOR_COFFEE) {
+        p.heroMem.coffeeSkip = p.arrivesRunThisTurn ?? 0;
+        heroPing(g, p, 'Coffee Run', 'Unlocked', 'Power Unlocked!');
+      }
     },
+    startTurn: (g, p) => { delete p.heroMem.coffeeSkip; },
     // once it's going: the first Arrive each turn in the Shop happens twice, whether a unit you play or one Keeper sets off
-    battlecryTimes: (p, inShop) => (inShop && (p.heroMem.coffee ?? 0) >= BATTLECRIES_FOR_COFFEE && p.arrivesRunThisTurn === 1 ? 2 : 1),
+    // (on the turn it unlocks: the first Arrive after that)
+    battlecryTimes: (p, inShop) => (inShop && (p.heroMem.coffee ?? 0) >= BATTLECRIES_FOR_COFFEE && p.arrivesRunThisTurn === (p.heroMem.coffeeSkip ?? 0) + 1 ? 2 : 1),
     // once switched on: Ready until this turn's first Arrive, then Used (it comes back next turn)
-    progress: (g, p) => ((p.heroMem.coffee ?? 0) < BATTLECRIES_FOR_COFFEE ? `${p.heroMem.coffee ?? 0}/${BATTLECRIES_FOR_COFFEE}` : (p.arrivesRunThisTurn ?? 0) >= 1 ? 'Used' : 'Ready'),
+    progress: (g, p) => ((p.heroMem.coffee ?? 0) < BATTLECRIES_FOR_COFFEE ? `${p.heroMem.coffee ?? 0}/${BATTLECRIES_FOR_COFFEE}` : (p.arrivesRunThisTurn ?? 0) > (p.heroMem.coffeeSkip ?? 0) ? 'Used' : 'Ready'),
     unlocks: true,
   },
   {

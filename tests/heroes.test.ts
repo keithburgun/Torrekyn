@@ -176,7 +176,7 @@ describe('hero powers', () => {
     expect(isTribe(p.hand[0], 'azure')).toBe(true);
   });
 
-  it('Derby Pocket: after 5 Arrive units, the first Arrive each turn happens an extra time', () => {
+  it('Derby Pocket: after 4 Arrive units, the first Arrive each turn happens an extra time (and it is Ready right away)', () => {
     const { g, p } = setup('derby_pocket');
     expect(heroDef('derby_pocket')!.health).toBe(60);
     const dummy = unit(g, firstOf((id) => !EFFECTS[id]), 1, 1);
@@ -184,16 +184,25 @@ describe('hero powers', () => {
     const playGem = () => { p.board = [dummy]; p.hand = [unit(g, 'sapling')]; expect(play(g, p, 0, 1).ok).toBe(true); };
     p.battlecryUnitsThisTurn = 0; p.arrivesRunThisTurn = 0;
     p.goldNextTurn = 0;
-    for (let i = 0; i < 5; i++) playGem();
-    expect(p.goldNextTurn).toBe(5);
-    expect(p.heroMem.coffee).toBe(5);
-    playGem(); // the 6th, but not the first this turn: once
+    p.human = true; p.fx = [];
+    for (let i = 0; i < 4; i++) playGem();
+    expect(p.goldNextTurn).toBe(4);
+    expect(p.heroMem.coffee).toBe(4);
+    // unlocked by the 4th: it says so, and it's Ready (not Used) for the next Arrive this very turn
+    expect((p.fx ?? []).some((e) => e.hero && e.float === 'Power Unlocked!')).toBe(true);
+    expect(heroDef('derby_pocket')!.progress!(g, p)).toBe('Ready');
+    playGem(); // the first Arrive since it unlocked: twice
     expect(p.goldNextTurn).toBe(6);
-    p.battlecryUnitsThisTurn = 0; p.arrivesRunThisTurn = 0; // a new turn
+    expect(heroDef('derby_pocket')!.progress!(g, p)).toBe('Used');
+    playGem(); // then once
+    expect(p.goldNextTurn).toBe(7);
+    startTurn(g, p); p.battlecryUnitsThisTurn = 0; p.arrivesRunThisTurn = 0; // a new turn
+    p.goldNextTurn = 0;
+    expect(heroDef('derby_pocket')!.progress!(g, p)).toBe('Ready');
     playGem(); // the first Arrive this turn: twice
-    expect(p.goldNextTurn).toBe(8);
+    expect(p.goldNextTurn).toBe(2);
     playGem(); // the second: once
-    expect(p.goldNextTurn).toBe(9);
+    expect(p.goldNextTurn).toBe(3);
   });
 
   it('Bunny Wizard: locked until Tier 4, then Discovers a Kindred unit', () => {
