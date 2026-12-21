@@ -2,6 +2,9 @@
 
 Newest first. The version shows on the title screen.
 
+## 0.16.405 — 2026-12-21
+- The waving title logo is gone: the logo is the still picture again (with its hard pixel shadow).
+
 ## 0.16.404 — 2026-12-21
 - The title logo shows again (0.16.402's waving logo looked for its picture in the wrong folder in the built game, so it was blank).
 
