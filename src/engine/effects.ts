@@ -1312,9 +1312,8 @@ export const EFFECTS: Record<string, Effect> = {
   },
   swordsman: {}, // whenever it's attacked, +1 Attack permanently (Golden +2): combat.ts attackOnce
   archeologist: {
-    // Avenge (4): get a Blue Gem (Golden: 2; a real battle only)
-    avenge: [4, 4],
-    avengeFn: (c) => { if (!c.side.persistent) return; for (let k = 0; k < c.m; k++) gain(c, 'tourmaline'); },
+    // Archaeologist. Start of Turn: gain a Blue Gem (Golden: 2)
+    startTurn: (c) => { for (let k = 0; k < c.m; k++) gain(c, 'tourmaline'); },
   },
   dj: {
     // Songwriter. Avenge (3): get a random Spell, up to your Tavern Tier as in the Shop (Golden: 2; a real battle only)

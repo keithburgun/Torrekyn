@@ -93,14 +93,16 @@ describe('0.16.351', () => {
     expect(sw.atk).toBe(hits);
   });
 
-  it('Archeologist: Avenge (4) gains a Blue Gem', () => {
-    const { g, p, o } = setup();
-    p.hand = [];
-    const a = u(g, 'archeologist', 0, 1000);
-    p.board = [a];
-    const c = fight(g, p, o, [a, ...Array.from({ length: 4 }, () => u(g, 'skel', 0, 1))], [u(g, 'skel', 1, 1000)]);
-    c.run();
-    expect(p.hand.map((x) => x.cardId)).toContain('tourmaline');
+  it('Archaeologist: Start of Turn, gain a Blue Gem (Golden: 2); only from your army', async () => {
+    const { startTurn } = await import('../src/engine/game');
+    expect(def('archeologist').name).toBe('Archaeologist');
+    for (const golden of [false, true]) {
+      const { g, p } = setup();
+      const a = u(g, 'archeologist'); a.golden = golden;
+      p.board = [a]; p.hand = [u(g, 'archeologist')]; // (the one in hand does nothing)
+      startTurn(g, p);
+      expect(p.hand.filter((x) => x.cardId === 'tourmaline').length).toBe(golden ? 2 : 1);
+    }
   });
 
   it('Jim: a Gem played on it gives +1/+1 more', () => {

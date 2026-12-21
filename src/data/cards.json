@@ -2245,13 +2245,13 @@
   },
   {
    "id": "archeologist",
-   "name": "Archeologist",
+   "name": "Archaeologist",
    "tribe": "azure",
    "tier": 2,
    "atk": 2,
    "hp": 2,
-   "text": "Avenge (4): Gain a Blue Gem.",
-   "goldenText": "Avenge (4): Gain 2 Blue Gems.",
+   "text": "Start of Turn: Gain a Blue Gem.",
+   "goldenText": "Start of Turn: Gain 2 Blue Gems.",
    "keywords": []
   },
   {
