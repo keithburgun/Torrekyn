@@ -38,7 +38,7 @@
   },
   {
    "id": "memory",
-   "name": "Memory",
+   "name": "Night Horror",
    "tribe": "neverending",
    "tier": 1,
    "atk": 1,
@@ -74,7 +74,7 @@
   },
   {
    "id": "thicket",
-   "name": "Earthen Husk",
+   "name": "Party Priest",
    "tribe": "neverending",
    "tier": 4,
    "atk": 4,
@@ -153,7 +153,7 @@
   },
   {
    "id": "romance",
-   "name": "Romance",
+   "name": "Organizer",
    "tribe": "neverending",
    "tier": 4,
    "atk": 1,
@@ -197,7 +197,7 @@
   },
   {
    "id": "lake",
-   "name": "Haunted Lake",
+   "name": "Lake Boy",
    "tribe": "monsters",
    "tier": 2,
    "atk": 3,
@@ -235,7 +235,7 @@
   },
   {
    "id": "command",
-   "name": "Command",
+   "name": "Sergeant",
    "tribe": "azure",
    "tier": 2,
    "atk": 3,
@@ -323,7 +323,7 @@
   },
   {
    "id": "remember",
-   "name": "Remember",
+   "name": "Frostmage",
    "tribe": "azure",
    "tier": 4,
    "atk": 20,
@@ -512,7 +512,7 @@
   },
   {
    "id": "vulnerability",
-   "name": "Vulnerability",
+   "name": "Champion",
    "tribe": "kindred",
    "tier": 5,
    "atk": 1,
@@ -534,7 +534,7 @@
   },
   {
    "id": "1000_miles",
-   "name": "1000 Miles",
+   "name": "Game Designer",
    "tribe": "neutral",
    "tier": 4,
    "atk": 10,
@@ -567,13 +567,13 @@
   },
   {
    "id": "restore",
-   "name": "Restore",
+   "name": "Magician",
    "tribe": "kindred",
    "tier": 2,
    "atk": 2,
    "hp": 2,
-   "text": "Arrive: Gain a Pink Gem and improve your Pink Gems.",
-   "goldenText": "Arrive: Gain 2 Pink Gems and improve your Pink Gems twice.",
+   "text": "Arrive: Play a Pink Gem on a unit. If it was Kindred, improve your Pink Gems.",
+   "goldenText": "Arrive: Play 2 Pink Gems on a unit. If it was Kindred, improve your Pink Gems twice.",
    "keywords": []
   },
   {
@@ -748,7 +748,7 @@
   },
   {
    "id": "distant_land",
-   "name": "Distant Land",
+   "name": "Rock Golem",
    "tribe": "brambor",
    "tier": 4,
    "atk": 6,
@@ -877,7 +877,7 @@
   },
   {
    "id": "secret",
-   "name": "Secret",
+   "name": "Beast Master",
    "tribe": "cloister",
    "tier": 4,
    "atk": 3,
@@ -1040,7 +1040,7 @@
   },
   {
    "id": "chaos",
-   "name": "Chaos",
+   "name": "Insider",
    "tribe": "alcove",
    "tier": 2,
    "atk": 1,
@@ -1142,7 +1142,7 @@
   },
   {
    "id": "golden_light",
-   "name": "Golden Light",
+   "name": "Metal Detector",
    "tribe": "alcove",
    "tier": 5,
    "atk": 6,
@@ -1466,9 +1466,9 @@
   },
   {
    "id": "poison",
-   "name": "Exploding Barrel",
+   "name": "Oil Barrel",
    "tribe": "neutral",
-   "tier": 3,
+   "tier": 5,
    "atk": 1,
    "hp": 1,
    "text": "Deathrattle: Kill the unit that killed this.",
@@ -2355,13 +2355,13 @@
   },
   {
    "id": "recurring_nightmare",
-   "name": "Recurring Nightmare",
+   "name": "Nightmare",
    "tribe": "neverending",
    "tier": 7,
    "atk": 13,
    "hp": 13,
-   "text": "Deathrattle: Give another Neverending unit \"Deathrattle: Summon a Recurring Nightmare.\"",
-   "goldenText": "Deathrattle: Give 2 other Neverending units \"Deathrattle: Summon a Recurring Nightmare.\"",
+   "text": "Deathrattle: Give another Neverending unit \"Deathrattle: Summon a Nightmare.\"",
+   "goldenText": "Deathrattle: Give 2 other Neverending units \"Deathrattle: Summon a Nightmare.\"",
    "keywords": []
   },
   {
@@ -2388,7 +2388,7 @@
   },
   {
    "id": "mechazoid_omnicron",
-   "name": "Mechazoid Omnicron",
+   "name": "Mechazoid",
    "tribe": "alcove",
    "tier": 6,
    "atk": 10,
@@ -2779,13 +2779,13 @@
   },
   {
    "id": "distributor",
-   "name": "Distributor",
+   "name": "Egg Stork",
    "tribe": "dragons",
    "tier": 3,
    "atk": 2,
    "hp": 4,
-   "text": "Arrive: Get 4 Crystal Eggs.",
-   "goldenText": "Arrive: Get 8 Crystal Eggs.",
+   "text": "Arrive: Get 3 Crystal Eggs. Deathrattle: Play a Crystal Egg on a friendly unit.",
+   "goldenText": "Arrive: Get 6 Crystal Eggs. Deathrattle: Play 2 Crystal Eggs on a friendly unit.",
    "keywords": []
   },
   {
@@ -2937,7 +2937,7 @@
   },
   {
    "id": "magic_muscleman",
-   "name": "Magic Muscleman",
+   "name": "Muscleman",
    "tribe": "neutral",
    "tier": 7,
    "atk": 1,

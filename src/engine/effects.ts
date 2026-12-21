@@ -537,7 +537,7 @@ export const EFFECTS: Record<string, Effect> = {
   romance: {
     avenge: [2, 2],
     avengeFn: (c) => {
-      if (c.side.persistent) { c.p.tribeAtk.neverending = (c.p.tribeAtk.neverending ?? 0) + c.m; noteHave(c.p, 'tribe:neverending', 'Romance', c.m, 0); } // (not in a practice battle)
+      if (c.side.persistent) { c.p.tribeAtk.neverending = (c.p.tribeAtk.neverending ?? 0) + c.m; noteHave(c.p, 'tribe:neverending', 'Organizer', c.m, 0); } // (not in a practice battle)
       for (const u of c.side.units) if (isTribe(u, 'neverending')) u.atk += c.m;
     },
   },
@@ -604,7 +604,7 @@ export const EFFECTS: Record<string, Effect> = {
       const all = c.c.sides.flatMap((s) => s.units.filter((u) => u.hp > 0 && !u.processed));
       const a = Math.max(...all.map((u) => u.atk)), h = Math.max(...all.map((u) => u.hp));
       c.self.atk = a; c.self.hp = h;
-      c.c.snap('trigger', { source: c.self.id, note: `Magic Muscleman: ${a}/${h}` });
+      c.c.snap('trigger', { source: c.self.id, note: `Muscleman: ${a}/${h}` });
     },
   },
   recurring_nightmare: {
@@ -613,7 +613,7 @@ export const EFFECTS: Record<string, Effect> = {
       const others = c.side.units.filter((u) => u !== c.self && u.hp > 0 && !u.processed && isTribe(u, 'neverending'));
       for (const t of sample(c.g, others, c.m)) {
         t.mem.nightmare = (t.mem.nightmare ?? 0) + 1;
-        c.c.snap('trigger', { source: t.id, note: 'Gained: Deathrattle: Summon a Recurring Nightmare' });
+        c.c.snap('trigger', { source: t.id, note: 'Gained: Deathrattle: Summon a Nightmare' });
       }
     },
   },
@@ -786,8 +786,13 @@ export const EFFECTS: Record<string, Effect> = {
     endTurn: (c) => { for (let i = 0; i < c.m; i++) gain(c, 'pink_gem'); },
   },
   restore: {
-    // Arrive: a Pink Gem, and your Pink Gems improve (Golden: 2 of each)
-    battlecry: (c) => { for (let i = 0; i < c.m; i++) gain(c, 'pink_gem'); improveGem(c.p, 'pink_gem', c.m); },
+    // Magician. Arrive: play a Pink Gem on a unit; if it was Kindred, your Pink Gems improve (Golden: 2 of each)
+    target: 'friendly',
+    battlecry: (c) => {
+      const t = gemTarget(c); if (!t) return;
+      for (let i = 0; i < c.m; i++) playGemOn(c, 'pink_gem', t);
+      if (isTribe(t, 'kindred')) improveGem(c.p, 'pink_gem', c.m);
+    },
   },
   charlie: {
     // Deathrattle: your Pink Gems improve (Golden: twice)
@@ -1692,7 +1697,10 @@ export const EFFECTS: Record<string, Effect> = {
       c.c.snap('trigger', { source: c.self.id, note: `Crypt Drake: Mission done! Dragons +${n} Attack` });
     },
   },
-  distributor: { battlecry: (c) => { for (let i = 0; i < 4 * c.m; i++) gain(c, 'crystal_egg'); } },
+  distributor: { // Egg Stork. Arrive: get 3 Crystal Eggs. Deathrattle: play a Crystal Egg on a friendly unit (Golden: 6, 2)
+    battlecry: (c) => { for (let i = 0; i < 3 * c.m; i++) gain(c, 'crystal_egg'); },
+    deathrattle: (c) => { const cc = cctx(c); const t = pick(c.g, cc.board.filter((u) => u !== c.self && u.hp > 0)); if (t) playEggs(cc, t, c.m); },
+  },
   wizened_bird: { deathrattle: (c) => { if (c.side.persistent) improveEggs(c.p, c.m, 0); } },
   planner: {}, // Mission: counted in spellOnUnit (castSpell, playGemOn, playEggs)
   bonker: {

@@ -2,6 +2,13 @@
 
 Newest first. The version shows on the title screen.
 
+## 0.16.408 — 2026-12-21
+
+- Renamed 18 units: Chaos → Insider, Command → Sergeant, Memory → Night Horror, Remember → Frostmage, Restore → Magician, Haunted Lake → Lake Boy, Exploding Barrel → Oil Barrel, Distant Land → Rock Golem, Secret → Beast Master, 1000 Miles → Game Designer, Earthen Husk → Party Priest, Golden Light → Metal Detector, Romance → Organizer, Vulnerability → Champion, Mechazoid Omnicron → Mechazoid, Magic Muscleman → Muscleman, Recurring Nightmare → Nightmare, Distributor → Egg Stork.
+- Oil Barrel is now Tier 5.
+- Magician: "Arrive: Play a Pink Gem on a unit. If it was Kindred, improve your Pink Gems."
+- Egg Stork: "Arrive: Get 3 Crystal Eggs. Deathrattle: Play a Crystal Egg on a friendly unit."
+
 ## 0.16.407 — 2026-12-21
 - Song of Birds has its art.
 

@@ -72,14 +72,14 @@ describe('0.16.351', () => {
     const n = u(g, 'recurring_nightmare', 1, 1);
     const c = fight(g, p, o, [n, u(g, 'skeleton', 0, 1000), u(g, 'sea_queen', 0, 1000)], [u(g, 'skel', 1, 1000)]);
     c.run();
-    expect(c.frames.some((f) => f.note === 'Gained: Deathrattle: Summon a Recurring Nightmare')).toBe(true);
+    expect(c.frames.some((f) => f.note === 'Gained: Deathrattle: Summon a Nightmare')).toBe(true);
   });
 
   it('Magic Muscleman takes the highest Attack and Health on the battlefield', () => {
     const { g, p, o } = setup();
     const c = fight(g, p, o, [u(g, 'magic_muscleman'), u(g, 'skel', 3, 40)], [u(g, 'skel', 25, 2)]);
     c.run();
-    expect(c.frames.some((f) => f.note === 'Magic Muscleman: 25/40')).toBe(true);
+    expect(c.frames.some((f) => f.note === 'Muscleman: 25/40')).toBe(true);
   });
 
   it('Swordsman: +1 Attack for good each time it is attacked', () => {
@@ -394,5 +394,44 @@ describe('0.16.403: keywords in the plural are marked whole', () => {
     expect(formatText('Your Deathrattles trigger twice.')).toContain('<b>Deathrattles</b>');
     expect(formatText('Your Rallies trigger twice.')).toContain('<b>Rallies</b>');
     expect(formatText('Arrive: Gain 1 Gold.')).toContain('<b>Arrive</b>:');
+  });
+});
+
+describe('0.16.408: renames, Magician, Egg Stork, Oil Barrel', () => {
+  it('the new names', () => {
+    const names: Record<string, string> = { chaos: 'Insider', command: 'Sergeant', memory: 'Night Horror', restore: 'Magician', lake: 'Lake Boy', poison: 'Oil Barrel',
+      distant_land: 'Rock Golem', secret: 'Beast Master', '1000_miles': 'Game Designer', thicket: 'Party Priest', golden_light: 'Metal Detector', romance: 'Organizer',
+      vulnerability: 'Champion', mechazoid_omnicron: 'Mechazoid', magic_muscleman: 'Muscleman', recurring_nightmare: 'Nightmare', distributor: 'Egg Stork', remember: 'Frostmage' };
+    for (const [id, n] of Object.entries(names)) expect(def(id).name).toBe(n);
+    expect(def('poison').tier).toBe(5);
+    // (no two cards share a name)
+    const all = CARDS.map((d) => d.name);
+    expect(all.filter((n, i) => all.indexOf(n) !== i)).toEqual([]);
+  });
+  it('Magician: Arrive, a Pink Gem on the chosen unit; if it was Kindred, your Pink Gems improve', async () => {
+    const { play } = await import('../src/engine/game');
+    const { gemLevel } = await import('../src/engine/effects');
+    for (const kindred of [true, false]) {
+      const { g, p } = setup();
+      const t = u(g, CARDS.find((d) => d.tribe === (kindred ? 'kindred' : 'monsters') && d.tier === 1 && !d.token && !d.spell)!.id, 1, 1);
+      t.kw = [];
+      p.board = [t]; p.hand = [u(g, 'restore')];
+      const lvl = gemLevel(p, 'pink_gem');
+      expect(play(g, p, 0, 1, t.uid).ok).toBe(true);
+      expect(t.hp).toBeGreaterThanOrEqual(4); // a Pink Gem: +3 Health (or more)
+      expect(gemLevel(p, 'pink_gem')).toBe(lvl + (kindred ? 1 : 0));
+    }
+  });
+  it('Egg Stork: Arrive, get 3 Crystal Eggs; Deathrattle, a Crystal Egg on a friendly unit', async () => {
+    const { play } = await import('../src/engine/game');
+    const { g, p, o } = setup();
+    p.board = []; p.hand = [u(g, 'distributor')];
+    expect(play(g, p, 0, 0).ok).toBe(true);
+    expect(p.hand.filter((x) => x.cardId === 'crystal_egg').length).toBe(3);
+    const st = u(g, 'distributor', 0, 1), mate = u(g, 'skel', 0, 50);
+    const c = fight(g, p, o, [st, mate], [u(g, 'skel', 5, 999)]);
+    const mid = c.sides[0].units[1].id;
+    c.run();
+    expect(c.frames.some((f) => f.sides[0].some((x) => x.id === mid && x.atk >= 1))).toBe(true);
   });
 });

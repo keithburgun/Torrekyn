@@ -47,14 +47,6 @@ describe('Kindred and Gems', () => {
     expect(w.atk).toBe(6);
   });
 
-  it('Restore: Arrive: a Pink Gem and improve your Pink Gems', () => {
-    const { g, p } = setup();
-    p.board = []; p.hand = [U(g, 'restore')];
-    play(g, p, 0, 0);
-    expect(p.hand.filter((u) => u.cardId === 'pink_gem').length).toBeGreaterThanOrEqual(1);
-    expect(gemLevel(p, 'pink_gem')).toBeGreaterThanOrEqual(1);
-  });
-
   it('Stuffie Magic: Start of Combat, your Kindred units +3/+3', () => {
     const { g, p, o } = setup();
     const c = fight(g, p, o, [U(g, 'hug', 1, 1), U(g, 'charlie', 1, 1), U(g, 'skel', 1, 1)], [U(g, 'skel', 0, 99)]);

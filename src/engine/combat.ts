@@ -195,7 +195,7 @@ export class Combat {
   }
 
   /** Remember: the unit behind this combat unit keeps the stats and keywords it gained in this battle (Golden: doubled) */
-  keepGains(cu: CUnit, m: number, src = 'Remember') {
+  keepGains(cu: CUnit, m: number, src = 'Frostmage') {
     const s = this.sides[cu.side];
     const u = s.owner.board.find((x) => x.uid === cu.src);
     if (!u) return;
@@ -520,7 +520,7 @@ export class Combat {
             try { ok = this.spawn(s, 'recurring_nightmare', false, at); } finally { this.drDepth--; }
             if (!ok) break;
             at++;
-            this.snap('trigger', { note: 'Deathrattle: Summon a Recurring Nightmare' });
+            this.snap('trigger', { note: 'Deathrattle: Summon a Nightmare' });
           }
           if (s.persistent) s.owner.deathrattlesGame = (s.owner.deathrattlesGame ?? 0) + times;
         }
@@ -557,7 +557,7 @@ export class Combat {
         if (!s.units.some((u) => u.hp > 0) && s.secrets.length) {
           s.secrets.shift();
           this.spawn(s, 'white_ninja', false, 0);
-          this.snap('trigger', { note: 'Secret: Beastoid' });
+          this.snap('trigger', { note: 'Beast Master: Beastoid' });
         }
       }
       this.snap('resolve');

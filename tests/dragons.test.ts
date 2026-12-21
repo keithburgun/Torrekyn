@@ -22,7 +22,7 @@ describe('Dragons', () => {
     play(g, p, 0, 0);
     expect(p.hand.filter((u) => u.cardId === 'crystal_egg').length).toBe(1);
     play(g, p, 0, 1);
-    expect(p.hand.filter((u) => u.cardId === 'crystal_egg').length).toBe(9);
+    expect(p.hand.filter((u) => u.cardId === 'crystal_egg').length).toBe(7);
     p.hand = [makeUnit(g, 'miniboss')];
     play(g, p, 0, 0);
     expect(eggGives(p)).toEqual([1, 2]);

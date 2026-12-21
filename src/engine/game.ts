@@ -624,7 +624,7 @@ export function buy(g: GameState, p: Player, shopIdx: number): ActionResult {
   spendGold(g, p, cost);
   p.shop.splice(shopIdx, 1);
   delete u.mem.tavernExtra;
-  if (u.cardId === 'lake') { p.health -= 2; log(p, 'Haunted Lake: you took 2 damage.'); }
+  if (u.cardId === 'lake') { p.health -= 2; log(p, 'Lake Boy: you took 2 damage.'); }
   const aura = tavernAura(p, u); // Dwelling: the Tavern bonus comes with it
   if (aura) { u.atk += aura; u.hp += aura; addEnch(u, 'Dwelling', aura, aura); }
   heroHooks.onBuy(g, p, u);
