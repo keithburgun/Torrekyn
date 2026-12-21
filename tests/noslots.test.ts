@@ -1,6 +1,6 @@
 /** v0.10: slots no longer have bonuses; the cards and trinkets that used them were rewritten. Each one, checked. */
 import { describe, it, expect } from 'vitest';
-import { newGame, play, endTurnEffects, buy, sell, reroll } from '../src/engine/game';
+import { newGame, play, endTurnEffects, buy, sell, reroll, gainCard } from '../src/engine/game';
 import { makeUnit, def, CARDS, isTribe } from '../src/engine/core';
 import { Combat } from '../src/engine/combat';
 import { gemLevel, EFFECTS } from '../src/engine/effects';
@@ -1086,6 +1086,8 @@ describe('new units (v0.12.39)', () => {
     p.board = [con, o]; p.hand = [];
     p.shop = [U(g, 'skel'), U(g, 'coin')];
     buy(g, p, 0); buy(g, p, 0); // a unit, then a Spell: both count
+    expect([o.atk, o.hp, con.atk]).toEqual([3, 3, 8]);
+    gainCard(g, p, U(g, 'coin')); // a card gained another way (not bought) doesn't
     expect([o.atk, o.hp, con.atk]).toEqual([3, 3, 8]);
     const sh = U(g, 'stat_hacker');
     p.board = [sh, o];

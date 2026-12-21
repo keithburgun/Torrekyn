@@ -406,8 +406,8 @@ export function gainCard(g: GameState, p: Player, u: Unit, how: 'buy' | 'gain' =
     return false;
   }
   p.hand.push(u);
-  // Consumer: any card reaching your hand (a Spell too) gives your units +1/+1 (Golden +2/+2)
-  for (const b of [...p.board]) {
+  // Consumer: whenever you buy a card (a Spell too), your units +1/+1 (Golden +2/+2)
+  for (const b of how === 'buy' ? [...p.board] : []) {
     if (b.cardId !== 'consumer') continue;
     withFx(g, p, { unit: b }, 'Ability', () => { for (const x of p.board) { x.atk += mult(b); x.hp += mult(b); } });
   }

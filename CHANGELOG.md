@@ -2,6 +2,9 @@
 
 Newest first. The version shows on the title screen.
 
+## 0.16.398 — 2026-12-21
+- Consumer: "Whenever you buy a card, give your units +1/+1." (Golden +2/+2) (cards gained other ways don't count any more).
+
 ## 0.16.397 — 2026-12-21
 - Archaeologist (spelled so now): "Start of Turn: Gain a Blue Gem." (Golden: 2) (was Avenge (4)).
 

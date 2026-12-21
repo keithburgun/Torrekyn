@@ -1353,7 +1353,7 @@ export const EFFECTS: Record<string, Effect> = {
     // Rally: your Spells give +1 Health more from now on (Golden +2; a real battle only)
     rally: (c) => { if (c.side.persistent) c.p.spellHp = (c.p.spellHp ?? 0) + c.m; },
   },
-  consumer: {}, // whenever a card reaches your hand (bought or gained, Spells too): your units +1/+1 (game.ts gainCard)
+  consumer: {}, // whenever you buy a card (Spells too): your units +1/+1 (game.ts gainCard)
   stat_hacker: {
     // Graywood. Activate (1): a unit of yours (this one too) becomes 50/50 (Golden: 100/100)
     activate: { cost: 1, target: 'any', run: (c) => { const t = c.target; if (t) { t.atk = 50 * c.m; t.hp = 50 * c.m; } } },
