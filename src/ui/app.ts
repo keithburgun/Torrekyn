@@ -3107,6 +3107,15 @@ export class App {
     return undefined;
   }
 
+  /** the Shop unit whose card is under a stage point */
+  private shopUnitAt(pt: { x: number; y: number }) {
+    for (const el of this.stage.querySelectorAll<HTMLElement>('.card[data-zone="shop"]:not(.ghost)')) {
+      const x = parseFloat(el.style.left), y = parseFloat(el.style.top);
+      if (pt.x >= x - 6 && pt.x <= x + el.offsetWidth + 6 && pt.y >= y - 6 && pt.y <= y + el.offsetHeight + 6) return this.me.shop[Number(el.dataset.idx)];
+    }
+    return undefined;
+  }
+
   /** The board slot under x (0-6). */
   slotAt(x: number) {
     const step = L.slotX(1) - L.slotX(0);
@@ -3175,9 +3184,10 @@ export class App {
     if (zone === 'hand' && isSpell(this.me.hand[this.press!.idx])) {
       // a Spell takes no slot: light up the unit it would land on
       const u = this.me.hand[this.press!.idx];
-      const on = needsTarget(u.cardId) ? this.boardUnitAt(pt) : undefined;
+      const on = needsTarget(u.cardId) ? this.boardUnitAt(pt) ?? this.shopUnitAt(pt) : undefined;
       const ok = on && validTargets(this.me, u.cardId).includes(on) ? on : undefined;
       for (const el of this.stage.querySelectorAll<HTMLElement>('.card[data-zone="board"]:not(.ghost)')) el.classList.toggle('aimed', !!ok && this.me.board[Number(el.dataset.idx)] === ok);
+      for (const el of this.stage.querySelectorAll<HTMLElement>('.card[data-zone="shop"]:not(.ghost)')) el.classList.toggle('aimed', !!ok && this.me.shop[Number(el.dataset.idx)] === ok);
       return;
     }
     const over = pt.y > L.boardTop && pt.y < L.boardBottom && (zone === 'hand' || zone === 'board');
@@ -3262,7 +3272,7 @@ export class App {
     if (press.aiming) {
       // let go while aiming a Spell: on a unit it can take, cast it; anywhere else, keep aiming (tap a unit, or cancel)
       const t = this.targeting;
-      const u = this.boardUnitAt(pt);
+      const u = this.boardUnitAt(pt) ?? this.shopUnitAt(pt);
       if (t?.kind === 'play' && u && validTargets(p, p.hand[t.handIdx]?.cardId ?? '').includes(u)) {
         this.targeting = null;
         { const pid = p.hand[t.handIdx]?.cardId ?? ''; this.result(play(g, p, t.handIdx, t.pos, u.uid), isSpell(pid) ? () => unitSfx.cast(pid, true) : sfx.deploy, 'played'); }
@@ -3288,6 +3298,15 @@ export class App {
         if (!self || !validTargets(p, self.cardId, self).includes(self)) return;
         this.targeting = null;
         this.result(play(g, p, t.handIdx, t.pos, self.uid), sfx.deploy, 'played');
+        this.commit();
+        return;
+      }
+      // a Spell that can choose a Shop unit (the Banners)
+      if (this.targeting?.kind === 'play' && press.zone === 'shop') {
+        const t = this.targeting, u = p.shop[press.idx], pid = p.hand[t.handIdx]?.cardId ?? '';
+        if (!u || !validTargets(p, pid).includes(u)) return;
+        this.targeting = null;
+        this.result(play(g, p, t.handIdx, t.pos, u.uid), () => unitSfx.cast(pid, true), 'played');
         this.commit();
         return;
       }
@@ -3326,7 +3345,7 @@ export class App {
       // cast on that unit (Quick Casting, in Options); otherwise it goes on to the aiming step (an arrow; tap the unit)
       if (pt.y < L.boardBottom) {
         const spell = p.hand[press.idx];
-        const on = quickCastOn() && needsTarget(spell.cardId) ? this.boardUnitAt(pt) : undefined;
+        const on = quickCastOn() && needsTarget(spell.cardId) ? this.boardUnitAt(pt) ?? this.shopUnitAt(pt) : undefined;
         if (on && validTargets(p, spell.cardId).includes(on)) { this.doCast(press.idx, on.uid); return; }
         this.doCast(press.idx);
         if (this.targeting) this.drawArrow(pt);

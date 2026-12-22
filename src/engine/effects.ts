@@ -39,7 +39,7 @@ export interface CCtx {
 
 export interface Effect {
   /** a targeted play: any friendly unit, an unlocked one, or (Merge-o) an Alcove unit to Merge with */
-  target?: 'friendly' | 'unlocked' | 'alcove' | 'other' | 'faction' | 'pair' | 'notgolden';
+  target?: 'friendly' | 'unlocked' | 'alcove' | 'other' | 'faction' | 'pair' | 'notgolden' | 'any'; // ('any': a unit in your army or the Shop)
   battlecry?(c: Ctx): void;
   /** a Spell cast from hand (`self` is the Spell card, which is on no board). Gems use their `battlecry` instead,
    * since cards also "play a Gem on" units in battle */
@@ -1230,7 +1230,7 @@ export const EFFECTS: Record<string, Effect> = {
   // Banners (Spells)
   silver_banner: {
     // Choose a unit: get a random unit of the same faction (up to your Shop's Tier)
-    target: 'friendly',
+    target: 'any', // ("Choose a unit": yours or one in the Shop)
     spell: (c) => { if (c.target) gain(c, sameTypeUnit(c, c.target, false)); },
   },
 
@@ -1241,7 +1241,7 @@ export const EFFECTS: Record<string, Effect> = {
   },
   gold_banner: {
     // Choose a unit: get 2 copies of a random unit of the same faction (up to your Shop's Tier)
-    target: 'friendly',
+    target: 'any', // ("Choose a unit": yours or one in the Shop)
     spell: (c) => {
       if (!c.target) return;
       const id = sameTypeUnit(c, c.target, true);

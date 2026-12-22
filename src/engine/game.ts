@@ -771,6 +771,8 @@ export function validTargets(p: Player, cardId: string, self?: Unit): Unit[] {
   const t = EFFECTS[cardId]?.target;
   if (!t) return [];
   // ('other': not the card being played, e.g. Paradox can't copy itself)
+  // ('any': your army or the Shop's units, e.g. the Banners' "Choose a unit")
+  if (t === 'any') return [...p.board, ...p.shop.filter((u) => !isSpell(u))];
   // (a Spell isn't a unit: only your army)
   return [...p.board, ...(self && t !== 'other' && !isSpell(cardId) ? [self] : [])].filter((u) => !(t === 'unlocked' && u.mem.locked) && !(t === 'alcove' && !isTribe(u, 'alcove'))
     // ('faction': "units that share its faction" needs one: Neutral units have none)
@@ -830,7 +832,8 @@ export function play(g: GameState, p: Player, handIdx: number, pos: number, targ
 export function castSpell(g: GameState, p: Player, handIdx: number, targetUid?: number): ActionResult {
   const u = p.hand[handIdx];
   const e = EFFECTS[u.cardId];
-  const target = targetUid !== undefined ? p.board.find((b) => b.uid === targetUid) : undefined;
+  const target = targetUid === undefined ? undefined
+    : p.board.find((b) => b.uid === targetUid) ?? (e?.target === 'any' ? p.shop.find((b) => b.uid === targetUid && !isSpell(b)) : undefined);
   if (e?.target) {
     const ok = validTargets(p, u.cardId);
     if (!ok.length) return fail(p.board.length ? 'No unit can take that' : 'You have no units to cast that on');

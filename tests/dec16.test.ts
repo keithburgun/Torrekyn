@@ -456,3 +456,20 @@ describe('0.16.413: Flaming Yardstick flashes when it repeats an Arrive', () => 
     expect((p.fx ?? []).some((e) => e.src === y.uid)).toBe(false);
   });
 });
+
+describe('0.16.415: Banners can choose a unit in the Shop', () => {
+  for (const id of ['silver_banner', 'gold_banner']) it(`${id}: a Shop unit is a valid choice, and casting on it works`, async () => {
+    const { play, validTargets } = await import('../src/engine/game');
+    const { g, p } = setup();
+    const s = u(g, CARDS.find((d) => d.tribe === 'brambor' && d.tier === 1 && !d.token && !d.spell)!.id);
+    p.shop = [s];
+    p.board = []; p.hand = [u(g, id)];
+    expect(validTargets(p, id)).toContain(s);
+    const tribe = def(s.cardId).tribe;
+    expect(play(g, p, 0, 0, s.uid).ok).toBe(true);
+    const got = p.hand.filter((x) => !def(x.cardId).spell);
+    expect(got.length).toBe(id === 'gold_banner' ? 2 : 1);
+    for (const x of got) expect(def(x.cardId).tribe === tribe || def(x.cardId).allTribes).toBeTruthy();
+    expect(p.shop).toContain(s); // (it stays in the Shop)
+  });
+});

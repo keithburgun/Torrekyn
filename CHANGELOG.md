@@ -2,6 +2,10 @@
 
 Newest first. The version shows on the title screen.
 
+## 0.16.415 — 2026-12-22
+
+- Silver Banner and Gold Banner can choose a unit in the Shop as well as one in your army ("Choose a unit").
+
 ## 0.16.414 — 2026-12-22
 
 - A Spell cast on a unit now plays the Orb sound (was Learn Spell; Spells with their own sound keep it).
