@@ -2,6 +2,11 @@
 
 Newest first. The version shows on the title screen.
 
+## 0.16.412 — 2026-12-22
+
+- Teacher: a unit in your hand gets +3/+2 when it takes damage (was +2/+1; Golden +6/+4).
+- Foxglove 1/6 (was 1/1). Item Shop 3/3 (was 1/2). Oracle 4/6 (was 4/4).
+
 ## 0.16.411 — 2026-12-22
 
 - Bots: unit values learned from 1,200 bot games (how much better bots with each unit finished than others on the same turn and Tier) now feed the stronger bots' choices. Measured: about +70 Elo over 0.16.410's best bot.

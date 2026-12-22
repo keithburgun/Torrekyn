@@ -37,13 +37,13 @@ describe('Cloister hand units', () => {
     expect([h.atk, h.hp]).toEqual([7, 7]);
   });
 
-  it('Teacher: each time it takes damage, a unit in your hand gets +2/+1', () => {
+  it('Teacher: each time it takes damage, a unit in your hand gets +3/+2', () => {
     const { g, p, o } = setup();
     const h = U(g, 'skel', 1, 1);
     p.hand = [h];
     fight(g, p, o, [U(g, 'teacher', 0, 6)], [U(g, 'skel', 1, 3)]).run(); // hit 6 times (it never kills: 0 Attack)
-    expect(h.atk).toBe(1 + 2 * 6);
-    expect(h.hp).toBe(1 + 6);
+    expect(h.atk).toBe(1 + 3 * 6);
+    expect(h.hp).toBe(1 + 2 * 6);
   });
 
   it('Trapdoor: in your hand, +6/+6 each time you play a Cloister unit', () => {

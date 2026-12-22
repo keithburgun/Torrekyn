@@ -435,3 +435,9 @@ describe('0.16.408: renames, Magician, Egg Stork, Oil Barrel', () => {
     expect(c.frames.some((f) => f.sides[0].some((x) => x.id === mid && x.atk >= 1))).toBe(true);
   });
 });
+
+describe('0.16.412: Foxglove, Item Shop, Oracle stats', () => {
+  it('as given', () => {
+    expect([def('honeysuckle_brambor').hp, def('item_shop').atk, def('item_shop').hp, def('oracle').atk, def('oracle').hp]).toEqual([6, 3, 3, 4, 6]);
+  });
+});

@@ -1607,8 +1607,8 @@ export const EFFECTS: Record<string, Effect> = {
     onKill: (c) => { if (c.side.persistent) buff(pick(c.g, handUnits(c.p)), 3 * c.m, 3 * c.m); },
   },
   teacher: {
-    // whenever it takes damage (and lives), a random unit in your hand gets +2/+1 for good (Golden +4/+2)
-    onDamaged: (c) => { if (c.side.persistent) buff(pick(c.g, handUnits(c.p)), 2 * c.m, c.m); },
+    // whenever it takes damage (and lives), a random unit in your hand gets +3/+2 for good (Golden +6/+4)
+    onDamaged: (c) => { if (c.side.persistent) buff(pick(c.g, handUnits(c.p)), 3 * c.m, 2 * c.m); },
   },
   rumbler: {
     // Start of Combat: the Attack of the highest-Attack unit in your hand (Golden: double), for this battle

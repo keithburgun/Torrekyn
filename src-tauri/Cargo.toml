@@ -1,6 +1,6 @@
 [package]
 name = "torrekin"
-version = "0.16.411"
+version = "0.16.412"
 description = "Torrekin - a single-player autobattler"
 edition = "2021"
 

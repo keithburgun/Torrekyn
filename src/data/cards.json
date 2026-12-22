@@ -661,7 +661,7 @@
    "tribe": "brambor",
    "tier": 2,
    "atk": 1,
-   "hp": 1,
+   "hp": 6,
    "text": "Avenge (3): Gain a random Brambor unit.",
    "goldenText": "Avenge (3): Gain 2 random Brambor units.",
    "keywords": []
@@ -1375,8 +1375,8 @@
    "name": "Item Shop",
    "tribe": "demons",
    "tier": 3,
-   "atk": 1,
-   "hp": 2,
+   "atk": 3,
+   "hp": 3,
    "text": "Your Shop has an extra Spell for sale.",
    "goldenText": "Your Shop has 2 extra Spells for sale.",
    "keywords": []
@@ -1955,7 +1955,7 @@
    "tribe": "brambor",
    "tier": 3,
    "atk": 4,
-   "hp": 4,
+   "hp": 6,
    "text": "Arrive: Gain 2 free Refreshes.",
    "goldenText": "Arrive: Gain 4 free Refreshes.",
    "keywords": []
@@ -2136,8 +2136,8 @@
    "tier": 3,
    "atk": 2,
    "hp": 6,
-   "text": "Whenever this takes damage, give a unit in your hand +2/+1.",
-   "goldenText": "Whenever this takes damage, give a unit in your hand +4/+2.",
+   "text": "Whenever this takes damage, give a unit in your hand +3/+2.",
+   "goldenText": "Whenever this takes damage, give a unit in your hand +6/+4.",
    "keywords": []
   },
   {
