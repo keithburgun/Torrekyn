@@ -2,6 +2,12 @@
 
 Newest first. The version shows on the title screen.
 
+## 0.16.410 — 2026-12-22
+
+- Bots: the better ones now buy Spells when a Spell adds more than the best unit in the Shop would (before, they bought a Spell only when they couldn't afford a unit). Measured over 600 bot games: about +50 Elo.
+- Bots put Magician's Pink Gem on a Kindred unit, so it improves their Pink Gems.
+- A test that a unit's Taunt doesn't pass to what its Deathrattle summons.
+
 ## 0.16.409 — 2026-12-22
 
 - Devotion renamed Traveler.

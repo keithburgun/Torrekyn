@@ -19,7 +19,7 @@ import cardValues from '../data/cardValues.json';
 const ABILITY = cardValues as unknown as Record<string, [number, number]>;
 
 /** every feature switch the bot knows */
-export const FEATURES = ['level', 'triples', 'tribe', 'discover', 'hero', 'freeze', 'value', 'econ', 'arrange', 'reroll', 'simbuy', 'spend', 'powerFirst', 'growth', 'hold', 'smartsell', 'place', 'hand', 'engine', 'plans', 'trinkets'] as const;
+export const FEATURES = ['level', 'triples', 'tribe', 'discover', 'hero', 'freeze', 'value', 'econ', 'arrange', 'reroll', 'simbuy', 'spend', 'powerFirst', 'growth', 'hold', 'smartsell', 'place', 'hand', 'engine', 'plans', 'trinkets', 'spells'] as const;
 export type Feature = (typeof FEATURES)[number];
 
 export const BASELINE: BotProfile = { noise: 0, blunder: 0, f: Object.fromEntries(FEATURES.map((k) => [k, false])) };
@@ -35,7 +35,7 @@ const POWER_RANK = ['may_danaris', 'trevor_l', 'clover', 'andromeda_robin', 'rob
 const prof = (p: Player): BotProfile => p.bot ?? EXPERT;
 const on = (p: Player, k: Feature) => prof(p).f?.[k] ?? EXPERT.f![k] ?? false;
 /** tuning numbers, with the Expert's values as defaults */
-export const KNOBS: Record<string, number> = { valueK: 2.4, tierW: 3.5, atkW: 0.9, hpW: 0.7, lvl3: 4, lvl4: 6, lvl5: 8, lvl6: 11, cheap: 1, lowHp: 0, spare: 0, econK: 1.6, simOpps: 3, simN: 3, simShuffles: 2, rerollGold: 1, rerollBar: 1.15, simBuyK: 40, simBuyTop: 3, trip2: 60, trip1: 10, tribeW: 3, tribeTierW: 1, lazy: 0, idle: 0, keep: 0, growthK: 0.6, growthTurns: 5, engK: 0.5, engTurns: 5, engSeeds: 2, engTop: 4, planPiece: 30, planTier: 2, planFuel: 8, planCommit: 2, planHunt: 3 };
+export const KNOBS: Record<string, number> = { valueK: 2.4, tierW: 3.5, atkW: 0.9, hpW: 0.7, lvl3: 4, lvl4: 6, lvl5: 8, lvl6: 11, cheap: 1, lowHp: 0, spare: 0, econK: 1.6, simOpps: 3, simN: 3, simShuffles: 2, rerollGold: 1, rerollBar: 1.15, simBuyK: 40, simBuyTop: 3, trip2: 60, trip1: 10, tribeW: 3, tribeTierW: 1, lazy: 0, idle: 0, keep: 0, growthK: 0.6, growthTurns: 5, engK: 0.5, engTurns: 5, engSeeds: 2, engTop: 4, planPiece: 30, planTier: 2, planFuel: 8, planCommit: 2, planHunt: 3, spellK: 1, spellMin: 4, gemKeyed: 0 };
 const knob = (p: Player, k: string) => prof(p).x?.[k] ?? EXPERT.x?.[k] ?? KNOBS[k];
 /** evaluation noise for this bot (uniform, symmetric) */
 const jitter = (g: GameState, p: Player, scale = 10) => ((prof(p).noise ?? 0) ? (rand(g) * 2 - 1) * (prof(p).noise ?? 0) * scale : 0);
@@ -48,7 +48,7 @@ const ECON: Record<string, number> = {
   memory: 3, storyteller: 4, command: 5, remember: 10, librarian: 10, restore: 12, farmer: 3, honeysuckle_brambor: 5,
   computer: 8, robot_boy: 10, robot_boy_buddy: 14, shopkeep: 4, intern: 3, purveyor: 10, miner: 6, pickaxe: 6, scout: 4, grief: 8,
   exploit: 8, golden_light: 12, potato_lord: 10, jeweler: 3, distant_land: 8, larva: 12, adder: 6, invisible_hand: 0, builder: 5,
-  life: 14, beast_vine: 16, hug: 6, organizer: 7, corrivath_harp: 10, corn_snail: 6, root: 10, andromeda_robin: 8, hack_factory: 9,
+  distributor: 6, life: 14, beast_vine: 16, hug: 6, organizer: 7, corrivath_harp: 10, corn_snail: 6, root: 10, andromeda_robin: 8, hack_factory: 9,
 };
 
 /**
@@ -199,6 +199,11 @@ function bestTarget(g: GameState, p: Player, u: Unit): number | undefined {
     return pool.reduce((a, b) => (effStats(p, a, 'board').hp > effStats(p, b, 'board').hp ? a : b)).uid;
   }
   if (on(p, 'place')) {
+    // Magician: its Pink Gem on a Kindred unit also improves your Pink Gems
+    if (u.cardId === 'restore') {
+      const kin = cands.filter((b) => b !== u && isTribe(b, 'kindred'));
+      if (kin.length) return best(kin, (b) => effStats(p, b, 'board').hp).uid;
+    }
     const kw = (b: Unit) => effStats(p, b, 'board').kw;
     // Green Gem: Flurry is worth most on the hardest hitter that doesn't have it yet
     if (u.cardId === 'green_gem') {
@@ -210,6 +215,11 @@ function bestTarget(g: GameState, p: Player, u: Unit): number | undefined {
       const pool = cands.filter((b) => !kw(b).includes('reborn'));
       return best(pool.length ? pool : cands, (b) => unitScore(p, b, 'board')).uid;
     }
+  }
+  // (gemKeyed: stat buffs go on a unit that makes the most of them, one with Bubble, Reborn or Flurry, then the biggest)
+  if (knob(p, 'gemKeyed') && on(p, 'place')) {
+    const keyed = (b: Unit) => { const k = effStats(p, b, 'board').kw; return ['divineShield', 'reborn', 'windfury'].filter((x) => k.includes(x as never)).length; };
+    return best(cands, (b) => keyed(b) * 1000 + effStats(p, b, 'board').atk + effStats(p, b, 'board').hp).uid;
   }
   return cands.reduce((a, b) => (effStats(p, a, 'board').hp > effStats(p, b, 'board').hp ? a : b)).uid;
 }
@@ -589,9 +599,9 @@ export function aiTakeTurn(g: GameState, p: Player) {
         const raw = p.gold < buyCost(p, u.cardId) ? -Infinity : blunder ? rand(g) * 100 : shopScore(g, p, u);
         return { i, s: raw, raw };
       }).filter((x) => x.s > -Infinity)
-        // units first, always: a Spell only when no unit can be bought (bots don't play Spells well enough to
-        // spend on them over an army), and then only sometimes
-        .filter((x, _, all) => !isSpell(p.shop[x.i]) || (!all.some((y) => !isSpell(p.shop[y.i])) && !starting && rand(g) < 0.35))
+        // the 'spells' habit weighs Spells against units (below); without it, a Spell only when no unit can be
+        // bought, and then only sometimes
+        .filter((x, _, all) => !isSpell(p.shop[x.i]) || (on(p, 'spells') && !starting) || (!all.some((y) => !isSpell(p.shop[y.i])) && !starting && rand(g) < 0.35))
         .sort((a, b) => b.s - a.s);
       // Expert: test the best few in simulated battles (bought units join the army's right end, or replace the weakest)
       if (on(p, 'simbuy') && !blunder && scored.length > 1 && p.board.length >= 3) {
@@ -618,10 +628,22 @@ export function aiTakeTurn(g: GameState, p: Player) {
         }
         scored.sort((a, b) => b.s - a.s);
       }
-      if (scored.length) { bi = scored[0].i; bs = scored[0].raw; }
       const full = p.board.length >= CONFIG.boardSize;
       const worst = worstBoardIndex(p);
       const worstScore = worst >= 0 ? boardScore(p, p.board[worst]) : -Infinity;
+      if (on(p, 'spells')) {
+        // Spells compete with units on what they add: a unit adds itself to an army with room, or what it beats the
+        // weakest unit by when the army is full (a unit still waiting in hand will take that room first)
+        const room = CONFIG.boardSize - p.board.length - p.hand.filter((u) => !isSpell(u)).length;
+        const gain = (c: { i: number; s: number }) => isSpell(p.shop[c.i]) ? c.s * knob(p, 'spellK')
+          : room > 0 ? c.s : c.s - worstScore - 4 - knob(p, 'keep');
+        const units = scored.filter((c) => !isSpell(p.shop[c.i]));
+        const spells = scored.filter((c) => isSpell(p.shop[c.i]) && c.s > knob(p, 'spellMin'));
+        const bu = units[0], bsp = spells[0];
+        const pickSpell = bsp && (!bu || gain(bsp) > gain(bu));
+        scored.splice(0, scored.length, ...(pickSpell ? [bsp] : bu ? [bu] : []));
+      }
+      if (scored.length) { bi = scored[0].i; bs = scored[0].raw; }
       // picky: with gold to spare, skip a shop unit that's clearly worse than the army's average and reroll instead
       let picky = false;
       if (on(p, 'reroll') && !blunder && bi >= 0 && p.board.length >= 4 && p.gold >= CONFIG.buyCost + CONFIG.rerollCost * knob(p, 'rerollGold')) {
@@ -635,7 +657,7 @@ export function aiTakeTurn(g: GameState, p: Player) {
         hunts++;
       }
       const spell = bi >= 0 && isSpell(p.shop[bi]);
-      if (bi >= 0 && (!picky || starting) && (spell ? bs > 0 : !full || bs > worstScore + 4 + knob(p, 'keep') || starting) && p.hand.length < handLimit(p)) {
+      if (bi >= 0 && (!picky || starting || (spell && on(p, 'spells'))) && (spell ? bs > 0 : !full || bs > worstScore + 4 + knob(p, 'keep') || starting) && p.hand.length < handLimit(p)) {
         buy(g, p, bi);
         continue;
       }
