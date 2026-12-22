@@ -383,8 +383,8 @@
    "tier": 5,
    "atk": 8,
    "hp": 20,
-   "text": "Start of Combat: Give your units +6/+6. Whenever you play an Arrive unit, improve this.",
-   "goldenText": "Start of Combat: Give your units +12/+12. Whenever you play an Arrive unit, improve this.",
+   "text": "Start of Combat: Give your units +3/+3. Whenever you cast a Spell, improve this.",
+   "goldenText": "Start of Combat: Give your units +6/+6. Whenever you cast a Spell, improve this.",
    "keywords": []
   },
   {
@@ -600,7 +600,7 @@
   },
   {
    "id": "devotion",
-   "name": "Devotion",
+   "name": "Traveler",
    "tribe": "kindred",
    "tier": 5,
    "atk": 12,

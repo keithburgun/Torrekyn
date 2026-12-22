@@ -401,7 +401,7 @@ describe('0.16.408: renames, Magician, Egg Stork, Oil Barrel', () => {
   it('the new names', () => {
     const names: Record<string, string> = { chaos: 'Insider', command: 'Sergeant', memory: 'Night Horror', restore: 'Magician', lake: 'Lake Boy', poison: 'Oil Barrel',
       distant_land: 'Rock Golem', secret: 'Beast Master', '1000_miles': 'Game Designer', thicket: 'Party Priest', golden_light: 'Metal Detector', romance: 'Organizer',
-      vulnerability: 'Champion', mechazoid_omnicron: 'Mechazoid', magic_muscleman: 'Muscleman', recurring_nightmare: 'Nightmare', distributor: 'Egg Stork', remember: 'Frostmage' };
+      vulnerability: 'Champion', mechazoid_omnicron: 'Mechazoid', magic_muscleman: 'Muscleman', recurring_nightmare: 'Nightmare', distributor: 'Egg Stork', remember: 'Frostmage', devotion: 'Traveler' };
     for (const [id, n] of Object.entries(names)) expect(def(id).name).toBe(n);
     expect(def('poison').tier).toBe(5);
     // (no two cards share a name)

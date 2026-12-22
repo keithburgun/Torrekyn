@@ -1632,7 +1632,7 @@ export class App {
     const offer = p.trinketOffer!;
     const greater = trinketDef(offer[0]).greater;
     return `<div class="modal"><button class="btn modal-hide" data-act="modal-hide" title="Look at your army, then come back">Look at army ${PIX.down}</button><h2 class="trinket-title ${greater ? 'greater' : ''}"><i class="tk-ico"></i><span>${greater ? 'Greater' : 'Lesser'} Trinket</span><i class="tk-ico"></i></h2>
-      <div class="hint lead">${p.trinketFree ? 'Devotion: choose one, free.' : `Choose one to buy. You have ${p.gold} gold.`}</div>
+      <div class="hint lead">${p.trinketFree ? 'Traveler: choose one, free.' : `Choose one to buy. You have ${p.gold} gold.`}</div>
       <div class="choices pairs">${offer.map((id) => {
         const t = trinketDef(id);
         const cost = p.trinketFree ? 0 : t.cost;

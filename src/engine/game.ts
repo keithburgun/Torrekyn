@@ -451,7 +451,7 @@ function completeQuest(g: GameState, p: Player, kind: 'devotion' | 'bill', rewar
   } else {
     // a free Trinket of your choice (after any Trinket choice that's already open): Lesser, or Greater from a Golden one
     offerTrinkets(g, p, reward === 1, true);
-    log(p, `Devotion complete: gain a ${reward === 1 ? 'Greater' : 'Lesser'} Trinket.`);
+    log(p, `Traveler complete: gain a ${reward === 1 ? 'Greater' : 'Lesser'} Trinket.`);
   }
 }
 
@@ -859,6 +859,8 @@ export function castSpell(g: GameState, p: Player, handIdx: number, targetUid?: 
   if (target && p.board.includes(target)) withFx(g, p, { unit: target }, 'Ability', () => spellOnUnit(g, p, target)); // (Planner's Mission)
   // Jim: a Gem played on it, +1/+1 (Golden +2/+2)
   if (target?.cardId === 'jim' && GEMS.includes(u.cardId) && p.board.includes(target)) withFx(g, p, { unit: target }, 'Ability', () => { target.atk += mult(target); target.hp += mult(target); });
+  // Vivi: each Spell you cast improves it
+  for (const b of p.board) if (b.cardId === 'commitment') b.mem.imp = (b.mem.imp ?? 0) + 1;
   // Shotgun: whenever you play a Spell, your other units get +2 Attack (Golden +4)
   for (const b of [...p.board]) {
     if (b.cardId !== 'shotgun') continue;

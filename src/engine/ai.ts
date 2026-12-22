@@ -942,7 +942,7 @@ export const PLANS: Plan[] = [
   // found by pop-off mining (tests/mine.test.ts): cards and pairs over-represented in armies that reached triple digits
   { id: 'deathrattles', pieces: ['warmech', 'tom_judith', 'necromancer', 'scientist', 'lich', 'invisible_hand', 'owl_summoner', 'may_danaris'], fuel: (id) => has(id, 'deathrattle') },
   { id: 'bill_milton', pieces: ['bill_milton', 'sarinee', 'investor'] },
-  { id: 'battlecries', pieces: ['chaos', 'life', 'aerial_drone', 'commitment'], fuel: (id) => has(id, 'battlecry') || id === 'sarinee' || id === 'organizer' },
+  { id: 'battlecries', pieces: ['chaos', 'life', 'aerial_drone'], fuel: (id) => has(id, 'battlecry') || id === 'sarinee' || id === 'organizer' },
   { id: 'potato_gems', pieces: ['broken_land', 'organizer', 'peebnup_bubber'], fuel: (id) => id === 'ancient_name_brambor' || id === 'sarinee' },
 ];
 /** Gems that buff one unit (worth piling on a carry) */
