@@ -1,242 +1,1565 @@
 {
- "1000_miles": 0.124,
- "abandon": 0.073,
- "academic": -0.047,
- "adder": 0.016,
- "aerial_drone": 0.254,
- "airfrog": 0.213,
- "alabaster": 0.221,
- "amalgam": 0.088,
- "ambush": 0.215,
- "ancient_name_neverending": -0.109,
- "andromeda_robin": -0.035,
- "arachna_witch": 0.219,
- "archeologist": 0.114,
- "architect": -0.102,
- "archnode": 0.007,
- "ash": 0.013,
- "ashlie": 0.093,
- "assassin": -0.207,
- "assassin_bug": 0.045,
- "authorant_venn": -0.117,
- "avenger": 0.011,
- "ballooneer": 0.107,
- "bartender": 0.262,
- "barton": 0.112,
- "beast_vine": -0.245,
- "beetle_ghost": 0.126,
- "biker": 0.139,
- "bill_milton": -0.321,
- "black_thatch": 0.059,
- "blue_dragon": -0.275,
- "bomb": 0.187,
- "bonker": -0.013,
- "bramble": 0.211,
- "bristleback": 0.063,
- "broken_land": -0.203,
- "builder": -0.019,
- "bully": 0.433,
- "bunnker": -0.209,
- "buzz_boink": 0.069,
- "castleabra": -0.061,
- "catapult": 0.19,
- "cfo": 0.015,
- "chalk_digger": 0.047,
- "chaos": -0.128,
- "charlie": 0.204,
- "charza": 0.045,
- "chosen_name": 0.058,
- "coconut_crab": 0.27,
- "command": -0.142,
- "commitment": -0.578,
- "computer": 0.041,
- "conjurer": -0.013,
- "consumer": -0.011,
- "contractor": 0.246,
- "corn_snail": 0.089,
- "corrivath_harp": -0.04,
- "courier": 0.072,
- "crypt_drake": 0.146,
- "crystal_hollow": 0.108,
- "crystal_mage": -0.096,
- "cursed_vines": 0.221,
- "cyanotoad": 0.205,
- "deathberry_bush": 0.18,
- "defender": 0.106,
- "desert_peeper": -0.113,
- "devilsaur": 0.092,
- "devotion": 0.226,
- "disciple": 0.034,
- "distant_land": -0.19,
- "distributor": 0.133,
- "dj": 0.12,
- "doctor": 0.037,
- "drill_sgt": -0.127,
- "dweller": 0.093,
- "dwelling": 0.106,
- "elder": 0.188,
- "elemental": 0.03,
- "enforcer": -0.231,
- "esperanta": 0.154,
- "exploit": 0.061,
- "faris": 0.063,
- "farmer": 0.088,
- "free_marketeer": 0.15,
- "frizzy_bird": 0.212,
- "front_and_center": -0.225,
- "frost_beast": 0.015,
- "funeral": 0.113,
- "gargoil": -0.021,
- "gelf_lanz": 0.078,
- "gem_wizard": 0.241,
- "gem_wizard_kindred": -0.147,
- "ghostmage": 0.104,
- "golbana": 0.017,
- "golden_light": 0.229,
- "grief": -0.213,
- "grover": 0.237,
- "growl": 0.067,
- "gunner": 0.116,
- "hack_factory": 0.206,
- "headhunter": 0.235,
- "hill_sorc": 0.097,
- "honeysuckle_brambor": 0.289,
- "honeysuckle_kindred": 0.06,
- "horseman": -0.079,
- "howler": 0.053,
- "hug": -0.064,
- "hunter": 0.206,
- "igloo_tank": -0.064,
- "incubator": 0.259,
- "intern": 0.187,
- "investor": -0.259,
- "invisible_hand": -0.055,
- "isha": 0.116,
- "item_shop": 0.285,
- "jeweler": 0.209,
- "jim": 0.118,
- "keeper": 0.178,
- "knight": -0.175,
- "lake": 0.096,
- "larva": 0.28,
- "left_twinbot": 0.133,
- "librarian": -0.326,
- "library": 0.266,
- "lich": 0.032,
- "life": 0.094,
- "locas": 0.067,
- "longbow": -0.032,
- "manager": 0.039,
- "mausoleum": 0.11,
- "may_danaris": -0.329,
- "mechazoid_omnicron": 0.114,
- "medic": -0.026,
- "memory": 0.002,
- "merge_o": 0.026,
- "message": -0.027,
- "miner": -0.146,
- "miniboss": 0.087,
- "mining_robot": -0.206,
- "mob_boss": -0.033,
- "mod": 0.24,
- "necromancer": -0.165,
- "ocean_sky": 0.071,
- "oddity": -0.176,
- "omar_evans": -0.212,
- "oracle": 0.287,
- "orange_ninja": 0.147,
- "orbo_pet": -0.04,
- "organizer": -0.01,
- "owl": 0.157,
- "owl_summoner": -0.149,
- "paradox": 0.096,
- "patchwork": 0.13,
- "peebnup_bubber": -0.087,
- "pepper": 0.173,
- "phalanx": 0.147,
- "pickaxe": -0.025,
- "pit_dog": 0.101,
- "planner": 0.208,
- "platinum": 0.157,
- "poison": 0.238,
- "potato_lord": -0.034,
- "printer_3d": 0.118,
- "privateer": -0.337,
- "pumpkin": 0.344,
- "purveyor": -0.036,
- "pyro": 0.224,
- "quill": 0.133,
- "quina": -0.102,
- "razorfin": 0.021,
- "recurring_nightmare": 0.167,
- "red_sea_snake": 0.075,
- "refiner": -0.058,
- "remember": -0.004,
- "researcher": 0.006,
- "restore": 0.226,
- "returner": 0.17,
- "rich_kid": 0.158,
- "right_twinbot": 0.135,
- "robolo": -0.274,
- "robot_boy": 0.263,
- "roll_guard": 0.011,
- "romance": -0.101,
- "root": -0.094,
- "royal_guard": 0.09,
- "rumbler": 0.192,
- "rust_angel": -0.123,
- "sapling": 0.096,
- "sarinee": -0.088,
- "scientist": -0.054,
- "scout": 0.09,
- "sea_queen": -0.067,
- "secret": -0.027,
- "shadow_place": 0.285,
- "shield_azure": -0.046,
- "shield_dealer": 0.142,
- "shine_like_a_knife": -0.011,
- "shopkeep": 0.24,
- "shotgun": -0.088,
- "sickle": 0.067,
- "skeleton": -0.029,
- "skull_arms": 0.037,
- "slinger": 0.211,
- "sniper": 0.149,
- "song_of_birds": 0.111,
- "songstress": 0.235,
- "spelltank": 0.145,
- "spider": 0.223,
- "splashmaster": -0.002,
- "spoonful": 0.227,
- "starchmage": 0.137,
- "stat_hacker": -0.143,
- "storyteller": 0.158,
- "swordsman": 0.168,
- "t_rex": 0.048,
- "tank": -0.12,
- "teacher": 0.404,
- "the_mayor": 0.13,
- "therapist": 0.157,
- "thicket": -0.041,
- "time_cannot_destroy": 0.085,
- "tinker": 0.064,
- "tom_judith": 0.234,
- "trained_drake": 0.212,
- "trapdoor": 0.369,
- "treasure": 0.087,
- "tree_man": 0.05,
- "trooper": 0.141,
- "vampire": 0.244,
- "virus": 0.174,
- "vulnerability": 0.149,
- "wanderer": 0.119,
- "warlock": 0.065,
- "warmech": -0.418,
- "white_ninja": 0.227,
- "white_worm": 0.147,
- "wishing_well": -0.021,
- "witch": 0.126,
- "wizened_bird": 0.236,
- "wyvern": 0.141,
- "yip_kite": 0.108
+ "units": {
+  "1000_miles": 0.111,
+  "abandon": 0.007,
+  "academic": -0.011,
+  "adder": -0.017,
+  "aerial_drone": 0.326,
+  "airfrog": 0.344,
+  "alabaster": 0.126,
+  "amalgam": 0.071,
+  "ambush": 0.203,
+  "ancient_name_neverending": -0.11,
+  "andromeda_robin": -0.05,
+  "arachna_witch": 0.149,
+  "archeologist": -0.02,
+  "architect": -0.001,
+  "archnode": -0.032,
+  "ash": 0.041,
+  "ashlie": 0.146,
+  "assassin": -0.19,
+  "assassin_bug": 0.093,
+  "authorant_venn": -0.123,
+  "avenger": 0.034,
+  "ballooneer": 0.236,
+  "bartender": 0.25,
+  "barton": 0.142,
+  "beast_vine": -0.256,
+  "beetle_ghost": 0.028,
+  "biker": 0.174,
+  "bill_milton": -0.299,
+  "black_thatch": 0.016,
+  "blue_dragon": -0.248,
+  "bomb": 0.203,
+  "bonker": 0.076,
+  "bramble": 0.243,
+  "bristleback": 0.091,
+  "broken_land": -0.181,
+  "builder": 0.034,
+  "bully": 0.443,
+  "bunnker": -0.184,
+  "buzz_boink": -0.05,
+  "castleabra": -0.04,
+  "catapult": 0.114,
+  "cfo": 0.089,
+  "chalk_digger": 0.037,
+  "chaos": -0.133,
+  "charlie": 0.216,
+  "charza": 0.093,
+  "chosen_name": 0.163,
+  "coconut_crab": 0.248,
+  "command": -0.093,
+  "commitment": -0.6,
+  "computer": 0.015,
+  "conjurer": 0.146,
+  "consumer": -0.187,
+  "contractor": 0.342,
+  "corn_snail": 0.145,
+  "corrivath_harp": -0.032,
+  "courier": 0.054,
+  "crypt_drake": 0.186,
+  "crystal_hollow": 0.198,
+  "crystal_mage": -0.092,
+  "cursed_vines": 0.216,
+  "cyanotoad": 0.235,
+  "deathberry_bush": 0.206,
+  "defender": 0.258,
+  "desert_peeper": 0.155,
+  "devilsaur": 0.122,
+  "devotion": 0.215,
+  "disciple": 0.167,
+  "distant_land": -0.099,
+  "distributor": 0.246,
+  "dj": 0.11,
+  "doctor": 0.166,
+  "drill_sgt": -0.005,
+  "dweller": 0.105,
+  "dwelling": 0.037,
+  "elder": 0.208,
+  "elemental": 0.14,
+  "enforcer": -0.405,
+  "esperanta": 0.143,
+  "exploit": 0.263,
+  "faris": 0.108,
+  "farmer": 0.121,
+  "free_marketeer": 0.206,
+  "frizzy_bird": 0.167,
+  "front_and_center": -0.186,
+  "frost_beast": -0.058,
+  "funeral": 0.189,
+  "gargoil": 0.016,
+  "gelf_lanz": -0.032,
+  "gem_wizard": 0.14,
+  "gem_wizard_kindred": -0.163,
+  "ghostmage": 0.236,
+  "golbana": 0.059,
+  "golden_light": 0.165,
+  "grief": -0.283,
+  "grover": 0.248,
+  "growl": 0.153,
+  "gunner": 0.117,
+  "hack_factory": 0.21,
+  "headhunter": 0.181,
+  "hill_sorc": 0.119,
+  "honeysuckle_brambor": 0.096,
+  "honeysuckle_kindred": 0.078,
+  "horseman": -0.029,
+  "howler": 0.298,
+  "hug": -0.113,
+  "hunter": 0.286,
+  "igloo_tank": -0.011,
+  "incubator": 0.177,
+  "intern": 0.296,
+  "investor": -0.376,
+  "invisible_hand": -0.062,
+  "isha": 0.105,
+  "item_shop": 0.265,
+  "jeweler": 0.258,
+  "jim": 0.092,
+  "keeper": 0.097,
+  "knight": -0.097,
+  "lake": 0.154,
+  "larva": 0.427,
+  "left_twinbot": 0.073,
+  "librarian": -0.289,
+  "library": 0.226,
+  "lich": 0.007,
+  "life": 0.094,
+  "locas": 0.115,
+  "longbow": -0.051,
+  "magic_muscleman": 0.028,
+  "manager": 0.047,
+  "mausoleum": 0.1,
+  "may_danaris": -0.332,
+  "mechazoid_omnicron": -0.027,
+  "medic": -0.022,
+  "memory": 0.066,
+  "merge_o": 0.137,
+  "message": 0.085,
+  "miner": -0.122,
+  "miniboss": 0.114,
+  "mining_robot": -0.252,
+  "mob_boss": 0.012,
+  "mod": 0.294,
+  "necromancer": -0.146,
+  "ocean_sky": 0.084,
+  "oddity": -0.172,
+  "omar_evans": -0.203,
+  "oracle": 0.303,
+  "orange_ninja": 0.225,
+  "orbo_pet": 0.011,
+  "organizer": -0.072,
+  "owl": 0.167,
+  "owl_summoner": -0.154,
+  "paradox": 0.152,
+  "patchwork": 0.205,
+  "peebnup_bubber": -0.113,
+  "pepper": 0.075,
+  "peridot": 0.092,
+  "phalanx": 0.088,
+  "pickaxe": -0.017,
+  "pit_dog": 0.126,
+  "planner": 0.273,
+  "platinum": 0.215,
+  "poison": 0.191,
+  "potato_lord": -0.01,
+  "printer_3d": 0.115,
+  "privateer": -0.194,
+  "pumpkin": 0.352,
+  "purveyor": 0.029,
+  "pyro": 0.179,
+  "quill": 0.161,
+  "quina": -0.042,
+  "razorfin": 0.114,
+  "recurring_nightmare": 0.087,
+  "red_sea_snake": 0.072,
+  "refiner": -0.027,
+  "remember": -0.063,
+  "researcher": 0.097,
+  "restore": 0.189,
+  "returner": 0.141,
+  "rich_kid": 0.035,
+  "right_twinbot": 0.205,
+  "robolo": 0.006,
+  "robot_boy": 0.222,
+  "roll_guard": 0.062,
+  "romance": -0.036,
+  "root": -0.1,
+  "royal_guard": 0.068,
+  "rumbler": 0.183,
+  "rust_angel": -0.169,
+  "sapling": 0.155,
+  "sarinee": -0.049,
+  "scientist": 0.041,
+  "scout": 0.185,
+  "sea_queen": 0.133,
+  "secret": 0.098,
+  "shadow_place": 0.307,
+  "shield_azure": 0.025,
+  "shield_dealer": 0.14,
+  "shine_like_a_knife": 0.061,
+  "shopkeep": 0.263,
+  "shotgun": 0.015,
+  "sickle": 0.031,
+  "skeleton": 0.035,
+  "skull_arms": 0.028,
+  "slinger": 0.239,
+  "sniper": 0.279,
+  "song_of_birds": 0.179,
+  "songstress": 0.296,
+  "spelltank": 0.059,
+  "spider": 0.02,
+  "splashmaster": 0.074,
+  "spoonful": 0.312,
+  "starchmage": 0.093,
+  "stat_hacker": -0.059,
+  "storyteller": 0.183,
+  "swordsman": 0.08,
+  "t_rex": 0.072,
+  "tank": -0.137,
+  "teacher": 0.369,
+  "the_mayor": 0.083,
+  "therapist": 0.117,
+  "thicket": 0.083,
+  "time_cannot_destroy": 0.088,
+  "tinker": 0.151,
+  "tom_judith": 0.249,
+  "trained_drake": 0.21,
+  "trapdoor": 0.281,
+  "treasure": 0.082,
+  "tree_man": 0.18,
+  "trooper": 0.081,
+  "vampire": 0.262,
+  "virus": 0.222,
+  "vulnerability": 0.112,
+  "wanderer": 0.154,
+  "warlock": 0.087,
+  "warmech": -0.344,
+  "white_ninja": 0.266,
+  "white_worm": 0.202,
+  "wishing_well": 0.024,
+  "witch": 0.124,
+  "wizened_bird": 0.3,
+  "wyvern": 0.051,
+  "yip_kite": 0.217
+ },
+ "trinkets": {
+  "aegis_charm": 0.023,
+  "another_chance": -0.053,
+  "arcade_fire": 0.016,
+  "bannerlords_standard": -0.121,
+  "battle_horn": -0.353,
+  "beetle_band": 0.128,
+  "beetle_boost": 0.08,
+  "blood_heart": 0.258,
+  "bronze_compass": -0.061,
+  "casio_timewatch": 0.145,
+  "creature_of_egg": 0.058,
+  "crown_of_echoes": 0.314,
+  "defensive_shell": -0.002,
+  "dont_even_know": 0.253,
+  "double_thing": 0.402,
+  "dragon_tear": 0.054,
+  "eggstravaganza": -0.394,
+  "gem_time": 0.094,
+  "gold_compass": -0.095,
+  "golden_lantern": 0.259,
+  "grab_bag": 0.207,
+  "gravebell": -0.034,
+  "healing_draught": 0.087,
+  "hourglass_of_plenty": 0.044,
+  "iron_anvil": -0.002,
+  "iron_bracer": -0.066,
+  "lucky_coin": -0.029,
+  "monster_kibble": 0.062,
+  "monster_magic": 0.051,
+  "offering": 0.241,
+  "old_map": -0.154,
+  "orange_cab": 0.236,
+  "owl_trinket": 0.05,
+  "phoenix_feather": 0.089,
+  "pumpkin_kind": 0.492,
+  "rattler": -0.124,
+  "ruuparts_blade": 0.459,
+  "sack_of_potatoes": 0.333,
+  "strike_from_the_dark": 0.214,
+  "summit_key": 0.142,
+  "summit_vault": -0.057,
+  "war_drum": 0.106,
+  "warlords_horn": 0.018
+ },
+ "powers": {
+  "abragail": -0.096,
+  "agneth_sparrow": -0.303,
+  "andromeda_robin": 0.218,
+  "bill_milton": 0.235,
+  "bunny_wizard": -0.202,
+  "chant": -0.05,
+  "clover": 0.124,
+  "croh_vosh": 0.28,
+  "derby_pocket": 0.253,
+  "eve_williams": 0.041,
+  "gelf_lanz": 0.091,
+  "kayasha": -0.273,
+  "kerrick": -0.277,
+  "locas_clare": 0.185,
+  "lori_ann_davis": 0.111,
+  "marn_torf": -0.252,
+  "may_danaris": 0.311,
+  "mazrael_bettencourt": -0.009,
+  "omar_evans": 0.375,
+  "oren_bark": -0.228,
+  "robot_boy_hero": 0.065,
+  "tom_judith_hero": 0.036,
+  "trevor_l": 0.075,
+  "venice_gorn": 0.226,
+  "vesper": -0.051,
+  "zara": -0.374
+ },
+ "spells": {
+  "ancient_name_brambor": -0.21,
+  "beetle_basket": -0.23,
+  "blessin": -0.291,
+  "coin": -0.254,
+  "crystal_egg": -0.195,
+  "devour": -0.262,
+  "different_power_time": -0.237,
+  "egg_of_eggs": -0.305,
+  "favor": -0.181,
+  "gem_siphon": -0.294,
+  "gold_banner": -0.217,
+  "green_gem": -0.192,
+  "growth_sprout": -0.218,
+  "haste": -0.129,
+  "heal_up": 0.026,
+  "invest": -0.164,
+  "last_of_our_kind": -0.193,
+  "omni_gem": -0.284,
+  "pink_gem": -0.151,
+  "potential": -0.266,
+  "purple_gem": -0.221,
+  "red_gem": -0.252,
+  "scope": -0.13,
+  "seance": -0.286,
+  "shield_neutral": -0.093,
+  "silver_banner": -0.239,
+  "strike_oil": -0.056,
+  "sword": -0.202,
+  "swordfactory": -0.238,
+  "tourmaline": -0.207,
+  "tripplyxth": -0.366,
+  "white_gem": -0.274
+ },
+ "stage": {
+  "1000_miles": [
+   0.111,
+   0.106,
+   0.199
+  ],
+  "abandon": [
+   0.007,
+   -0.014,
+   0.009
+  ],
+  "academic": [
+   -0.092,
+   -0.022,
+   0.031
+  ],
+  "adder": [
+   -0.017,
+   -0.15,
+   -0.009
+  ],
+  "aerial_drone": [
+   0.227,
+   0.372,
+   0.289
+  ],
+  "airfrog": [
+   0.382,
+   0.515,
+   0.304
+  ],
+  "alabaster": [
+   0.126,
+   0.053,
+   0.153
+  ],
+  "amalgam": [
+   0.039,
+   -0.027,
+   0.122
+  ],
+  "ambush": [
+   0.203,
+   0.246,
+   0.305
+  ],
+  "ancient_name_neverending": [
+   -0.11,
+   -0.471,
+   -0.091
+  ],
+  "andromeda_robin": [
+   -0.05,
+   -0.405,
+   -0.031
+  ],
+  "arachna_witch": [
+   0.149,
+   0.234,
+   0.185
+  ],
+  "archeologist": [
+   -0.175,
+   0.064,
+   -0.086
+  ],
+  "architect": [
+   -0.088,
+   0.018,
+   0.089
+  ],
+  "archnode": [
+   -0.032,
+   -0.313,
+   -0.019
+  ],
+  "ash": [
+   0.041,
+   -0.315,
+   0.121
+  ],
+  "ashlie": [
+   0.042,
+   0.159,
+   0.255
+  ],
+  "assassin": [
+   -0.19,
+   -0.495,
+   -0.186
+  ],
+  "assassin_bug": [
+   0.026,
+   0.138,
+   0.051
+  ],
+  "authorant_venn": [
+   -0.123,
+   -0.223,
+   -0.13
+  ],
+  "avenger": [
+   0.024,
+   -0.006,
+   0.09
+  ],
+  "ballooneer": [
+   0.239,
+   0.351,
+   0.286
+  ],
+  "bartender": [
+   0.214,
+   0.299,
+   0.43
+  ],
+  "barton": [
+   0.142,
+   -0.057,
+   0.17
+  ],
+  "beast_vine": [
+   -0.256,
+   -0.728,
+   -0.232
+  ],
+  "beetle_ghost": [
+   0.028,
+   -0.018,
+   0.082
+  ],
+  "biker": [
+   0.055,
+   0.1,
+   0.276
+  ],
+  "bill_milton": [
+   -0.299,
+   -0.597,
+   -0.297
+  ],
+  "black_thatch": [
+   0.016,
+   -0.068,
+   0.079
+  ],
+  "blue_dragon": [
+   -0.248,
+   -0.449,
+   -0.251
+  ],
+  "bomb": [
+   0.216,
+   0.352,
+   0.199
+  ],
+  "bonker": [
+   0.076,
+   -0.063,
+   0.27
+  ],
+  "bramble": [
+   0.204,
+   0.273,
+   0.313
+  ],
+  "bristleback": [
+   0.091,
+   0.061,
+   0.161
+  ],
+  "broken_land": [
+   -0.181,
+   -0.852,
+   -0.125
+  ],
+  "builder": [
+   -0.046,
+   -0.019,
+   0.086
+  ],
+  "bully": [
+   0.391,
+   0.665,
+   0.412
+  ],
+  "bunnker": [
+   -0.364,
+   -0.166,
+   -0.003
+  ],
+  "buzz_boink": [
+   -0.05,
+   -0.235,
+   0.026
+  ],
+  "castleabra": [
+   -0.039,
+   -0.136,
+   0.101
+  ],
+  "catapult": [
+   0.131,
+   0.032,
+   0.184
+  ],
+  "cfo": [
+   0.089,
+   0.083,
+   0.122
+  ],
+  "chalk_digger": [
+   -0.051,
+   0.097,
+   0.18
+  ],
+  "chaos": [
+   -0.496,
+   -0.265,
+   0.096
+  ],
+  "charlie": [
+   0.216,
+   0.255,
+   0.358
+  ],
+  "charza": [
+   -0.044,
+   0.126,
+   0.168
+  ],
+  "chosen_name": [
+   0.163,
+   -0.11,
+   0.2
+  ],
+  "coconut_crab": [
+   0.248,
+   0.27,
+   0.365
+  ],
+  "command": [
+   -0.312,
+   -0.069,
+   0.127
+  ],
+  "commitment": [
+   -0.6,
+   -1.327,
+   -0.564
+  ],
+  "computer": [
+   0.012,
+   -0.118,
+   0.221
+  ],
+  "conjurer": [
+   -0.001,
+   0.212,
+   0.302
+  ],
+  "consumer": [
+   -0.187,
+   -0.321,
+   -0.111
+  ],
+  "contractor": [
+   0.342,
+   0.472,
+   0.456
+  ],
+  "corn_snail": [
+   0.114,
+   0.174,
+   0.145
+  ],
+  "corrivath_harp": [
+   -0.113,
+   -0.198,
+   0.035
+  ],
+  "courier": [
+   0.054,
+   0.055,
+   0.089
+  ],
+  "crypt_drake": [
+   0.137,
+   0.191,
+   0.241
+  ],
+  "crystal_hollow": [
+   0.111,
+   0.238,
+   0.267
+  ],
+  "crystal_mage": [
+   -0.115,
+   -0.07,
+   -0.168
+  ],
+  "cursed_vines": [
+   0.217,
+   0.217,
+   0.304
+  ],
+  "cyanotoad": [
+   0.248,
+   0.355,
+   0.236
+  ],
+  "deathberry_bush": [
+   0.219,
+   0.363,
+   0.152
+  ],
+  "defender": [
+   0.243,
+   0.351,
+   0.247
+  ],
+  "desert_peeper": [
+   0.139,
+   0.134,
+   0.253
+  ],
+  "devilsaur": [
+   0.12,
+   -0.003,
+   0.274
+  ],
+  "devotion": [
+   0.215,
+   0.104,
+   0.259
+  ],
+  "disciple": [
+   0.167,
+   0.146,
+   0.222
+  ],
+  "distant_land": [
+   -0.169,
+   -0.266,
+   -0.03
+  ],
+  "distributor": [
+   0.12,
+   0.262,
+   0.262
+  ],
+  "dj": [
+   0.069,
+   0.146,
+   0.127
+  ],
+  "doctor": [
+   0.173,
+   -0.044,
+   0.259
+  ],
+  "drill_sgt": [
+   -0.005,
+   -0.153,
+   0.018
+  ],
+  "dweller": [
+   0.099,
+   0.114,
+   0.181
+  ],
+  "dwelling": [
+   -0.046,
+   0.04,
+   0.075
+  ],
+  "elder": [
+   0.159,
+   0.164,
+   0.279
+  ],
+  "elemental": [
+   0.14,
+   0.167,
+   0.172
+  ],
+  "enforcer": [
+   -0.405,
+   -0.661,
+   -0.342
+  ],
+  "esperanta": [
+   0.181,
+   0.136,
+   0.247
+  ],
+  "exploit": [
+   0.263,
+   0.339,
+   0.418
+  ],
+  "faris": [
+   0.082,
+   0.196,
+   0.035
+  ],
+  "farmer": [
+   0.097,
+   0.151,
+   0.114
+  ],
+  "free_marketeer": [
+   0.224,
+   0.275,
+   0.197
+  ],
+  "frizzy_bird": [
+   0.139,
+   0.135,
+   0.39
+  ],
+  "front_and_center": [
+   -0.376,
+   -0.389,
+   -0.058
+  ],
+  "frost_beast": [
+   -0.058,
+   0.052,
+   -0.079
+  ],
+  "funeral": [
+   0.195,
+   0.175,
+   0.216
+  ],
+  "gargoil": [
+   -0.028,
+   -0.087,
+   0.036
+  ],
+  "gelf_lanz": [
+   -0.032,
+   -0.437,
+   0.028
+  ],
+  "gem_wizard": [
+   0.14,
+   -0.164,
+   0.2
+  ],
+  "gem_wizard_kindred": [
+   -0.134,
+   -0.24,
+   -0.14
+  ],
+  "ghostmage": [
+   0.193,
+   0.348,
+   0.13
+  ],
+  "golbana": [
+   -0.068,
+   -0.089,
+   0.187
+  ],
+  "golden_light": [
+   0.165,
+   -0.177,
+   0.24
+  ],
+  "grief": [
+   -0.467,
+   -0.284,
+   -0.039
+  ],
+  "grover": [
+   0.277,
+   0.326,
+   0.243
+  ],
+  "growl": [
+   0.153,
+   0.119,
+   0.173
+  ],
+  "gunner": [
+   0.018,
+   0.163,
+   0.263
+  ],
+  "hack_factory": [
+   0.154,
+   0.195,
+   0.32
+  ],
+  "headhunter": [
+   0.181,
+   0.298,
+   0.18
+  ],
+  "hill_sorc": [
+   0.023,
+   0.164,
+   0.198
+  ],
+  "honeysuckle_brambor": [
+   0.08,
+   0.086,
+   0.239
+  ],
+  "honeysuckle_kindred": [
+   0.051,
+   -0.167,
+   0.191
+  ],
+  "horseman": [
+   -0.184,
+   -0.159,
+   0.101
+  ],
+  "howler": [
+   0.153,
+   0.408,
+   0.297
+  ],
+  "hug": [
+   -0.357,
+   -0.171,
+   0.177
+  ],
+  "hunter": [
+   0.286,
+   0.238,
+   0.471
+  ],
+  "igloo_tank": [
+   -0.137,
+   -0.024,
+   0.0
+  ],
+  "incubator": [
+   0.164,
+   0.272,
+   0.264
+  ],
+  "intern": [
+   0.211,
+   0.342,
+   0.399
+  ],
+  "investor": [
+   -0.295,
+   -0.463,
+   -0.26
+  ],
+  "invisible_hand": [
+   -0.062,
+   -0.043,
+   -0.067
+  ],
+  "isha": [
+   0.062,
+   -0.061,
+   0.282
+  ],
+  "item_shop": [
+   0.271,
+   0.362,
+   0.272
+  ],
+  "jeweler": [
+   0.15,
+   0.304,
+   0.36
+  ],
+  "jim": [
+   0.107,
+   0.124,
+   -0.0
+  ],
+  "keeper": [
+   0.093,
+   0.104,
+   0.155
+  ],
+  "knight": [
+   -0.198,
+   -0.277,
+   0.033
+  ],
+  "lake": [
+   0.104,
+   0.159,
+   0.272
+  ],
+  "larva": [
+   0.438,
+   0.45,
+   0.722
+  ],
+  "left_twinbot": [
+   -0.001,
+   0.143,
+   0.081
+  ],
+  "librarian": [
+   -0.377,
+   -0.411,
+   -0.067
+  ],
+  "library": [
+   0.226,
+   0.215,
+   0.358
+  ],
+  "lich": [
+   -0.068,
+   -0.06,
+   0.076
+  ],
+  "life": [
+   0.052,
+   0.03,
+   0.153
+  ],
+  "locas": [
+   -0.193,
+   0.01,
+   0.224
+  ],
+  "longbow": [
+   -0.022,
+   -0.135,
+   0.1
+  ],
+  "magic_muscleman": [
+   0.028,
+   0.014,
+   0.07
+  ],
+  "manager": [
+   -0.099,
+   0.023,
+   0.179
+  ],
+  "mausoleum": [
+   0.009,
+   0.183,
+   0.025
+  ],
+  "may_danaris": [
+   -0.332,
+   -0.886,
+   -0.308
+  ],
+  "mechazoid_omnicron": [
+   -0.027,
+   -0.298,
+   0.002
+  ],
+  "medic": [
+   -0.041,
+   -0.268,
+   0.065
+  ],
+  "memory": [
+   0.02,
+   0.094,
+   0.091
+  ],
+  "merge_o": [
+   0.064,
+   0.042,
+   0.256
+  ],
+  "message": [
+   -0.005,
+   0.077,
+   0.24
+  ],
+  "miner": [
+   -0.212,
+   -0.415,
+   -0.028
+  ],
+  "miniboss": [
+   0.045,
+   0.16,
+   0.122
+  ],
+  "mining_robot": [
+   -0.341,
+   -0.23,
+   0.059
+  ],
+  "mob_boss": [
+   0.012,
+   -0.039,
+   0.027
+  ],
+  "mod": [
+   0.286,
+   0.372,
+   0.337
+  ],
+  "necromancer": [
+   -0.169,
+   -0.317,
+   -0.094
+  ],
+  "ocean_sky": [
+   0.084,
+   0.022,
+   0.09
+  ],
+  "oddity": [
+   -0.172,
+   -0.372,
+   -0.17
+  ],
+  "omar_evans": [
+   -0.203,
+   -0.363,
+   -0.203
+  ],
+  "oracle": [
+   0.368,
+   0.389,
+   0.259
+  ],
+  "orange_ninja": [
+   0.139,
+   0.281,
+   0.474
+  ],
+  "orbo_pet": [
+   -0.08,
+   0.033,
+   0.283
+  ],
+  "organizer": [
+   -0.214,
+   -0.083,
+   0.101
+  ],
+  "owl": [
+   0.037,
+   0.173,
+   0.273
+  ],
+  "owl_summoner": [
+   -0.2,
+   -0.618,
+   -0.127
+  ],
+  "paradox": [
+   0.152,
+   0.077,
+   0.319
+  ],
+  "patchwork": [
+   0.205,
+   0.139,
+   0.269
+  ],
+  "peebnup_bubber": [
+   -0.113,
+   -0.466,
+   -0.072
+  ],
+  "pepper": [
+   -0.021,
+   0.189,
+   0.144
+  ],
+  "peridot": [
+   0.092,
+   0.104,
+   0.175
+  ],
+  "phalanx": [
+   0.057,
+   0.081,
+   0.155
+  ],
+  "pickaxe": [
+   -0.09,
+   0.006,
+   0.16
+  ],
+  "pit_dog": [
+   0.126,
+   0.025,
+   0.233
+  ],
+  "planner": [
+   0.284,
+   0.397,
+   0.221
+  ],
+  "platinum": [
+   0.215,
+   0.321,
+   0.205
+  ],
+  "poison": [
+   0.191,
+   0.206,
+   0.278
+  ],
+  "potato_lord": [
+   -0.01,
+   -0.003,
+   -0.011
+  ],
+  "printer_3d": [
+   -0.003,
+   0.199,
+   0.084
+  ],
+  "privateer": [
+   -0.194,
+   -0.364,
+   -0.198
+  ],
+  "pumpkin": [
+   0.333,
+   0.424,
+   0.396
+  ],
+  "purveyor": [
+   0.013,
+   -0.114,
+   0.113
+  ],
+  "pyro": [
+   0.179,
+   0.106,
+   0.331
+  ],
+  "quill": [
+   0.161,
+   0.207,
+   0.272
+  ],
+  "quina": [
+   -0.042,
+   -0.007,
+   -0.05
+  ],
+  "razorfin": [
+   0.114,
+   0.258,
+   0.105
+  ],
+  "recurring_nightmare": [
+   0.087,
+   0.07,
+   0.144
+  ],
+  "red_sea_snake": [
+   0.036,
+   -0.094,
+   0.171
+  ],
+  "refiner": [
+   -0.027,
+   -0.105,
+   0.005
+  ],
+  "remember": [
+   -0.089,
+   -0.38,
+   0.016
+  ],
+  "researcher": [
+   0.097,
+   0.05,
+   0.153
+  ],
+  "restore": [
+   0.08,
+   0.183,
+   0.304
+  ],
+  "returner": [
+   0.141,
+   -0.039,
+   0.172
+  ],
+  "rich_kid": [
+   0.009,
+   0.047,
+   0.134
+  ],
+  "right_twinbot": [
+   0.169,
+   0.22,
+   0.401
+  ],
+  "robolo": [
+   0.001,
+   -0.049,
+   0.062
+  ],
+  "robot_boy": [
+   0.134,
+   0.039,
+   0.328
+  ],
+  "roll_guard": [
+   0.071,
+   0.002,
+   0.104
+  ],
+  "romance": [
+   -0.036,
+   -0.186,
+   0.017
+  ],
+  "root": [
+   -0.376,
+   -0.156,
+   0.094
+  ],
+  "royal_guard": [
+   0.033,
+   0.04,
+   0.147
+  ],
+  "rumbler": [
+   0.183,
+   0.134,
+   0.32
+  ],
+  "rust_angel": [
+   -0.169,
+   -0.196,
+   -0.181
+  ],
+  "sapling": [
+   0.13,
+   0.181,
+   0.192
+  ],
+  "sarinee": [
+   -0.143,
+   -0.346,
+   0.07
+  ],
+  "scientist": [
+   -0.153,
+   0.011,
+   0.084
+  ],
+  "scout": [
+   0.096,
+   0.248,
+   0.12
+  ],
+  "sea_queen": [
+   0.133,
+   0.044,
+   0.255
+  ],
+  "secret": [
+   0.056,
+   -0.123,
+   0.214
+  ],
+  "shadow_place": [
+   0.307,
+   0.201,
+   0.349
+  ],
+  "shield_azure": [
+   0.0,
+   0.06,
+   -0.031
+  ],
+  "shield_dealer": [
+   -0.049,
+   0.25,
+   0.199
+  ],
+  "shine_like_a_knife": [
+   0.061,
+   -0.3,
+   0.089
+  ],
+  "shopkeep": [
+   0.267,
+   0.285,
+   0.252
+  ],
+  "shotgun": [
+   0.015,
+   0.004,
+   0.025
+  ],
+  "sickle": [
+   0.001,
+   -0.092,
+   0.195
+  ],
+  "skeleton": [
+   -0.026,
+   0.068,
+   0.128
+  ],
+  "skull_arms": [
+   0.052,
+   -0.046,
+   0.094
+  ],
+  "slinger": [
+   0.145,
+   0.341,
+   0.174
+  ],
+  "sniper": [
+   0.274,
+   0.24,
+   0.353
+  ],
+  "song_of_birds": [
+   0.149,
+   0.233,
+   0.131
+  ],
+  "songstress": [
+   0.253,
+   0.372,
+   0.227
+  ],
+  "spelltank": [
+   0.059,
+   0.161,
+   -0.011
+  ],
+  "spider": [
+   -0.016,
+   0.068,
+   -0.037
+  ],
+  "splashmaster": [
+   0.066,
+   -0.044,
+   0.192
+  ],
+  "spoonful": [
+   0.324,
+   0.529,
+   0.215
+  ],
+  "starchmage": [
+   0.021,
+   0.083,
+   0.163
+  ],
+  "stat_hacker": [
+   -0.059,
+   -0.169,
+   -0.051
+  ],
+  "storyteller": [
+   0.116,
+   0.222,
+   0.324
+  ],
+  "swordsman": [
+   -0.014,
+   0.138,
+   0.218
+  ],
+  "t_rex": [
+   0.072,
+   0.043,
+   0.099
+  ],
+  "tank": [
+   -0.137,
+   -0.289,
+   -0.135
+  ],
+  "teacher": [
+   0.272,
+   0.514,
+   0.436
+  ],
+  "the_mayor": [
+   0.083,
+   0.078,
+   0.088
+  ],
+  "therapist": [
+   -0.078,
+   0.032,
+   0.243
+  ],
+  "thicket": [
+   0.081,
+   0.045,
+   0.132
+  ],
+  "time_cannot_destroy": [
+   0.088,
+   -0.185,
+   0.137
+  ],
+  "tinker": [
+   0.074,
+   0.187,
+   0.22
+  ],
+  "tom_judith": [
+   0.249,
+   0.133,
+   0.368
+  ],
+  "trained_drake": [
+   0.117,
+   0.313,
+   0.147
+  ],
+  "trapdoor": [
+   0.281,
+   0.284,
+   0.433
+  ],
+  "treasure": [
+   0.082,
+   0.131,
+   0.104
+  ],
+  "tree_man": [
+   0.18,
+   0.298,
+   0.191
+  ],
+  "trooper": [
+   0.054,
+   0.118,
+   0.072
+  ],
+  "vampire": [
+   0.209,
+   0.256,
+   0.33
+  ],
+  "virus": [
+   0.149,
+   0.232,
+   0.291
+  ],
+  "vulnerability": [
+   0.112,
+   -0.108,
+   0.197
+  ],
+  "wanderer": [
+   0.124,
+   0.272,
+   0.002
+  ],
+  "warlock": [
+   0.07,
+   -0.078,
+   0.156
+  ],
+  "warmech": [
+   -0.344,
+   -0.586,
+   -0.343
+  ],
+  "white_ninja": [
+   0.251,
+   0.277,
+   0.297
+  ],
+  "white_worm": [
+   0.183,
+   0.283,
+   0.094
+  ],
+  "wishing_well": [
+   0.024,
+   -0.062,
+   0.087
+  ],
+  "witch": [
+   0.1,
+   0.003,
+   0.217
+  ],
+  "wizened_bird": [
+   0.235,
+   0.439,
+   0.181
+  ],
+  "wyvern": [
+   -0.04,
+   0.183,
+   0.003
+  ],
+  "yip_kite": [
+   0.217,
+   0.342,
+   0.313
+  ]
+ }
 }

@@ -330,7 +330,7 @@ export function bigCardHtml(u: { cardId: string; golden: boolean; atk: number; h
   const bA = d.atk * (u.golden ? 2 : 1), bH = d.hp * (u.golden ? 2 : 1);
   return `<div class="bigcard ${d.spell ? 't-spell spell' : `t-${d.tribe}`} ${d.allTribes ? 't-all' : ''} ${u.golden ? 'golden' : ''} ${extra}">
   ${tierStars(d.tier, true)}
-  <div class="name ${d.name.length > 15 ? 'long' : ''}">${esc(d.name)}</div>
+  <div class="name ${d.name.length > 15 ? 'long' : ''}"${d.name.length > 15 ? ` style="--nl:${d.name.length}"` : ''}>${esc(d.name)}</div>
   <div class="art-wrap"><div class="art" style="background-image:url('${cardArt(u.cardId)}')"></div></div>
   <div class="text ${((n) => n > 100 ? 'dense xdense' : n > 78 ? 'dense' : '')((text?.length ?? 0) + kwExtra.join(', ').length)}"><div>${text ? formatText(text) : kwExtra.length ? '' : '<i>No ability.</i>'}${kwExtra.length ? `${text ? '<br>' : ''}<i class="kw-extra">${kwExtra.join(', ')}</i>` : ''}</div></div>
   <div class="foot">

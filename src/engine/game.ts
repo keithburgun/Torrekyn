@@ -3,7 +3,7 @@ import { isMergeable,
 import { EFFECTS, GEMS, battlecryTimes, gemTimes, hasBattlecry, withSpellBonus, spendGold, spellOnUnit, flushDice } from './effects';
 import { Combat, runCombat, triggerDeathrattleInShop } from './combat';
 import { aiTakeTurn, aiChooseDiscover, finalSort } from './ai';
-import { setFxPhase, withFx, heroPing, peebSync, lakeCheck } from './fx';
+import { setFxPhase, withFx, heroPing, unitPing, peebSync, lakeCheck } from './fx';
 import { ANOMALIES, ANOMALY_CHANCE, anom, onlyFaction } from './anomalies';
 import { PERSONAS, matchPersonas, personaProfile } from './personas';
 import { TRINKETS, HEROES, freshPowers, heroHealth, buyCost, gainPower, heroDef, heroEndTurn, heroHooks, hasTrinket, trinketCount, offerTrinkets, shopBonus, GREATER_TRINKET_TURN, LESSER_TRINKET_TURN } from './heroes';
@@ -855,6 +855,7 @@ export function castSpell(g: GameState, p: Player, handIdx: number, targetUid?: 
     });
   }
   p.spellsCast = (p.spellsCast ?? 0) + 1;
+  (p.castLog ??= []).push(u.cardId); // (the Spells you've cast, in order: bot learning, tests/learn.test.ts)
   heroHooks.onCast(g, p); // (Monster Magic)
   if (target && p.board.includes(target)) withFx(g, p, { unit: target }, 'Ability', () => spellOnUnit(g, p, target)); // (Planner's Mission)
   // Jim: a Gem played on it, +1/+1 (Golden +2/+2)
@@ -900,14 +901,19 @@ export function runBattlecry(g: GameState, p: Player, u: Unit, target?: Unit) {
   const times = battlecryTimes(p, u) + trinketCount(p, 'crown_of_echoes') + heroExtra;
   const fx0 = p.fx?.length ?? 0;
   // repeats happen even if the unit is gone by then (Sword and Shield destroy themselves in their Arrive)
+  // Flaming Yardstick / Sea Queen flashes as its extra Arrive starts
+  const doubler = isSpell(u.cardId) ? undefined
+    : p.board.filter((b) => (b.cardId === 'esperanta' || b.cardId === 'sea_queen') && b !== u).sort((a, b) => Number(b.golden) - Number(a.golden))[0];
+  let ping: unknown;
   for (let i = 0; i < times; i++) {
+    if (i === 1 && doubler) { unitPing(g, p, doubler, 'Arrive again', 'Again!'); ping = p.fx?.[p.fx.length - 1]; }
     // the hero power announces itself just before the extra Arrive it causes
     if (i === times - heroExtra && heroExtra) heroPing(g, p, heroHooks.battlecryExtraName(p, true), `${heroHooks.battlecryExtraName(p, true)}: Arrive again!`);
     withFx(g, p, { unit: u }, times > 1 ? `Arrive ×${i + 1}` : 'Arrive', () => e.battlecry!({ g, p, self: u, m: mult(u), board: p.board, target }));
     onBattlecryTriggered(g, p);
   }
   // several Arrive effects in a row play at double speed, except a hero power's extra one (it should be seen happening)
-  if (times > 1 && !heroExtra) for (const ev of p.fx?.slice(fx0) ?? []) ev.fast = true;
+  if (times > 1 && !heroExtra) for (const ev of p.fx?.slice(fx0) ?? []) if (ev !== ping) ev.fast = true;
 }
 
 export function onBattlecryTriggered(g: GameState, p: Player) {

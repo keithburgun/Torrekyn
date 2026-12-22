@@ -150,6 +150,8 @@ export interface Player {
   haveSrc?: Record<string, Record<string, [number, number]>>;
   /** Spells cast this game */
   spellsCast?: number;
+  /** the Spells cast so far, in order (for bot learning) */
+  castLog?: string[];
   /** the last Gem this player played from hand (Cori Harp) */
   lastGem?: string;
   redGemBonus: number;

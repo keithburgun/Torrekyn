@@ -7,7 +7,10 @@
  * The Expert bot has every switch on and no noise.
  */
 import { ALL_TRIBES, CONFIG, def, effStats, handUnits, isMergeable, isSpell, isTribe, rand, shuffle, tribeOf, handLimit } from './core';
-import LEARNED from '../data/aiLearned.json';
+import { judge, judgeReady } from './judge';
+import LEARNED_JSON from '../data/aiLearned.json';
+type Learned = { units: Record<string, number>; stage: Record<string, number[]>; trinkets: Record<string, number>; powers: Record<string, number>; spells: Record<string, number> };
+const LEARNED = LEARNED_JSON as unknown as Learned;
 import { Combat } from './combat';
 import { EFFECTS, GEMS, gemLevel, hasBattlecry, scoutTier, eggGives } from './effects';
 import { buy, play, reroll, sell, upgrade, chooseDiscover, validTargets, move, toggleFreeze, handLocked, maxGoldFor, startTurn, endTurnEffects, activate, activateBlocked, activateTargets, activation, canReroll, canUpgrade, maxTierOf } from './game';
@@ -36,7 +39,7 @@ const POWER_RANK = ['may_danaris', 'trevor_l', 'clover', 'andromeda_robin', 'rob
 const prof = (p: Player): BotProfile => p.bot ?? EXPERT;
 const on = (p: Player, k: Feature) => prof(p).f?.[k] ?? EXPERT.f![k] ?? false;
 /** tuning numbers, with the Expert's values as defaults */
-export const KNOBS: Record<string, number> = { valueK: 2.4, tierW: 3.5, atkW: 0.9, hpW: 0.7, lvl3: 4, lvl4: 6, lvl5: 8, lvl6: 11, cheap: 1, lowHp: 0, spare: 0, econK: 1.6, simOpps: 3, simN: 3, simShuffles: 2, rerollGold: 1, rerollBar: 1.15, simBuyK: 40, simBuyTop: 3, trip2: 60, trip1: 10, tribeW: 3, tribeTierW: 1, lazy: 0, idle: 0, keep: 0, growthK: 0.6, growthTurns: 5, engK: 0.5, engTurns: 5, engSeeds: 2, engTop: 4, planPiece: 30, planTier: 2, planFuel: 8, planCommit: 2, planHunt: 3, spellK: 1, spellMin: 4, gemKeyed: 0, learnK: 35 };
+export const KNOBS: Record<string, number> = { valueK: 2.4, tierW: 3.5, atkW: 0.9, hpW: 0.7, lvl3: 4, lvl4: 6, lvl5: 8, lvl6: 11, cheap: 1, lowHp: 0, spare: 0, econK: 1.6, simOpps: 3, simN: 3, simShuffles: 2, rerollGold: 1, rerollBar: 1.15, simBuyK: 40, simBuyTop: 3, trip2: 60, trip1: 10, tribeW: 3, tribeTierW: 1, lazy: 0, idle: 0, keep: 0, growthK: 0.6, growthTurns: 5, engK: 0.5, engTurns: 5, engSeeds: 2, engTop: 4, planPiece: 30, planTier: 2, planFuel: 8, planCommit: 2, planHunt: 3, spellK: 1, spellMin: 4, gemKeyed: 0, learnK: 35, learnStage: 1, learnSpellK: 0, learnTrink: 1, learnPower: 1, judgeK: 25 };
 const knob = (p: Player, k: string) => prof(p).x?.[k] ?? EXPERT.x?.[k] ?? KNOBS[k];
 /** evaluation noise for this bot (uniform, symmetric) */
 const jitter = (g: GameState, p: Player, scale = 10) => ((prof(p).noise ?? 0) ? (rand(g) * 2 - 1) * (prof(p).noise ?? 0) * scale : 0);
@@ -86,7 +89,10 @@ export function unitScore(p: Player, u: Unit, zone: 'board' | 'hand' | 'shop' = 
   // learned from self-play (tests/learn.test.ts + tools/learn_values.py): how much better bots with this unit in their
   // army finished than others on the same round and Tier, in placements (negative = better). Measured: learnK 16 +45
   // Elo, 30 a further +24, 50 no more (0.16.411). Re-run after big card changes.
-  if (on(p, 'value')) s -= knob(p, 'learnK') * ((LEARNED as Record<string, number>)[u.cardId] ?? 0);
+  if (on(p, 'value')) {
+    const r = G?.round ?? 6, st = knob(p, 'learnStage') ? LEARNED.stage[u.cardId]?.[r <= 5 ? 0 : r <= 9 ? 1 : 2] : undefined;
+    s -= knob(p, 'learnK') * (st ?? LEARNED.units[u.cardId] ?? 0);
+  }
   if (on(p, 'econ')) {
     let e = (u.mem.done ? 0 : ECON[u.cardId] ?? 0) * knob(p, 'econK') * (u.golden ? 1.8 : 1);
     if (u.cardId === 'grief' && p.tier >= CONFIG.maxTier) e = 0;
@@ -281,6 +287,8 @@ export function spellScore(g: GameState | undefined, p: Player, id: string): num
     case 'beetle_basket': v = n <= CONFIG.boardSize - 2 ? W(4, 4) + 4 : 2; break; // (two 2/2 Taunt Beetles in the next battle, if there's room)
     default: v = 3;
   }
+  // learned from self-play: how much better bots casting it did (placements; negative = better)
+  if (v > -Infinity) v -= knob(p, 'learnSpellK') * (LEARNED.spells?.[id] ?? 0);
   // buffs want an army to land on
   if (EFFECTS[id]?.target && !n) v *= 0.3;
   const cost = def(id).healthCost ? 1 : Math.max(1, def(id).cost ?? 3);
@@ -613,6 +621,21 @@ export function aiTakeTurn(g: GameState, p: Player) {
         // bought, and then only sometimes
         .filter((x, _, all) => !isSpell(p.shop[x.i]) || (on(p, 'spells') && !starting) || (!all.some((y) => !isSpell(p.shop[y.i])) && !starting && rand(g) < 0.35))
         .sort((a, b) => b.s - a.s);
+      // the army judge (judge.ts): how much better a place the army with this unit is predicted to finish
+      if (knob(p, 'judgeK') && judgeReady() && !blunder) {
+        const army = (extra?: Unit) => {
+          const a = [...p.board, ...p.hand.filter((u) => !isSpell(u)), ...(extra ? [extra] : [])];
+          while (a.length > CONFIG.boardSize) a.splice(a.indexOf(a.reduce((w, u) => (boardScore(p, u) < boardScore(p, w) ? u : w))), 1);
+          return judge(a, g.round + 1, p.tier, p.health);
+        };
+        const j0 = army();
+        for (const c of scored) {
+          if (isSpell(p.shop[c.i])) continue;
+          const d = knob(p, 'judgeK') * (j0 - army(p.shop[c.i]));
+          c.s += d; c.raw += d;
+        }
+        scored.sort((a, b) => b.s - a.s);
+      }
       // Expert: test the best few in simulated battles (bought units join the army's right end, or replace the weakest)
       if (on(p, 'simbuy') && !blunder && scored.length > 1 && p.board.length >= 3) {
         const opps = field(g, p);
@@ -747,7 +770,10 @@ export function aiChooseDiscover(g: GameState, p: Player, d: Discover): number {
   G = g;
   if (d.powers) {
     if (!on(p, 'hero')) return 0;
-    const r = (id: string) => { const i = POWER_RANK.indexOf(id); return i < 0 ? 99 : i; };
+    const r = (id: string) => {
+      if (knob(p, 'learnPower')) return LEARNED.powers?.[id] ?? 0;
+      const i = POWER_RANK.indexOf(id); return i < 0 ? 99 : i;
+    };
     return d.options.reduce((b, id, i) => (r(id) < r(d.options[b]) ? i : b), 0);
   }
   let best = 0;
@@ -1042,7 +1068,7 @@ const TRINKET_TRIBE: Record<string, Tribe> = { bronze_compass: 'neverending', in
   dragon_tear: 'dragons', monster_magic: 'monsters', monster_kibble: 'monsters', eggstravaganza: 'dragons', creature_of_egg: 'dragons',
   sack_of_potatoes: 'brambor', gold_compass: 'azure', strike_from_the_dark: 'cloister' };
 function trinketGain(p: Player, id: string): number {
-  let v = TRINKET_GAIN[id] ?? 0.1;
+  let v = TRINKET_GAIN[id] ?? (knob(p, 'learnTrink') && LEARNED.trinkets?.[id] !== undefined ? -knob(p, 'learnTrink') * LEARNED.trinkets[id] : 0.1);
   const t = TRINKET_TRIBE[id];
   if (t) v += 0.15 * Math.max(0, p.board.filter((u) => isTribe(u, t)).length - 2);
   // Deathrattle / Arrive doublers with an army full of them

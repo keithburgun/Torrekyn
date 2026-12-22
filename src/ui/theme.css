@@ -176,7 +176,8 @@ html, body { background: #202125; }
 #stage .bigcard.spell { background-image: url('../assets/ui/card_big_spell.png'); }
 #stage .bigcard .tier { position: absolute; top: calc(-3 * var(--u)); left: 50%; transform: translateX(-50%); display: flex; background: none; border: 0; padding: 0; line-height: 0; }
 #stage .bigcard .name { position: static; color: var(--title); text-align: center; white-space: nowrap; flex: none; margin-top: calc(2 * var(--u)); }
-#stage .bigcard .name.long { font-family: var(--text); font-size: var(--fs-text) !important; line-height: calc(13 * var(--u)); }
+/* a long name keeps the title font, scaled down to fit (15 letters fit at full size) */
+#stage .bigcard .name.long { font-size: calc(var(--fs-head) * 15 / var(--nl, 15)) !important; line-height: calc(13 * var(--u)); }
 #stage .bigcard .art-wrap { flex: 1 1 auto; min-height: 0; width: 100%; display: flex; justify-content: center; align-items: center; padding: calc(3 * var(--u)) 0; }
 #stage .bigcard .art { position: static; height: 100%; max-height: calc(78 * var(--u)); aspect-ratio: 1; width: auto; border-radius: 0; background-size: cover; background-position: center;
   overflow: visible; box-shadow: 0 0 0 var(--u) var(--orn); }

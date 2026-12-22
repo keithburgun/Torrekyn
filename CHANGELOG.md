@@ -2,6 +2,13 @@
 
 Newest first. The version shows on the title screen.
 
+## 0.16.413 — 2026-12-22
+
+- Long card names (like Flaming Yardstick) keep the title font, scaled down to fit, instead of switching to the small font.
+- Flaming Yardstick (and Sea Queen) flash "Again!" when they make an Arrive trigger again.
+- Bots: learned values for units by stage of the game, for Trinkets and for hero powers (+24 Elo together), from self-play.
+- Bots: a first army judge, a small neural network trained on 1,000 bot games that predicts where an army will finish; the stronger bots use it to compare buys (+12 Elo, more to come with more training).
+
 ## 0.16.412 — 2026-12-22
 
 - Teacher: a unit in your hand gets +3/+2 when it takes damage (was +2/+1; Golden +6/+4).

@@ -441,3 +441,18 @@ describe('0.16.412: Foxglove, Item Shop, Oracle stats', () => {
     expect([def('honeysuckle_brambor').hp, def('item_shop').atk, def('item_shop').hp, def('oracle').atk, def('oracle').hp]).toEqual([6, 3, 3, 4, 6]);
   });
 });
+
+describe('0.16.413: Flaming Yardstick flashes when it repeats an Arrive', () => {
+  it('playing an Arrive unit with it in your army shows it (and not for a Spell)', async () => {
+    const { play } = await import('../src/engine/game');
+    const { g, p } = setup();
+    p.human = true; p.fx = []; p.gold = 20;
+    const y = u(g, 'esperanta');
+    p.board = [y]; p.hand = [u(g, 'shopkeep')];
+    play(g, p, 0, 1);
+    expect((p.fx ?? []).some((e) => e.src === y.uid && e.float === 'Again!')).toBe(true);
+    p.fx = []; p.hand = [u(g, 'coin')];
+    play(g, p, 0, 0);
+    expect((p.fx ?? []).some((e) => e.src === y.uid)).toBe(false);
+  });
+});
