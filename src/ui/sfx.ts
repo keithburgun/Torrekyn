@@ -576,8 +576,8 @@ export const unitSfx = {
   uiClick() { if (!play('click', { v: 0.5 })) tone({ f: 1800, d: 0.03, type: 'sine', v: 0.06 }); },
   /** a hero power used */
   heroPower(id: string | undefined) { const s = id ? HERO_POWER[id] : undefined; if (s && play(s)) return; sfx.power(); },
-  /** a Spell cast: its own sound (Coin, Soda...), else Learn_Spell */
-  cast(cardId: string) { if (!this.ability(cardId) && !play('learn_spell')) sfx.power(); },
+  /** a Spell cast: its own sound (Coin, Soda...), else Orb when it's cast on a unit, else Learn_Spell */
+  cast(cardId: string, onUnit = false) { if (!this.ability(cardId) && !play(onUnit ? 'orb' : 'learn_spell')) sfx.power(); },
   /** something you tried can't be done (not enough Gold...) */
   fail() { play('fail'); },
   /** a unit gains Bubble */

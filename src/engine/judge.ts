@@ -45,10 +45,11 @@ function unpack(w: Q8): number[][] {
   }
   return out;
 }
-const RAW = MODEL_JSON as unknown as { vocab?: string[]; nScalar?: number; yMean?: number; yStd?: number; layers?: { w: Q8; b: number[] }[] };
-const MODEL: Model | undefined = RAW.layers?.length
+type Raw = { vocab?: string[]; nScalar?: number; yMean?: number; yStd?: number; layers?: { w: Q8; b: number[] }[] };
+const load = (RAW: Raw): Model | undefined => RAW.layers?.length
   ? { vocab: RAW.vocab!, nScalar: RAW.nScalar!, yMean: RAW.yMean!, yStd: RAW.yStd!, layers: RAW.layers.map((l) => ({ w: unpack(l.w), b: l.b })) }
   : undefined;
+const MODEL = load(MODEL_JSON as unknown as Raw);
 const VOCAB_INDEX = new Map((MODEL?.vocab ?? VOCAB).map((id, i) => [id, i]));
 export const judgeReady = () => !!MODEL && MODEL.nScalar === N_SCALAR;
 

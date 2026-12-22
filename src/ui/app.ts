@@ -2513,7 +2513,7 @@ export class App {
       return;
     }
     const castId = u.cardId;
-    this.result(play(this.g!, p, handIdx, 0, targetUid), () => unitSfx.cast(castId), 'cast');
+    this.result(play(this.g!, p, handIdx, 0, targetUid), () => unitSfx.cast(castId, targetUid !== undefined), 'cast');
     this.sel = null;
     this.commit();
   }
@@ -3265,7 +3265,7 @@ export class App {
       const u = this.boardUnitAt(pt);
       if (t?.kind === 'play' && u && validTargets(p, p.hand[t.handIdx]?.cardId ?? '').includes(u)) {
         this.targeting = null;
-        { const pid = p.hand[t.handIdx]?.cardId ?? ''; this.result(play(g, p, t.handIdx, t.pos, u.uid), isSpell(pid) ? () => unitSfx.cast(pid) : sfx.deploy, 'played'); }
+        { const pid = p.hand[t.handIdx]?.cardId ?? ''; this.result(play(g, p, t.handIdx, t.pos, u.uid), isSpell(pid) ? () => unitSfx.cast(pid, true) : sfx.deploy, 'played'); }
         this.commit();
       }
       return;
@@ -3297,7 +3297,7 @@ export class App {
         if (t.kind === 'play') {
           if (!validTargets(p, p.hand[t.handIdx].cardId).includes(u)) return;
           this.targeting = null;
-          { const pid = p.hand[t.handIdx]?.cardId ?? ''; this.result(play(g, p, t.handIdx, t.pos, u.uid), isSpell(pid) ? () => unitSfx.cast(pid) : sfx.deploy, 'played'); }
+          { const pid = p.hand[t.handIdx]?.cardId ?? ''; this.result(play(g, p, t.handIdx, t.pos, u.uid), isSpell(pid) ? () => unitSfx.cast(pid, true) : sfx.deploy, 'played'); }
         } else if (t.kind === 'act') {
           const src = p.board.findIndex((b) => b.uid === t.uid);
           if (src < 0 || !activateTargets(p, p.board[src]).includes(u)) return;

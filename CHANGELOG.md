@@ -2,6 +2,11 @@
 
 Newest first. The version shows on the title screen.
 
+## 0.16.414 — 2026-12-22
+
+- A Spell cast on a unit now plays the Orb sound (was Learn Spell; Spells with their own sound keep it).
+- Bots: the army judge retrained on 4,000 bot games (+13 Elo over 0.16.413's).
+
 ## 0.16.413 — 2026-12-22
 
 - Long card names (like Flaming Yardstick) keep the title font, scaled down to fit, instead of switching to the small font.
