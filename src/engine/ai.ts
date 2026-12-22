@@ -7,6 +7,7 @@
  * The Expert bot has every switch on and no noise.
  */
 import { ALL_TRIBES, CONFIG, def, effStats, handUnits, isMergeable, isSpell, isTribe, rand, shuffle, tribeOf, handLimit } from './core';
+import LEARNED from '../data/aiLearned.json';
 import { Combat } from './combat';
 import { EFFECTS, GEMS, gemLevel, hasBattlecry, scoutTier, eggGives } from './effects';
 import { buy, play, reroll, sell, upgrade, chooseDiscover, validTargets, move, toggleFreeze, handLocked, maxGoldFor, startTurn, endTurnEffects, activate, activateBlocked, activateTargets, activation, canReroll, canUpgrade, maxTierOf } from './game';
@@ -35,7 +36,7 @@ const POWER_RANK = ['may_danaris', 'trevor_l', 'clover', 'andromeda_robin', 'rob
 const prof = (p: Player): BotProfile => p.bot ?? EXPERT;
 const on = (p: Player, k: Feature) => prof(p).f?.[k] ?? EXPERT.f![k] ?? false;
 /** tuning numbers, with the Expert's values as defaults */
-export const KNOBS: Record<string, number> = { valueK: 2.4, tierW: 3.5, atkW: 0.9, hpW: 0.7, lvl3: 4, lvl4: 6, lvl5: 8, lvl6: 11, cheap: 1, lowHp: 0, spare: 0, econK: 1.6, simOpps: 3, simN: 3, simShuffles: 2, rerollGold: 1, rerollBar: 1.15, simBuyK: 40, simBuyTop: 3, trip2: 60, trip1: 10, tribeW: 3, tribeTierW: 1, lazy: 0, idle: 0, keep: 0, growthK: 0.6, growthTurns: 5, engK: 0.5, engTurns: 5, engSeeds: 2, engTop: 4, planPiece: 30, planTier: 2, planFuel: 8, planCommit: 2, planHunt: 3, spellK: 1, spellMin: 4, gemKeyed: 0 };
+export const KNOBS: Record<string, number> = { valueK: 2.4, tierW: 3.5, atkW: 0.9, hpW: 0.7, lvl3: 4, lvl4: 6, lvl5: 8, lvl6: 11, cheap: 1, lowHp: 0, spare: 0, econK: 1.6, simOpps: 3, simN: 3, simShuffles: 2, rerollGold: 1, rerollBar: 1.15, simBuyK: 40, simBuyTop: 3, trip2: 60, trip1: 10, tribeW: 3, tribeTierW: 1, lazy: 0, idle: 0, keep: 0, growthK: 0.6, growthTurns: 5, engK: 0.5, engTurns: 5, engSeeds: 2, engTop: 4, planPiece: 30, planTier: 2, planFuel: 8, planCommit: 2, planHunt: 3, spellK: 1, spellMin: 4, gemKeyed: 0, learnK: 35 };
 const knob = (p: Player, k: string) => prof(p).x?.[k] ?? EXPERT.x?.[k] ?? KNOBS[k];
 /** evaluation noise for this bot (uniform, symmetric) */
 const jitter = (g: GameState, p: Player, scale = 10) => ((prof(p).noise ?? 0) ? (rand(g) * 2 - 1) * (prof(p).noise ?? 0) * scale : 0);
@@ -82,6 +83,10 @@ export function unitScore(p: Player, u: Unit, zone: 'board' | 'hand' | 'shop' = 
   let s = st.atk * knob(p, 'atkW') + st.hp * knob(p, 'hpW') + d.tier * knob(p, 'tierW');
   if (u.golden) s += 10;
   if (on(p, 'value')) s += knob(p, 'valueK') * (ABILITY[u.cardId]?.[u.golden ? 1 : 0] ?? 0);
+  // learned from self-play (tests/learn.test.ts + tools/learn_values.py): how much better bots with this unit in their
+  // army finished than others on the same round and Tier, in placements (negative = better). Measured: learnK 16 +45
+  // Elo, 30 a further +24, 50 no more (0.16.411). Re-run after big card changes.
+  if (on(p, 'value')) s -= knob(p, 'learnK') * ((LEARNED as Record<string, number>)[u.cardId] ?? 0);
   if (on(p, 'econ')) {
     let e = (u.mem.done ? 0 : ECON[u.cardId] ?? 0) * knob(p, 'econK') * (u.golden ? 1.8 : 1);
     if (u.cardId === 'grief' && p.tier >= CONFIG.maxTier) e = 0;
@@ -269,6 +274,11 @@ export function spellScore(g: GameState | undefined, p: Player, id: string): num
     case 'egg_of_eggs': { const [a, h] = eggGives(p); v = (p.hand.length <= handLimit(p) - 4 ? 6 * W(a, h) * 0.6 : -Infinity); break; } // (6 Eggs, 2 turns later)
     case 'crystal_egg': { const [a, h] = eggGives(p); v = W(a, h) + 4; break; } // (free)
     case 'gem_siphon': v = Math.max(0, ...p.board.map((_, i) => siphonGain(p, i))) > 6 ? 4 : -Infinity; break; // (moving stats around gains little)
+    case 'tripplyxth': { // the third copy of a unit you have two of (a triple)
+      const all = [...p.board, ...p.hand].filter((u) => !u.golden && !isSpell(u));
+      v = all.some((u) => all.filter((x) => x.cardId === u.cardId).length >= 2) ? 20 + 6 * p.tier : -Infinity; break;
+    }
+    case 'beetle_basket': v = n <= CONFIG.boardSize - 2 ? W(4, 4) + 4 : 2; break; // (two 2/2 Taunt Beetles in the next battle, if there's room)
     default: v = 3;
   }
   // buffs want an army to land on

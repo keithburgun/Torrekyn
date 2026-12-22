@@ -2,6 +2,12 @@
 
 Newest first. The version shows on the title screen.
 
+## 0.16.411 — 2026-12-22
+
+- Bots: unit values learned from 1,200 bot games (how much better bots with each unit finished than others on the same turn and Tier) now feed the stronger bots' choices. Measured: about +70 Elo over 0.16.410's best bot.
+- Bots value Tripplyxth (when they have two copies of a unit) and Beetle Basket.
+- tests/learn.test.ts + tools/learn_values.py regenerate the learned values after card changes.
+
 ## 0.16.410 — 2026-12-22
 
 - Bots: the better ones now buy Spells when a Spell adds more than the best unit in the Shop would (before, they bought a Spell only when they couldn't afford a unit). Measured over 600 bot games: about +50 Elo.
