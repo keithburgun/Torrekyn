@@ -44,6 +44,37 @@ function measure() {
   room.w = Math.max(1, viewport.clientWidth - parseFloat(cs.paddingLeft) - parseFloat(cs.paddingRight));
   room.h = Math.max(1, viewport.clientHeight - parseFloat(cs.paddingTop) - parseFloat(cs.paddingBottom));
 }
+/** Inside another page's frame (itch.io), part of the frame can be off screen: iPads get itch's fixed-size desktop
+ *  frame, wider than their screen. The game keeps to the part that can be seen. The browser says which part that is
+ *  even when the other page is a different site. (Height only on touch screens: with a mouse, scrolling the page
+ *  shouldn't resize the game.) */
+if (window.parent !== window && 'IntersectionObserver' in window) {
+  let timer = 0;
+  let inset = '0px';
+  let io: IntersectionObserver | undefined;
+  const seen = (e: IntersectionObserverEntry) => {
+    const W = window.innerWidth, H = window.innerHeight, r = e.intersectionRect;
+    // mostly scrolled away (or hidden): leave the game as it is
+    if (r.width < W * 0.35 || r.height < H * 0.35) return;
+    const px = (n: number) => `${n < 2 ? 0 : Math.ceil(n)}px`;
+    const touch = window.matchMedia('(pointer: coarse)').matches;
+    const next = [touch ? px(r.top) : '0px', px(W - r.right), touch ? px(H - r.bottom) : '0px', px(r.left)].join(' ');
+    if (next === inset) return;
+    inset = next;
+    viewport.style.inset = next;
+    onResize();
+  };
+  const watch = () => {
+    io?.disconnect();
+    io = new IntersectionObserver((es) => {
+      clearTimeout(timer);
+      timer = window.setTimeout(() => seen(es[es.length - 1]), 150); // once the scrolling stops
+    }, { threshold: Array.from({ length: 101 }, (_, i) => i / 100) });
+    io.observe(document.documentElement);
+  };
+  watch();
+  window.addEventListener('resize', watch);
+}
 function fit() {
   measure();
   const L = currentLayout();

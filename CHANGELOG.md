@@ -2,6 +2,10 @@
 
 Newest first. The version shows on the title screen.
 
+## 0.16.419 — 2026-12-22
+
+- On itch.io on a tablet (iPad), the game was cut off at the right and bottom: it now fits itself into the part of its frame that's on screen.
+
 ## 0.16.418 — 2026-12-22
 
 - Bots: learned values re-measured (1,200 new games) for the cards changed lately: Vivi, Teacher, Foxglove, Item Shop, Oracle, Magician, Egg Stork, Oil Barrel. (They were still rating the old Vivi.)
