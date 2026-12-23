@@ -2,6 +2,11 @@
 
 Newest first. The version shows on the title screen.
 
+## 0.16.420 — 2026-12-22
+
+- Bots: the four best rivals (norikajims, sturmJurglers, UrchidScrawley, mint) plan their whole turn. At each step they play out what happens if they buy each unit, level up or reroll, through this turn and the next, with practice battles, and take what works out best. About +30 Elo over the same bot without it.
+- They think in the background while you play your turn, so nothing slows down. If you end your turn very quickly, the game may wait a moment for them (6 seconds at most).
+
 ## 0.16.419 — 2026-12-22
 
 - On itch.io on a tablet (iPad), the game was cut off at the right and bottom: it now fits itself into the part of its frame that's on screen.

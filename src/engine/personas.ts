@@ -31,6 +31,8 @@ export function profileForSkill(skill: number): BotProfile {
   }
   // beginners also wander off with gold unspent and hang on to weak units
   if (s < 0.5) { x.lazy = +Math.min(0.9, (0.5 - s) * 1.2).toFixed(2); x.keep = +((0.5 - s) * 40).toFixed(1); }
+  // the best few plan their whole turn, in the background while you play yours (ai.ts planStep, botTurns.ts)
+  if (s >= 0.5) x.planN = 8;
   // below 0: some turns they don't shop at all
   if (s < 0) x.idle = +Math.min(1, -s * 0.66).toFixed(2);
   return { noise: +(3 * (1 - s) ** 2).toFixed(3), blunder: +Math.min(0.9, 0.3 * (1 - s) ** 2).toFixed(3), f, x };

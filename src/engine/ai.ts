@@ -39,7 +39,7 @@ const POWER_RANK = ['may_danaris', 'trevor_l', 'clover', 'andromeda_robin', 'rob
 const prof = (p: Player): BotProfile => p.bot ?? EXPERT;
 const on = (p: Player, k: Feature) => prof(p).f?.[k] ?? EXPERT.f![k] ?? false;
 /** tuning numbers, with the Expert's values as defaults */
-export const KNOBS: Record<string, number> = { valueK: 2.4, tierW: 3.5, atkW: 0.9, hpW: 0.7, lvl3: 4, lvl4: 6, lvl5: 8, lvl6: 11, cheap: 1, lowHp: 0, spare: 0, econK: 1.6, simOpps: 3, simN: 3, simShuffles: 2, rerollGold: 1, rerollBar: 1.15, simBuyK: 40, simBuyTop: 3, trip2: 60, trip1: 10, tribeW: 3, tribeTierW: 1, lazy: 0, idle: 0, keep: 0, growthK: 0.6, growthTurns: 5, engK: 0.5, engTurns: 5, engSeeds: 2, engTop: 4, planPiece: 30, planTier: 2, planFuel: 8, planCommit: 2, planHunt: 3, spellK: 1, spellMin: 4, gemKeyed: 0, learnK: 35, learnStage: 1, learnSpellK: 0, learnTrink: 1, learnPower: 1, judgeK: 25, judgeSellK: 0, learnHero: 0, planN: 0, planWays: 5, planEdge: 0.05, forceLevel: 0 }; // (learnHero: hero power x faction values, measured no help: -1 Elo) // (judgeSellK: the judge choosing what to sell, measured no help: -7 Elo at 25, +1 at 50)
+export const KNOBS: Record<string, number> = { valueK: 2.4, tierW: 3.5, atkW: 0.9, hpW: 0.7, lvl3: 4, lvl4: 6, lvl5: 8, lvl6: 11, cheap: 1, lowHp: 0, spare: 0, econK: 1.6, simOpps: 3, simN: 3, simShuffles: 2, rerollGold: 1, rerollBar: 1.15, simBuyK: 40, simBuyTop: 3, trip2: 60, trip1: 10, tribeW: 3, tribeTierW: 1, lazy: 0, idle: 0, keep: 0, growthK: 0.6, growthTurns: 5, engK: 0.5, engTurns: 5, engSeeds: 2, engTop: 4, planPiece: 30, planTier: 2, planFuel: 8, planCommit: 2, planHunt: 3, spellK: 1, spellMin: 4, gemKeyed: 0, learnK: 35, learnStage: 1, learnSpellK: 0, learnTrink: 1, learnPower: 1, judgeK: 25, judgeSellK: 0, learnHero: 0, planN: 0, planTop: 4, planTurns: 2, planWin: 0.7, planEnd: 2.5, planJudge: 1, planEdge: 0.03, planZ: 1 }; // (learnHero: hero power x faction values, measured no help: -1 Elo) // (judgeSellK: the judge choosing what to sell, measured no help: -7 Elo at 25, +1 at 50)
 const knob = (p: Player, k: string) => prof(p).x?.[k] ?? EXPERT.x?.[k] ?? KNOBS[k];
 /** evaluation noise for this bot (uniform, symmetric) */
 const jitter = (g: GameState, p: Player, scale = 10) => ((prof(p).noise ?? 0) ? (rand(g) * 2 - 1) * (prof(p).noise ?? 0) * scale : 0);
@@ -155,7 +155,6 @@ function targetTier(round: number) {
 /** Level up the Tavern this turn? */
 function wantsLevel(g: GameState, p: Player): boolean {
   if (!canUpgrade(p) || p.tier >= maxTierOf(p) || p.gold < p.upgradeCost) return false;
-  if (knob(p, 'forceLevel')) return knob(p, 'forceLevel') > 0; // (turn planning: try the turn both ways)
   if (!on(p, 'level')) return p.tier < targetTier(g.round) || p.upgradeCost <= 1;
   // a curve (round to reach each tier), level when it's cheap, and hold off when low on Health with a thin army
   const curve = [0, 1, 2, knob(p, 'lvl3'), knob(p, 'lvl4'), knob(p, 'lvl5'), knob(p, 'lvl6')];
@@ -583,46 +582,90 @@ function shopScore(g: GameState, p: Player, u: Unit): number {
 }
 
 /**
- * Whole-turn planning: before acting, the bot plays the turn out a few times in a private copy for each of a few
- * ways to spend it (as usual; level up now; don't level; roll for better units; buy freely), with shop rolls it can't
- * foresee drawn fresh each time, and takes the way whose army the judge expects to finish best.
+ * Whole-turn planning: at each step of its turn the bot asks "what if I bought this one / leveled up / rerolled now?"
+ * It plays each choice out in a private copy: that step, the rest of the turn and the next turn or two played the
+ * usual way, with battles against armies it has seen. Shop rolls it can't foresee are drawn fresh each time. A choice
+ * replaces the usual one only when it does clearly better over the play-outs. The score is the place the army judge
+ * expects at the end, plus the share of battles won this turn and at the end (against those armies, grown).
+ * Measured (80 games each, so +/-25): judge and this turn's battles +19 Elo, with the battles at the end too +32.
  */
-const PLAN_WAYS: Record<string, number>[] = [{}, { forceLevel: 1 }, { forceLevel: -1 }, { rerollBar: 1.6 }, { keep: -6, rerollBar: 0.9 }];
+type Step = { kind: 'buy'; uid: number } | { kind: 'level' } | { kind: 'reroll' };
 let PLANNING = false;
-function planTurn(g: GameState, p: Player): Record<string, number> | undefined {
+/** planning is slow, so it's only on where there's time for it: the background worker (botTurns.ts) and bot tests */
+let PLAN_ON = false;
+export const setPlanning = (v: boolean) => { PLAN_ON = v; };
+export const plansTurns = (p: Player) => knob(p, 'planN') > 0;
+export const planStats = { asked: 0, changed: 0 };
+function takeStep(g: GameState, p: Player, st: Step): boolean {
+  if (st.kind === 'level') { const t = p.tier; upgrade(g, p); return p.tier > t; }
+  if (st.kind === 'reroll') return reroll(g, p).ok;
+  const i = p.shop.findIndex((u) => u.uid === st.uid);
+  return i >= 0 && buy(g, p, i).ok;
+}
+function planStep(g: GameState, p: Player): Step | undefined {
   const n = knob(p, 'planN');
-  if (!n || PLANNING || !judgeReady() || g.round < 2 || (prof(p).blunder ?? 0) > 0) return undefined;
+  if (!n || !PLAN_ON || PLANNING || !judgeReady() || g.round < 2) return undefined;
+  const steps: Step[] = [];
+  if (canUpgrade(p) && p.tier < maxTierOf(p) && p.gold >= p.upgradeCost) steps.push({ kind: 'level' });
+  if (p.hand.length < handLimit(p)) {
+    p.shop.filter((u) => p.gold >= buyCost(p, u.cardId)).map((u) => ({ u, s: shopScore(g, p, u) })).filter((x) => x.s > -Infinity)
+      .sort((x, y) => y.s - x.s).slice(0, knob(p, 'planTop')).forEach((x) => steps.push({ kind: 'buy', uid: x.u.uid }));
+  }
+  if (canReroll(p) && (p.freeRerolls || p.gold >= CONFIG.rerollCost)) steps.push({ kind: 'reroll' });
+  if (!steps.length) return undefined;
   PLANNING = true;
-  const fld = fieldOf(g, p);
-  const ways = PLAN_WAYS.slice(0, knob(p, 'planWays')).filter((w) => w.forceLevel === undefined || (canUpgrade(p) && p.tier < maxTierOf(p) && p.gold >= p.upgradeCost));
-  let best: Record<string, number> | undefined, bestV = Infinity, base = Infinity;
+  const phase = getFxPhase();
+  const opps = field(g, p);
+  const value = (st: Step | undefined, k: number): number => {
+    const sb = sandbox(g, p, (g.rng ^ Math.imul(k + 1, 0x9e3779b1)) | 0);
+    const sg = sb.g, sp = sb.p;
+    sp.bot = { ...sp.bot, x: { ...sp.bot!.x, planN: 0 } };
+    if (st && !takeStep(sg, sp, st)) return Infinity;
+    let win = 0;
+    for (let t = 0; t < knob(p, 'planTurns'); t++) {
+      if (t) { sg.round++; startTurn(sg, sp); }
+      sg.rng = (g.rng ^ Math.imul(k * 31 + t + 7, 0x51ed270b)) | 0; // (the same luck for every choice)
+      aiTakeTurn(sg, sp);
+      while (sp.discovers.length) chooseDiscover(sg, sp, 0);
+      endTurnEffects(sg, sp);
+      while (sp.discovers.length) chooseDiscover(sg, sp, 0);
+      arrange(sp);
+      if (!t && opps.length && knob(p, 'planWin')) win = simScore(sg, sp, sp.board, opps, 1);
+      if (opps.length) sandboxBattle(sg, sp, opps[(k + t) % opps.length]);
+    }
+    // how the army it leads to does against those armies, grown as armies do by then
+    let end = 0;
+    if (opps.length && knob(p, 'planEnd')) {
+      const grow = 1 + 0.18 * knob(p, 'planTurns');
+      const later = opps.map((o) => ({ ...o, board: o.board.map((u) => ({ ...u, atk: Math.round(u.atk * grow), hp: Math.round(u.hp * grow) })) }));
+      end = simScore(sg, sp, sp.board, later, 1);
+    }
+    return knob(p, 'planJudge') * judge(sp.board, sg.round + 1, sp.tier, sp.health) - knob(p, 'planWin') * win - knob(p, 'planEnd') * end;
+  };
+  let best: Step | undefined, bestD = 0;
   try {
-    ways.forEach((w, wi) => {
-      let v = 0;
+    planStats.asked++;
+    const base = Array.from({ length: n }, (_, k) => value(undefined, k));
+    for (const st of steps) {
+      const d: number[] = [];
       for (let k = 0; k < n; k++) {
-        const sb = sandbox(g, p, (g.rng ^ Math.imul(k + 1, 0x9e3779b1)) | 0);
-        sb.p.bot = { ...sb.p.bot, x: { ...sb.p.bot!.x, ...w, planN: 0 } };
-        aiTakeTurn(sb.g, sb.p);
-        const army = [...sb.p.board, ...sb.p.hand.filter((u) => !isSpell(u))].sort((a, b) => boardScore(sb.p, b) - boardScore(sb.p, a)).slice(0, CONFIG.boardSize);
-        v += judge(army, g.round + 1, sb.p.tier, p.health, fld) / n;
+        d.push(base[k] - value(st, k));
+        // clearly no better after the first few: stop there
+        if (k === 3 && d.reduce((x, y) => x + y, 0) / 4 < -0.1) break;
       }
-      if (wi === 0) base = v;
-      if (v < bestV) { bestV = v; best = w; }
-    });
-  } finally { PLANNING = false; G = g; }
-  // (the usual way stands unless another is clearly better)
-  return best && bestV < base - knob(p, 'planEdge') ? best : undefined;
+      if (d.length < n) continue;
+      const m = d.reduce((x, y) => x + y, 0) / n;
+      const se = Math.sqrt(d.reduce((x, y) => x + (y - m) ** 2, 0) / Math.max(1, n - 1) / n);
+      const sure = m - knob(p, 'planZ') * se - knob(p, 'planEdge');
+      if (sure > 0 && m > bestD) { bestD = m; best = st; }
+    }
+  } finally { PLANNING = false; G = g; setFxPhase(phase); }
+  if (best) planStats.changed++;
+  return best;
 }
 
 export function aiTakeTurn(g: GameState, p: Player) {
   G = g;
-  const way = planTurn(g, p);
-  if (way) {
-    const keep = p.bot;
-    p.bot = { ...prof(p), x: { ...prof(p).x, ...way, planN: 0 } };
-    try { aiTakeTurn(g, p); } finally { p.bot = keep; }
-    return;
-  }
   while (p.discovers.length) chooseDiscover(g, p, aiChooseDiscover(g, p, p.discovers[0]));
   for (let guard = 0; guard < 6 && p.trinketOffer; guard++) {
     // (one after another when two were won at once; a free one can take any of them)
@@ -639,6 +682,15 @@ export function aiTakeTurn(g: GameState, p: Player) {
   }
   // powers that make Gold go before anything else, so the Gold gets spent this turn
   for (const h of powersOf(p)) if (GOLD_POWERS.includes(h.id) && canUseHeroPower(g, p, h.id)) useHeroPower(g, p, undefined, h.id);
+  const planned = () => {
+    for (let k = 0; k < 20; k++) {
+      playHand(g, p);
+      const st = planStep(g, p);
+      if (!st || !takeStep(g, p, st)) return;
+      while (p.discovers.length) chooseDiscover(g, p, aiChooseDiscover(g, p, p.discovers[0]));
+    }
+  };
+  if (PLAN_ON && !PLANNING && !blunder && knob(p, 'planN')) planned();
   if (wantsLevel(g, p) && !(blunder && rand(g) < 0.5)) upgrade(g, p);
   // Hero Powers that pay off over time go first, as long as a buy is still affordable afterwards
   if (on(p, 'powerFirst') && !blunder) {
@@ -655,6 +707,7 @@ export function aiTakeTurn(g: GameState, p: Player) {
     chooseFavorite(g, p);
     if (on(p, 'plans')) updatePlan(p);
     playHand(g, p);
+    if (guard && PLAN_ON && !PLANNING && !blunder && knob(p, 'planN')) planned();
     // beginners sometimes just stop shopping; the very weakest sometimes don't shop at all that turn
     if (guard > 0 && rand(g) < knob(p, 'lazy')) break;
     // (never on turn 1, or with no army at all: everyone buys a unit to start with)

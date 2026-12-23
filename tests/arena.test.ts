@@ -8,7 +8,7 @@
 import { describe, it } from 'vitest';
 import { newGame, selectHero, endTurn, human } from '../src/engine/game';
 import { pick, shuffle } from '../src/engine/core';
-import { BASELINE, EXPERT } from '../src/engine/ai';
+import { BASELINE, EXPERT, setPlanning } from '../src/engine/ai';
 import type { BotProfile } from '../src/engine/types';
 
 export function arena(profiles: BotProfile[], games: number, seed0 = 7000) {
@@ -16,6 +16,7 @@ export function arena(profiles: BotProfile[], games: number, seed0 = 7000) {
   const place = profiles.map(() => ({ sum: 0, n: 0, wins: 0 }));
   const h2h = profiles.map(() => profiles.map(() => 0)); // h2h[i][j] = times i finished above j
   const t0 = performance.now();
+  setPlanning(true); // (bots with planN set plan their turns)
   for (let s = 0; s < games; s++) {
     const g = newGame(seed0 + s);
     g.simulateAll = true;

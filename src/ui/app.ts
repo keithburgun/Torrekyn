@@ -1,3 +1,5 @@
+import { botsAhead, botsBusy, botsTake, botsWait } from './botAhead';
+import { applyBotTurns } from '../engine/botTurns';
 import { ACTIONS, startInput, onAction, captureNext, capturing, candidates, moveFocus, focusedEl, clearFocus, restoreFocus, kbBind, padBind, keyName, padName, setBind, resetBinds, type Action } from './input';
 import { pixSvg, PIX } from './pixicons';
 import { CARDS, CONFIG, def, displayName, has, isMergeable, isSpell, isTribe, TRIBE_NAMES } from '../engine/core';
@@ -96,6 +98,9 @@ const PIX_ICON = {
 /** a card's id from its name (Shop effects name the unit that did them) */
 const idByName = new Map(Object.values(CARDS).map((c) => [c.name, c.id]));
 const cardIdByName = (name: string) => idByName.get(name);
+
+/** the longest End Turn waits for bots still planning (ms); after that they play the quick way */
+const BOT_WAIT = 6000;
 
 export class App {
   stage: HTMLElement;
@@ -1801,6 +1806,7 @@ export class App {
   commit() {
     if (!this.g) return this.render();
     save(this.g);
+    if (this.screen === 'shop') botsAhead(this.g);
     // Gambler: a black-and-white die for each roll just made; what it rolled happens once that die has finished rolling
     const fresh = this.screen === 'shop' ? (this.me.pendingDice ?? []).filter((r) => !this.diceShown.has(r)) : [];
     if (fresh.length) {
@@ -2548,14 +2554,28 @@ export class App {
     this.sel = null;
     this.targeting = null;
     const g = this.g!;
+    // the bots plan their turns in the background while you play yours: a quick turn may have to wait for them a moment
+    if (botsBusy(g)) {
+      this.busy = true;
+      const note = window.setTimeout(() => this.toast('Rivals are finishing their turns...'), 400);
+      void botsWait(BOT_WAIT).then(() => { clearTimeout(note); this.busy = false; if (this.g === g && this.screen === 'shop') this.runEndTurn(); });
+      return;
+    }
+    this.runEndTurn();
+  }
+
+  private runEndTurn() {
+    const g = this.g!;
+    const p = this.me;
     const round = g.round;
     this.lbFrozen = this.leaderboardRaw();
     for (const t of this.stage.querySelectorAll('.toast')) t.remove(); // shop messages don't follow you into battle
     this.toBattle = true; // (a Discover won in this battle waits until the battle has been shown)
     // the battle is worked out in full before it's shown: hero counters (Clover's Hellcats) show what they were going in
     this.memBefore = JSON.parse(JSON.stringify(this.me.heroMem)) as typeof this.me.heroMem;
-    const results = endTurn(g);
+    const results = endTurn(g, applyBotTurns(g, botsTake(g)));
     save(g);
+    botsAhead(g); // (they start on the next turn while the battle plays)
     if (!this.powerFiredHooked) {
       this.powerFiredHooked = true;
       // Broodmother summoned a Hellcat in the battle being shown: the next one is +1/+1 (counted on the before-copy)

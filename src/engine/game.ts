@@ -1111,10 +1111,10 @@ function botBonus(g: GameState, p: Player) {
 }
 
 /** Human pressed End Turn: bots take their turns, combats are fought, next round starts. */
-export function endTurn(g: GameState): CombatResult[] {
+export function endTurn(g: GameState, /** bots that have had their turn already (botTurns.ts) */ had?: Set<number>): CombatResult[] {
   for (const p of alivePlayers(g)) {
     flushDice(g, p); // (a Gambler roll still on screen happens before the battle)
-    if (!p.human || g.simulateAll) aiTakeTurn(g, p);
+    if ((!p.human || g.simulateAll) && !had?.has(p.id)) aiTakeTurn(g, p);
     if (p.trinketOffer) p.trinketOffer = null;
     p.trinketQueue = [];
     while (p.discovers.length) chooseDiscover(g, p, 0);
