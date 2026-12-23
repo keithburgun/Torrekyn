@@ -2,6 +2,11 @@
 
 Newest first. The version shows on the title screen.
 
+## 0.16.418 — 2026-12-22
+
+- Bots: learned values re-measured (1,200 new games) for the cards changed lately: Vivi, Teacher, Foxglove, Item Shop, Oracle, Magician, Egg Stork, Oil Barrel. (They were still rating the old Vivi.)
+- Tried and left off (no clear gain): hero power x faction values, leveling when it costs 3 or less, playing safe at low Health, more practice battles when arranging, Tier 6 two turns sooner.
+
 ## 0.16.417 — 2026-12-22
 
 - Vivi is 8/4 (was 8/20) and starts at +1/+1 (was +3/+3; Golden +2/+2).

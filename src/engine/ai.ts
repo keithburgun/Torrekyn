@@ -9,7 +9,7 @@
 import { ALL_TRIBES, CONFIG, def, effStats, handUnits, isMergeable, isSpell, isTribe, rand, shuffle, tribeOf, handLimit } from './core';
 import { fieldOf, judge, judgeReady } from './judge';
 import LEARNED_JSON from '../data/aiLearned.json';
-type Learned = { units: Record<string, number>; stage: Record<string, number[]>; trinkets: Record<string, number>; powers: Record<string, number>; spells: Record<string, number> };
+type Learned = { units: Record<string, number>; stage: Record<string, number[]>; trinkets: Record<string, number>; powers: Record<string, number>; spells: Record<string, number>; heroTribe?: Record<string, Record<string, number>> };
 const LEARNED = LEARNED_JSON as unknown as Learned;
 import { Combat } from './combat';
 import { EFFECTS, GEMS, gemLevel, hasBattlecry, scoutTier, eggGives } from './effects';
@@ -39,7 +39,7 @@ const POWER_RANK = ['may_danaris', 'trevor_l', 'clover', 'andromeda_robin', 'rob
 const prof = (p: Player): BotProfile => p.bot ?? EXPERT;
 const on = (p: Player, k: Feature) => prof(p).f?.[k] ?? EXPERT.f![k] ?? false;
 /** tuning numbers, with the Expert's values as defaults */
-export const KNOBS: Record<string, number> = { valueK: 2.4, tierW: 3.5, atkW: 0.9, hpW: 0.7, lvl3: 4, lvl4: 6, lvl5: 8, lvl6: 11, cheap: 1, lowHp: 0, spare: 0, econK: 1.6, simOpps: 3, simN: 3, simShuffles: 2, rerollGold: 1, rerollBar: 1.15, simBuyK: 40, simBuyTop: 3, trip2: 60, trip1: 10, tribeW: 3, tribeTierW: 1, lazy: 0, idle: 0, keep: 0, growthK: 0.6, growthTurns: 5, engK: 0.5, engTurns: 5, engSeeds: 2, engTop: 4, planPiece: 30, planTier: 2, planFuel: 8, planCommit: 2, planHunt: 3, spellK: 1, spellMin: 4, gemKeyed: 0, learnK: 35, learnStage: 1, learnSpellK: 0, learnTrink: 1, learnPower: 1, judgeK: 25, judgeSellK: 0 }; // (judgeSellK: the judge choosing what to sell, measured no help: -7 Elo at 25, +1 at 50)
+export const KNOBS: Record<string, number> = { valueK: 2.4, tierW: 3.5, atkW: 0.9, hpW: 0.7, lvl3: 4, lvl4: 6, lvl5: 8, lvl6: 11, cheap: 1, lowHp: 0, spare: 0, econK: 1.6, simOpps: 3, simN: 3, simShuffles: 2, rerollGold: 1, rerollBar: 1.15, simBuyK: 40, simBuyTop: 3, trip2: 60, trip1: 10, tribeW: 3, tribeTierW: 1, lazy: 0, idle: 0, keep: 0, growthK: 0.6, growthTurns: 5, engK: 0.5, engTurns: 5, engSeeds: 2, engTop: 4, planPiece: 30, planTier: 2, planFuel: 8, planCommit: 2, planHunt: 3, spellK: 1, spellMin: 4, gemKeyed: 0, learnK: 35, learnStage: 1, learnSpellK: 0, learnTrink: 1, learnPower: 1, judgeK: 25, judgeSellK: 0, learnHero: 0 }; // (learnHero: hero power x faction values, measured no help: -1 Elo) // (judgeSellK: the judge choosing what to sell, measured no help: -7 Elo at 25, +1 at 50)
 const knob = (p: Player, k: string) => prof(p).x?.[k] ?? EXPERT.x?.[k] ?? KNOBS[k];
 /** evaluation noise for this bot (uniform, symmetric) */
 const jitter = (g: GameState, p: Player, scale = 10) => ((prof(p).noise ?? 0) ? (rand(g) * 2 - 1) * (prof(p).noise ?? 0) * scale : 0);
@@ -92,6 +92,11 @@ export function unitScore(p: Player, u: Unit, zone: 'board' | 'hand' | 'shop' = 
   if (on(p, 'value')) {
     const r = G?.round ?? 6, st = knob(p, 'learnStage') ? LEARNED.stage[u.cardId]?.[r <= 5 ? 0 : r <= 9 ? 1 : 2] : undefined;
     s -= knob(p, 'learnK') * (st ?? LEARNED.units[u.cardId] ?? 0);
+    // (a hero power and a faction that do better together than apart)
+    if (knob(p, 'learnHero') && LEARNED.heroTribe) {
+      const t = def(u.cardId).tribe;
+      for (const h of p.powers ?? []) s -= knob(p, 'learnK') * knob(p, 'learnHero') * (LEARNED.heroTribe[h]?.[t] ?? 0);
+    }
   }
   if (on(p, 'econ')) {
     let e = (u.mem.done ? 0 : ECON[u.cardId] ?? 0) * knob(p, 'econK') * (u.golden ? 1.8 : 1);

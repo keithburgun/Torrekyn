@@ -49,7 +49,7 @@
   "chosen_name": 0.174,
   "coconut_crab": 0.288,
   "command": -0.071,
-  "commitment": -0.557,
+  "commitment": -0.342,
   "computer": 0.05,
   "conjurer": 0.174,
   "consumer": -0.174,
@@ -69,7 +69,7 @@
   "devotion": 0.241,
   "disciple": 0.172,
   "distant_land": -0.061,
-  "distributor": 0.255,
+  "distributor": 0.245,
   "dj": 0.091,
   "doctor": 0.084,
   "drill_sgt": 0.016,
@@ -101,7 +101,7 @@
   "hack_factory": 0.253,
   "headhunter": 0.375,
   "hill_sorc": 0.159,
-  "honeysuckle_brambor": 0.003,
+  "honeysuckle_brambor": -0.036,
   "honeysuckle_kindred": 0.035,
   "horseman": 0.005,
   "howler": 0.271,
@@ -113,7 +113,7 @@
   "investor": -0.389,
   "invisible_hand": -0.059,
   "isha": 0.132,
-  "item_shop": 0.171,
+  "item_shop": 0.217,
   "jeweler": 0.249,
   "jim": 0.277,
   "keeper": 0.155,
@@ -145,7 +145,7 @@
   "ocean_sky": 0.035,
   "oddity": -0.179,
   "omar_evans": -0.199,
-  "oracle": 0.193,
+  "oracle": 0.08,
   "orange_ninja": 0.157,
   "orbo_pet": -0.014,
   "organizer": -0.053,
@@ -161,7 +161,7 @@
   "pit_dog": 0.186,
   "planner": 0.457,
   "platinum": 0.288,
-  "poison": 0.123,
+  "poison": 0.174,
   "potato_lord": 0.05,
   "printer_3d": 0.104,
   "privateer": -0.149,
@@ -176,7 +176,7 @@
   "refiner": 0.073,
   "remember": -0.094,
   "researcher": 0.161,
-  "restore": 0.195,
+  "restore": 0.115,
   "returner": 0.172,
   "rich_kid": 0.188,
   "right_twinbot": 0.144,
@@ -217,7 +217,7 @@
   "swordsman": 0.01,
   "t_rex": 0.026,
   "tank": -0.122,
-  "teacher": 0.47,
+  "teacher": 0.386,
   "the_mayor": 0.066,
   "therapist": 0.15,
   "thicket": 0.17,
@@ -599,9 +599,9 @@
    0.149
   ],
   "commitment": [
-   -0.557,
-   -1.406,
-   -0.512
+   -0.342,
+   -0.769,
+   -0.325
   ],
   "computer": [
    0.033,
@@ -699,9 +699,9 @@
    0.001
   ],
   "distributor": [
-   0.089,
-   0.235,
-   0.329
+   0.159,
+   0.264,
+   0.283
   ],
   "dj": [
    0.015,
@@ -859,9 +859,9 @@
    0.261
   ],
   "honeysuckle_brambor": [
+   -0.134,
    -0.071,
-   0.002,
-   0.151
+   0.17
   ],
   "honeysuckle_kindred": [
    -0.105,
@@ -919,8 +919,8 @@
    0.262
   ],
   "item_shop": [
-   0.101,
-   0.242,
+   0.228,
+   0.356,
    0.142
   ],
   "jeweler": [
@@ -1079,9 +1079,9 @@
    -0.194
   ],
   "oracle": [
-   0.205,
-   0.194,
-   0.244
+   0.096,
+   0.07,
+   0.124
   ],
   "orange_ninja": [
    0.074,
@@ -1159,9 +1159,9 @@
    0.271
   ],
   "poison": [
-   0.123,
-   0.164,
-   0.127
+   0.174,
+   0.115,
+   0.292
   ],
   "potato_lord": [
    0.05,
@@ -1234,9 +1234,9 @@
    0.259
   ],
   "restore": [
-   0.114,
-   0.189,
-   0.284
+   0.134,
+   0.093,
+   0.148
   ],
   "returner": [
    0.172,
@@ -1439,9 +1439,9 @@
    -0.118
   ],
   "teacher": [
-   0.321,
-   0.63,
-   0.425
+   0.386,
+   0.4,
+   0.6
   ],
   "the_mayor": [
    0.066,
@@ -1563,5 +1563,288 @@
    0.135,
    0.052
   ]
+ },
+ "heroTribe": {
+  "abragail": {
+   "azure": -0.041,
+   "kindred": 0.032,
+   "monsters": 0.004,
+   "neverending": -0.038
+  },
+  "agneth_sparrow": {
+   "alcove": 0.017,
+   "azure": 0.011,
+   "brambor": 0.034,
+   "cloister": 0.037,
+   "demons": 0.015,
+   "dragons": 0.015,
+   "kindred": 0.024,
+   "monsters": -0.087,
+   "neverending": -0.034
+  },
+  "andromeda_robin": {
+   "alcove": 0.019,
+   "azure": 0.024,
+   "brambor": -0.0,
+   "cloister": 0.039,
+   "demons": -0.057,
+   "dragons": 0.074,
+   "kindred": 0.087,
+   "monsters": -0.039,
+   "neverending": 0.005
+  },
+  "bill_milton": {
+   "alcove": 0.015,
+   "azure": 0.089,
+   "brambor": -0.009,
+   "cloister": 0.015,
+   "demons": -0.054,
+   "dragons": 0.046,
+   "kindred": -0.025,
+   "monsters": 0.04,
+   "neverending": 0.039
+  },
+  "bunny_wizard": {
+   "alcove": 0.024,
+   "azure": 0.024,
+   "brambor": 0.06,
+   "cloister": 0.034,
+   "demons": 0.082,
+   "dragons": -0.115,
+   "kindred": -0.047,
+   "monsters": 0.065,
+   "neverending": -0.032
+  },
+  "chant": {
+   "alcove": 0.06,
+   "azure": 0.055,
+   "brambor": 0.04,
+   "cloister": -0.02,
+   "demons": 0.002,
+   "dragons": -0.254,
+   "kindred": 0.0,
+   "monsters": -0.016,
+   "neverending": -0.015
+  },
+  "clover": {
+   "alcove": -0.067,
+   "azure": -0.0,
+   "brambor": 0.088,
+   "cloister": -0.066,
+   "demons": -0.024,
+   "dragons": 0.225,
+   "kindred": 0.101,
+   "monsters": 0.034,
+   "neverending": -0.084
+  },
+  "croh_vosh": {
+   "alcove": 0.027,
+   "azure": 0.081,
+   "brambor": -0.056,
+   "cloister": 0.031,
+   "demons": 0.014,
+   "dragons": 0.155,
+   "kindred": 0.023,
+   "monsters": -0.092,
+   "neverending": -0.088
+  },
+  "derby_pocket": {
+   "alcove": -0.05,
+   "azure": 0.003,
+   "brambor": 0.07,
+   "cloister": 0.049,
+   "demons": -0.051,
+   "dragons": -0.033,
+   "kindred": -0.007,
+   "monsters": 0.054,
+   "neverending": 0.026
+  },
+  "eve_williams": {
+   "alcove": 0.03,
+   "azure": -0.029,
+   "brambor": -0.007,
+   "cloister": 0.03,
+   "demons": 0.011,
+   "dragons": 0.045,
+   "kindred": 0.056,
+   "monsters": 0.051,
+   "neverending": -0.019
+  },
+  "gelf_lanz": {
+   "alcove": 0.047,
+   "azure": -0.056,
+   "brambor": 0.065,
+   "cloister": -0.023,
+   "demons": -0.004,
+   "dragons": 0.04,
+   "kindred": 0.12,
+   "monsters": 0.033,
+   "neverending": 0.149
+  },
+  "kayasha": {
+   "alcove": 0.01,
+   "azure": -0.002,
+   "brambor": 0.049,
+   "cloister": 0.027,
+   "demons": -0.053,
+   "dragons": 0.092,
+   "kindred": 0.023,
+   "monsters": -0.015,
+   "neverending": 0.011
+  },
+  "kerrick": {
+   "alcove": 0.045,
+   "azure": 0.021,
+   "brambor": 0.007,
+   "cloister": 0.052,
+   "demons": 0.066,
+   "dragons": -0.117,
+   "kindred": -0.081,
+   "monsters": -0.031,
+   "neverending": 0.038
+  },
+  "locas_clare": {
+   "alcove": -0.048,
+   "azure": 0.037,
+   "brambor": 0.017,
+   "cloister": 0.007,
+   "demons": 0.013,
+   "dragons": -0.023,
+   "kindred": -0.029,
+   "monsters": 0.033,
+   "neverending": 0.073
+  },
+  "lori_ann_davis": {
+   "alcove": -0.076,
+   "azure": -0.004,
+   "brambor": 0.049,
+   "cloister": -0.044,
+   "demons": 0.062,
+   "dragons": -0.11,
+   "kindred": 0.046,
+   "monsters": 0.092,
+   "neverending": 0.029
+  },
+  "marn_torf": {
+   "alcove": 0.062,
+   "azure": -0.013,
+   "brambor": -0.046,
+   "cloister": 0.09,
+   "demons": 0.089,
+   "dragons": -0.142,
+   "kindred": 0.001,
+   "monsters": -0.016,
+   "neverending": -0.015
+  },
+  "may_danaris": {
+   "alcove": 0.035,
+   "azure": -0.015,
+   "brambor": -0.05,
+   "cloister": -0.005,
+   "demons": 0.077,
+   "dragons": 0.134,
+   "kindred": 0.004,
+   "monsters": 0.088,
+   "neverending": -0.014
+  },
+  "mazrael_bettencourt": {
+   "alcove": 0.028,
+   "azure": -0.019,
+   "brambor": 0.002,
+   "cloister": -0.041,
+   "demons": 0.034,
+   "dragons": -0.045,
+   "kindred": -0.0,
+   "monsters": 0.081,
+   "neverending": 0.06
+  },
+  "omar_evans": {
+   "alcove": -0.002,
+   "azure": -0.096,
+   "brambor": 0.028,
+   "cloister": -0.042,
+   "demons": -0.031,
+   "dragons": 0.076,
+   "kindred": 0.023,
+   "monsters": 0.122,
+   "neverending": 0.106
+  },
+  "oren_bark": {
+   "alcove": 0.069,
+   "azure": 0.019,
+   "brambor": -0.0,
+   "cloister": 0.009,
+   "demons": 0.011,
+   "dragons": -0.069,
+   "kindred": -0.001,
+   "monsters": -0.09,
+   "neverending": 0.023
+  },
+  "robot_boy_hero": {
+   "alcove": 0.023,
+   "azure": 0.007,
+   "brambor": 0.006,
+   "cloister": 0.005,
+   "demons": 0.004,
+   "dragons": -0.053,
+   "kindred": -0.008,
+   "monsters": 0.063,
+   "neverending": 0.066
+  },
+  "tom_judith_hero": {
+   "alcove": 0.051,
+   "azure": 0.003,
+   "brambor": -0.012,
+   "cloister": 0.004,
+   "demons": 0.023,
+   "dragons": 0.042,
+   "kindred": 0.017,
+   "monsters": -0.092,
+   "neverending": 0.019
+  },
+  "trevor_l": {
+   "alcove": -0.058,
+   "azure": 0.018,
+   "brambor": 0.043,
+   "cloister": -0.044,
+   "demons": -0.072,
+   "dragons": 0.201,
+   "kindred": 0.064,
+   "monsters": 0.058,
+   "neverending": 0.014
+  },
+  "venice_gorn": {
+   "alcove": 0.055,
+   "azure": -0.037,
+   "brambor": -0.037,
+   "cloister": -0.014,
+   "demons": 0.055,
+   "dragons": -0.016,
+   "kindred": 0.02,
+   "monsters": 0.058,
+   "neverending": 0.025
+  },
+  "vesper": {
+   "alcove": -0.029,
+   "azure": 0.017,
+   "brambor": 0.027,
+   "cloister": 0.006,
+   "demons": -0.066,
+   "dragons": 0.052,
+   "kindred": 0.069,
+   "monsters": 0.069,
+   "neverending": 0.001
+  },
+  "zara": {
+   "alcove": 0.055,
+   "azure": 0.017,
+   "brambor": -0.001,
+   "cloister": 0.014,
+   "demons": 0.086,
+   "dragons": -0.142,
+   "kindred": -0.004,
+   "monsters": -0.075,
+   "neverending": -0.015
+  }
  }
 }
