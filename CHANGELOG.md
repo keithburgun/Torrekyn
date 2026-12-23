@@ -2,6 +2,17 @@
 
 Newest first. The version shows on the title screen.
 
+## 0.16.422 — 2026-12-23
+
+- Tutorial:
+  - You play as Kerrick (no Hero Power).
+  - A new step 7 explains how damage works.
+  - What you're meant to use has a gold outline that pulses once a second; things the text only mentions are lit up without it.
+  - The step about putting a unit into play lights up your army's area.
+  - Skip Tutorial is its own button, outside the box.
+  - After you use the Sword, there's time to see its effect before the next box.
+  - The text calls Night Horror by its name (it still said Memory), and the big card preview no longer covers the instructions while you're dragging.
+
 ## 0.16.421 — 2026-12-23
 
 - Fixed: a Golden Minion came back with double its base stats, however big it had grown. It now comes back with double its full stats.

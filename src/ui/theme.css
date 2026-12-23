@@ -1084,16 +1084,26 @@ html.bg-sad #stage .cv-full { background-image: url('../assets/ui/game_bg.png');
 /* the tutorial: everything dimmed and blocked except what the step points at; its box of text */
 #stage .tut-block { position: absolute; inset: 0; z-index: 90; background: rgba(10, 8, 14, 0.5); }
 #stage.tut-on .tut-hi { z-index: 95 !important; }
-#stage.tut-on .tut-hi:not(.slot-plate) { filter: drop-shadow(0 0 calc(3 * var(--u)) #f2c94c) drop-shadow(0 0 calc(1 * var(--u)) #f2c94c); animation: tut-glow 1.2s ease-in-out infinite alternate; }
-#stage.tut-on .slot-plate.tut-hi { outline: calc(var(--u)) dashed #f2c94c; outline-offset: calc(-2 * var(--u)); }
-@keyframes tut-glow { from { filter: drop-shadow(0 0 calc(1 * var(--u)) #f2c94c); } to { filter: drop-shadow(0 0 calc(4 * var(--u)) #f2c94c) drop-shadow(0 0 calc(1 * var(--u)) #fff3c4); } }
+/* what you're meant to use: a hard gold outline (no blur) that fades between 50% and 100% once a second */
+#stage.tut-on .tut-use { --o: calc(1 * var(--u)); animation: tut-glow 1s ease-in-out infinite; }
+@keyframes tut-glow {
+  0%, 100% { filter: drop-shadow(var(--o) 0 0 rgba(242, 201, 76, 0.5)) drop-shadow(calc(-1 * var(--o)) 0 0 rgba(242, 201, 76, 0.5)) drop-shadow(0 var(--o) 0 rgba(242, 201, 76, 0.5)) drop-shadow(0 calc(-1 * var(--o)) 0 rgba(242, 201, 76, 0.5)); }
+  50% { filter: drop-shadow(var(--o) 0 0 #f2c94c) drop-shadow(calc(-1 * var(--o)) 0 0 #f2c94c) drop-shadow(0 var(--o) 0 #f2c94c) drop-shadow(0 calc(-1 * var(--o)) 0 #f2c94c); }
+}
+/* the army's area, to drop a unit into: under the cards, and it fades itself */
+#stage.tut-on .zone-plate.tut-use { z-index: 94 !important; outline: calc(2 * var(--u)) solid #f2c94c; box-shadow: inset 0 0 0 999px rgba(242, 201, 76, 0.2) !important; animation-name: tut-zone; }
+@keyframes tut-zone { 0%, 100% { opacity: 0.5; } 50% { opacity: 1; } }
+#stage .tut-block.clear { background: none; }
 #stage.tut-on #popover { z-index: 97; position: relative; }
 #stage .tut-box { position: absolute; left: 50%; transform: translateX(-50%); width: min(640px, 92%); z-index: 96; box-sizing: border-box; padding: calc(5 * var(--u)) calc(7 * var(--u)); color: var(--body); animation: fade-in 0.25s ease-out both; }
 #stage .tut-box p { margin: 0 0 calc(4 * var(--u)); font-size: var(--fs-text); line-height: var(--lh-text); }
 #stage .tut-box p b { color: var(--title); font-weight: inherit; }
 #stage .tut-box .tut-count { color: var(--frame-dk); font-size: calc(10 * var(--u)); margin-bottom: calc(2 * var(--u)); }
-#stage .tut-box .tut-row { display: flex; justify-content: space-between; align-items: center; gap: calc(4 * var(--u)); }
-#stage .tut-box .tut-skip { opacity: 0.75; }
+#stage .tut-box .tut-row { display: flex; justify-content: flex-end; }
+#stage .tut-skip { position: absolute; z-index: 96; right: 16px; top: 88px; }
+#stage.portrait .tut-skip { top: auto; bottom: 13.6%; } /* (between the buttons and the hand) */
+/* dragging from the hand: the big card you're hovering would cover what to do */
+#stage.tut-drag #popover { display: none; }
 #stage.portrait .tut-box { width: 92%; }
 #stage.portrait .tut-box p { font-size: 30px; }
 #stage.portrait .end-turn { padding-top: calc(1 * var(--u)); padding-bottom: 0; } /* (the two lines sat low in the taller phone button) */

@@ -585,7 +585,7 @@ export class App {
   /** the tutorial's start was asked for while a match was in progress (it asks to abandon it first) */
   private pendingTut = false;
   /** the tutorial in progress: its step, and the turn whose Shop has been set */
-  private tut: { step: number; shopRound: number } | null = null;
+  private tut: { step: number; shopRound: number; /** the box waits until then */ hold?: number } | null = null;
 
   /** New Game: the very first time, ask whether to show the tutorial */
   private startNew() {
@@ -619,13 +619,21 @@ export class App {
       t.shopRound = g.round;
       save(g);
     }
+    const was = t.step;
     while (t.step < TUT_STEPS.length && TUT_STEPS[t.step].done?.(g, p)) t.step++;
+    const wait = t.step !== was ? TUT_STEPS[t.step]?.delay : undefined;
+    if (wait) {
+      t.hold = performance.now() + wait;
+      window.setTimeout(() => { t.hold = undefined; if (this.tut === t && this.screen === 'shop') this.render(); }, wait);
+    }
     if (t.step >= TUT_STEPS.length) this.tut = null;
   }
 
   private tutHtml() {
     const t = this.tut;
     if (!t || this.screen !== 'shop' || this.toBattle || this.options || this.viewer || this.history) return '';
+    // (nothing dimmed, nothing to press: watch what you just did)
+    if (t.hold !== undefined) return '<div class="tut-block clear"></div>';
     const s = TUT_STEPS[t.step];
     // (phones: the Shop is higher up and the army in the middle, so "mid" sits over the army instead)
     const f = L.portrait ? { top: 0.1, mid: 0.5, low: 0.62 } : { top: 0.06, mid: 0.36, low: 0.55 };
@@ -634,20 +642,20 @@ export class App {
       <div class="panel tut-box ${s.pos ?? 'mid'}" style="top:${Math.round(top)}px">
         <div class="tut-count">${t.step + 1} / ${TUT_STEPS.length}</div>
         <p>${s.text}</p>
-        <div class="tut-row">
-          <button class="btn tut-skip" data-act="tut-skip">Skip tutorial</button>
-          ${s.next ? `<button class="btn primary" data-act="tut-next">${s.next}</button>` : ''}
-        </div>
-      </div>`;
+        ${s.next ? `<div class="tut-row"><button class="btn primary" data-act="tut-next">${s.next}</button></div>` : ''}
+      </div>
+      <button class="btn tut-skip" data-act="tut-skip">Skip Tutorial</button>`;
   }
 
   /** after a redraw: light up (and let through) what this step points at */
   private tutHighlight() {
     const t = this.tut;
     this.stage.classList.toggle('tut-on', !!this.stage.querySelector('.tut-block'));
-    if (!t || !this.stage.querySelector('.tut-block')) return;
-    const sels = TUT_STEPS[t.step].hi?.(this.g!, this.me) ?? [];
-    for (const sel of sels) for (const el of this.stage.querySelectorAll(sel)) el.classList.add('tut-hi');
+    const s = t && t.hold === undefined && this.stage.querySelector('.tut-block') ? TUT_STEPS[t.step] : undefined;
+    this.stage.classList.toggle('tut-drag', !!s?.hi && s.pos === 'top');
+    if (!s) return;
+    for (const sel of s.look?.(this.g!, this.me) ?? []) for (const el of this.stage.querySelectorAll(sel)) el.classList.add('tut-hi');
+    for (const sel of s.hi?.(this.g!, this.me) ?? []) for (const el of this.stage.querySelectorAll(sel)) el.classList.add('tut-hi', 'tut-use');
   }
 
   /** "New Game" with a match in progress asks first */
