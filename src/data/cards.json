@@ -382,9 +382,9 @@
    "tribe": "azure",
    "tier": 5,
    "atk": 8,
-   "hp": 20,
-   "text": "Start of Combat: Give your units +3/+3. Whenever you cast a Spell, improve this.",
-   "goldenText": "Start of Combat: Give your units +6/+6. Whenever you cast a Spell, improve this.",
+   "hp": 4,
+   "text": "Start of Combat: Give your units +1/+1. Whenever you cast a Spell, improve this.",
+   "goldenText": "Start of Combat: Give your units +2/+2. Whenever you cast a Spell, improve this.",
    "keywords": []
   },
   {

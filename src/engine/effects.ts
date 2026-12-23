@@ -694,9 +694,9 @@ export const EFFECTS: Record<string, Effect> = {
     },
   },
   commitment: {
-    // Vivi: +3/+3 to your units at Start of Combat, +1/+1 more for every Spell you've cast since (Golden doubles; counted in castSpell, game.ts)
+    // Vivi: +1/+1 to your units at Start of Combat, +1/+1 more for every Spell you've cast since (Golden doubles; counted in castSpell, game.ts)
     soc: (c) => {
-      const n = (3 + (c.self.mem.imp ?? 0)) * c.m;
+      const n = (1 + (c.self.mem.imp ?? 0)) * c.m;
       for (const u of c.side.units) if (u.hp > 0) buff(u, n, n);
     },
   },

@@ -2,6 +2,10 @@
 
 Newest first. The version shows on the title screen.
 
+## 0.16.417 — 2026-12-22
+
+- Vivi is 8/4 (was 8/20) and starts at +1/+1 (was +3/+3; Golden +2/+2).
+
 ## 0.16.416 — 2026-12-23
 
 - Bots: learned values refitted on 7,000 bot games (+12 Elo). Tried and left off: the army judge choosing what to sell, and the judge seeing the other players' Health and armies (no gain).

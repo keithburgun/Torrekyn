@@ -89,8 +89,9 @@ describe('cards rewritten without slots', () => {
     expect([az.atk, az.hp]).toEqual([4, 33]);
   });
 
-  it('Vivi: Start of Combat +3/+3 to your units, improving with each Spell you cast (not Arrive units)', () => {
+  it('Vivi (8/4): Start of Combat +1/+1 to your units, improving with each Spell you cast (not Arrive units)', () => {
     const { g, p, o } = setup();
+    expect([def('commitment').atk, def('commitment').hp]).toEqual([8, 4]);
     const com = U(g, 'commitment', 8, 20);
     p.board = [com, U(g, 'skel', 1, 30)];
     p.gold = 20;
@@ -101,7 +102,7 @@ describe('cards rewritten without slots', () => {
     expect(com.mem.imp).toBe(2);
     const c = fight(g, p, o, p.board.slice(0, 2), [U(g, 'skel', 1, 99)]);
     c.run();
-    expect(at(c, afterSoc(c), 'skel')!.atk).toBe(1 + 5); // +3, +1 per Spell cast (2)
+    expect(at(c, afterSoc(c), 'skel')!.atk).toBe(1 + 3); // +1, +1 per Spell cast (2)
   });
 
   it('Gelf Lanz (card): Rally gains the Attack of the unit it attacks, for the battle', () => {
