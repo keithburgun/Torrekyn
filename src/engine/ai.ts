@@ -7,7 +7,7 @@
  * The Expert bot has every switch on and no noise.
  */
 import { ALL_TRIBES, CONFIG, def, effStats, handUnits, isMergeable, isSpell, isTribe, rand, shuffle, tribeOf, handLimit } from './core';
-import { judge, judgeReady } from './judge';
+import { fieldOf, judge, judgeReady } from './judge';
 import LEARNED_JSON from '../data/aiLearned.json';
 type Learned = { units: Record<string, number>; stage: Record<string, number[]>; trinkets: Record<string, number>; powers: Record<string, number>; spells: Record<string, number> };
 const LEARNED = LEARNED_JSON as unknown as Learned;
@@ -39,7 +39,7 @@ const POWER_RANK = ['may_danaris', 'trevor_l', 'clover', 'andromeda_robin', 'rob
 const prof = (p: Player): BotProfile => p.bot ?? EXPERT;
 const on = (p: Player, k: Feature) => prof(p).f?.[k] ?? EXPERT.f![k] ?? false;
 /** tuning numbers, with the Expert's values as defaults */
-export const KNOBS: Record<string, number> = { valueK: 2.4, tierW: 3.5, atkW: 0.9, hpW: 0.7, lvl3: 4, lvl4: 6, lvl5: 8, lvl6: 11, cheap: 1, lowHp: 0, spare: 0, econK: 1.6, simOpps: 3, simN: 3, simShuffles: 2, rerollGold: 1, rerollBar: 1.15, simBuyK: 40, simBuyTop: 3, trip2: 60, trip1: 10, tribeW: 3, tribeTierW: 1, lazy: 0, idle: 0, keep: 0, growthK: 0.6, growthTurns: 5, engK: 0.5, engTurns: 5, engSeeds: 2, engTop: 4, planPiece: 30, planTier: 2, planFuel: 8, planCommit: 2, planHunt: 3, spellK: 1, spellMin: 4, gemKeyed: 0, learnK: 35, learnStage: 1, learnSpellK: 0, learnTrink: 1, learnPower: 1, judgeK: 25 };
+export const KNOBS: Record<string, number> = { valueK: 2.4, tierW: 3.5, atkW: 0.9, hpW: 0.7, lvl3: 4, lvl4: 6, lvl5: 8, lvl6: 11, cheap: 1, lowHp: 0, spare: 0, econK: 1.6, simOpps: 3, simN: 3, simShuffles: 2, rerollGold: 1, rerollBar: 1.15, simBuyK: 40, simBuyTop: 3, trip2: 60, trip1: 10, tribeW: 3, tribeTierW: 1, lazy: 0, idle: 0, keep: 0, growthK: 0.6, growthTurns: 5, engK: 0.5, engTurns: 5, engSeeds: 2, engTop: 4, planPiece: 30, planTier: 2, planFuel: 8, planCommit: 2, planHunt: 3, spellK: 1, spellMin: 4, gemKeyed: 0, learnK: 35, learnStage: 1, learnSpellK: 0, learnTrink: 1, learnPower: 1, judgeK: 25, judgeSellK: 0 }; // (judgeSellK: the judge choosing what to sell, measured no help: -7 Elo at 25, +1 at 50)
 const knob = (p: Player, k: string) => prof(p).x?.[k] ?? EXPERT.x?.[k] ?? KNOBS[k];
 /** evaluation noise for this bot (uniform, symmetric) */
 const jitter = (g: GameState, p: Player, scale = 10) => ((prof(p).noise ?? 0) ? (rand(g) * 2 - 1) * (prof(p).noise ?? 0) * scale : 0);
@@ -425,9 +425,14 @@ function playUnits(g: GameState, p: Player) {
 function worstBoardIndex(p: Player): number {
   let w = -1;
   let ws = Infinity;
+  // the army judge: how much worse a place the army is predicted to finish without each unit
+  const jk = G && judgeReady() ? knob(p, 'judgeSellK') : 0;
+  const fld = jk ? fieldOf(G!, p) : undefined;
+  const j0 = jk ? judge(p.board, G!.round + 1, p.tier, p.health, fld) : 0;
   p.board.forEach((u, i) => {
     if (u.mem.locked) return;
     let s = boardScore(p, u);
+    if (jk) s += jk * (judge(p.board.filter((x) => x !== u), G!.round + 1, p.tier, p.health, fld) - j0);
     // don't sell half of a triple
     if (on(p, 'triples') && !u.golden && [...p.board, ...p.hand].filter((x) => x.cardId === u.cardId && !x.golden).length >= 2) s += 15;
     if (s < ws) { ws = s; w = i; }
@@ -626,8 +631,9 @@ export function aiTakeTurn(g: GameState, p: Player) {
         const army = (extra?: Unit) => {
           const a = [...p.board, ...p.hand.filter((u) => !isSpell(u)), ...(extra ? [extra] : [])];
           while (a.length > CONFIG.boardSize) a.splice(a.indexOf(a.reduce((w, u) => (boardScore(p, u) < boardScore(p, w) ? u : w))), 1);
-          return judge(a, g.round + 1, p.tier, p.health);
+          return judge(a, g.round + 1, p.tier, p.health, fld);
         };
+        const fld = fieldOf(g, p);
         const j0 = army();
         for (const c of scored) {
           if (isSpell(p.shop[c.i])) continue;

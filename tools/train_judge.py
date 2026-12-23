@@ -19,7 +19,9 @@ datas = [json.load(open(f)) for f in a.files]
 vocab, ns = datas[0]['vocab'], datas[0]['nScalar']
 assert all(d['vocab'] == vocab and d['nScalar'] == ns for d in datas), 'files from different card lists'
 rows = [r for d in datas for r in d['rows']]
-D = ns + len(vocab)
+nf = datas[0].get('nField', 0)
+assert all(d.get('nField', 0) == nf for d in datas), 'files with and without the field features'
+D = ns + len(vocab) + nf
 X = np.zeros((len(rows), D), np.float32)
 y = np.zeros(len(rows), np.float32)
 for k, (f, pl) in enumerate(rows):
@@ -72,7 +74,7 @@ def q8(w):  # weights as signed bytes, base64, with one scale per layer (keeps t
     sc = float(np.abs(w).max()) / 127 or 1.0
     return {'rows': w.shape[0], 'cols': w.shape[1], 'scale': sc,
             'q': base64.b64encode(np.clip(np.round(w / sc), -127, 127).astype(np.int8).tobytes()).decode()}
-model = {'vocab': vocab, 'nScalar': ns, 'yMean': round(ym, 4), 'yStd': round(ys, 4),
+model = {'vocab': vocab, 'nScalar': ns, 'field': nf > 0, 'yMean': round(ym, 4), 'yStd': round(ys, 4),
          'layers': [{'w': q8(w), 'b': np.round(b, 4).tolist()} for w, b in zip(W, B)]}
 json.dump(model, open(a.out, 'w'), separators=(',', ':'))
 print('wrote', a.out, os.path.getsize(a.out) // 1024, 'KB')

@@ -8,7 +8,7 @@ import { writeFileSync } from 'fs';
 import { newGame, selectHero, endTurn, human } from '../src/engine/game';
 import { pick } from '../src/engine/core';
 import type { BotProfile } from '../src/engine/types';
-import { judgeFeatures, VOCAB, N_SCALAR } from '../src/engine/judge';
+import { judgeFeatures, fieldOf, VOCAB, N_SCALAR, N_FIELD } from '../src/engine/judge';
 
 describe.skipIf(!process.env.LEARN)('learn', () => {
   it('records armies and placements', () => {
@@ -30,7 +30,7 @@ describe.skipIf(!process.env.LEARN)('learn', () => {
         endTurn(g);
         g.players.forEach((p, i) => {
           const log = p.castLog ?? [], now = log.slice(cast[i]); cast[i] = log.length;
-          if (process.env.JUDGE && (!p.placement || g.phase === 'over')) feats.push([i, judgeFeatures(p.board, g.round, p.tier, p.health, VI).map(([a, b]) => [a, Math.round(b * 1000) / 1000])]);
+          if (process.env.JUDGE && (!p.placement || g.phase === 'over')) feats.push([i, judgeFeatures(p.board, g.round, p.tier, p.health, VI, fieldOf(g, p)).map(([a, b]) => [a, Math.round(b * 1000) / 1000])]);
           if (!p.placement || g.phase === 'over') snaps.push([i, g.round, p.tier, p.board.map((u) => u.cardId + (u.golden ? '*' : '')), [...(p.trinkets ?? [])], [...(p.powers ?? [])], now]);
         });
       }
@@ -38,6 +38,6 @@ describe.skipIf(!process.env.LEARN)('learn', () => {
       for (const [i, r, t, a, tr, pw, sp] of snaps) rows.push([r, t, a, g.players[i].placement || 1, tr, pw, sp]);
     }
     writeFileSync(process.env.LEARN_OUT ?? 'learn.json', JSON.stringify(rows));
-    if (process.env.JUDGE) writeFileSync(process.env.JUDGE, JSON.stringify({ vocab: VOCAB, nScalar: N_SCALAR, rows: jrows }));
+    if (process.env.JUDGE) writeFileSync(process.env.JUDGE, JSON.stringify({ vocab: VOCAB, nScalar: N_SCALAR, nField: N_FIELD, rows: jrows }));
   }, 7200000);
 });

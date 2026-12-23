@@ -6,7 +6,7 @@
  * The features here are the training features too (the learn test writes them), so the two can't drift apart.
  */
 import { ALL_TRIBES, CARDS, isTribe } from './core';
-import type { Keyword, Unit } from './types';
+import type { GameState, Keyword, Player, Unit } from './types';
 import MODEL_JSON from '../data/aiJudge.json';
 
 const KW: Keyword[] = ['taunt', 'divineShield', 'reborn', 'venomous', 'windfury', 'resilient'];
@@ -14,8 +14,24 @@ const KW: Keyword[] = ['taunt', 'divineShield', 'reborn', 'venomous', 'windfury'
 export const N_SCALAR = 10 + KW.length + ALL_TRIBES.length;
 export const VOCAB: string[] = CARDS.filter((d) => !d.spell).map((d) => d.id).sort();
 
+/** the other players still in: their average Health and army power, and how this player ranks on Health */
+export type Field = { health: number; power: number; rank: number; alive: number };
+const power = (b: Unit[]) => b.reduce((t, u) => t + u.atk + u.hp, 0);
+export function fieldOf(g: GameState, p: Player): Field {
+  const others = g.players.filter((o) => o !== p && !o.placement && o.health > 0);
+  if (!others.length) return { health: p.health, power: power(p.board), rank: 0, alive: 1 };
+  return {
+    health: others.reduce((t, o) => t + o.health, 0) / others.length,
+    power: others.reduce((t, o) => t + power(o.board), 0) / others.length,
+    rank: others.filter((o) => o.health > p.health).length / others.length,
+    alive: others.length + 1,
+  };
+}
+/** the field features, after the unit counts */
+export const N_FIELD = 5;
+
 /** sparse features: [index, value] pairs. `round` is the turn the army fights in. */
-export function judgeFeatures(board: Unit[], round: number, tier: number, health: number, vocab = VOCAB_INDEX): [number, number][] {
+export function judgeFeatures(board: Unit[], round: number, tier: number, health: number, vocab = VOCAB_INDEX, field?: Field): [number, number][] {
   const f: [number, number][] = [];
   const n = board.length;
   let atk = 0, hp = 0, mAtk = 0, mHp = 0, gold = 0;
@@ -30,11 +46,16 @@ export function judgeFeatures(board: Unit[], round: number, tier: number, health
     if (i !== undefined) counts.set(i, (counts.get(i) ?? 0) + (u.golden ? 2 : 1));
   }
   for (const [i, c] of counts) f.push([N_SCALAR + i, c]);
+  if (field) {
+    const at = N_SCALAR + vocab.size, mine = power(board);
+    [field.health / 40, field.power / 100, field.rank, field.alive / 8, Math.min(3, mine / Math.max(1, field.power)) / 3]
+      .forEach((v, k) => { if (v) f.push([at + k, v]); });
+  }
   return f;
 }
 
 type Q8 = { rows: number; cols: number; scale: number; q: string };
-type Model = { vocab: string[]; nScalar: number; layers: { w: number[][]; b: number[] }[]; yMean: number; yStd: number };
+type Model = { vocab: string[]; nScalar: number; field?: boolean; layers: { w: number[][]; b: number[] }[]; yMean: number; yStd: number };
 /** weights are stored as signed bytes (base64) with a scale per layer */
 function unpack(w: Q8): number[][] {
   const bin = atob(w.q), out: number[][] = [];
@@ -45,22 +66,22 @@ function unpack(w: Q8): number[][] {
   }
   return out;
 }
-type Raw = { vocab?: string[]; nScalar?: number; yMean?: number; yStd?: number; layers?: { w: Q8; b: number[] }[] };
+type Raw = { vocab?: string[]; nScalar?: number; field?: boolean; yMean?: number; yStd?: number; layers?: { w: Q8; b: number[] }[] };
 const load = (RAW: Raw): Model | undefined => RAW.layers?.length
-  ? { vocab: RAW.vocab!, nScalar: RAW.nScalar!, yMean: RAW.yMean!, yStd: RAW.yStd!, layers: RAW.layers.map((l) => ({ w: unpack(l.w), b: l.b })) }
+  ? { vocab: RAW.vocab!, nScalar: RAW.nScalar!, field: !!RAW.field, yMean: RAW.yMean!, yStd: RAW.yStd!, layers: RAW.layers.map((l) => ({ w: unpack(l.w), b: l.b })) }
   : undefined;
 const MODEL = load(MODEL_JSON as unknown as Raw);
 const VOCAB_INDEX = new Map((MODEL?.vocab ?? VOCAB).map((id, i) => [id, i]));
 export const judgeReady = () => !!MODEL && MODEL.nScalar === N_SCALAR;
 
 /** predicted finishing place (1 = first) for this army; NaN without a trained model */
-export function judge(board: Unit[], round: number, tier: number, health: number): number {
+export function judge(board: Unit[], round: number, tier: number, health: number, field?: Field): number {
   if (!judgeReady()) return NaN;
   const m = MODEL!;
   // first layer: sparse input (w is [input][hidden])
   const [l0, ...rest] = m.layers;
   let h = l0.b.slice();
-  for (const [i, v] of judgeFeatures(board, round, tier, health)) { const row = l0.w[i]; if (row) for (let j = 0; j < h.length; j++) h[j] += row[j] * v; }
+  for (const [i, v] of judgeFeatures(board, round, tier, health, VOCAB_INDEX, m.field ? field : undefined)) { const row = l0.w[i]; if (row) for (let j = 0; j < h.length; j++) h[j] += row[j] * v; }
   h = h.map((x) => (x > 0 ? x : 0));
   rest.forEach((l, k) => {
     const o = l.b.slice();
