@@ -2,6 +2,11 @@
 
 Newest first. The version shows on the title screen.
 
+## 0.16.421 — 2026-12-23
+
+- Fixed: a Golden Minion came back with double its base stats, however big it had grown. It now comes back with double its full stats.
+- Bots: smaller free stats, by as much as their better play makes up for, so they're about as hard to beat as before. The best: norikajims 32 → 26, sturmJurglers 26 → 20, UrchidScrawley 21 → 18, mint 18 → 15. The others by 5% to 20%. Measured over 6,000 bot games.
+
 ## 0.16.420 — 2026-12-22
 
 - Bots: the four best rivals (norikajims, sturmJurglers, UrchidScrawley, mint) plan their whole turn. At each step they play out what happens if they buy each unit, level up or reroll, through this turn and the next, with practice battles, and take what works out best. About +30 Elo over the same bot without it.

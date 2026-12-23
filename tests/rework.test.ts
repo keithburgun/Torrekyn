@@ -546,6 +546,14 @@ describe('Purple Gem', () => {
     expect([r.atk, r.hp]).toEqual([20, 20]);
   });
 
+  it('0.16.421: a Golden Minion that has grown comes back with double its full stats, not double its base', () => {
+    const { g, p, o } = setup();
+    const c = fight(g, p, o, [u(g, 'horseman', 35, 40, true)], [u(g, 'skel', 100, 1000)]);
+    c.run();
+    const r = c.frames.find((x) => x.note?.includes('Reborn'))!.sides[0].find((x) => x.cardId === 'horseman')!;
+    expect([r.atk, r.hp]).toEqual([70, 80]);
+  });
+
   it('0.16.347: Fake Death plays 3 Gems on its Phoenix (Golden 6); Longbow is Avenge (2)', () => {
     expect(EFFECTS.longbow.avenge).toEqual([2, 2]);
     expect(def('may_danaris').text).toContain('3 random Gems');

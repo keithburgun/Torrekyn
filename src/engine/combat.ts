@@ -534,11 +534,10 @@ export class Combat {
               s.owner.owlsSummoned = (s.owner.owlsSummoned ?? 0) + 1;
               for (const o of s.units) if (o.cardId === 'owl' && o.hp > 0) { o.atk += mult(o); o.hp += 2 * mult(o); }
             }
-            // Minion (horseman) comes back with its full stats (as it started the battle), a Golden one with double its base
-            // stats (20/20); others with 1 Health
+            // Minion (horseman) comes back with its full stats (as it started the battle), a Golden one with double those;
+            // others with 1 Health
             const full = u.cardId === 'horseman';
-            const dbl = full && u.golden;
-            const r = this.makeCU(s.idx, u.cardId, u.golden, dbl ? d.atk * 4 : full ? u.startAtk : d.atk * m + ownerBonus(s.owner, u).atk, dbl ? d.hp * 4 : full ? u.startHp : 1,
+            const r = this.makeCU(s.idx, u.cardId, u.golden, full ? u.startAtk * m : d.atk * m + ownerBonus(s.owner, u).atk, full ? u.startHp * m : 1,
               d.keywords.filter((k) => k !== 'reborn'), u.src, { ...u.mem, rattle: 0, wasReborn: 1 });
             s.units.splice(Math.min(pos, s.units.length), 0, r);
             this.addFx({ k: 'reborn', to: r.id });

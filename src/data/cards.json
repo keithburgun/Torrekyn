@@ -102,7 +102,7 @@
    "atk": 5,
    "hp": 5,
    "text": "Reborn. Comes back with full stats.",
-   "goldenText": "Reborn. Comes back with double its base stats.",
+   "goldenText": "Reborn. Comes back with double its full stats.",
    "keywords": [
     "reborn"
    ]
