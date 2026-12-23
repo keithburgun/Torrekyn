@@ -7,7 +7,7 @@
  */
 
 /** keys that follow you between devices (device-only settings like layout and sound stay local) */
-export const SYNCED_KEYS = ['torrekin-rating', 'torrekin-achievements', 'torrekin-save', 'torrekin-art', 'torrekin-speed'] as const;
+export const SYNCED_KEYS = ['torrekin-rating', 'torrekin-achievements', 'torrekin-save', 'torrekin-art', 'torrekin-speed', 'torrekin-onboard'] as const;
 export type SyncedKey = (typeof SYNCED_KEYS)[number];
 
 const META = 'torrekin-sync-meta';
@@ -63,6 +63,11 @@ export const store = {
   },
   setJSON(key: string, value: unknown) { this.set(key, value === null ? null : JSON.stringify(value)); },
   remove(key: string) { this.set(key, null); },
+  /** Options > Clear Data: progress is forgotten here (and, signed in, in the cloud: the removals sync like any change).
+   *  Settings (sound, controls, layout...) stay */
+  clearProgress() {
+    for (const k of ['torrekin-rating', 'torrekin-achievements', 'torrekin-save', 'torrekin-onboard', 'torrekin-tutorial']) this.remove(k);
+  },
   /** written by the sync engine: a value that came from the cloud (no stamp, no "changed" signal) */
   setFromCloud(key: SyncedKey, value: string | null, mt: number) {
     rawSet(key, value);

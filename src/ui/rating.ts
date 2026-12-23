@@ -2,14 +2,17 @@
  * Your rating (Elo), kept in this browser. After each game it moves like Battlegrounds MMR: by where you
  * finished and how strong the lobby was. Each rival counts as a head-to-head match (you "won" against
  * everyone you finished above); the expected result against each comes from the usual Elo formula.
- * New players start mid-ladder (1250); the bots run from 500 to the Expert's 2000 (personas.ts LADDER_LOW/HIGH).
+ * A fresh save starts at 800, against easier rivals (before 0.16.423: mid-ladder, 1250); the bots run from 500 to the Expert's 2000 (personas.ts LADDER_LOW/HIGH).
  */
 import { store } from '../save/store';
 import type { GameState } from '../engine/types';
+import { onboarding } from './onboarding';
 import { ELO_STRETCH, personaById, personaElo } from '../engine/personas';
 
 const KEY = 'torrekin-rating';
 export const START_RATING = 1250;
+/** a fresh save (onboarding.ts) starts against easier rivals */
+export const NEW_PLAYER_RATING = 800;
 /** ratings saved before the scale moved down 500 points get shifted once; v4: the ladder stretched to 500-2000 */
 const SCALE_VERSION = 4;
 /** points at stake per game (split across the 5 rivals); doubled for your first 10 games */
@@ -48,7 +51,8 @@ export function getRating(): RatingState {
       return r;
     }
   } catch { /* storage unavailable */ }
-  return { rating: START_RATING, v: SCALE_VERSION, games: 0, peak: START_RATING, history: [] };
+  const start = onboarding() ? NEW_PLAYER_RATING : START_RATING;
+  return { rating: start, v: SCALE_VERSION, games: 0, peak: start, history: [] };
 }
 
 function save(r: RatingState) {

@@ -9,6 +9,7 @@ import { historyBody, type MatchMeta } from './replays';
 import { abilityTags, bigCardHtml, cardArt, esc, heroArt } from './view';
 import { HEROES, TRINKETS, heroDef, heroHealth } from '../engine/heroes';
 import { anomalyDef, anomalyList } from '../engine/anomalies';
+import { ONBOARD_MATCHES, unlocksAt, type Unlock } from './onboarding';
 import { dailyRuleName, dailyRuleText, type DailySetup } from '../engine/daily';
 
 /** a sprite for each tribe on the announcement screen (no backdrop: the tribe's colour is on its name) */
@@ -23,7 +24,7 @@ const FACE_ART: Record<string, [number, number]> = {
 const faceSize = (t: Tribe) => { const [w, h] = FACE_ART[t] ?? [24, 24]; return `--fw:${w};--fh:${h}`; };
 
 export function tribesAnnounceHtml(g: GameState, revealed = false) {
-  const banned = ALL_TRIBES.filter((t) => !g.tribes.includes(t));
+  const banned = ALL_TRIBES.filter((t) => !g.tribes.includes(t) && !g.locked?.includes(t));
   const badge = (t: Tribe, i: number, on: boolean) => `
     <div class="tribe-badge ${on ? 'in' : 'out'} t-${t}" style="animation-delay:${on ? 200 + i * 220 : 1000 + i * 260}ms">
       <div class="tb-face" style="background-image:url('${tribeFace(t)}');${faceSize(t)}"></div>
@@ -33,9 +34,9 @@ export function tribesAnnounceHtml(g: GameState, revealed = false) {
     <h2 class="an-title">This Match</h2>
     <div class="an-label in">~ In play ~</div>
     <div class="an-row">${g.tribes.map((t, i) => badge(t, i, true)).join('')}</div>
-    <div class="an-label out">~ Banned ~</div>
-    <div class="an-row small${banned.length > 5 ? ' many' : ''}">${banned.map((t, i) => badge(t, i, false)).join('')}</div>
-    <button class="btn big primary an-go" data-act="to-hero">Choose Your Hero</button>
+    ${banned.length ? `<div class="an-label out">~ Banned ~</div>
+    <div class="an-row small${banned.length > 5 ? ' many' : ''}">${banned.map((t, i) => badge(t, i, false)).join('')}</div>` : ''}
+    <button class="btn big primary an-go" data-act="to-hero">${g.players[0].heroOffer?.length === 1 ? 'Begin' : 'Choose Your Hero'}</button>
   </div>`;
 }
 
@@ -49,6 +50,44 @@ export function anomalyAnnounceHtml(g: GameState, flash = true) {
     <div class="anomaly-name">${esc(a?.name ?? '')}</div>
     <div class="anomaly-text">${esc(a?.text ?? '')}</div>
     <button class="btn big primary an-go" data-act="to-hero">Choose Your Hero</button>
+  </div>`;
+}
+
+// ---------------- new-player unlocks (onboarding.ts) ----------------
+const FACTION_BLURB: Partial<Record<Tribe, string>> = {
+  dragons: 'Collect Crystal Eggs and play them on your Dragons to make them huge.',
+  monsters: 'Swarms of Beetles, Deathrattles, and units that get stronger when they are hurt.',
+  alcove: 'Robots that Merge into each other and power up at the Start of Combat.',
+  demons: 'Earn and spend lots of Gold, then turn it into stats.',
+};
+const unlockName = (u: Unlock): string => u.kind === 'faction' ? TRIBE_NAMES[u.tribe] : u.kind === 'lesser' ? 'Lesser Trinkets' : u.kind === 'greater' ? 'Greater Trinkets'
+  : u.kind === 'daily' ? 'Daily Challenge' : u.kind === 'anomalies' ? 'Anomalies' : u.kind === 'choices' ? (u.n === 2 ? 'Choose Your Hero' : `${u.n} Hero Choices`) : u.kind === 'heroes' && u.ids.length === 1 ? 'A new hero' : 'New heroes';
+const unlockText = (u: Unlock): string => u.kind === 'faction' ? FACTION_BLURB[u.tribe] ?? '' : u.kind === 'lesser' ? 'On Turn 6, choose a Trinket: a bonus that lasts the rest of the match.'
+  : u.kind === 'greater' ? 'On Turn 9, choose a second, stronger Trinket.' : u.kind === 'daily' ? 'A new match every day, with a set hero and a special rule. Finish 1st to win it.'
+  : u.kind === 'anomalies' ? 'Some matches now have a special rule that changes the whole game.'
+  : u.kind === 'choices' ? (u.n === 2 ? 'Each hero has their own Hero Power. Before each match, pick 1 of 2.' : `Before each match, you now pick 1 of ${u.n}.`) : '';
+const unlockArt = (u: Unlock): string => u.kind === 'faction' ? `<div class="tribe-badge t-${u.tribe}"><div class="tb-face" style="background-image:url('${tribeFace(u.tribe)}');${faceSize(u.tribe)}"></div></div>`
+  : u.kind === 'lesser' ? '<div class="trinket-orb un-orb"></div>' : u.kind === 'greater' ? '<div class="trinket-orb greater un-orb"></div>'
+  : `<div class="un-ico">${u.kind === 'daily' ? PIX.trophy : u.kind === 'anomalies' ? PIX.bolt : PIX.star}</div>`;
+
+/** after a match: what finishing it unlocked, how far along you are, and what's next */
+export function unlockHtml(n: number, still = false) {
+  const us = unlocksAt(n);
+  const main = us.filter((u) => u.kind !== 'heroes');
+  const ids = us.flatMap((u) => (u.kind === 'heroes' ? u.ids : []));
+  // (the heroes that come along are only mentioned when they're all there is)
+  const later = unlocksAt(n + 1), big = later.filter((u) => u.kind !== 'heroes');
+  const next = (big.length ? big : later).map((u) => (u.kind === 'faction' ? `the ${TRIBE_NAMES[u.tribe]} faction` : u.kind === 'heroes' ? 'new heroes' : u.kind === 'daily' ? 'the Daily Challenge' : u.kind === 'choices' ? `${u.n} hero choices` : unlockName(u)));
+  const full = ids.length <= 2; // (the first match unlocks many: names only)
+  const hero = (id: string) => { const h = heroDef(id)!; return `<div class="un-hero"${full ? '' : ` title="${esc(`${h.power}: ${h.text}`)}"`}><div class="hero-portrait" style="background-image:url('${heroArt(id)}')"></div>
+    <div class="un-ht"><div class="un-hn">${esc(h.name)}</div>${full ? `<div class="un-hp">${esc(h.power)}</div><div class="un-hx">${esc(h.text)}</div>` : ''}</div></div>`; };
+  return `<div class="announce unlock-screen${still ? ' settled' : ''}">
+    <h2 class="an-title">Unlocked!</h2>
+    ${main.length ? `<div class="un-main n${main.length}">${main.map((u) => `<section class="un-item k-${u.kind}">${unlockArt(u)}<div class="un-tx">${u.kind === 'faction' ? '<div class="un-kind">New faction</div>' : ''}<div class="un-name">${esc(unlockName(u))}</div><div class="un-text">${esc(unlockText(u))}</div></div></section>`).join('')}</div>` : ''}
+    ${ids.length ? `<div class="un-label">${ids.length === 1 ? 'New hero' : full ? 'New heroes' : 'Your first heroes'}</div><div class="un-heroes${full ? '' : ' many'}">${ids.map(hero).join('')}</div>` : ''}
+    <div class="un-track">${Array.from({ length: ONBOARD_MATCHES }, (_, i) => `<i class="${i + 1 < n ? 'on' : i + 1 === n ? 'on now' : ''}"></i>`).join('')}</div>
+    <div class="un-next">${next.length ? `Your next match unlocks ${esc(next.join(' and '))}.` : 'You have unlocked everything. Have fun!'}</div>
+    <button class="btn big primary an-go" data-act="unlock-go">Continue</button>
   </div>`;
 }
 

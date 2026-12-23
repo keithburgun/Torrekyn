@@ -26,7 +26,23 @@ export function newPlayer(id: number, name: string, human: boolean, avatar: numb
   };
 }
 
-export function newGame(seed: number, humanName = 'You', tribes?: Tribe[], opts: { rating?: number; anomalies?: boolean; anomaly?: string; daily?: DailySetup } = {}): GameState {
+/** what a new player's match may use (ui/onboarding.ts); anything left out is unlimited */
+export interface NewGameLimits {
+  tribes?: Tribe[];
+  /** just unlocked: sure to be in the game */
+  newTribes?: Tribe[];
+  /** the heroes you can be offered, the ones just unlocked (offered first), and how many you choose from */
+  heroes?: string[];
+  newHeroes?: string[];
+  choices?: number;
+  lesser?: 'no' | 'maybe' | 'sure';
+  greater?: 'no' | 'maybe' | 'sure';
+  /** an Anomaly for certain (if they're on) */
+  anomaly?: boolean;
+}
+
+export function newGame(seed: number, humanName = 'You', tribes?: Tribe[], opts: { rating?: number; anomalies?: boolean; anomaly?: string; daily?: DailySetup; limits?: NewGameLimits } = {}): GameState {
+  const lim = opts.limits;
   const g: GameState = {
     version: SAVE_VERSION, seed, rng: seed | 0, round: 0, phase: 'shop', players: [], pool: {},
     tribes: [], nextUid: 1, lastCombats: [], deadOrder: [], rating: opts.rating,
@@ -36,7 +52,11 @@ export function newGame(seed: number, humanName = 'You', tribes?: Tribe[], opts:
   const roll = (salt: number) => { let h = (seed ^ salt) >>> 0; h = Math.imul(h ^ (h >>> 16), 0x45d9f3b) >>> 0; h = Math.imul(h ^ (h >>> 16), 0x45d9f3b) >>> 0; return ((h ^ (h >>> 16)) >>> 0) / 4294967296; };
   if (roll(0x51ed) < 0.25) g.noLesser = true;
   if (roll(0x9e37) < 0.25) g.noGreater = true;
-  g.tribes = tribes ?? sample(g, ALL_TRIBES, CONFIG.tribesPerGame);
+  if (lim?.lesser && lim.lesser !== 'maybe') g.noLesser = lim.lesser === 'no' || undefined;
+  if (lim?.greater && lim.greater !== 'maybe') g.noGreater = lim.greater === 'no' || undefined;
+  const open = lim?.tribes ?? ALL_TRIBES, must = lim?.newTribes ?? [];
+  g.tribes = tribes ?? (must.length ? shuffle(g, [...must, ...sample(g, open.filter((t) => !must.includes(t)), CONFIG.tribesPerGame - must.length)]) : sample(g, open, CONFIG.tribesPerGame));
+  if (lim?.tribes) g.locked = ALL_TRIBES.filter((t) => !open.includes(t));
   // a Daily Challenge: its factions, hero and Rule, and no Anomaly
   const daily = opts.daily;
   if (daily) {
@@ -45,7 +65,7 @@ export function newGame(seed: number, humanName = 'You', tribes?: Tribe[], opts:
   }
   // an Anomaly (about one game in five, when they're on): a rule for the whole game
   if (opts.anomaly) g.anomaly = opts.anomaly;
-  else if (!daily && opts.anomalies && rand(g) < ANOMALY_CHANCE) {
+  else if (!daily && opts.anomalies && (lim?.anomaly || rand(g) < ANOMALY_CHANCE)) {
     const a = pick(g, ANOMALIES)!;
     g.anomaly = a.id === 'only_faction' ? `only_${pick(g, g.tribes)}` : a.id;
   }
@@ -67,9 +87,11 @@ export function newGame(seed: number, humanName = 'You', tribes?: Tribe[], opts:
   // heroes: the human is offered a choice, bots take random others
   // heroes tied to a tribe are left out when that tribe is banned (as in Battlegrounds)
   const heroIds = shuffle(g, HEROES.filter((h) => !h.needsTribe || g.tribes.includes(h.needsTribe)).map((h) => h.id));
-  g.players[0].heroOffer = daily ? [daily.hero] : heroIds.slice(0, CONFIG.heroChoices);
+  const mine = lim?.heroes ? heroIds.filter((h) => lim.heroes!.includes(h)) : heroIds;
+  const first = mine.filter((h) => lim?.newHeroes?.includes(h));
+  g.players[0].heroOffer = daily ? [daily.hero] : lim ? shuffle(g, [...first, ...mine.filter((h) => !first.includes(h))].slice(0, lim.choices ?? CONFIG.heroChoices)) : heroIds.slice(0, CONFIG.heroChoices);
   if (daily) g.players[0].dailyRule = daily.rule;
-  const rest = daily ? heroIds.filter((h) => h !== daily.hero) : heroIds.slice(CONFIG.heroChoices);
+  const rest = daily ? heroIds.filter((h) => h !== daily.hero) : lim ? heroIds.filter((h) => !g.players[0].heroOffer!.includes(h)) : heroIds.slice(CONFIG.heroChoices);
   // rivals: personas near your rating when one is given (matchmaking), otherwise any; each plays a random champion
   const rivals = opts.rating !== undefined ? matchPersonas(opts.rating, g.players.length - 1, () => rand(g)) : sample(g, PERSONAS, g.players.length - 1);
   for (let i = 1; i < g.players.length; i++) {

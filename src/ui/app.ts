@@ -1,3 +1,4 @@
+import { ONBOARD_MATCHES, anomaliesUnlocked, dailyUnlocked, matchLimits, onboardMatch, onboardStart, onboarding, pendingUnlock, unlockEverything, unlockShown } from './onboarding';
 import { botsAhead, botsBusy, botsTake, botsWait } from './botAhead';
 import { applyBotTurns } from '../engine/botTurns';
 import { ACTIONS, startInput, onAction, captureNext, capturing, candidates, moveFocus, focusedEl, clearFocus, restoreFocus, kbBind, padBind, keyName, padName, setBind, resetBinds, type Action } from './input';
@@ -28,7 +29,7 @@ import { sadBg, setSadBg } from './backdrop';
 import { checkForUpdates, versionLabel } from './update';
 import { audioPrefs, isMuted, setAudioPrefs, setMuted, setMusic, sfx, soundStatus, unitSfx } from './sfx';
 import { rollDie } from './dice';
-import { statsPanelHtml, type StatsTab, cardViewerHtml, tribesAnnounceHtml, anomalyAnnounceHtml, dailyAnnounceHtml, viewerCount, viewerGridHtml, type ViewerState } from './screens';
+import { statsPanelHtml, type StatsTab, cardViewerHtml, tribesAnnounceHtml, anomalyAnnounceHtml, dailyAnnounceHtml, unlockHtml, viewerCount, viewerGridHtml, type ViewerState } from './screens';
 import { playTriple } from './ceremony';
 import { placeBoardBg, placeHud } from './hud';
 import { dust } from './fx';
@@ -45,7 +46,7 @@ import { anomalyDef } from '../engine/anomalies';
 const anomaliesOn = () => store.get('torrekin-anomalies') !== 'off';
 /** Quick Casting (Options, on by default): a targeted Spell dropped right on a unit it can take is cast on it at once */
 const quickCastOn = () => store.get('torrekin-quickcast') !== 'off';
-import { deleteMatch, exportJson, exportName, finalBattleHtml, getMatch, importJson, listMatches, liveMatch, recordBattle, recordEnd, replayGame, replayHtml, saveFile, type MatchMeta, type MatchRecord } from './replays';
+import { clearMatches, deleteMatch, exportJson, exportName, finalBattleHtml, getMatch, importJson, listMatches, liveMatch, recordBattle, recordEnd, replayGame, replayHtml, saveFile, type MatchMeta, type MatchRecord } from './replays';
 /** Tinker's keyword gifts fly as a little white dot rather than the usual glowing orb */
 const TINKER_NAME = def('tinker').name;
 
@@ -107,7 +108,7 @@ export class App {
   g: GameState | null = null;
   /** when the factions reveal began (a redraw after it's over shows the badges without playing it again) */
   private tribesAt = 0;
-  screen: 'title' | 'rules' | 'daily' | 'tribes' | 'anomaly' | 'hero' | 'shop' | 'combat' | 'over' | 'replay' = 'title';
+  screen: 'title' | 'rules' | 'daily' | 'tribes' | 'anomaly' | 'hero' | 'shop' | 'combat' | 'over' | 'replay' | 'unlock' = 'title';
   sel: Sel | null = null;
   hover: Sel | null = null;
   press: Press | null = null;
@@ -214,7 +215,8 @@ export class App {
       if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'z' && !e.shiftKey) { e.preventDefault(); this.undo(); return; }
       if (e.key === 'Escape') { this.matchInfo = false; this.sheet = null; this.targeting = null; this.sel = null; this.viewer = null; this.history = null; this.render(); }
     });
-    this.render();
+    // (unlocks not shown yet: the game was closed on the results screen)
+    if (!this.showUnlocks('title', true)) this.render();
   }
 
   get me(): Player { return this.g!.players[0]; }
@@ -224,6 +226,8 @@ export class App {
   private shownScreen: string | null = null;
   /** the next screen change is already covered by a transition: no fade-in */
   private noFade = false;
+  /** the unlocks already animated in (a redraw doesn't replay them) */
+  private unlockDrawn: number | null = null;
   /** the Anomaly screen's lightning flash has played (redraws of that screen don't replay it) */
   private anomalyFlashed = false;
 
@@ -231,7 +235,7 @@ export class App {
     L = currentLayout();
     this.stage.classList.toggle('portrait', L.portrait);
     this.stage.classList.toggle('tall', !!L.tall);
-    this.stage.classList.toggle('menu-bg', this.screen === 'title' || this.screen === 'rules' || this.screen === 'hero' || this.screen === 'tribes' || this.screen === 'anomaly' || this.screen === 'daily');
+    this.stage.classList.toggle('menu-bg', this.screen === 'title' || this.screen === 'rules' || this.screen === 'hero' || this.screen === 'tribes' || this.screen === 'anomaly' || this.screen === 'daily' || this.screen === 'unlock');
     this.stage.classList.toggle('title-bg', this.screen === 'title');
     // the title theme loops on the title screen (and How to Play, opened from it)
     setMusic(this.screen === 'title' || this.screen === 'rules' ? 'title' : null);
@@ -242,7 +246,7 @@ export class App {
     placeBoardBg(this.stage, L, null);
     // the gameplay screens (shop, battle, replays, results), Choose Your Hero and This Match have Keith's pixel-art backdrop
     // behind them (set before the battle's early return below, so a battle or replay entered from a menu still gets it)
-    this.stage.classList.toggle('game-bg', ['shop', 'combat', 'replay', 'over', 'hero', 'tribes', 'anomaly', 'daily'].includes(this.screen));
+    this.stage.classList.toggle('game-bg', ['shop', 'combat', 'replay', 'over', 'hero', 'tribes', 'anomaly', 'daily', 'unlock'].includes(this.screen));
     // This Match always has the dark (moonlit) backdrop, whatever Options > Background says
     this.stage.classList.toggle('bg-night', this.screen === 'tribes');
     if ((this.screen === 'combat' || this.screen === 'replay') && this.combat) { this.renderOverlays(); return; } // the battle is playing on this screen; leave it be (but Options can open over it)
@@ -257,6 +261,7 @@ export class App {
     if (this.screen === 'title') html = this.titleHtml();
     else if (this.screen === 'rules') html = this.rulesHtml();
     else if (this.screen === 'hero') html = this.heroSelectHtml();
+    else if (this.screen === 'unlock') { html = unlockHtml(this.unlock?.n ?? 1, this.shownScreen === 'unlock' && this.unlockDrawn === this.unlock?.n); this.unlockDrawn = this.unlock?.n ?? null; }
     else if (this.screen === 'daily') { const d = this.dailyNext ?? dailySetup(); html = dailyAnnounceHtml(d, dailyWonOn(d.date), dailyTriesOn(d.date)); }
     else if (this.screen === 'tribes') html = tribesAnnounceHtml(this.g!, Date.now() - this.tribesAt > 3200);
     else if (this.screen === 'anomaly') { html = anomalyAnnounceHtml(this.g!, !this.anomalyFlashed); this.anomalyFlashed = true; }
@@ -562,7 +567,8 @@ export class App {
       <div class="menu">
         ${canContinue ? `<div class="continue-row"><button class="btn big primary" data-act="continue">Continue</button>${this.savePeekHtml(saved!)}<span class="rb-portrait">${this.ratingBadge()}</span></div>` : ''}
         <div class="new-row"><button class="btn big ${canContinue ? '' : 'primary'}" data-act="new">New Game</button>${this.ratingBadge()}</div>
-        <button class="btn big daily-btn" data-act="daily">Daily Challenge${dailyWonOn(todayStr()) ? ' <span class="dc-check">· Won</span>' : ''}</button>
+        ${dailyUnlocked() ? `<button class="btn big daily-btn" data-act="daily">Daily Challenge${dailyWonOn(todayStr()) ? ' <span class="dc-check">· Won</span>' : ''}</button>`
+          : `<button class="btn big daily-btn locked" disabled>${PIX.lock} Daily Challenge<small>Finish ${ONBOARD_MATCHES} matches</small></button>`}
         <button class="btn big" data-act="rules">How to Play</button>
         <button class="btn big" data-act="stats">Stats</button>
       </div>
@@ -596,6 +602,7 @@ export class App {
 
   /** a fixed game (same factions, hero and first Shops every time), straight to the Shop, with the tutorial's boxes */
   startTutorial() {
+    onboardStart();
     store.set('torrekin-tutorial', 'seen');
     this.askTut = false;
     this.options = false;
@@ -1255,7 +1262,7 @@ export class App {
     const dots = g.tribes.map((t) => `<span class="tdot t-${t}"></span>`).join('');
     const rows = ALL_TRIBES.map((t) => {
       const on = g.tribes.includes(t);
-      return `<div class="trow ${on ? 'on' : 'off'}"><span class="tdot t-${t}"></span>${esc(TRIBE_NAMES[t])}<span class="tstate">${on ? 'In' : 'Out'}</span></div>`;
+      return `<div class="trow ${on ? 'on' : 'off'}"><span class="tdot t-${t}"></span>${esc(TRIBE_NAMES[t])}<span class="tstate">${on ? 'In' : g.locked?.includes(t) ? 'Locked' : 'Out'}</span></div>`;
     }).join('');
     const an = anomalyDef(g.anomaly);
     const d = g.daily;
@@ -1292,7 +1299,7 @@ export class App {
         </div>
         <div class="opt-col">
           ${row('Quick Casting', seg('quickcast', [['on', 'On'], ['off', 'Off']], quickCastOn() ? 'on' : 'off'), 'Drop a Spell on a unit to cast it there.')}
-          ${row('Anomalies', seg('anomalies', [['on', 'On'], ['off', 'Off']], anomaliesOn() ? 'on' : 'off'), 'Anomalies in new games.')}
+          ${row('Anomalies', anomaliesUnlocked() ? seg('anomalies', [['on', 'On'], ['off', 'Off']], anomaliesOn() ? 'on' : 'off') : `<span class="opt-locked">${PIX.lock} After ${ONBOARD_MATCHES} matches</span>`, 'Anomalies in new games.')}
           ${row('Cursor', seg('cursor', [['hand', 'Hand'], ['normal', 'Normal']], handCursor() ? 'hand' : 'normal'))}
           ${row('Background', seg('backdrop', [['happy', 'Happy'], ['sad', 'Sad']], sadBg() ? 'sad' : 'happy'))}
           ${row('Debug mode', seg('debug', [['on', 'On'], ['off', 'Off']], debugOn() ? 'on' : 'off'), 'Errors shown on screen.')}
@@ -1306,9 +1313,50 @@ export class App {
         <button class="btn" data-act="stats">Stats</button>
         ${this.screen === 'title' ? '<button class="btn" data-act="tutorial">Tutorial</button>' : ''}
         ${this.screen === 'shop' ? '<button class="btn" data-act="menu">Quit to Title</button>' : ''}
+        ${onboarding() ? '<button class="btn" data-act="unlock-all" title="Every faction, hero, Trinket, Anomaly and the Daily Challenge, right away">Unlock Everything</button>' : ''}
+        <button class="btn danger" data-act="clear-data">Clear Data</button>
         <button class="btn primary" data-act="close-options">Done</button>
       </div>
-    </div></div>`;
+    </div>${this.confirmOpt ? `<div class="confirm-veil"><div class="panel confirm-box">${this.confirmOpt === 'clear'
+      ? `<h3>Are you sure?</h3><p>This deletes your rating, achievements, stats, Match History and any match in progress. You start again as a new player, with factions, heroes and modes to unlock.</p>
+      <p>${cloudState() === 'off' || cloudState() === 'signedOut' ? '' : 'Your cloud save is cleared too, on all your devices. '}Your settings are kept. <b>This can't be undone.</b></p>
+      <div class="row"><button class="btn big danger" data-act="clear-yes">Clear Data</button><button class="btn big primary" data-act="confirm-no">Cancel</button></div>`
+      : `<h3>Unlock everything?</h3><p>Every faction, hero, Trinket, Anomaly and the Daily Challenge open up right away. Best if you've played before.</p>
+      <div class="row"><button class="btn big" data-act="unlock-yes">Unlock Everything</button><button class="btn big primary" data-act="confirm-no">Cancel</button></div>`}</div></div>` : ''}</div>`;
+  }
+
+  /** the "are you sure" over Options: Clear Data, or Unlock Everything */
+  private confirmOpt: 'clear' | 'unlock' | null = null;
+  /** the unlock screen (after a match, onboarding.ts): which match's unlocks it shows, and the button that was pressed to get here */
+  private unlock: { n: number; then: string } | null = null;
+  /** leaving the results (or opening the title) with new unlocks to show: show them first */
+  private showUnlocks(then: string, quiet = false): boolean {
+    const n = pendingUnlock();
+    if (n === null) return false;
+    this.unlock = { n, then };
+    this.screen = 'unlock';
+    this.render();
+    if (!quiet) unitSfx.fanfare();
+    return true;
+  }
+
+  /** Options > Clear Data, confirmed: back to a fresh save */
+  private clearData() {
+    this.confirmOpt = null;
+    this.options = false;
+    this.g = null;
+    this.tut = null;
+    this.battle = null;
+    this.lastRating = null;
+    this.history = null;
+    this.sel = null;
+    this.targeting = null;
+    store.clearProgress();
+    reloadAchievements();
+    void clearMatches();
+    this.screen = 'title';
+    this.render();
+    this.toast('Your data was cleared.');
   }
 
   /** Options > Controls: every action's key (or extra mouse button) and controller button; click one, then press the new one */
@@ -1709,7 +1757,7 @@ export class App {
     recordGameEnd(g);
     // (a Daily Challenge is unrated)
     const c = g.daily ? null : rateGame(g);
-    if (c) { this.lastRating = c; save(g); }
+    if (c) { this.lastRating = c; onboardMatch(); save(g); }
     void recordEnd(g, c ?? this.lastRating).then(() => { if (this.screen === 'over') this.render(); });
   }
 
@@ -2408,6 +2456,7 @@ export class App {
   }
 
   newGame(tutorial = false) {
+    onboardStart();
     this.toBattle = false;
     this.tut = null;
     this.seen = null;
@@ -2415,7 +2464,7 @@ export class App {
     this.lastRating = null;
     // (the tutorial: always the same game, no Anomaly)
     this.g = tutorial ? newGame(TUT_SEED, 'You', TUT_TRIBES, { rating: 900, anomalies: false })
-      : newGame((Math.random() * 2 ** 31) | 0, 'You', undefined, { rating: getRating().rating, anomalies: anomaliesOn() });
+      : newGame((Math.random() * 2 ** 31) | 0, 'You', undefined, { rating: getRating().rating, anomalies: anomaliesOn() && anomaliesUnlocked(), limits: matchLimits() });
     this.sel = null;
     this.targeting = null;
     this.seenBoards.clear();
@@ -2425,9 +2474,9 @@ export class App {
     this.tribesAt = Date.now(); // (before the first draw: the reveal plays)
     this.commit();
     // sounds timed with the announcement animation
-    const inN = this.g.tribes.length;
+    const inN = this.g.tribes.length, outN = ALL_TRIBES.length - inN - (this.g.locked?.length ?? 0);
     for (let i = 0; i < inN; i++) setTimeout(() => this.screen === 'tribes' && sfx.reveal(), 260 + i * 220);
-    for (let i = 0; i < ALL_TRIBES.length - inN; i++) setTimeout(() => this.screen === 'tribes' && sfx.ban(), 1300 + i * 260);
+    for (let i = 0; i < outN; i++) setTimeout(() => this.screen === 'tribes' && sfx.ban(), 1300 + i * 260);
     // a failsafe: once the reveal is over, every badge is shown for certain (a reveal that stalled partway, as one did in a
     // Common Ground game, left the last badge of each row invisible, still taking its space)
     setTimeout(() => { if (this.screen === 'tribes') this.stage.querySelector('.announce')?.classList.add('revealed'); }, 3200);
@@ -2732,7 +2781,24 @@ export class App {
     }
     // a soft click for every UI button (Options, Card Viewer, menus...); cards and the board make their own sounds
     if (el.tagName === 'BUTTON' || el.classList.contains('btn')) unitSfx.uiClick();
+    // the results: what this match unlocked comes before whatever's next
+    if (this.screen === 'over' && (act === 'new' || act === 'title') && this.showUnlocks(act)) return;
     switch (act) {
+      case 'unlock-go': {
+        const u = this.unlock;
+        sfx.click();
+        if (u) unlockShown(u.n);
+        if (this.showUnlocks(u?.then ?? 'title')) break; // (more than one match's worth)
+        this.unlock = null;
+        this.screen = 'title';
+        if (u?.then === 'new') { clearSave(); this.startNew(); } else this.render();
+        break;
+      }
+      case 'clear-data': this.confirmOpt = 'clear'; this.render(); break;
+      case 'unlock-all': this.confirmOpt = 'unlock'; this.render(); break;
+      case 'confirm-no': this.confirmOpt = null; this.render(); break;
+      case 'clear-yes': this.clearData(); break;
+      case 'unlock-yes': unlockEverything(); this.confirmOpt = null; this.render(); this.toast('Everything is unlocked.'); break;
       case 'modal-hide': this.modalHidden = true; this.render(); break;
       case 'modal-show': this.modalHidden = false; this.render(); break;
       case 'new': {
@@ -2773,7 +2839,7 @@ export class App {
       case 'title': this.screen = 'title'; this.render(); break;
       case 'menu': this.options = false; this.screen = 'title'; this.render(); break;
       case 'options': unitSfx.panelOpen(); this.closeZoom(); this.options = true; this.render(); break;
-      case 'close-options': unitSfx.panelClose(); this.options = false; this.render(); break;
+      case 'close-options': unitSfx.panelClose(); this.options = false; this.confirmOpt = null; this.render(); break;
       case 'controls': this.controls = true; this.rebinding = null; this.render(); break;
       case 'controls-close': captureNext(null); this.controls = false; this.rebinding = null; this.render(); break;
       case 'binds-reset': captureNext(null); resetBinds(); this.rebinding = null; this.render(); break;
@@ -2821,6 +2887,7 @@ export class App {
         sfx.click();
         // an Anomaly: announced first (a white flash and a crack of lightning)
         if (this.screen === 'tribes' && this.g?.anomaly) { this.screen = 'anomaly'; this.anomalyFlashed = false; this.render(); sfx.lightning(); }
+        else if (this.g?.players[0].heroOffer?.length === 1) { selectHero(this.g, this.g.players[0].heroOffer[0]); this.screen = 'shop'; this.commit(); } // (a new player's first match: only Kerrick)
         else { this.screen = 'hero'; this.render(); }
         break;
       case 'cards': this.closeZoom(); this.options = false; this.viewer = { fromGame: this.screen === 'shop' && !!this.g, onlyMatch: this.screen === 'shop', tribe: '', tier: 0, ability: '', golden: false, q: '' }; this.render(); break;

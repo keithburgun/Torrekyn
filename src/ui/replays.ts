@@ -121,6 +121,19 @@ export async function deleteMatch(id: string) {
   } catch { /* ignore */ }
 }
 
+/** Options > Clear Data: every saved match */
+export async function clearMatches() {
+  live.clear();
+  const d = await db();
+  if (!d) return;
+  try {
+    const t = d.transaction(['meta', 'battles'], 'readwrite');
+    t.objectStore('meta').clear();
+    t.objectStore('battles').clear();
+    await done(t);
+  } catch { /* ignore */ }
+}
+
 /** keep the newest MAX_MATCHES (your own games and imports alike) */
 async function prune() {
   const all = await listMatches();

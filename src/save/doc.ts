@@ -55,8 +55,19 @@ function mergeAchievements(b: Achievements | null, l: Achievements, c: Achieveme
   return { unlocked, stats };
 }
 
+interface Onboard { n: number; seen: number; all?: boolean }
+/** new-player unlocks: the side that's further along; a side with progress but no unlocks saved is a player from before them,
+ *  who has everything */
+function mergeOnboard(l: Onboard | null, c: Onboard | null, local: SaveDoc, cloud: SaveDoc): Onboard | null {
+  const veteran = (o: Onboard | null, d: SaveDoc) => !o && (d.keys['torrekin-rating']?.value != null || d.keys['torrekin-achievements']?.value != null);
+  if (l?.all || c?.all || veteran(l, local) || veteran(c, cloud)) return { n: Math.max(l?.n ?? 0, c?.n ?? 0), seen: Math.max(l?.seen ?? 0, c?.seen ?? 0), all: true };
+  if (!l || !c) return l ?? c;
+  return { n: Math.max(l.n, c.n), seen: Math.max(l.seen, c.seen) };
+}
+
 function mergeRating(b: Rating | null, l: Rating, c: Rating, localNewer: boolean): Rating {
-  const newer = localNewer ? l : c;
+  // (two saves that never met, e.g. signing in on a new device after a match there: the one with more games is the real rating)
+  const newer = !b && l.games !== c.games ? (l.games > c.games ? l : c) : localNewer ? l : c;
   const seen = new Map<number, Rating['history'][number]>();
   for (const h of [...(c.history ?? []), ...(l.history ?? [])]) seen.set(h.at, h);
   const history = [...seen.values()].sort((x, y) => x.at - y.at).slice(-200);
@@ -83,7 +94,10 @@ export function mergeDocs(base: SaveDoc | null, local: SaveDoc, cloud: SaveDoc):
     else {
       const localNewer = (l?.mt ?? 0) >= (c?.mt ?? 0);
       const mt = Math.max(l?.mt ?? 0, c?.mt ?? 0);
-      if (k === 'torrekin-achievements' && lv && cv) {
+      if (k === 'torrekin-onboard') {
+        const m = mergeOnboard(parse(lv), parse(cv), local, cloud);
+        pick = { mt, value: m && JSON.stringify(m) };
+      } else if (k === 'torrekin-achievements' && lv && cv) {
         pick = { mt, value: JSON.stringify(mergeAchievements(parse(bv), parse<Achievements>(lv)!, parse<Achievements>(cv)!)) };
       } else if (k === 'torrekin-rating' && lv && cv) {
         pick = { mt, value: JSON.stringify(mergeRating(parse(bv), parse<Rating>(lv)!, parse<Rating>(cv)!, localNewer)) };

@@ -21,6 +21,7 @@ async function boot(page: Page) {
     };
     try {
       localStorage.setItem('torrekin-tutorial', 'seen');
+      localStorage.setItem('torrekin-onboard', '{"n":10,"seen":10,"all":true}'); // (nothing locked: see onboarding.spec.ts)
       localStorage.setItem('torrekin-muted', '1');
       sessionStorage.setItem('torrekin-sideways', '1'); // (phones held sideways: no "turn your phone" prompt)
     } catch { /* ignore */ }

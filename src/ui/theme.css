@@ -1451,3 +1451,63 @@ html.bg-sad #stage .hero-modal .hero-anomaly b { color: var(--title); }
 #stage.portrait .ctl-label { grid-column: 1 / -1; margin-top: 6px; }
 #stage.portrait .ctl-h:first-child + .ctl-h { grid-column: 1; }
 
+
+/* ---------- new-player unlocks (onboarding.ts) ---------- */
+#stage .unlock-screen { gap: calc(7 * var(--u)); padding: 0 calc(10 * var(--u)); }
+#stage .unlock-screen .an-title { color: var(--gold, #e8c56a); }
+#stage .un-main { display: flex; gap: calc(8 * var(--u)); justify-content: center; align-items: stretch; }
+#stage .un-item { display: flex; align-items: center; justify-content: center; gap: calc(12 * var(--u)); width: calc(270 * var(--u)); min-height: calc(62 * var(--u)); box-sizing: border-box;
+  padding: calc(8 * var(--u)) calc(12 * var(--u)); background: rgba(20, 18, 28, .85); border: calc(2 * var(--u)) solid var(--gold, #e8c56a); box-shadow: 0 calc(2 * var(--u)) 0 rgba(0, 0, 0, .45); }
+#stage .un-main.n2 .un-item { width: calc(200 * var(--u)); }
+#stage .un-item .tribe-badge { width: auto; animation: none; opacity: 1; flex: none; }
+#stage .un-item .un-orb { position: relative; inset: auto; width: calc(40 * var(--u)); height: calc(40 * var(--u)); flex: none; }
+#stage .un-item .un-ico { flex: none; color: var(--gold, #e8c56a); line-height: 0; }
+/* (whole pixels: 4 stage pixels per art pixel, the bolt and trophy 3) */
+#stage .un-item .un-ico svg.pix-ico { max-height: none; width: calc(36 * var(--u)); height: calc(36 * var(--u)); display: block; }
+#stage .un-item.k-daily .un-ico svg.pix-ico { width: calc(33 * var(--u)); height: calc(33 * var(--u)); }
+#stage .un-item.k-anomalies .un-ico svg.pix-ico { width: calc(21 * var(--u)); height: calc(33 * var(--u)); }
+#stage .un-item .un-tx { text-align: left; }
+#stage .un-name { font-family: var(--display); color: #fff; font-size: calc(18 * var(--u)) !important; line-height: 1; }
+#stage .un-kind { color: var(--gold, #e8c56a); font-size: calc(14 * var(--u)) !important; line-height: 0.85; margin-bottom: calc(4 * var(--u)); }
+#stage .un-text { color: var(--body); font-size: calc(16 * var(--u)) !important; line-height: 0.85; margin-top: calc(6 * var(--u)); }
+#stage .un-label { font-family: var(--display); color: var(--gold, #e8c56a); font-size: calc(15 * var(--u)) !important; line-height: 1; margin-top: calc(2 * var(--u)); text-shadow: 0 var(--u) 0 var(--ink-dark); }
+#stage .un-heroes { display: flex; gap: calc(8 * var(--u)); justify-content: center; }
+#stage .un-hero { display: flex; gap: calc(8 * var(--u)); align-items: center; width: calc(200 * var(--u)); box-sizing: border-box; padding: calc(6 * var(--u)) calc(8 * var(--u));
+  background: rgba(20, 18, 28, .8); border: var(--u) solid rgba(255, 255, 255, .16); }
+#stage .un-hero .hero-portrait { position: relative; inset: auto; margin: 0; width: calc(40 * var(--u)); height: calc(40 * var(--u)); flex: none; }
+#stage .un-ht { text-align: left; }
+#stage .un-hn { font-family: var(--display); color: #fff; font-size: calc(14 * var(--u)) !important; line-height: 1; }
+#stage .un-hp { color: #c9b4ff; font-size: calc(14 * var(--u)) !important; line-height: 0.85; margin-top: calc(3 * var(--u)); }
+#stage .un-hx { color: var(--body); font-size: calc(14 * var(--u)) !important; line-height: 0.85; margin-top: calc(4 * var(--u)); }
+#stage .un-heroes.many { display: grid; grid-template-columns: repeat(4, calc(100 * var(--u))); gap: calc(5 * var(--u)); }
+#stage .un-heroes.many .un-hero { width: auto; flex-direction: column; gap: calc(3 * var(--u)); padding: calc(4 * var(--u)) calc(2 * var(--u)); }
+#stage .un-heroes.many .un-ht { text-align: center; }
+#stage .un-heroes.many .hero-portrait { width: calc(30 * var(--u)); height: calc(30 * var(--u)); }
+#stage .un-heroes.many .un-hn { font-size: calc(12 * var(--u)) !important; }
+#stage .un-track { display: flex; gap: calc(3 * var(--u)); margin-top: calc(3 * var(--u)); }
+#stage .un-track i { width: calc(14 * var(--u)); height: calc(5 * var(--u)); background: #26252a; border: var(--u) solid #6d6253; }
+#stage .un-track i.on { background: #8a7440; }
+#stage .un-track i.now { background: var(--gold, #e8c56a); border-color: #fff; }
+#stage .un-next { color: var(--body); font-size: calc(16 * var(--u)) !important; line-height: 0.85; text-align: center; text-shadow: 0 var(--u) 0 rgba(0, 0, 0, .6); }
+#stage .unlock-screen .un-item { animation: badge-in 0.5s 0.25s cubic-bezier(.3, 1.4, .5, 1) both; }
+#stage .unlock-screen .un-item + .un-item { animation-delay: 0.45s; }
+#stage .unlock-screen .un-label, #stage .unlock-screen .un-heroes { animation: fade-in 0.4s 0.8s both; }
+#stage .unlock-screen .an-go { animation: fade-in 0.3s 0.9s both; }
+#stage .unlock-screen.settled * { animation: none !important; }
+#stage.portrait .un-main, #stage.portrait .un-heroes:not(.many) { flex-direction: column; align-items: center; }
+#stage.portrait .un-item, #stage.portrait .un-main.n2 .un-item, #stage.portrait .un-heroes:not(.many) .un-hero { width: calc(248 * var(--u)); }
+#stage.portrait .un-heroes.many { grid-template-columns: repeat(3, calc(80 * var(--u))); gap: calc(4 * var(--u)); }
+#stage.portrait .un-next { max-width: calc(240 * var(--u)); }
+#stage .daily-btn.locked { opacity: 0.6; } #stage .daily-btn.locked .pix-ico { height: 0.6em; width: auto; }
+#stage .daily-btn.locked { flex-wrap: wrap; }
+#stage .daily-btn.locked small { display: block; flex-basis: 100%; width: 100%; font-family: var(--text); font-size: calc(13 * var(--u)) !important; line-height: 1; }
+#stage .opt-locked { color: var(--frame-dk); } #stage .opt-locked .pix-ico { height: 0.7em; width: auto; }
+#stage .btn.danger { color: #ff8f86; }
+#stage .confirm-box h3 { margin: 0 0 calc(4 * var(--u)); font-family: var(--display); color: var(--title); font-size: calc(18 * var(--u)) !important; line-height: 1; }
+#stage .confirm-box p b { color: #ff8f86; font-weight: inherit; }
+/* (the bright sunset dimmed, so the gold titles read; past the stage's edges too) */
+#stage .unlock-screen { background: rgba(14, 12, 20, .74); box-shadow: 0 0 0 100vmax rgba(14, 12, 20, .74); }
+#stage .un-item, #stage .un-hero { background: #1c1a24; }
+#stage.portrait .un-heroes.many .un-hn { font-size: calc(11 * var(--u)) !important; }
+#stage .daily-btn.locked svg.pix-ico { margin-right: calc(4 * var(--u)); }
+#stage.portrait .daily-btn.locked { height: auto; padding-top: calc(4 * var(--u)); padding-bottom: calc(6 * var(--u)); }

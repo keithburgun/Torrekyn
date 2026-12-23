@@ -2,6 +2,16 @@
 
 Newest first. The version shows on the title screen.
 
+## 0.16.423 — 2026-12-23
+
+- New players unlock the game as they play. A fresh save starts with Kerrick and five factions, no Trinkets or Anomalies; every match finished, won or lost, unlocks something, shown on its own screen:
+  - 1: choose from 2 heroes (8 to start with). 2: Lesser Trinkets. 3: Dragons, 3 hero choices. 4: Greater Trinkets. 5: Monsters. 6: 4 hero choices. 7: Alcove. 8: Business Demons. 9: more heroes. 10: the Daily Challenge and Anomalies. Matches 2 to 10 also unlock the other heroes, one or two at a time.
+  - What was just unlocked is sure to turn up in the next match.
+  - A fresh save starts at rating 800 (was 1250), against easier rivals.
+  - Saves with progress already have everything. Options > Unlock Everything skips the unlocks.
+- Options > Clear Data (asks first): deletes your rating, achievements, stats, Match History and match in progress, and starts over as a new player. Signed in, the cloud save is cleared too. Settings are kept.
+- Signing in on a new device keeps the rating of the save with more games.
+
 ## 0.16.422 — 2026-12-23
 
 - Tutorial:
