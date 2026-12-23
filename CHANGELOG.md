@@ -2,6 +2,10 @@
 
 Newest first. The version shows on the title screen.
 
+## 0.16.416 — 2026-12-23
+
+- Bots: learned values refitted on 7,000 bot games (+12 Elo). Tried and left off: the army judge choosing what to sell, and the judge seeing the other players' Health and armies (no gain).
+
 ## 0.16.415 — 2026-12-22
 
 - Silver Banner and Gold Banner can choose a unit in the Shop as well as one in your army ("Choose a unit").
