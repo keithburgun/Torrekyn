@@ -3,8 +3,8 @@
  * Heroes are the Torrekin champions. Trinkets are still PLACEHOLDERS.
  * Each hook is called from game.ts / combat.ts.
  */
-import { anom } from './anomalies';
-import { addKw, addEnch, onePerFaction, def, effStats, handUnits, isSpell, isTribe, log, makeUnit, noteHave, ownerBonus, pick, rand, sample, ALL_TRIBES, CONFIG, SPELLS, handLimit } from './core';
+import { anom, spellsFor } from './anomalies';
+import { addKw, addEnch, onePerFaction, def, effStats, handUnits, isSpell, isTribe, log, makeUnit, noteHave, ownerBonus, pick, rand, sample, ALL_TRIBES, CONFIG, handLimit } from './core';
 import type { GameState, Player, Tribe, Unit } from './types';
 import type { CUnit, Side, Combat } from './combat';
 import { EFFECTS, GEMS, hasBattlecry, playEggs, spendGold } from './effects';
@@ -374,7 +374,7 @@ export const HEROES: HeroDef[] = [
     text: 'Get a random Spell.',
     // any Spell the Shop could offer now: up to your Shop's Tier, and from the factions in this game
     use: (g, p) => {
-      const pool = SPELLS.filter((d) => d.tier <= p.tier && (!d.tribe || d.tribe === 'neutral' || g.tribes.includes(d.tribe))).map((d) => d.id);
+      const pool = spellsFor(p).filter((d) => d.tier <= p.tier && (!d.tribe || d.tribe === 'neutral' || g.tribes.includes(d.tribe))).map((d) => d.id);
       const id = pick(g, pool);
       if (id) gainNew(g, p, id);
     },

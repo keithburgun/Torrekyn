@@ -3,8 +3,8 @@
  * The game keeps its id (g.anomaly) and every player carries a copy (p.anomaly), so rules that only see the player
  * (costs, sell values, Arrive counts) can check it.
  */
-import type { GameState, Player, Tribe } from './types';
-import { ALL_TRIBES, TRIBE_NAMES } from './core';
+import type { CardDef, GameState, Player, Tribe } from './types';
+import { ALL_TRIBES, SPELLS, TRIBE_NAMES } from './core';
 
 export interface AnomalyDef { id: string; name: string; text: string }
 
@@ -50,3 +50,8 @@ export function anomalyList(): AnomalyDef[] {
 export const anom = (p: Player | GameState | undefined, id: string) => !!p && (id === 'only_faction' ? !!p.anomaly?.startsWith('only_') : p.anomaly === id);
 /** the faction of a "Takeover" game */
 export const onlyFaction = (x: Player | GameState | undefined): Tribe | undefined => (x?.anomaly?.startsWith('only_') ? (x.anomaly.slice(5) as Tribe) : undefined);
+
+/** can this player Refresh the Shop? (Revolving Door, and the Daily's No Refreshes: no) */
+export const canReroll = (p: Player) => !anom(p, 'shop_churn') && p.dailyRule !== 'no_refresh';
+/** the Spells this player can be offered or given at random: no Soda (free Refreshes) when they can't Refresh */
+export const spellsFor = (p: Player): CardDef[] => (canReroll(p) ? SPELLS : SPELLS.filter((d) => d.id !== 'scope'));

@@ -1,10 +1,10 @@
 import { isMergeable,
-  ALL_TRIBES, CARDS, CONFIG, SPELLS, TMP_KW, addEnch, addKw, addTempKw, has, applyShopBuffs, tavernAura, cloneUnit, ownerBonus, def, displayName, effStats, handUnits, isSpell, isTribe, log, makeUnit, mult, pick, rand, randInt, sample, shuffle, handLimit } from './core';
+  ALL_TRIBES, CARDS, CONFIG, TMP_KW, addEnch, addKw, addTempKw, has, applyShopBuffs, tavernAura, cloneUnit, ownerBonus, def, displayName, effStats, handUnits, isSpell, isTribe, log, makeUnit, mult, pick, rand, randInt, sample, shuffle, handLimit } from './core';
 import { EFFECTS, GEMS, battlecryTimes, gemTimes, hasBattlecry, withSpellBonus, spendGold, spellOnUnit, flushDice } from './effects';
 import { Combat, runCombat, triggerDeathrattleInShop } from './combat';
 import { aiTakeTurn, aiChooseDiscover, finalSort } from './ai';
 import { setFxPhase, withFx, heroPing, unitPing, peebSync, lakeCheck } from './fx';
-import { ANOMALIES, ANOMALY_CHANCE, anom, onlyFaction } from './anomalies';
+import { ANOMALIES, ANOMALY_CHANCE, anom, canReroll, onlyFaction, spellsFor } from './anomalies';
 import { PERSONAS, matchPersonas, personaProfile } from './personas';
 import { TRINKETS, HEROES, freshPowers, heroHealth, buyCost, gainPower, heroDef, heroEndTurn, heroHooks, hasTrinket, trinketCount, offerTrinkets, shopBonus, GREATER_TRINKET_TURN, LESSER_TRINKET_TURN } from './heroes';
 import type { DailySetup } from './daily';
@@ -382,7 +382,7 @@ export function rollShop(g: GameState, p: Player, tribe?: Tribe) {
   }
   // and the Spells, on the right (any Spell up to your Tavern Tier; they never run out): one, or more with Item Shop,
   // all different
-  const pool = SPELLS.filter((c) => c.tier <= p.tier);
+  const pool = spellsFor(p).filter((c) => c.tier <= p.tier);
   const sps = one ? sample(g, pool, 3) : !extra.spells ? [pick(g, pool)].filter((x) => !!x) as typeof pool : sample(g, pool, 1 + extra.spells);
   sps.forEach((sp, i) => { const s = makeUnit(g, sp.id); if (i) s.mem.tavernExtra = 1; p.shop.push(s); });
 }
@@ -410,7 +410,7 @@ export function fitItemShop(g: GameState, p: Player) {
   }
   const have = new Set(p.shop.filter((x) => isSpell(x)).map((x) => x.cardId));
   for (let i = es.length; i < want.spells; i++) {
-    const sp = pick(g, SPELLS.filter((c) => c.tier <= p.tier && !have.has(c.id)));
+    const sp = pick(g, spellsFor(p).filter((c) => c.tier <= p.tier && !have.has(c.id)));
     if (!sp) break;
     have.add(sp.id);
     const s = makeUnit(g, sp.id);
@@ -1014,8 +1014,7 @@ export function move(p: Player, from: number, to: number): ActionResult {
   return OK;
 }
 
-/** can this player Refresh the Shop? (Revolving Door: no) */
-export const canReroll = (p: Player) => !anom(p, 'shop_churn') && p.dailyRule !== 'no_refresh';
+export { canReroll };
 
 export function reroll(g: GameState, p: Player): ActionResult {
   if (busy(p)) return fail('Choose a card first');

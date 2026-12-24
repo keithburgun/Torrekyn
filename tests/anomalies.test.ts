@@ -1,8 +1,8 @@
 import { describe, it, expect } from 'vitest';
-import { newGame, selectHero, endTurn, human, buy, reroll, upgrade, maxGoldFor, sellValue, play } from '../src/engine/game';
-import { ALL_TRIBES, def, makeUnit, pick } from '../src/engine/core';
+import { rollShop, newGame, selectHero, endTurn, human, buy, reroll, upgrade, maxGoldFor, sellValue, play } from '../src/engine/game';
+import { ALL_TRIBES, SPELLS, def, makeUnit, pick } from '../src/engine/core';
 import { buyCost, heroHealth } from '../src/engine/heroes';
-import { anomalyList, ANOMALIES } from '../src/engine/anomalies';
+import { anomalyList, ANOMALIES, spellsFor } from '../src/engine/anomalies';
 
 const start = (anomaly: string, seed = 7) => {
   const g = newGame(seed, 'You', undefined, { anomaly });
@@ -70,6 +70,20 @@ describe('Anomalies', () => {
     expect(buyCost(p, p.shop[0].cardId)).toBe(1);
     expect(sellValue(makeUnit(g, 'skel'), p)).toBe(0);
     expect(p.upgradeCost).toBe(3); // 5 - 2
+  });
+
+  it('Revolving Door: no Soda (free Refreshes) in the Shop, or from random Spells', () => {
+    const sodas = (anomaly: string) => {
+      const { p, g } = start(anomaly);
+      let n = 0;
+      for (let i = 0; i < 200; i++) { rollShop(g, p); n += p.shop.filter((u) => u.cardId === 'scope').length; }
+      return n;
+    };
+    expect(sodas('rich_start')).toBeGreaterThan(0);
+    expect(sodas('shop_churn')).toBe(0);
+    const { p } = start('shop_churn');
+    expect(spellsFor(p).some((d) => d.id === 'scope')).toBe(false);
+    expect(spellsFor(p).length).toBe(SPELLS.length - 1);
   });
 
   it('Head Start, Glass Heroes, Low Ceiling, Escalator, Alchemy, Full House, Takeover', () => {

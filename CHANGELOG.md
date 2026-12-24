@@ -2,6 +2,10 @@
 
 Newest first. The version shows on the title screen.
 
+## 0.16.424 — 2026-12-24
+
+- Soda (free Refreshes) no longer appears in the Shop, or as a random or Discovered Spell, when you can't Refresh the Shop: Revolving Door games and the No Refreshes daily.
+
 ## 0.16.423 — 2026-12-23
 
 - New players unlock the game as they play. A fresh save starts with Kerrick and five factions, no Trinkets or Anomalies; every match finished, won or lost, unlocks something, shown on its own screen:

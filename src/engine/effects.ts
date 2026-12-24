@@ -7,10 +7,10 @@
  * m = 1 for normal, 2 for golden.
  */
 import type { Body, Keyword, Player, Tribe, Unit, GameState } from './types';
-import { ALL_TRIBES, SPELLS, TRIBE_NAMES, addEnch, addKw, addTempKw, TMP_KW, addShopBuff, noteHave, CARDS, cloneUnit, def, effStats, handUnits, has, isSpell, isTribe, log, makeUnit, mult, pick, rand, removeKw, sample, tribeOf, CONFIG, onePerFaction } from './core';
+import { ALL_TRIBES, TRIBE_NAMES, addEnch, addKw, addTempKw, TMP_KW, addShopBuff, noteHave, CARDS, cloneUnit, def, effStats, handUnits, has, isSpell, isTribe, log, makeUnit, mult, pick, rand, removeKw, sample, tribeOf, CONFIG, onePerFaction } from './core';
 import type { CUnit, Combat, Side } from './combat';
 import { shopHooks } from './hooks';
-import { anom } from './anomalies';
+import { anom, spellsFor } from './anomalies';
 import { unitPing, withFx } from './fx';
 import {
   destroyUnit, discoverOptions, gainNew, gainCard, inPlay, returnToPool, maxGoldFor, queueDiscover, randomCardOfTier, sellUnit, drawFromPool, runBattlecry, fitItemShop,
@@ -203,7 +203,7 @@ export const DICE = { defer: false };
 function gamblerResult(g: GameState, p: Player, self: Unit | undefined, n: number) {
   const all = n === 6;
   if (self && (n === 2 || all)) addKw(self, 'taunt');
-  if (n === 3 || all) gainNew(g, p, pick(g, SPELLS.filter((d) => d.tier === 1).map((d) => d.id))!);
+  if (n === 3 || all) gainNew(g, p, pick(g, spellsFor(p).filter((d) => d.tier === 1).map((d) => d.id))!);
   if (n === 4 || all) { const id = drawFromPool(g, (x) => def(x).tier === 1 && !def(x).spell); if (id) gainNew(g, p, id); }
   if (self && (n === 5 || all)) buff(self, 3, 3);
   log(p, `Gambler rolled a ${n}${all ? ': JACKPOT!' : ''}`);
@@ -387,8 +387,8 @@ export const EFFECTS: Record<string, Effect> = {
 
   spelltank: {
     // Rally: 2 random Tier 1 Spells to your hand (Golden: 4)
-    rally: (c) => { for (let i = 0; i < 2 * c.m; i++) gain(c, pick(c.g, SPELLS.filter((d) => d.tier === 1).map((d) => d.id))); },
-    rallyShop: (c) => { for (let i = 0; i < 2 * c.m; i++) gain(c, pick(c.g, SPELLS.filter((d) => d.tier === 1).map((d) => d.id))); },
+    rally: (c) => { for (let i = 0; i < 2 * c.m; i++) gain(c, pick(c.g, spellsFor(c.p).filter((d) => d.tier === 1).map((d) => d.id))); },
+    rallyShop: (c) => { for (let i = 0; i < 2 * c.m; i++) gain(c, pick(c.g, spellsFor(c.p).filter((d) => d.tier === 1).map((d) => d.id))); },
   },
 
   dwelling: {
@@ -463,7 +463,7 @@ export const EFFECTS: Record<string, Effect> = {
     },
   },
   bunnker: {
-    activate: { cost: 1, run: (c) => { for (let i = 0; i < c.m; i++) gain(c, pick(c.g, SPELLS.filter((d) => d.tier === 2).map((d) => d.id))); } },
+    activate: { cost: 1, run: (c) => { for (let i = 0; i < c.m; i++) gain(c, pick(c.g, spellsFor(c.p).filter((d) => d.tier === 2).map((d) => d.id))); } },
   },
   keeper: {
     // the chosen unit's Arrive happens again (a targeted one picks its own target at random)
@@ -876,7 +876,7 @@ export const EFFECTS: Record<string, Effect> = {
   },
   researcher: {
     // Arrive: Discover a Spell, any up to your Tier (Golden: 2)
-    battlecry: (c) => discoverFrom(c, SPELLS.filter((d) => d.tier <= c.p.tier).map((d) => d.id), 'Researcher: Discover a Spell', c.m),
+    battlecry: (c) => discoverFrom(c, spellsFor(c.p).filter((d) => d.tier <= c.p.tier).map((d) => d.id), 'Researcher: Discover a Spell', c.m),
   },
   assassin: {
     // Garland: whenever a friendly unit loses Bubble, your Spells give an extra +2 Attack this game (Golden +4)
@@ -1322,7 +1322,7 @@ export const EFFECTS: Record<string, Effect> = {
   dj: {
     // Songwriter. Avenge (3): get a random Spell, up to your Tavern Tier as in the Shop (Golden: 2; a real battle only)
     avenge: [3, 3],
-    avengeFn: (c) => { if (!c.side.persistent) return; for (let k = 0; k < c.m; k++) gain(c, pick(c.g, SPELLS.filter((d) => d.tier <= c.p.tier))?.id); },
+    avengeFn: (c) => { if (!c.side.persistent) return; for (let k = 0; k < c.m; k++) gain(c, pick(c.g, spellsFor(c.p).filter((d) => d.tier <= c.p.tier))?.id); },
   },
   robolo: {
     // Deathrattle: six Robos (Golden: Golden ones); each that doesn't fit gives your Alcove units +1/+1 (Golden +2/+2) for this battle
@@ -1747,7 +1747,7 @@ export const EFFECTS: Record<string, Effect> = {
   crystal_mage: {
     deathrattle: (c) => {
       // (any Shop Spell, like the Shop's own: inPlay() is for units and turns every Spell away, so this used to give nothing)
-      const pool = SPELLS.filter((d) => !d.healthCost && (d.cost ?? 0) >= 2 && d.tier <= c.p.tier && (!d.tribe || d.tribe === 'neutral' || c.g.tribes.includes(d.tribe))).map((d) => d.id);
+      const pool = spellsFor(c.p).filter((d) => !d.healthCost && (d.cost ?? 0) >= 2 && d.tier <= c.p.tier && (!d.tribe || d.tribe === 'neutral' || c.g.tribes.includes(d.tribe))).map((d) => d.id);
       for (let i = 0; i < c.m; i++) gain(c, pick(c.g, pool));
     },
   },
