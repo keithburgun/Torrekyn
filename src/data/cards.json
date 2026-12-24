@@ -846,7 +846,7 @@
    "id": "hunter",
    "name": "Hunter",
    "tribe": "cloister",
-   "tier": 5,
+   "tier": 4,
    "atk": 10,
    "hp": 1,
    "text": "Start of Combat: Deal 10 damage to an enemy unit without Taunt and give it Taunt.",
@@ -961,9 +961,9 @@
    "id": "omar_evans",
    "name": "Shinobi",
    "tribe": "cloister",
-   "tier": 6,
-   "atk": 25,
-   "hp": 25,
+   "tier": 5,
+   "atk": 15,
+   "hp": 8,
    "text": "Bubble. Avenge (3): Play 2 Green Gems on this. It attacks immediately.",
    "goldenText": "Bubble. Avenge (3): Play 4 Green Gems on this. It attacks immediately.",
    "keywords": [
@@ -1804,7 +1804,7 @@
   {
    "id": "stat_hacker",
    "name": "Graywood",
-   "tribe": "alcove",
+   "tribe": "neutral",
    "tier": 6,
    "atk": 8,
    "hp": 8,
@@ -2329,6 +2329,17 @@
    "hp": 12,
    "text": "Activate (2): Your Brambor units each gain the stats of a random unit in the Shop.",
    "goldenText": "Activate (2): Your Brambor units each gain double the stats of a random unit in the Shop.",
+   "keywords": []
+  },
+  {
+   "id": "helliga",
+   "name": "Helliga",
+   "tribe": "brambor",
+   "tier": 6,
+   "atk": 18,
+   "hp": 20,
+   "text": "When you play a Spell during combat, give your units +2/+2. Avenge (2): Play 2 Potato Gems.",
+   "goldenText": "When you play a Spell during combat, give your units +4/+4. Avenge (2): Play 4 Potato Gems.",
    "keywords": []
   },
   {

@@ -142,6 +142,7 @@ function playGemOn(c: Ctx, gemId: string, target: Body | undefined) {
   for (const b of c.board) if (b.cardId === 'gem_wizard_kindred' && b.hp > 0) buff(b, 5 * mult(b), 5 * mult(b));
   for (const b of c.board) if (b.cardId === 'crystal_hollow' && b.hp > 0) buff(b, 0, 3 * mult(b));
   spellOnUnit(c.g, c.p, target, c.combat); // (Planner)
+  spellInCombat(c); // (Helliga)
   if (target.cardId === 'jim' && target.hp > 0) buff(target, mult(target), mult(target)); // Jim: a Gem on it, +1/+1 (Golden +2/+2)
   for (let i = 0; i < times; i++) {
     const before = c.combat ? new Map(c.board.map((u) => [u, `${u.atk}/${u.hp}/${u.kw.join()}`])) : null;
@@ -260,6 +261,12 @@ export function spellOnUnit(g: GameState, p: Player, target: Body | undefined, c
   }
 }
 
+/** a Spell (a Gem or Crystal Egg) was played in a battle. Helliga: your units +2/+2 for the battle (Golden: +4/+4) */
+function spellInCombat(c: Ctx) {
+  if (!c.combat) return;
+  for (const h of c.board) if (h.cardId === 'helliga' && h.hp > 0) for (const u of c.board) if (u.hp > 0) buff(u, 2 * mult(h), 2 * mult(h));
+}
+
 /** the stats Crystal Eggs have given this unit (Creature of Egg) */
 function noteEggs(t: Body, a: number, h: number) {
   if (!t.mem) return;
@@ -298,6 +305,7 @@ export function playEggs(c: Ctx, target: Body | undefined, n: number, forGood = 
     eggOnUnit(c, target);
     noteEggs(target, a, h);
     spellOnUnit(c.g, c.p, target, c.combat);
+    spellInCombat(c);
     if (c.combat) c.combat.gemFx([(target as CUnit).id], source?.id, c.side!);
   }
   // (quiet: the caller shows several at once, as one step)
@@ -819,6 +827,11 @@ export const EFFECTS: Record<string, Effect> = {
   organizer: {
     // Planter: Start of Combat: plays a Potato Gem (Golden: 2): Tavern units have +1 Health for good (a real battle only)
     soc: (c) => { for (let i = 0; i < c.m; i++) playGemOn(cctx(c), 'ancient_name_brambor', c.self); },
+  },
+  helliga: {
+    // Avenge (2): 2 Potato Gems (Golden: 4); each Spell played in a battle also gives your units +2/+2: spellInCombat
+    avenge: [2, 2],
+    avengeFn: (c) => { for (let i = 0; i < 2 * c.m; i++) playGemOn(cctx(c), 'ancient_name_brambor', c.self); },
   },
   honeysuckle_brambor: {
     avenge: [3, 3],

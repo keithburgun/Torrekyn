@@ -2,6 +2,11 @@
 
 Newest first. The version shows on the title screen.
 
+## 0.16.425 — 2026-12-24
+
+- New Tier 6 Brambor: Helliga, 18/20. "When you play a Spell during combat, give your units +2/+2. Avenge (2): Play 2 Potato Gems." (Golden: +4/+4 and 4 Potato Gems.) Gems and Crystal Eggs your units play in combat count.
+- Hunter is Tier 4 (was 5). Shinobi is Tier 5 and 15/8 (was Tier 6, 25/25). Graywood is Neutral (was Alcove).
+
 ## 0.16.424 — 2026-12-24
 
 - Soda (free Refreshes) no longer appears in the Shop, or as a random or Discovered Spell, when you can't Refresh the Shop: Revolving Door games and the No Refreshes daily.

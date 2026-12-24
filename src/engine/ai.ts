@@ -53,6 +53,7 @@ const ECON: Record<string, number> = {
   computer: 8, robot_boy: 10, robot_boy_buddy: 14, shopkeep: 4, intern: 3, purveyor: 10, miner: 6, pickaxe: 6, scout: 4, grief: 8,
   exploit: 8, golden_light: 12, potato_lord: 10, jeweler: 3, distant_land: 8, larva: 12, adder: 6, invisible_hand: 0, builder: 5,
   distributor: 6, life: 14, beast_vine: 16, hug: 6, organizer: 7, corrivath_harp: 10, corn_snail: 6, root: 10, andromeda_robin: 8, hack_factory: 9,
+  helliga: 8,
 };
 
 /**
@@ -1105,7 +1106,7 @@ export const PLANS: Plan[] = [
   { id: 'deathrattles', pieces: ['warmech', 'tom_judith', 'necromancer', 'scientist', 'lich', 'invisible_hand', 'owl_summoner', 'may_danaris'], fuel: (id) => has(id, 'deathrattle') },
   { id: 'bill_milton', pieces: ['bill_milton', 'sarinee', 'investor'] },
   { id: 'battlecries', pieces: ['chaos', 'life', 'aerial_drone'], fuel: (id) => has(id, 'battlecry') || id === 'sarinee' || id === 'organizer' },
-  { id: 'potato_gems', pieces: ['broken_land', 'organizer', 'peebnup_bubber'], fuel: (id) => id === 'ancient_name_brambor' || id === 'sarinee' },
+  { id: 'potato_gems', pieces: ['broken_land', 'organizer', 'peebnup_bubber', 'helliga'], fuel: (id) => id === 'ancient_name_brambor' || id === 'sarinee' },
 ];
 /** Gems that buff one unit (worth piling on a carry) */
 const BUFF_GEMS = ['tourmaline', 'purple_gem', 'pink_gem', 'green_gem'];

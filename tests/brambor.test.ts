@@ -1,9 +1,11 @@
-/** Dwelling, Vacummer (was Enforcer), Quina */
+/** Dwelling, Vacummer (was Enforcer), Quina, Helliga */
 import { describe, it, expect } from 'vitest';
 import { newGame, selectHero, human, play, reroll, activate, endTurnEffects, buy, sell } from '../src/engine/game';
 import { TRINKETS } from '../src/engine/heroes';
 import { ALL_TRIBES, def, effStats, isSpell, isTribe, makeUnit } from '../src/engine/core';
-import type { GameState } from '../src/engine/types';
+import { Combat } from '../src/engine/combat';
+import { playEggs } from '../src/engine/effects';
+import type { GameState, Unit } from '../src/engine/types';
 
 function setup(seed = 9) {
   const g = newGame(seed, 'You', ALL_TRIBES);
@@ -161,5 +163,40 @@ describe('Wanderer and Oracle', () => {
       new Combat(g, { p, board: [w], tier: 2, persistent: true }, { p: o, board: [U(g, 'skel', 1, 2), U(g, 'skel', 1, 2)], tier: 1, persistent: false }).run();
       expect(p.freeRerolls).toBe(2 * (golden ? 2 : 1));
     }
+  });
+});
+
+describe('Helliga', () => {
+  const fight = (g: GameState, mine: Unit[], foes: Unit[]) => {
+    const p = human(g);
+    p.board = mine;
+    const foe = { ...g.players[1], board: foes, powers: [], trinkets: [] } as typeof p;
+    return new Combat(g, { p, board: mine, tier: p.tier, persistent: true }, { p: foe, board: foes, tier: 1, persistent: false });
+  };
+  const run = (golden: boolean, potatoes: number, buff: number) => {
+    const { g, p } = setup();
+    const h = U(g, 'helliga'); h.golden = golden;
+    // two units die at once: Avenge (2) once
+    const c = fight(g, [U(g, 'skel', 1, 1), U(g, 'skel', 1, 1), h, U(g, 'splashmaster', 5, 500)], [U(g, 'splashmaster', 1, 9999)]);
+    const [a, b, hel, other] = c.sides[0].units;
+    const was = [hel.atk, hel.hp, other.atk, other.hp];
+    c.damage(a, 99); c.damage(b, 99); c.resolveDeaths();
+    const by = potatoes * buff;
+    expect([hel.atk, hel.hp, other.atk, other.hp]).toEqual(was.map((x) => x + by));
+    expect((p.shopBuff ?? []).filter((x) => x.key === 'all').map((x) => x.h)).toEqual([2 * potatoes]); // the Potato Gems count for good
+    expect([p.board[2].atk, p.board[3].atk]).toEqual([h.atk, 5]); // the +2/+2s are for the battle
+  };
+  it('Avenge (2): 2 Potato Gems, and each gives your units +2/+2 (Golden: 4 Gems, +4/+4)', () => { run(false, 2, 2); run(true, 4, 4); });
+
+  it('Crystal Eggs played in combat count; Spells cast in the Shop do not', () => {
+    const { g, p } = setup();
+    const c = fight(g, [U(g, 'helliga'), U(g, 'splashmaster', 5, 5)], [U(g, 'splashmaster', 1, 9999)]);
+    const [hel, o] = c.sides[0].units;
+    playEggs({ g, p, self: hel, m: 1, board: c.sides[0].units, combat: c, side: c.sides[0] }, hel, 3);
+    expect([o.atk, o.hp]).toEqual([5 + 6, 5 + 6]);
+    p.board = [U(g, 'helliga'), U(g, 'splashmaster', 5, 5)];
+    p.hand = [U(g, 'ancient_name_brambor')];
+    play(g, p, 0, 0);
+    expect([p.board[1].atk, p.board[1].hp]).toEqual([5, 5]);
   });
 });
