@@ -2743,10 +2743,16 @@ export class App {
         this.pendingFx = this.pendingFx.filter((e) => {
           if (e.phase !== 'combat') return true;
           e.gains = e.gains.filter((uid) => !inBattle.has(uid));
+          e.buffs = []; // (stats gained in the battle are just there)
           return e.gains.length + e.summons.length + e.buffs.length + e.counters.length + (e.discards?.length ?? 0) > 0 || e.gold !== 0 || e.goldNext !== 0 || !!e.float;
         });
       }
       if (this.seen) {
+        // stats your units kept from the battle are simply there: no gain animation for them in the Shop
+        for (const zone of ['board', 'hand'] as const) this.me[zone].forEach((u, i) => {
+          const was = this.seen!.units.get(u.uid);
+          if (was) { const v = unitView(this.me, u, zone, i); this.seen!.units.set(u.uid, { ...was, atk: v.atk, hp: v.hp }); }
+        });
         const shown = new Map((last?.hand ?? []).map((h) => [h.uid, h]));
         this.me.hand.forEach((u, i) => {
           if (!shown.has(u.uid) || this.seen!.units.has(u.uid)) return;

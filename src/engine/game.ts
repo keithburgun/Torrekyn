@@ -251,8 +251,8 @@ export function startTurn(g: GameState, p: Player) {
   p.spentThisTurn = 0;
   p.heroMem.anomBuys = 0;
   p.shopDiscount = 0; // (Platinum lasts a turn)
+  peebSync(g, p); // stats your units kept from the battle (Turtlepult): still part of the battle, so not animated in the Shop
   setFxPhase('start');
-  peebSync(g, p); // Health your units kept from the battle (Turtlepult)
   // Anomalies at the start of a turn
   if (anom(p, 'escalator') && g.round > 1 && g.round % 2 === 1 && p.tier < maxTierOf(p)) { techUp(p); heroHooks.onTierUp(g, p); log(p, `Escalator: your Shop is now Tier ${p.tier}.`); }
   if (anom(p, 'power_shuffle') && g.round > 1) {

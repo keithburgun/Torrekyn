@@ -2,6 +2,10 @@
 
 Newest first. The version shows on the title screen.
 
+## 0.16.430 — 2026-12-24
+
+- Back in the Shop after a battle, units simply have the stats they gained in it: no gain animation.
+
 ## 0.16.429 — 2026-12-24
 
 - Songstress is now Band Leader: "When there is room, summon the highest-Attack Cloister unit from your hand." Once each battle, for that battle only (Golden: the 2 highest).
