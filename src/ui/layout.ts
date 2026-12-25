@@ -115,7 +115,7 @@ export function portraitLayout(H: number): Layout {
     leader: { x: 10, y: stripY, w: 790, h: sizes.strip, horizontal: true },
     endTurn: { x: 626, y: heroTop + 38 }, gold: { x: 22, y: heroTop + 2 },
     gear: { x: 808, y: stripY + btnSize + 8, size: btnSize }, mute: { x: 808, y: stripY, size: btnSize },
-    tribes: { x: 22, y: heroTop + sizes.hero - 100, w: 236 },
+    tribes: { x: 22, y: heroTop + sizes.hero - 54, w: 236 },
     cardsBtn: { x: 626, y: heroTop + sizes.hero - 100 },
     targetBar: { x: 40, y: slotTop + sizes.board + 4, w: 820 },
     popover: 'stack',
@@ -124,11 +124,11 @@ export function portraitLayout(H: number): Layout {
       heroSize,
       pillY: heroTop + 72 + heroSize, // below the portrait and its status label
       trinket: { x: 270, y: heroTop + 10, size: 80, step: 96 },
-      quest: { x: 22, y: heroTop + 104, w: 236 },
+      quest: { x: 22, y: heroTop + 88, w: 236 },
       turnLabel: { x: 626, y: heroTop - 10, w: 252 },
       endTurnW: 252,
       cardsW: 252,
-      tribesH: 100,
+      tribesH: 54,
     },
     // on tall screens the whole fight sits a little lower so it is centred rather than top-heavy
     combat: ((o) => ({

@@ -825,7 +825,7 @@ button.trinket-orb { appearance: none; border: 0; padding: 0; cursor: pointer; }
 #stage.portrait .gold-display .gmax { font-size: 34px; }
 #stage.portrait .pips { display: none; }
 #stage.portrait .gold-bar .hint { font-size: 24px; padding: 0 !important; text-align: left; color: #ffcf4a; }
-#stage.portrait .tribes-chip { height: 100px; padding: 0 18px; gap: 14px; border-radius: 22px; cursor: pointer; }
+#stage.portrait .tribes-chip { height: 54px; padding: 0 18px; gap: 14px; border-radius: 22px; cursor: pointer; }
 #stage.portrait .tribes-chip .tlabel { font-size: 27px; }
 #stage.portrait .tribes-chip .tdots { gap: 8px; }
 #stage.portrait .tribes-chip .tdot { width: 24px; height: 24px; }

@@ -1208,8 +1208,9 @@ export class App {
         const td = trinketDef(tid);
         out += `<button class="trinket-orb ${td.greater ? 'greater' : ''}" data-act="trinket-info" data-id="${tid}" aria-label="${esc(td.name)}" style="left:${ph.trinket.x}px;top:${ph.trinket.y + i * ph.trinket.step}px;width:${ph.trinket.size}px;height:${ph.trinket.size}px"></button>`;
       });
-      const qs = p.quests.filter((q) => q.have < q.need);
-      if (qs.length) out += `<div class="quest-chip" style="left:${ph.quest.x}px;top:${ph.quest.y}px;width:${ph.quest.w}px">${qs.map((q) => `${q.kind === 'bill' ? 'Demons' : 'Kindred'} ${q.have}/${q.need}`).join(' · ')}</div>`;
+      // (room for two here: the ones closest to done; the Match screen lists them all)
+      const qs = p.quests.filter((q) => q.have < q.need).sort((a, b) => (a.need - a.have) - (b.need - b.have)).slice(0, 2);
+      if (qs.length) out += `<div class="quest-chip" style="left:${ph.quest.x}px;top:${ph.quest.y}px;width:${ph.quest.w}px">${qs.map((q) => `${q.kind === 'bill' ? 'Demons' : 'Kindred'} ${q.have}/${q.need}`).join('<br>')}</div>`;
       return out;
     }
     // PC: hover for the tooltip; click uses your one active power, or opens the list when you have several
@@ -1250,7 +1251,7 @@ export class App {
       <div class="gold-bar" style="left:${L.gold.x}px;top:${L.gold.y}px">
         <div class="gold-display"><span class="coin"></span>${p.gold}<span class="gmax">/${max}</span></div>
         <div class="pips">${pips}</div>
-        ${p.goldNextTurn ? `<div class="hint" style="padding:0">+${p.goldNextTurn} gold next turn</div>` : ''}
+        ${p.goldNextTurn && !ph ? `<div class="hint" style="padding:0">+${p.goldNextTurn} gold next turn</div>` : ''}
       </div>
       <button class="gear" data-act="options" style="left:${L.gear.x}px;top:${L.gear.y}px;width:${L.gear.size}px;height:${L.gear.size}px;font-size:${Math.round(L.gear.size * 0.5)}px" title="Options" aria-label="Options"></button>
       ${this.tribesHtml()}
@@ -1610,7 +1611,7 @@ export class App {
       return `<div class="mi-item"><div class="mi-name">${esc(td.name)} <span class="mi-sub">${td.greater ? 'Greater' : 'Lesser'} Trinket${td.progress ? ` · ${esc(td.progress(p))}` : ''}</span></div><div class="mi-text">${esc(td.text)}</div></div>`;
     }).join('');
     const quests = p.quests.map((q) => `<div class="mi-item"><div class="mi-name">${q.kind === 'bill' ? 'Demons' : 'Kindred'} quest <span class="mi-sub">${Math.min(q.have, q.need)}/${q.need}${q.have >= q.need ? ' · Done' : ''}</span></div></div>`).join('');
-    const ups = upgradeLines(p);
+    const ups = [...(p.goldNextTurn ? [`+${p.goldNextTurn} Gold next turn`] : []), ...upgradeLines(p)];
     const an = g.anomaly ? anomalyDef(g.anomaly) : undefined;
     const rules = [
       `<div class="mi-text"><b>Factions:</b> ${g.tribes.map((t) => esc(TRIBE_NAMES[t])).join(', ')}</div>`,

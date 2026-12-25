@@ -1511,3 +1511,7 @@ html.bg-sad #stage .hero-modal .hero-anomaly b { color: var(--title); }
 #stage.portrait .un-heroes.many .un-hn { font-size: calc(11 * var(--u)) !important; }
 #stage .daily-btn.locked svg.pix-ico { margin-right: calc(4 * var(--u)); }
 #stage.portrait .daily-btn.locked { height: auto; padding-top: calc(4 * var(--u)); padding-bottom: calc(6 * var(--u)); }
+
+/* phones: the factions strip is thin (just the colours); the area that takes a tap is taller than it looks */
+#stage.portrait .tribes-chip:not(.anomaly-chip) { padding: 0 calc(4 * var(--u)); }
+#stage.portrait .tribes-chip:not(.anomaly-chip) .tdots::after { content: ''; position: absolute; inset: -23px 0; }

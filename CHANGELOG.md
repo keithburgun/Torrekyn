@@ -2,6 +2,10 @@
 
 Newest first. The version shows on the title screen.
 
+## 0.16.436 — 2026-12-25
+
+- Phones: under your Gold, the quest box and the faction colours no longer overlap (the faction box is about half as tall). "+Gold next turn" moved to the Match screen.
+
 ## 0.16.435 — 2026-12-25
 
 - New Tier 4 Cloister: Gem Digger, 5/2. "Rally: Gain and play a random Gem." (Golden: 2.)
