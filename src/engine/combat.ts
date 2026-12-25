@@ -574,7 +574,9 @@ export class Combat {
   /** Airfrog: a random other living friendly Monster gets +n/+n and one more Airfrog Deathrattle (for this battle) */
   /** quiet: no frame of its own (several hop at once: the caller shows them together) */
   leapfrog(s: Side, from: CUnit, n: number, quiet = false) {
-    const t = pick(this.g, s.units.filter((x) => x !== from && x.hp > 0 && isTribe(x, 'monsters')));
+    const can = s.units.filter((x) => x !== from && x.hp > 0 && isTribe(x, 'monsters'));
+    const without = can.filter((x) => x.cardId !== 'airfrog' && !x.mem.leap); // (one that doesn't have it yet, if there is one)
+    const t = pick(this.g, without.length ? without : can);
     if (!t) return false;
     t.atk += n; t.hp += n;
     t.mem.leap = (t.mem.leap ?? 0) + 1;

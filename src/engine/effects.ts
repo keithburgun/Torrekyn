@@ -163,7 +163,9 @@ function playGemOn(c: Ctx, gemId: string, target: Body | undefined) {
  * the battle (combat.ts runs Rallies a unit has gained: mem.balloon1 / balloon2 count them by size)
  */
 export function balloonRally(c: CCtx, m: number) {
-  const t = pick(c.g, c.side.units.filter((u) => u !== c.self && u.hp > 0 && isTribe(u, 'azure')));
+  const can = c.side.units.filter((u) => u !== c.self && u.hp > 0 && isTribe(u, 'azure'));
+  const without = can.filter((u) => u.cardId !== 'ballooneer' && !u.mem.balloon1 && !u.mem.balloon2); // (one that doesn't have it yet, if there is one)
+  const t = pick(c.g, without.length ? without : can);
   if (!t) return;
   buff(t, 2 * m, 2 * m); // +2/+2 (Golden +4/+4)
   t.mem[`balloon${m}`] = (t.mem[`balloon${m}`] ?? 0) + 1;

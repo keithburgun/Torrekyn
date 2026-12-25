@@ -2,6 +2,10 @@
 
 Newest first. The version shows on the title screen.
 
+## 0.16.432 — 2026-12-25
+
+- Airfrog's Deathrattle and Ballooneer's Rally go to units that don't have them yet first.
+
 ## 0.16.431 — 2026-12-25
 
 - Lake Boy is Tier 1 and 4/4 (was Tier 2, 5/6).
