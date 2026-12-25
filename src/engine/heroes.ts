@@ -388,6 +388,8 @@ export interface TrinketDef {
   greater?: boolean;
   /** only offered when this tribe is in the match (like heroes' needsTribe) */
   needsTribe?: Tribe;
+  /** the faction it's for, when it's offered without that faction too (more likely in an army of it: see offerTrinkets) */
+  suits?: Tribe;
   /** only offered from this Shop Tier on */
   minTier?: number;
   onGain?(g: GameState, p: Player): void;
@@ -490,7 +492,7 @@ export const TRINKETS: TrinketDef[] = [
   { id: 'orange_cab', name: 'Orange Cab', cost: 4, text: 'Get an Amp Cabinet. Your Amp Cabinets have ALL minion types this game.',
     onGain: (g, p) => { gainNew(g, p, 'tom_judith'); cabAllTypes(p); },
     onPlay: (g, p) => cabAllTypes(p), startTurn: (g, p) => cabAllTypes(p), endTurn: (g, p) => cabAllTypes(p) },
-  { id: 'pumpkin_kind', name: 'Pumpkin', cost: 0, text: 'Get a 1/1 Brambor Pumpkin that gains the Deathrattle of any other friendly unit that dies in combat.',
+  { id: 'pumpkin_kind', name: 'Pumpkin', cost: 0, suits: 'brambor', text: 'Get a 1/1 Brambor Pumpkin that gains the Deathrattle of any other friendly unit that dies in combat.',
     onGain: (g, p) => gainNew(g, p, 'pumpkin') },
   { id: 'gem_time', name: 'It is Officially Gem Time', cost: 2, greater: true, text: 'Fill your hand with random Gems.',
     onGain: (g, p) => {
@@ -534,7 +536,7 @@ export const TRINKETS: TrinketDef[] = [
     endTurn: (g, p) => { if (everyOther(p, 'golden_lantern', 3)) makeGolden(g, p); },
     progress: (p) => `${p.heroMem.t_golden_lantern ?? 0}/3` },
   { id: 'crown_of_echoes', name: 'Double Crown: Fusion', cost: 5, greater: true, text: 'Your Arrive effects trigger an extra time.' },
-  { id: 'monster_kibble', name: 'Monster Kibble', cost: 4, greater: true, needsTribe: 'monsters', text: 'Whenever a friendly Monster attacks, give it +4 Attack and permanently improve this by 1.',
+  { id: 'monster_kibble', name: 'Monster Kibble', cost: 4, greater: true, needsTribe: 'monsters', text: 'Whenever a friendly Monster attacks, give it +4 Attack and improve this.',
     onAttack: (c, s, a) => {
       if (!isTribe(a, 'monsters')) return;
       const n = s.owner.heroMem.kibble ?? 4;
@@ -572,7 +574,7 @@ export const TRINKETS: TrinketDef[] = [
     } },
   { id: 'gold_compass', name: 'Gold Compass', cost: 0, greater: true, needsTribe: 'azure', text: 'Make the next Azure unit you buy Golden. Gain 5 free Refreshes.',
     onGain: (g, p) => { p.heroMem.gold_compass = (p.heroMem.gold_compass ?? 0) + 1; p.freeRerolls = (p.freeRerolls ?? 0) + 5; } }, // see buy (game.ts)
-  { id: 'iron_anvil', name: 'Iron Anvil', cost: 1, greater: true, text: 'Start of Combat: Triple the stats of your Neutral units.',
+  { id: 'iron_anvil', name: 'Iron Anvil', cost: 1, suits: 'neutral', greater: true, text: 'Start of Combat: Triple the stats of your Neutral units.',
     // (Neutral only: units of every faction aren't Neutral)
     soc: (c, s) => { for (const u of s.units) if (u.hp > 0 && def(u.cardId).tribe === 'neutral' && !def(u.cardId).allTribes) { u.atk *= 3; u.hp *= 3; } } },
   { id: 'ruuparts_blade', name: "Ruupart's Blade", cost: 2, greater: true, text: 'End of Turn: Trigger all friendly Rallies.',
@@ -643,13 +645,27 @@ export function shopBonus(p: Player): number {
   return powersOf(p).reduce((n, h) => n + (h.shopBonus ?? 0), 0) + p.trinkets.reduce((s, t) => s + (trinketDef(t).shopBonus ?? 0), 0);
 }
 
+/** the faction (or Neutral) at least half of your army is, if there is one (two, when it's split evenly); 2 units or more */
+export function mainFactions(p: Player): Tribe[] {
+  const is = (u: Unit, t: Tribe) => (t === 'neutral' ? def(u.cardId).tribe === 'neutral' && !def(u.cardId).allTribes : isTribe(u, t));
+  return ([...ALL_TRIBES, 'neutral'] as Tribe[]).filter((t) => { const n = p.board.filter((u) => is(u, t)).length; return n >= 2 && n * 2 >= p.board.length; });
+}
+
 /** Offer a Trinket choice (free: Devotion's). If one is already open, this one waits and comes up after it. */
 export function offerTrinkets(g: GameState, p: Player, greater: boolean, free = false) {
   if (anom(g, 'no_trinkets')) return; // (No Trinkets, an Anomaly)
   if (p.trinketOffer) { (p.trinketQueue ??= []).push({ greater, free }); return; }
   p.trinketFree = free;
   const pool = TRINKETS.filter((t) => !!t.greater === greater && !p.trinkets.includes(t.id) && p.tier >= (t.minTier ?? 1) && (!t.needsTribe || g.tribes.includes(t.needsTribe)));
-  p.trinketOffer = sample(g, pool, 4).map((t) => t.id);
+  // the Trinkets of the faction most of your army is are more likely (3 times the weight)
+  const mine = mainFactions(p);
+  const left = pool.map((t) => { const f = t.needsTribe ?? t.suits; return { id: t.id, w: f && mine.includes(f) ? 3 : 1 }; });
+  p.trinketOffer = [];
+  while (p.trinketOffer.length < 4 && left.length) {
+    let r = rand(g) * left.reduce((n, x) => n + x.w, 0);
+    const i = left.findIndex((x) => (r -= x.w) < 0);
+    p.trinketOffer.push(left.splice(i < 0 ? left.length - 1 : i, 1)[0].id);
+  }
   if (!p.trinketOffer.length) { p.trinketOffer = null; nextTrinketOffer(g, p); } // (none left to offer)
 }
 

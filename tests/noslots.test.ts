@@ -3,7 +3,7 @@ import { describe, it, expect } from 'vitest';
 import { newGame, play, endTurnEffects, buy, sell, reroll, gainCard } from '../src/engine/game';
 import { makeUnit, def, CARDS, isTribe } from '../src/engine/core';
 import { Combat } from '../src/engine/combat';
-import { gemLevel, EFFECTS } from '../src/engine/effects';
+import { gemLevel, EFFECTS, GEMS } from '../src/engine/effects';
 import { peebSync } from '../src/engine/fx';
 import { offerTrinkets, pickTrinket, TRINKETS } from '../src/engine/heroes';
 // a test-only Trinket: +3/+3 to your units at Start of Combat (what Bannerlord's Standard used to do)
@@ -190,11 +190,24 @@ describe('cards rewritten without slots', () => {
     expect(c2.frames[afterSoc(c2)].sides[0].length).toBe(7); // Golden wants four, only one fits
   });
 
-  it('Cursed Vines: Rally gives another friendly unit +4/+4', () => {
-    const { g, p, o } = setup();
-    const c = fight(g, p, o, [U(g, 'cursed_vines', 1, 100), U(g, 'skel', 1, 100)], [U(g, 'skel', 0, 100)]);
-    c.run();
-    expect(Math.max(...c.frames.map((f) => f.sides[0].find((u) => u.cardId === 'skel')?.atk ?? 0))).toBeGreaterThanOrEqual(5);
+  it('Cursed Vines: Rally plays a random Gem (Golden: 2); one that needs a target goes on itself', () => {
+    const seen = new Set<string>();
+    for (let seed = 1; seed <= 60; seed++) for (const golden of [false, true]) {
+      const { g, p, o } = setup(seed);
+      const c = fight(g, p, o, [U(g, 'cursed_vines', 1, 100, golden), U(g, 'skel', 1, 100)], [U(g, 'skel', 0, 100)]);
+      const [vines, other] = c.sides[0].units;
+      const was = [other.atk, other.hp, other.kw.join()];
+      EFFECTS.cursed_vines.rally!(c.ctx(vines), c.sides[1].units[0]);
+      const gems = c.frames.filter((f) => f.note?.startsWith('Cursed Vines: ')).map((f) => f.note!.replace('Cursed Vines: ', ''));
+      expect(gems.length).toBe(golden ? 2 : 1);
+      gems.forEach((x) => seen.add(x));
+      // the other unit only ever gets something from the Gems that pick their own units
+      if (gems.every((x) => !['Red Gem', 'White Gem'].includes(x))) {
+        expect([other.atk, other.hp, other.kw.join()]).toEqual(was);
+        if (gems.some((x) => x !== 'Potato Gem')) expect(vines.atk + vines.hp).toBeGreaterThan(101);
+      }
+    }
+    expect(seen.size).toBe(GEMS.length);
   });
 
   it('Hideout (was Elder): Start of Combat gives other Brambor units its Attack', () => {

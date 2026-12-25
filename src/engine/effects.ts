@@ -175,6 +175,12 @@ export function balloonRally(c: CCtx, m: number) {
 const bestCloisterInHand = (c: CCtx, n: number) =>
   handUnits(c.p).filter((u) => isTribe(u, 'cloister') && c.c.handFree(u)).sort((a, b) => atkOf(c.p, b) - atkOf(c.p, a)).slice(0, n);
 
+/** Cursed Vines plays a random Gem */
+function vinesGem(c: Ctx) {
+  const gem = pick(c.g, GEMS)!;
+  playGemOn(c, gem, EFFECTS[gem].target ? c.self : pick(c.g, c.board));
+}
+
 /** a shop-style context for a combat hook (so Gem Arrive effects can run in battle) */
 function cctx(c: CCtx): Ctx {
   return { g: c.g, p: c.p, self: c.self, m: c.m, board: c.side.units.filter((u) => u.hp > 0), combat: c.c, side: c.side };
@@ -872,9 +878,9 @@ export const EFFECTS: Record<string, Effect> = {
     soc: (c) => { const u = pick(c.g, c.side.units.filter((x) => x !== c.self && x.hp > 0 && isTribe(x, 'brambor'))); if (u) u.atk += c.self.atk * c.m; },
   },
   cursed_vines: {
-    rallyShop: (c) => { for (const u of sample(c.g, c.board.filter((x) => x !== c.self), c.m)) buff(u, 4, 4); },
-    // +4/+4 to another friendly unit (Golden: two others), for this battle
-    rally: (c) => { for (const u of sample(c.g, c.side.units.filter((x) => x.hp > 0 && x !== c.self), c.m)) buff(u, 4, 4); },
+    // a random Gem (Golden: 2). One that needs a target goes on itself (a rule, not on the card); a Red Gem picks its own at random
+    rallyShop: (c) => { for (let i = 0; i < c.m; i++) vinesGem(c); },
+    rally: (c) => { for (let i = 0; i < c.m; i++) vinesGem(cctx(c)); },
   },
   witch: {
     rally: (c) => { for (let i = 0; i < c.m; i++) c.c.damage(c.c.randomEnemy(c.side), c.self.atk, c.self); },

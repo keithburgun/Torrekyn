@@ -2,6 +2,13 @@
 
 Newest first. The version shows on the title screen.
 
+## 0.16.433 — 2026-12-25
+
+- Cursed Vines: "Rally: Play a random Gem." (Golden: 2.)
+- Monster Kibble's text is shorter: "Whenever a friendly Monster attacks, give it +4 Attack and improve this." It works as before.
+- Trinkets of the faction that makes up at least half of your army are more likely to be offered.
+- Playing a Golden Gambler: you choose its reward unit first, then the dice roll one after the other.
+
 ## 0.16.432 — 2026-12-25
 
 - Airfrog's Deathrattle and Ballooneer's Rally go to units that don't have them yet first.

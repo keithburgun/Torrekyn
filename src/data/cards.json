@@ -720,8 +720,8 @@
    "tier": 3,
    "atk": 2,
    "hp": 2,
-   "text": "Rally: Give another friendly unit +4/+4.",
-   "goldenText": "Rally: Give two other friendly units +4/+4.",
+   "text": "Rally: Play a random Gem.",
+   "goldenText": "Rally: Play 2 random Gems.",
    "keywords": []
   },
   {
