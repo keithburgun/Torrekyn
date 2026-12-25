@@ -85,6 +85,22 @@ describe('Activate', () => {
     expect(activate(g, p, 1, witch.uid).ok).toBe(true);
     expect([witch.atk, witch.hp]).toEqual([3, 3]);
   });
+  it("a Rally triggered in the Shop (Slinger, Ruupart's Blade) counts for Warlock: +3 Health for good (Golden +6)", async () => {
+    const { TRINKETS } = await import('../src/engine/heroes');
+    const { g, p } = setup();
+    const sl = U(g, 'slinger'), miner = U(g, 'miner', 2, 2), w = U(g, 'warlock', 5, 10), w2 = U(g, 'warlock', 5, 10), bully = U(g, 'bully', 4, 40);
+    w2.golden = true;
+    p.board = [sl, miner, w, w2, bully]; p.hand = [];
+    expect(activate(g, p, 0, miner.uid).ok).toBe(true); // Bulldozer: a Red Gem played, and one to your hand
+    expect(p.hand.map((u) => u.cardId)).toEqual(['red_gem']);
+    expect([w.hp, w2.hp]).toEqual([13, 16]);
+    sl.golden = true; g.round++;
+    activate(g, p, 0, bully.uid); // twice (and a battle-only Rally counts too)
+    expect([w.hp, w2.hp]).toEqual([19, 28]);
+    TRINKETS.find((t) => t.id === 'ruuparts_blade')!.endTurn!(g, p); // Bulldozer's and Bully's
+    expect([w.hp, w2.hp]).toEqual([25, 40]);
+    expect(p.hand.length).toBe(2);
+  });
   it('Slinger on a unit whose Rally is battle-only (Bully) runs it in the Shop: Biker, hit, gives another unit +2/+3', () => {
     const { g, p } = setup();
     const sl = U(g, 'slinger'), bully = U(g, 'bully', 4, 4), biker = U(g, 'biker', 2, 5), other = U(g, 'knight', 3, 3);

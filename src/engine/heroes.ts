@@ -7,9 +7,8 @@ import { anom, spellsFor } from './anomalies';
 import { addKw, addEnch, onePerFaction, def, effStats, handUnits, isSpell, isTribe, log, makeUnit, noteHave, ownerBonus, pick, rand, sample, ALL_TRIBES, CONFIG, handLimit } from './core';
 import type { GameState, Player, Tribe, Unit } from './types';
 import type { CUnit, Side, Combat } from './combat';
-import { EFFECTS, GEMS, hasBattlecry, playEggs, spendGold } from './effects';
+import { EFFECTS, GEMS, hasBattlecry, playEggs, rallyInTavern, spendGold } from './effects';
 import { fxHooks, withFx } from './fx';
-import { shopHooks } from './hooks';
 import { discoverOptions, drawFromPool, gainCard, gainNew, queueDiscover, queuePowerDiscover, randomCardOfTier, returnToPool } from './game';
 
 export interface HeroDef {
@@ -578,13 +577,7 @@ export const TRINKETS: TrinketDef[] = [
     soc: (c, s) => { for (const u of s.units) if (u.hp > 0 && def(u.cardId).tribe === 'neutral' && !def(u.cardId).allTribes) { u.atk *= 3; u.hp *= 3; } } },
   { id: 'ruuparts_blade', name: "Ruupart's Blade", cost: 2, greater: true, text: 'End of Turn: Trigger all friendly Rallies.',
     endTurn: (g, p) => {
-      // each unit's Shop version of its Rally if it has one, otherwise its battle Rally (as Slinger does it)
-      for (const u of [...p.board]) {
-        if (!p.board.includes(u)) continue;
-        const fx = EFFECTS[u.cardId];
-        if (fx?.rallyShop) fx.rallyShop({ g, p, self: u, m: u.golden ? 2 : 1, board: p.board });
-        else if (fx?.rally) shopHooks.rallyInShop?.(g, p, u);
-      }
+      for (const u of [...p.board]) if (p.board.includes(u)) rallyInTavern(g, p, u);
     } },
   { id: 'strike_from_the_dark', name: 'Strike from the Dark', cost: 6, greater: true, needsTribe: 'cloister',
     text: 'Start of Combat: Give your Cloister units the Attack of the highest-Attack unit in your hand.',

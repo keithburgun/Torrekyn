@@ -199,4 +199,21 @@ describe('Helliga', () => {
     play(g, p, 0, 0);
     expect([p.board[1].atk, p.board[1].hp]).toEqual([5, 5]);
   });
+
+  it("Golden Lich's two Purple Gems each set her off, each shown as her own step; the Gems pick their units separately", () => {
+    let same = 0;
+    for (let seed = 1; seed <= 60; seed++) {
+      const { g } = setup(seed);
+      const lich = makeUnit(g, 'lich', true); lich.hp = 1;
+      const c = fight(g, [lich, U(g, 'helliga'), ...[1, 2, 3, 4].map(() => U(g, 'splashmaster', 5, 500))], [U(g, 'splashmaster', 0, 9999)]);
+      const units = [...c.sides[0].units], was = units.map((x) => [x.atk, x.hp]);
+      c.damage(units[0], 99); c.resolveDeaths();
+      const up = units.slice(1).map((x, i) => [x.atk - was[i + 1][0], x.hp - was[i + 1][1]]);
+      for (const [a, h] of up) { expect(a).toBeGreaterThanOrEqual(4); expect(h).toBe(a); } // +2/+2 twice
+      expect(up.reduce((n, [a]) => n + a, 0)).toBe(4 * 5 + 2); // and the Gems' own +1/+1 each
+      expect(c.frames.filter((f) => f.note?.startsWith('Helliga')).length).toBe(2);
+      if (up.some(([a]) => a === 6)) same++;
+    }
+    expect(same).toBeGreaterThan(0); expect(same).toBeLessThan(30); // (1 in 5 by chance)
+  });
 });

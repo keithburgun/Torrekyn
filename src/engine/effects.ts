@@ -142,7 +142,6 @@ function playGemOn(c: Ctx, gemId: string, target: Body | undefined) {
   for (const b of c.board) if (b.cardId === 'gem_wizard_kindred' && b.hp > 0) buff(b, 5 * mult(b), 5 * mult(b));
   for (const b of c.board) if (b.cardId === 'crystal_hollow' && b.hp > 0) buff(b, 0, 3 * mult(b));
   spellOnUnit(c.g, c.p, target, c.combat); // (Planner)
-  spellInCombat(c); // (Helliga)
   if (target.cardId === 'jim' && target.hp > 0) buff(target, mult(target), mult(target)); // Jim: a Gem on it, +1/+1 (Golden +2/+2)
   for (let i = 0; i < times; i++) {
     const before = c.combat ? new Map(c.board.map((u) => [u, `${u.atk}/${u.hp}/${u.kw.join()}`])) : null;
@@ -154,6 +153,7 @@ function playGemOn(c: Ctx, gemId: string, target: Body | undefined) {
       c.combat.snap('trigger', { source: source?.id, note: `${source ? def(source.cardId).name + ': ' : ''}${def(gemId).name}` });
     }
   }
+  spellInCombat(c, 1); // (Helliga)
 }
 
 /**
@@ -248,6 +248,16 @@ function missionStep(u: Unit, n: number, need: number): boolean {
 }
 export const MISSION_NEED: Record<string, number> = { crypt_drake: 18, planner: 8, devilsaur: 60 };
 
+/** a unit's Rally, triggered in the Shop (Slinger, Ruupart's Blade): its Shop version if it has one; otherwise its battle
+ *  Rally, in a throwaway battle (Bully's damage, and Biker's gains from it). It's a Rally triggered, so Warlock grows */
+export function rallyInTavern(g: GameState, p: Player, u: Unit) {
+  const fx = EFFECTS[u.cardId];
+  if (!fx?.rally && !fx?.rallyShop) return;
+  if (fx.rallyShop) fx.rallyShop({ g, p, self: u, m: mult(u), board: p.board });
+  else shopHooks.rallyInShop?.(g, p, u);
+  for (const w of p.board) if (w.cardId === 'warlock') w.hp += 3 * mult(w);
+}
+
 /** a Spell was cast (or a Gem or Crystal Egg played) on this unit: Planner's Mission counts it */
 export function spellOnUnit(g: GameState, p: Player, target: Body | undefined, combat?: Combat) {
   if (!target || target.cardId !== 'planner' || target.hp <= 0) return;
@@ -261,10 +271,16 @@ export function spellOnUnit(g: GameState, p: Player, target: Body | undefined, c
   }
 }
 
-/** a Spell (a Gem or Crystal Egg) was played in a battle. Helliga: your units +2/+2 for the battle (Golden: +4/+4) */
-function spellInCombat(c: Ctx) {
-  if (!c.combat) return;
-  for (const h of c.board) if (h.cardId === 'helliga' && h.hp > 0) for (const u of c.board) if (u.hp > 0) buff(u, 2 * mult(h), 2 * mult(h));
+/** `n` Spells (Gems or Crystal Eggs) were played in a battle. Helliga: your units +2/+2 for the battle for each (Golden:
+ *  +4/+4), shown as her own step after the Spell's (quiet: the caller shows it with its own) */
+function spellInCombat(c: Ctx, n: number, quiet = false) {
+  if (!c.combat || n <= 0) return;
+  for (const h of c.board) {
+    if (h.cardId !== 'helliga' || h.hp <= 0) continue;
+    const by = 2 * mult(h) * n;
+    for (const u of c.board) if (u.hp > 0) buff(u, by, by);
+    if (!quiet) c.combat.snap('trigger', { source: (h as CUnit).id, note: `Helliga: +${by}/+${by}` });
+  }
 }
 
 /** the stats Crystal Eggs have given this unit (Creature of Egg) */
@@ -305,11 +321,11 @@ export function playEggs(c: Ctx, target: Body | undefined, n: number, forGood = 
     eggOnUnit(c, target);
     noteEggs(target, a, h);
     spellOnUnit(c.g, c.p, target, c.combat);
-    spellInCombat(c);
     if (c.combat) c.combat.gemFx([(target as CUnit).id], source?.id, c.side!);
   }
   // (quiet: the caller shows several at once, as one step)
   if (c.combat && n > 0 && !quiet) c.combat.snap('trigger', { source: source?.id, note: `${source ? def(source.cardId).name + ': ' : ''}${n > 1 ? `${n} Crystal Eggs` : 'Crystal Egg'}` });
+  spellInCombat(c, n, quiet); // (Helliga)
 }
 
 // ---------------- Monsters: Beetles ----------------
@@ -461,12 +477,7 @@ export const EFFECTS: Record<string, Effect> = {
       run: (c) => {
         const t = c.target as Unit | undefined;
         if (!t) return;
-        // a Shop version of the Rally if it has one; otherwise its battle Rally, in a throwaway battle (Bully's damage, and Biker's gains from it)
-        for (let i = 0; i < c.m; i++) {
-          const fx = EFFECTS[t.cardId];
-          if (fx?.rallyShop) fx.rallyShop({ g: c.g, p: c.p, self: t, m: mult(t), board: c.p.board });
-          else if (fx?.rally) shopHooks.rallyInShop?.(c.g, c.p, t);
-        }
+        for (let i = 0; i < c.m; i++) rallyInTavern(c.g, c.p, t);
       },
     },
   },

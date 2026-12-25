@@ -2,6 +2,12 @@
 
 Newest first. The version shows on the title screen.
 
+## 0.16.428 — 2026-12-24
+
+- Helliga lights up with her own "+2/+2" each time a Spell sets her off in battle, so back-to-back Gems (Golden Lich's two Purple Gems) are easy to tell apart.
+- Doing something while a Shop effect is still playing no longer adds that effect's stats a second time on screen (Corn Snail appeared to grow again on the fourth Spell).
+- A Rally triggered in the Shop (Slinger, Ruupart's Blade) now counts for Warlock: +3 Health for good (Golden +6).
+
 ## 0.16.427 — 2026-12-24
 
 - The Card Viewer keeps its place when you press a filter: the rows of buttons and the cards no longer jump back to the start.

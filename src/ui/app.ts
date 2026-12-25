@@ -2023,9 +2023,13 @@ export class App {
     const dealer = this.handDealer(events.flatMap((e) => e.gains), stale);
     // the screen already shows the final stats: wind them back, so each buff's number changes as its float lands
     // (before the wait for a Refresh's deal: a card being dealt shows its stats from before the effect, e.g. Root's)
+    // (a redraw part-way, from whatever you do next, draws the cards anew with their final stats: a buff still to land
+    // then has nothing left to add, so its number only changes on the card that was wound back)
+    const wound = new Set<HTMLElement>();
     if (!stale) {
       for (const e of events) for (const b of e.buffs) {
         const el = card(b.uid);
+        if (el) wound.add(el);
         const a = el?.querySelector('.stat.atk'); const h = el?.querySelector('.stat.hp');
         if (a && b.atk) setStat(a, statOf(a) - b.atk);
         if (h && b.hp) setStat(h, statOf(h) - b.hp);
@@ -2149,7 +2153,7 @@ export class App {
             el.classList.add('buff-flash');
             const parts = [b.atk || b.hp ? `${b.atk >= 0 ? '+' : ''}${b.atk}/${b.hp >= 0 ? '+' : ''}${b.hp}` : '', ...b.kw.map((k) => KW_ICON[k as keyof typeof KW_ICON]?.[1] ?? k)].filter(Boolean);
             this.floatText(to.x, to.y - to.h / 2 + 30, parts.join(' '), b.atk < 0 || b.hp < 0 ? 'down' : 'buff');
-            {
+            if (stale || wound.has(el)) {
               const a = el.querySelector('.stat.atk'); const h = el.querySelector('.stat.hp');
               if (a && b.atk) { setStat(a, statOf(a) + b.atk); a.classList.remove('stat-bump'); void (a as HTMLElement).offsetWidth; a.classList.add('stat-bump'); }
               if (h && b.hp) { setStat(h, statOf(h) + b.hp); h.classList.remove('stat-bump'); void (h as HTMLElement).offsetWidth; h.classList.add('stat-bump'); }

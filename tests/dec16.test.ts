@@ -1,10 +1,10 @@
 /** 0.16.351: Mergeable, and the December 16 units. */
 import { describe, it, expect } from 'vitest';
-import { newGame, play, sell, buy, endTurnEffects, checkTriples } from '../src/engine/game';
+import { newGame, play, sell, buy, endTurnEffects, checkTriples, startTurn } from '../src/engine/game';
 import { unitCounter } from '../src/engine/fx';
 import { CARDS, def, isMergeable, makeUnit, CONFIG } from '../src/engine/core';
 import { battlecryTimes } from '../src/engine/effects';
-import { HEROES, freshPowers } from '../src/engine/heroes';
+import { HEROES, TRINKETS, freshPowers } from '../src/engine/heroes';
 import { PERSONAS, personaElo, matchPersonas } from '../src/engine/personas';
 import { Combat } from '../src/engine/combat';
 import type { GameState, Player, Unit } from '../src/engine/types';
@@ -173,6 +173,21 @@ describe('0.16.351', () => {
 
   it("Kerrick's No Ability is never offered as a new Hero Power (Identity Crisis, Abragail, Different Power Time)", () => {
     for (let seed = 1; seed <= 20; seed++) expect(freshPowers(newGame(seed)).map((h) => h.id)).not.toContain('kerrick');
+  });
+
+  it('...through each way to Discover a power: Abragail, Different Power Time, New Power, Identity Crisis', () => {
+    for (let seed = 1; seed <= 40; seed++) for (const way of ['Abragail', 'Different Power Time', 'New Power', 'Identity Crisis']) {
+      const { g, p } = setup(seed);
+      p.hero = way === 'Abragail' ? 'abragail' : 'chant'; p.powers = [p.hero]; p.hand = [];
+      g.round = 4;
+      if (way === 'Different Power Time') { p.hand = [u(g, 'different_power_time')]; play(g, p, 0, 0); }
+      else if (way === 'New Power') TRINKETS.find((t) => t.id === 'new_power')!.onGain!(g, p);
+      else { if (way === 'Identity Crisis') { g.anomaly = 'power_shuffle'; for (const q of g.players) q.anomaly = 'power_shuffle'; } startTurn(g, p); }
+      const offered = p.discovers.filter((d) => d.powers).flatMap((d) => d.options);
+      expect(offered.length, way).toBe(way === 'Abragail' ? 6 : 3);
+      expect(offered, way).not.toContain('kerrick');
+      expect(offered, way).not.toContain('abragail');
+    }
   });
 
   it('Bots run from 500 to 2000; matchmaking: half within 100, a quarter 100-250, a quarter 250-500', () => {
