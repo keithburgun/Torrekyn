@@ -615,6 +615,8 @@ export class Combat {
       if (!this.spawn(s, 'owl', false, s.units.length)) break;
       this.snap('trigger', { note: 'The Owl Trinket: Summon an Owl' });
     }
+    // Band Leader: units that act when there's room
+    for (const u of [...s.units]) if (EFFECTS[u.cardId]?.whenRoom && u.hp > 0 && s.units.length < CONFIG.boardSize && this.enemy(s).units.some((e) => e.hp > 0)) EFFECTS[u.cardId]!.whenRoom!(this.ctx(u));
     // Nosferatu's Reflection (from Turn 7): once each battle, when there's room, a copy of your highest-Attack unit
     if (!s.vesperOut && this.g.round >= VESPER_TURN && powersOf(s.owner).some((h) => h.id === 'vesper')
       && s.units.length < CONFIG.boardSize && this.enemy(s).units.some((u) => u.hp > 0)) {

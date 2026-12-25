@@ -2,6 +2,13 @@
 
 Newest first. The version shows on the title screen.
 
+## 0.16.429 — 2026-12-24
+
+- Songstress is now Band Leader: "When there is room, summon the highest-Attack Cloister unit from your hand." Once each battle, for that battle only (Golden: the 2 highest).
+- Shadow Place is Tier 6 (was 5): "End of Turn: Trigger the Arrives of adjacent units." (Golden: twice.)
+- A Discover from an End of Turn effect waits for you in the next Shop instead of being picked for you.
+- Rust Angel is a Neutral Tier 7 unit, 20/20 (was a Tier 6 Monster, 10/10).
+
 ## 0.16.428 — 2026-12-24
 
 - Helliga lights up with her own "+2/+2" each time a Spell sets her off in battle, so back-to-back Gems (Golden Lich's two Purple Gems) are easy to tell apart.

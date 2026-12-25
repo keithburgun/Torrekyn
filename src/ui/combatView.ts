@@ -777,7 +777,7 @@ export class CombatPlayer {
     const fx = f.fx ?? [];
     if (!instant) {
       // 1. the unit whose ability is happening lights up, then any bolts fly
-      // (an ability with its own sound plays it: Exploding Barrel, Hack Factory, Songstress...)
+      // (an ability with its own sound plays it: Exploding Barrel, Hack Factory, Band Leader...)
       if (f.kind === 'trigger' && f.source !== undefined) unitSfx.ability(this.units.get(f.source)?.cardId);
       if (f.kind === 'trigger' && this.flashSource(f.source)) await sleep(this.t(220));
       await this.projectiles(fx);

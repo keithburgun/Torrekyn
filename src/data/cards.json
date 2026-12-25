@@ -902,13 +902,13 @@
   },
   {
    "id": "songstress",
-   "name": "Songstress",
+   "name": "Band Leader",
    "tribe": "cloister",
    "tier": 3,
    "atk": 9,
    "hp": 2,
-   "text": "Avenge (2): Give a random unit in your hand +6/+6.",
-   "goldenText": "Avenge (2): Give a random unit in your hand +12/+12.",
+   "text": "When there is room, summon the highest-Attack Cloister unit from your hand.",
+   "goldenText": "When there is room, summon the 2 highest-Attack Cloister units from your hand.",
    "keywords": []
   },
   {
@@ -950,11 +950,11 @@
    "id": "shadow_place",
    "name": "Shadow Place",
    "tribe": "cloister",
-   "tier": 5,
+   "tier": 6,
    "atk": 4,
    "hp": 9,
-   "text": "Whenever you play a Cloister unit, give two other friendly units +3/+3.",
-   "goldenText": "Whenever you play a Cloister unit, give two other friendly units +6/+6.",
+   "text": "End of Turn: Trigger the Arrives of adjacent units.",
+   "goldenText": "End of Turn: Trigger the Arrives of adjacent units twice.",
    "keywords": []
   },
   {
@@ -3259,10 +3259,10 @@
   {
    "id": "rust_angel",
    "name": "Rust Angel",
-   "tribe": "monsters",
-   "tier": 6,
-   "atk": 10,
-   "hp": 10,
+   "tribe": "neutral",
+   "tier": 7,
+   "atk": 20,
+   "hp": 20,
    "text": "Bubble. This unit's Bubble takes 3 hits to break.",
    "goldenText": "Bubble. This unit's Bubble takes 6 hits to break.",
    "keywords": [

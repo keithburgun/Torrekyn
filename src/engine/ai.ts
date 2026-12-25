@@ -53,7 +53,7 @@ const ECON: Record<string, number> = {
   computer: 8, robot_boy: 10, robot_boy_buddy: 14, shopkeep: 4, intern: 3, purveyor: 10, miner: 6, pickaxe: 6, scout: 4, grief: 8,
   exploit: 8, golden_light: 12, potato_lord: 10, jeweler: 3, distant_land: 8, larva: 12, adder: 6, invisible_hand: 0, builder: 5,
   distributor: 6, life: 14, beast_vine: 16, hug: 6, organizer: 7, corrivath_harp: 10, corn_snail: 6, root: 10, andromeda_robin: 8, hack_factory: 9,
-  helliga: 8,
+  helliga: 8, shadow_place: 8,
 };
 
 /**
@@ -62,7 +62,7 @@ const ECON: Record<string, number> = {
  */
 const GROWTH: Record<string, [number, number]> = {
   architect: [0, 2], chaos: [4, 4], aerial_drone: [3, 6], igloo_tank: [3, 0],
-  patchwork: [1, 4], shadow_place: [4, 4], warlock: [0, 4], funeral: [0, 2], vampire: [0, 2], locas: [2, 1], commitment: [3, 3],
+  patchwork: [1, 4], warlock: [0, 4], funeral: [0, 2], vampire: [0, 2], locas: [2, 1], commitment: [3, 3],
   ocean_sky: [2, 2], medic: [0, 4], intern: [0, 0], builder: [0, 4], peebnup_bubber: [0, 3], elemental: [2, 2],
 };
 

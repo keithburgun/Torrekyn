@@ -55,6 +55,8 @@ export interface Effect {
   onRefresh?(c: Ctx): void;
   startTurn?(c: Ctx): void;
   soc?(c: CCtx): void;
+  /** in a battle, before each attack, while its side has room (combat.ts fireBaubles) */
+  whenRoom?(c: CCtx): void;
   rally?(c: CCtx, target: CUnit): void;
   /** the Rally only damages the units next to the target: it lands together with the attack (one impact) */
   splash?: boolean;
@@ -166,6 +168,10 @@ export function balloonRally(c: CCtx, m: number) {
   buff(t, 2 * m, 2 * m); // +2/+2 (Golden +4/+4)
   t.mem[`balloon${m}`] = (t.mem[`balloon${m}`] ?? 0) + 1;
 }
+
+/** the `n` highest-Attack Cloister units in hand not summoned into this battle yet (Ambush, Band Leader) */
+const bestCloisterInHand = (c: CCtx, n: number) =>
+  handUnits(c.p).filter((u) => isTribe(u, 'cloister') && c.c.handFree(u)).sort((a, b) => atkOf(c.p, b) - atkOf(c.p, a)).slice(0, n);
 
 /** a shop-style context for a combat hook (so Gem Arrive effects can run in battle) */
 function cctx(c: CCtx): Ctx {
@@ -954,8 +960,16 @@ export const EFFECTS: Record<string, Effect> = {
     soc: (c) => { c.side.secrets.push(c.m === 2); },
   },
   songstress: {
-    avenge: [2, 2],
-    avengeFn: (c) => buff(pick(c.g, handUnits(c.p)), 6 * c.m, 6 * c.m),
+    // Band Leader: when there's room, once each battle, the highest-Attack Cloister unit in your hand joins (Golden: the
+    // top 2, the second as soon as there's room for it), for this battle only
+    whenRoom: (c) => {
+      while ((c.self.mem.led ?? 0) < c.m && c.side.units.length < CONFIG.boardSize) {
+        const best = bestCloisterInHand(c, 1)[0];
+        if (!best || !c.c.spawnUnit(c.side, best, c.side.units.indexOf(c.self) + 1)) return;
+        c.self.mem.led = (c.self.mem.led ?? 0) + 1;
+        c.c.snap('trigger', { source: c.self.id, note: `Band Leader: Summon ${def(best.cardId).name}` });
+      }
+    },
   },
   red_sea_snake: {
     rallyShop: (c) => { for (const u of sample(c.g, c.board.filter((u) => u !== c.self && isTribe(u, 'cloister') && !has(u, 'venomous')), c.m)) addKw(u, 'venomous'); },
@@ -968,7 +982,7 @@ export const EFFECTS: Record<string, Effect> = {
   orange_ninja: {}, // Green Ninja: joins from your hand at Start of Combat (see combat)
   ambush: {
     deathrattle: (c) => {
-      const best = handUnits(c.p).filter((u) => isTribe(u, 'cloister') && c.c.handFree(u)).sort((a, b) => atkOf(c.p, b) - atkOf(c.p, a)).slice(0, c.m);
+      const best = bestCloisterInHand(c, c.m);
       let pos = c.pos;
       const spawned: CUnit[] = [];
       for (const u of best) {
@@ -979,9 +993,11 @@ export const EFFECTS: Record<string, Effect> = {
     },
   },
   shadow_place: {
-    onPlayOther: (c, u) => {
-      if (!isTribe(u, 'cloister')) return;
-      for (const t of sample(c.g, c.board.filter((b) => b !== u), 2)) buff(t, 3 * c.m, 3 * c.m);
+    // End of Turn: the units next to it do their Arrives again (Golden: twice), as Keeper does it (a targeted one picks at random)
+    endTurn: (c) => {
+      const i = c.p.board.indexOf(c.self as Unit);
+      const next = [c.p.board[i - 1], c.p.board[i + 1]].filter((u) => u && hasBattlecry(u.cardId));
+      for (let k = 0; k < c.m; k++) for (const u of next) if (c.p.board.includes(u)) runBattlecry(c.g, c.p, u);
     },
   },
   omar_evans: {

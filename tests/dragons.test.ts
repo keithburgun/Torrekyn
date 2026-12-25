@@ -153,14 +153,14 @@ describe('Monsters', () => {
   it('Rust Angel: its Bubble takes 3 hits', () => {
     const { g, p, o } = setup();
     const c = fightM(g, p, o, [makeUnit(g, 'rust_angel')], [makeUnit(g, 'skel')]);
-    const cu = c.sides[0].units[0];
+    const cu = c.sides[0].units[0], hp = cu.hp;
     c.damage(cu, 5); c.damage(cu, 5);
     expect(cu.kw.includes('divineShield')).toBe(true);
-    expect(cu.hp).toBe(10);
+    expect(cu.hp).toBe(hp);
     c.damage(cu, 5);
     expect(cu.kw.includes('divineShield')).toBe(false);
     c.damage(cu, 5);
-    expect(cu.hp).toBe(5);
+    expect(cu.hp).toBe(hp - 5);
   });
   it('T-Rex grows per Monster summoned; Beetle Basket summons in the next battle only, when there is room', async () => {
     const { ownerBonus } = await import('../src/engine/core');

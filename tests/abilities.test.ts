@@ -249,17 +249,13 @@ describe('every ability changes something', () => {
     }
   });
 
-  it('shop watchers: Shadow Place, Aerial Drone, Soda Truck, Patchwork, Devotion', () => {
+  it('shop watchers: Aerial Drone, Soda Truck, Patchwork, Devotion', () => {
     const { g, p } = setup(7);
-    const shadow = U(g, 'shadow_place'), drone = U(g, 'aerial_drone'), keep = U(g, 'shopkeep'), patch = U(g, 'patchwork');
-    p.board = [shadow, drone, keep, patch];
-    p.hand = [U(g, 'hunter'), U(g, 'librarian')];
-    const sum = () => p.board.reduce((s, x) => s + x.atk + x.hp, 0);
-    let before = sum();
-    play(g, p, 0, 4); // a Cloister unit: Shadow Place buffs two others
-    expect(sum()).toBeGreaterThan(before + def('hunter').atk + def('hunter').hp);
-    before = drone.atk;
-    play(g, p, 0, 5); // an Arrive: Aerial Drone grows
+    const drone = U(g, 'aerial_drone'), keep = U(g, 'shopkeep'), patch = U(g, 'patchwork');
+    p.board = [drone, keep, patch];
+    p.hand = [U(g, 'librarian')];
+    const before = drone.atk;
+    play(g, p, 0, 3); // an Arrive: Aerial Drone grows
     expect(drone.atk).toBeGreaterThan(before);
     p.discovers = [];
     // Patchwork: a Kindred unit gained grows its slot

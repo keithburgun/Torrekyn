@@ -563,7 +563,7 @@ export const unitSfx = {
   /** an ability goes off: true if this unit has its own sound (played) */
   ability(cardId: string | undefined) {
     if (!cardId || !gap(`a:${cardId}`)) return false;
-    // Songstress sings a note
+    // Band Leader: a note
     if (cardId === 'songstress') return play(NOTES[Math.floor(Math.random() * NOTES.length)]);
     const s = ABILITY[cardId];
     return !!s && play(s);

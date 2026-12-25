@@ -1138,7 +1138,8 @@ export function endTurn(g: GameState, /** bots that have had their turn already 
     p.trinketQueue = [];
     while (p.discovers.length) chooseDiscover(g, p, 0);
     endTurnEffects(g, p); // (a bot's bonus stats come at the very end of this)
-    while (p.discovers.length) chooseDiscover(g, p, 0);
+    // (your own End of Turn Discovers, e.g. an Arrive Shadow Place set off, wait for you in the next Shop)
+    while (p.discovers.length && (!p.human || g.simulateAll)) chooseDiscover(g, p, 0);
     if (!p.human || g.simulateAll) finalSort(p); // then it lines its army up one last time
   }
   g.phase = 'combat';
