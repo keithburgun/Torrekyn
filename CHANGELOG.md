@@ -2,6 +2,10 @@
 
 Newest first. The version shows on the title screen.
 
+## 0.16.431 — 2026-12-25
+
+- Lake Boy is Tier 1 and 4/4 (was Tier 2, 5/6).
+
 ## 0.16.430 — 2026-12-24
 
 - Back in the Shop after a battle, units simply have the stats they gained in it: no gain animation.

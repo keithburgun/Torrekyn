@@ -199,9 +199,9 @@
    "id": "lake",
    "name": "Lake Boy",
    "tribe": "monsters",
-   "tier": 2,
-   "atk": 5,
-   "hp": 6,
+   "tier": 1,
+   "atk": 4,
+   "hp": 4,
    "text": "When you buy this, you take 2 damage.",
    "goldenText": "When you buy this, you take 2 damage.",
    "keywords": []
