@@ -283,7 +283,12 @@ export class App {
     // its "Not enough gold" / "Your hand is full" message, so the card just seemed to snap back)
     // (and so does a dust puff still playing: a hover right after a drop redraws the screen)
     const toasts = [...this.stage.querySelectorAll('.toast, .fx.dust, #update-banner')];
+    // the Card Viewer keeps its place: the cards, and the rows of filters that scroll sideways on phones (another tab starts fresh)
+    const cvScrolls = () => [...this.stage.querySelectorAll<HTMLElement>('.panel.cv .cv-tabs, .panel.cv .cv-filters, .panel.cv .cv-grid')];
+    const cvTab = () => this.stage.querySelector<HTMLElement>('.panel.cv')?.dataset.tab;
+    const cvWas = cvTab(), cvAt = cvScrolls().map((el) => [el.scrollLeft, el.scrollTop]);
     this.stage.innerHTML = html;
+    if (cvWas && cvWas === cvTab()) cvScrolls().forEach((el, i) => { if (cvAt[i]) [el.scrollLeft, el.scrollTop] = cvAt[i]; });
     for (const t of toasts) this.stage.appendChild(t);
     placeHud(this.stage, L);
     this.slideCards(before);

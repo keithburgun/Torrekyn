@@ -260,7 +260,7 @@ export function cardViewerHtml(v: ViewerState, g: GameState | null) {
       ${chip('cv-ab', '', 'Any ability', !v.ability)}${abilitiesFor(v).map(([n]) => chip('cv-ab', n, n, v.ability === n)).join('')}
     </div>` : tab === 'trinkets' ? `
     <div class="cv-filters">${chip('cv-kind', '', 'All trinkets', !v.kind)}${chip('cv-kind', 'lesser', 'Lesser (turn 6)', v.kind === 'lesser')}${chip('cv-kind', 'greater', 'Greater (turn 9)', v.kind === 'greater')}</div>` : '';
-  return `<div class="modal" style="z-index:85"><div class="panel cv">
+  return `<div class="modal" style="z-index:85"><div class="panel cv" data-tab="${tab}">
     <div class="cv-head">
       <div class="cv-titleblock"><h2>Card Viewer</h2>
         <div class="cv-tabs">${chip('cv-tab', 'units', 'Units', tab === 'units')}${chip('cv-tab', 'spells', 'Spells', tab === 'spells')}${chip('cv-tab', 'heroes', 'Heroes', tab === 'heroes')}${chip('cv-tab', 'trinkets', 'Trinkets', tab === 'trinkets')}${chip('cv-tab', 'anomalies', 'Anomalies', tab === 'anomalies')}</div></div>

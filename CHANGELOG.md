@@ -2,6 +2,10 @@
 
 Newest first. The version shows on the title screen.
 
+## 0.16.427 — 2026-12-24
+
+- The Card Viewer keeps its place when you press a filter: the rows of buttons and the cards no longer jump back to the start.
+
 ## 0.16.426 — 2026-12-24
 
 - Anomalies are off unless you turn them on in Options. When they're on, every match has one (was 1 in 5). The screen that unlocks them says so.
