@@ -947,6 +947,17 @@
    "keywords": []
   },
   {
+   "id": "gem_digger",
+   "name": "Gem Digger",
+   "tribe": "cloister",
+   "tier": 4,
+   "atk": 5,
+   "hp": 2,
+   "text": "Rally: Gain and play a random Gem.",
+   "goldenText": "Rally: Gain and play 2 random Gems.",
+   "keywords": []
+  },
+  {
    "id": "shadow_place",
    "name": "Shadow Place",
    "tribe": "cloister",
@@ -1399,8 +1410,8 @@
    "tier": 1,
    "atk": 2,
    "hp": 1,
-   "text": "Deathrattle: Gain a random Gem.",
-   "goldenText": "Deathrattle: Gain 2 random Gems.",
+   "text": "When you sell this, gain a random Gem.",
+   "goldenText": "When you sell this, gain 2 random Gems.",
    "keywords": []
   },
   {

@@ -175,9 +175,10 @@ export function balloonRally(c: CCtx, m: number) {
 const bestCloisterInHand = (c: CCtx, n: number) =>
   handUnits(c.p).filter((u) => isTribe(u, 'cloister') && c.c.handFree(u)).sort((a, b) => atkOf(c.p, b) - atkOf(c.p, a)).slice(0, n);
 
-/** Cursed Vines plays a random Gem */
-function vinesGem(c: Ctx) {
+/** Cursed Vines and Gem Digger play a random Gem (get: and one of the same goes to your hand; not from a practice battle's copy) */
+function vinesGem(c: Ctx, get = false) {
   const gem = pick(c.g, GEMS)!;
+  if (get && (!c.combat || c.side?.persistent)) gain(c, gem);
   playGemOn(c, gem, EFFECTS[gem].target ? c.self : pick(c.g, c.board));
 }
 
@@ -882,6 +883,11 @@ export const EFFECTS: Record<string, Effect> = {
     rallyShop: (c) => { for (let i = 0; i < c.m; i++) vinesGem(c); },
     rally: (c) => { for (let i = 0; i < c.m; i++) vinesGem(cctx(c)); },
   },
+  gem_digger: {
+    // a random Gem: one to your hand, and the same one played (Golden: 2); aimed as Cursed Vines' are
+    rallyShop: (c) => { for (let i = 0; i < c.m; i++) vinesGem(c, true); },
+    rally: (c) => { for (let i = 0; i < c.m; i++) vinesGem(cctx(c), true); },
+  },
   witch: {
     rally: (c) => { for (let i = 0; i < c.m; i++) c.c.damage(c.c.randomEnemy(c.side), c.self.atk, c.self); },
   },
@@ -889,8 +895,8 @@ export const EFFECTS: Record<string, Effect> = {
     onRallyFriendly: (c) => c.c.perm(c.self, (u) => { u.hp += 3 * c.m; }, 0, 3 * c.m),
   },
   mining_robot: {
-    // Deathrattle: Gain a random Gem (Golden: 2)
-    deathrattle: (c) => { for (let i = 0; i < c.m; i++) gain(c, pick(c.g, GEMS)); },
+    // When you sell this: a random Gem (Golden: 2)
+    onSell: (c) => { for (let i = 0; i < c.m; i++) gain(c, pick(c.g, GEMS)); },
   },
   item_shop: {
     // Your Tavern has an extra Spell for sale (Golden: 2): at once when it comes into play, and gone

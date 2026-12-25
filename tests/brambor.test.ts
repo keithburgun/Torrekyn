@@ -125,15 +125,33 @@ describe('Item Shop, Mining Robot, five factions', () => {
     expect(p.hand.length).toBe(3);
     expect(p.hand.every((u) => def(u.cardId).tier === 2 && !isSpell(u))).toBe(true);
   });
-  it('Mining Robot: Deathrattle: gain a random Gem (Golden: 2)', async () => {
-    const { Combat } = await import('../src/engine/combat');
+  it('Mining Robot: selling it gives a random Gem (Golden: 2)', async () => {
     const { GEMS } = await import('../src/engine/effects');
     for (const golden of [false, true]) {
       const { g, p } = setup();
+      p.board = [makeUnit(g, 'mining_robot', golden)]; p.hand = [];
+      sell(g, p, 0);
+      expect(p.hand.length).toBe(golden ? 2 : 1);
+      expect(p.hand.every((u) => GEMS.includes(u.cardId))).toBe(true);
+    }
+  });
+  it('Gem Digger (Tier 4 Cloister 5/2): Rally plays a random Gem and gives you the same one (Golden: 2 of each)', async () => {
+    const { EFFECTS } = await import('../src/engine/effects');
+    const d = def('gem_digger');
+    expect([d.tribe, d.tier, d.atk, d.hp]).toEqual(['cloister', 4, 5, 2]);
+    for (let seed = 1; seed <= 30; seed++) for (const golden of [false, true]) for (const real of [true, false]) {
+      const { g, p } = setup(seed);
       const o = g.players[1];
-      new Combat(g, { p, board: [makeUnit(g, 'mining_robot', golden)], tier: 1, persistent: true }, { p: o, board: [U(g, 'skel', 99, 99)], tier: 1, persistent: false }).run();
-      const gems = [...p.hand, ...(p.overflow ?? [])].filter((x) => GEMS.includes(x.cardId));
-      expect(gems.length).toBe(golden ? 2 : 1);
+      p.board = [makeUnit(g, 'gem_digger', golden), U(g, 'skel', 1, 50)];
+      const c = new Combat(g, { p, board: p.board, tier: 4, persistent: real }, { p: o, board: [U(g, 'skel', 0, 99)], tier: 1, persistent: false });
+      EFFECTS.gem_digger.rally!(c.ctx(c.sides[0].units[0]), c.sides[1].units[0]);
+      const played = c.frames.filter((f) => f.note?.startsWith('Gem Digger: ')).map((f) => f.note!.slice(12));
+      expect(played.length).toBe(golden ? 2 : 1);
+      expect(p.hand.map((u) => def(u.cardId).name)).toEqual(real ? played : []); // (none from a practice battle)
+      // in the Shop (Slinger, Ruupart's Blade)
+      p.hand = [];
+      EFFECTS.gem_digger.rallyShop!({ g, p, self: p.board[0], m: golden ? 2 : 1, board: p.board });
+      expect(p.hand.length).toBe(golden ? 2 : 1);
     }
   });
   it('five factions are in play, two banned', () => {

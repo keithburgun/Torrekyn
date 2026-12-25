@@ -2,6 +2,11 @@
 
 Newest first. The version shows on the title screen.
 
+## 0.16.435 — 2026-12-25
+
+- New Tier 4 Cloister: Gem Digger, 5/2. "Rally: Gain and play a random Gem." (Golden: 2.)
+- Mining Robot: "When you sell this, gain a random Gem." (Golden: 2.) Was a Deathrattle.
+
 ## 0.16.434 — 2026-12-25
 
 - The player list's Health bars are all measured against the biggest starting Health in the match, so they get shorter down the list.

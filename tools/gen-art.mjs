@@ -140,7 +140,7 @@ const GLYPH_OF = {
   witch: 'hat', warlock: 'star', distant_land: 'mountains', ancient_name_brambor: 'rune', chosen_name: 'star',
   andromeda_robin: 'bird', green_gem: 'gem', storyteller: 'book', disciple: 'hood', hunter: 'crosshair', orange_ninja: 'shuriken',
   owl: 'owl', secret: 'keyhole', white_ninja: 'shuriken', songstress: 'note', red_sea_snake: 'snake', larva: 'cocoon',
-  ambush: 'dagger', shadow_place: 'pagoda', omar_evans: 'mask', shine_like_a_knife: 'dagger', left_twinbot: 'robot',
+  ambush: 'dagger', gem_digger: 'gem', shadow_place: 'pagoda', omar_evans: 'mask', shine_like_a_knife: 'dagger', left_twinbot: 'robot',
   right_twinbot: 'robot', tinker: 'gear', sniper: 'crosshair', mod: 'chip', chaos: 'bolt', aerial_drone: 'drone', computer: 'chip',
   virus: 'virus', robot_boy: 'robot', scientist: 'flask', paradox: 'infinity', warmech: 'robot', may_danaris: 'bird',
   golden_light: 'sun', drill_sgt: 'star', shopkeep: 'coin', intern: 'briefcase', pyro: 'flame', jeweler: 'gem', treasure: 'chest',
