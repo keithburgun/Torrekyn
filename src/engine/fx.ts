@@ -173,10 +173,10 @@ export function withFx<T>(g: GameState, p: Player, who: { unit?: Unit; hero?: bo
 }
 
 /**
- * Turtlepult: whenever a friendly unit (itself too) gains stats (Attack and/or Health), it gains +2 Health (Golden: +4), once per
+ * Turtlepult: whenever another friendly unit gains stats (Attack and/or Health), it gains +4 Health (Golden: +8), once per
  * unit that gained. Each army unit remembers the stats it was last seen with (mem.pa, mem.pv); any rise since is a gain. Runs after every
  * shop effect and action, so nothing has to report its Health gains. A unit just played starts fresh (see play).
- * A Turtlepult's own gain counts for the other Turtlepults, but only gains from the event itself: what they get
+ * A Turtlepult's own gain counts for other Turtlepults (not itself), but only gains from the event itself: what they get
  * from this doesn't count again (once per event, no loops).
  */
 let peebBusy = false;
@@ -199,7 +199,7 @@ export function peebSync(g: GameState, p: Player) {
       rg.mem.pa = rg.atk;
     }
     for (const pb of p.board.filter((u) => u.cardId === 'peebnup_bubber')) {
-      const others = delta.size; // (itself included: "a friendly unit"; what it gets from this doesn't count again)
+      const others = delta.size - (delta.has(pb) ? 1 : 0);
       if (others > 0) withFx(g, p, { unit: pb }, 'Ability', () => { pb.hp += 4 * others * (pb.golden ? 2 : 1); });
       pb.mem.pv = pb.hp;
       pb.mem.pa = pb.atk;

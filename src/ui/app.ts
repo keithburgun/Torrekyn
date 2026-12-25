@@ -1,4 +1,4 @@
-import { ONBOARD_MATCHES, anomaliesUnlocked, dailyUnlocked, matchLimits, onboardMatch, onboardStart, onboarding, pendingUnlock, unlockEverything, unlockShown } from './onboarding';
+import { ONBOARD_MATCHES, anomaliesOn, anomaliesUnlocked, dailyUnlocked, matchLimits, onboardMatch, onboardStart, onboarding, pendingUnlock, unlockEverything, unlockShown } from './onboarding';
 import { botsAhead, botsBusy, botsTake, botsWait } from './botAhead';
 import { applyBotTurns } from '../engine/botTurns';
 import { ACTIONS, startInput, onAction, captureNext, capturing, candidates, moveFocus, focusedEl, clearFocus, restoreFocus, kbBind, padBind, keyName, padName, setBind, resetBinds, type Action } from './input';
@@ -42,8 +42,6 @@ import { dailyRuleName, dailyRuleText, dailySetup, todayStr, type DailySetup } f
 import { currentLayout, getMode, LANDSCAPE, setMode, type Layout, type LayoutMode } from './layout';
 import { ALL_TRIBES } from '../engine/core';
 import { anomalyDef } from '../engine/anomalies';
-/** Anomalies on (Options; on unless turned off) */
-const anomaliesOn = () => store.get('torrekin-anomalies') !== 'off';
 /** Quick Casting (Options, on by default): a targeted Spell dropped right on a unit it can take is cast on it at once */
 const quickCastOn = () => store.get('torrekin-quickcast') !== 'off';
 import { clearMatches, deleteMatch, exportJson, exportName, finalBattleHtml, getMatch, importJson, listMatches, liveMatch, recordBattle, recordEnd, replayGame, replayHtml, saveFile, type MatchMeta, type MatchRecord } from './replays';
@@ -1299,7 +1297,7 @@ export class App {
         </div>
         <div class="opt-col">
           ${row('Quick Casting', seg('quickcast', [['on', 'On'], ['off', 'Off']], quickCastOn() ? 'on' : 'off'), 'Drop a Spell on a unit to cast it there.')}
-          ${row('Anomalies', anomaliesUnlocked() ? seg('anomalies', [['on', 'On'], ['off', 'Off']], anomaliesOn() ? 'on' : 'off') : `<span class="opt-locked">${PIX.lock} After ${ONBOARD_MATCHES} matches</span>`, 'Anomalies in new games.')}
+          ${row('Anomalies', anomaliesUnlocked() ? seg('anomalies', [['on', 'On'], ['off', 'Off']], anomaliesOn() ? 'on' : 'off') : `<span class="opt-locked">${PIX.lock} After ${ONBOARD_MATCHES} matches</span>`, 'On: every new match has an Anomaly, a rule that changes the whole match.')}
           ${row('Cursor', seg('cursor', [['hand', 'Hand'], ['normal', 'Normal']], handCursor() ? 'hand' : 'normal'))}
           ${row('Background', seg('backdrop', [['happy', 'Happy'], ['sad', 'Sad']], sadBg() ? 'sad' : 'happy'))}
           ${row('Debug mode', seg('debug', [['on', 'On'], ['off', 'Off']], debugOn() ? 'on' : 'off'), 'Errors shown on screen.')}
@@ -2464,7 +2462,7 @@ export class App {
     this.lastRating = null;
     // (the tutorial: always the same game, no Anomaly)
     this.g = tutorial ? newGame(TUT_SEED, 'You', TUT_TRIBES, { rating: 900, anomalies: false })
-      : newGame((Math.random() * 2 ** 31) | 0, 'You', undefined, { rating: getRating().rating, anomalies: anomaliesOn() && anomaliesUnlocked(), limits: matchLimits() });
+      : newGame((Math.random() * 2 ** 31) | 0, 'You', undefined, { rating: getRating().rating, anomalies: anomaliesOn(), limits: matchLimits() });
     this.sel = null;
     this.targeting = null;
     this.seenBoards.clear();

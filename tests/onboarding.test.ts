@@ -8,7 +8,7 @@ const { getRating } = await import('../src/ui/rating');
 const { mergeDocs, emptyDoc } = await import('../src/save/doc');
 
 const at = (n: number) => mem.set('torrekin-onboard', JSON.stringify({ n, seen: n }));
-const game = (seed: number) => newGame(seed, 'You', undefined, { rating: 800, anomalies: O.anomaliesUnlocked(), limits: O.matchLimits() });
+const game = (seed: number) => newGame(seed, 'You', undefined, { rating: 800, anomalies: O.anomaliesOn(), limits: O.matchLimits() });
 
 describe('new-player unlocks', () => {
   beforeEach(() => mem.clear());
@@ -59,13 +59,19 @@ describe('new-player unlocks', () => {
     }
   });
 
-  it('after 10 matches: everything, and the first match then has an Anomaly', () => {
-    at(10); mem.set('torrekin-rating', '{"rating":900,"v":4,"games":10,"peak":900,"history":[]}');
+  it('after 10 matches: everything; Anomalies stay off until turned on, then every match has one', () => {
+    mem.set('torrekin-anomalies', 'on');
+    at(9); expect(O.anomaliesOn()).toBe(false); // (still locked)
+    mem.delete('torrekin-anomalies');
+    at(10);
     expect(O.onboarding()).toBe(false);
     expect(O.dailyUnlocked()).toBe(true);
-    for (let s = 1; s < 10; s++) expect(game(s).anomaly).toBeTruthy();
-    mem.set('torrekin-rating', '{"rating":900,"v":4,"games":11,"peak":900,"history":[]}');
+    expect(O.anomaliesUnlocked()).toBe(true);
     expect(O.matchLimits()).toBeUndefined();
+    for (let s = 1; s < 10; s++) expect(game(s).anomaly).toBeUndefined();
+    mem.set('torrekin-anomalies', 'on');
+    for (let s = 1; s < 10; s++) expect(game(s).anomaly).toBeTruthy();
+    mem.delete('torrekin-anomalies');
   });
 
   it('cloud saves: a new device never locks a player who has progress, and unlocks keep the furthest', () => {

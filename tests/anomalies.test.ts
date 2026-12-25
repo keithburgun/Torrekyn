@@ -38,14 +38,11 @@ describe('Anomalies', () => {
     expect(g.players.every((p) => p.trinkets.length === 0)).toBe(true);
   });
 
-  it('none unless asked; about ANOMALY_CHANCE of games when on (1 in 5)', async () => {
-    const { ANOMALY_CHANCE } = await import('../src/engine/anomalies');
-    expect(ANOMALY_CHANCE).toBe(1 / 5);
-    expect(newGame(3).anomaly).toBeUndefined();
-    let n = 0;
-    for (let s = 0; s < 300; s++) if (newGame(s, 'You', undefined, { anomalies: true }).anomaly) n++;
-    expect(n).toBeGreaterThan(300 * ANOMALY_CHANCE - 25);
-    expect(n).toBeLessThan(300 * ANOMALY_CHANCE + 25);
+  it('none unless they are on; then every game has one', () => {
+    for (let s = 0; s < 60; s++) {
+      expect(newGame(s).anomaly).toBeUndefined();
+      expect(newGame(s, 'You', undefined, { anomalies: true }).anomaly).toBeTruthy();
+    }
   });
 
   it('Two for One, First One\'s Free, Revolving Door, Penny Market', () => {

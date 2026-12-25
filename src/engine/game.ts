@@ -4,7 +4,7 @@ import { EFFECTS, GEMS, battlecryTimes, gemTimes, hasBattlecry, withSpellBonus, 
 import { Combat, runCombat, triggerDeathrattleInShop } from './combat';
 import { aiTakeTurn, aiChooseDiscover, finalSort } from './ai';
 import { setFxPhase, withFx, heroPing, unitPing, peebSync, lakeCheck } from './fx';
-import { ANOMALIES, ANOMALY_CHANCE, anom, canReroll, onlyFaction, spellsFor } from './anomalies';
+import { ANOMALIES, anom, canReroll, onlyFaction, spellsFor } from './anomalies';
 import { PERSONAS, matchPersonas, personaProfile } from './personas';
 import { TRINKETS, HEROES, freshPowers, heroHealth, buyCost, gainPower, heroDef, heroEndTurn, heroHooks, hasTrinket, trinketCount, offerTrinkets, shopBonus, GREATER_TRINKET_TURN, LESSER_TRINKET_TURN } from './heroes';
 import type { DailySetup } from './daily';
@@ -37,8 +37,6 @@ export interface NewGameLimits {
   choices?: number;
   lesser?: 'no' | 'maybe' | 'sure';
   greater?: 'no' | 'maybe' | 'sure';
-  /** an Anomaly for certain (if they're on) */
-  anomaly?: boolean;
 }
 
 export function newGame(seed: number, humanName = 'You', tribes?: Tribe[], opts: { rating?: number; anomalies?: boolean; anomaly?: string; daily?: DailySetup; limits?: NewGameLimits } = {}): GameState {
@@ -63,9 +61,9 @@ export function newGame(seed: number, humanName = 'You', tribes?: Tribe[], opts:
     g.tribes = [...daily.tribes];
     g.daily = { date: daily.date, hero: daily.hero, rule: daily.rule, ...(daily.turns ? { turns: daily.turns } : {}) };
   }
-  // an Anomaly (about one game in five, when they're on): a rule for the whole game
+  // an Anomaly (every game, when they're on): a rule for the whole game
   if (opts.anomaly) g.anomaly = opts.anomaly;
-  else if (!daily && opts.anomalies && (lim?.anomaly || rand(g) < ANOMALY_CHANCE)) {
+  else if (!daily && opts.anomalies) {
     const a = pick(g, ANOMALIES)!;
     g.anomaly = a.id === 'only_faction' ? `only_${pick(g, g.tribes)}` : a.id;
   }
@@ -337,9 +335,9 @@ function itemShopExtra(p: Player): { units: number; spells: number } {
 
 /** one new unit for the Tavern, with everything that touches a unit as it appears there */
 function newShopUnit(g: GameState, p: Player, tribe?: Tribe): Unit | null {
-  // Techin' (healing_draught): no Tier 1 or 2 (a Tier 1-2 tavern still sees Tier 3)
+  // Techin' (healing_draught): no Tier 1 or 2
   const teched = hasTrinket(p, 'healing_draught');
-  const tierOk = (cid: string) => (teched ? def(cid).tier >= 3 && def(cid).tier <= Math.max(3, p.tier) : def(cid).tier <= p.tier);
+  const tierOk = (cid: string) => (teched ? def(cid).tier >= 3 : true) && def(cid).tier <= p.tier;
   // (Specialists: units of one faction, when there are any left)
   const id = (tribe && drawFromPool(g, (cid) => tierOk(cid) && isTribe(cid, tribe))) || drawFromPool(g, tierOk);
   if (!id) return null;

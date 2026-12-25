@@ -121,7 +121,7 @@ export class Combat {
   /** a hero power / trinket of this side is acting */
   heroSide: 0 | 1 | undefined;
 
-  /** stats each unit has gained so far (Health plus damage taken; Attack), for Turtlepult (+2 Health whenever another unit gains stats) */
+  /** stats each unit has gained so far (Health plus damage taken; Attack), for Turtlepult (+4 Health whenever another unit gains stats) */
   private seenHp = new Map<number, number>();
   private seenAtk = new Map<number, number>();
   private peebSync() {
@@ -142,9 +142,9 @@ export class Combat {
         u.atk += mult(u);
         this.seenAtk.set(u.id, u.atk);
       }
-      // +4 (Golden +8) for each friendly unit (itself too) that gained stats in this event; what it gets from this doesn't count again
+      // +4 (Golden +8) for each other friendly unit that gained stats in this event; what it gets from this doesn't count again
       for (const pb of peebs) {
-        const others = delta.size; // (itself included, but not what it gets from this)
+        const others = delta.size - (delta.has(pb.id) ? 1 : 0);
         if (others > 0) pb.hp += 4 * others * mult(pb);
         this.seenHp.set(pb.id, pb.hp + (pb.taken ?? 0));
       }

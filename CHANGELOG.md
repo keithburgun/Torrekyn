@@ -2,6 +2,13 @@
 
 Newest first. The version shows on the title screen.
 
+## 0.16.426 — 2026-12-24
+
+- Anomalies are off unless you turn them on in Options. When they're on, every match has one (was 1 in 5). The screen that unlocks them says so.
+- Lake Boy is 5/6 (was 3/6).
+- Techin' no longer makes you Tier 3: it just removes Tier 1 and 2 units from your Shop. It's only offered from Tier 3 on.
+- Turtlepult only triggers when another friendly unit gains stats, not when it gains them itself.
+
 ## 0.16.425 — 2026-12-24
 
 - New Tier 6 Brambor: Helliga, 18/20. "When you play a Spell during combat, give your units +2/+2. Avenge (2): Play 2 Potato Gems." (Golden: +4/+4 and 4 Potato Gems.) Gems and Crystal Eggs your units play in combat count.

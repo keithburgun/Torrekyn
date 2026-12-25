@@ -64,7 +64,7 @@ const unlockName = (u: Unlock): string => u.kind === 'faction' ? TRIBE_NAMES[u.t
   : u.kind === 'daily' ? 'Daily Challenge' : u.kind === 'anomalies' ? 'Anomalies' : u.kind === 'choices' ? (u.n === 2 ? 'Choose Your Hero' : `${u.n} Hero Choices`) : u.kind === 'heroes' && u.ids.length === 1 ? 'A new hero' : 'New heroes';
 const unlockText = (u: Unlock): string => u.kind === 'faction' ? FACTION_BLURB[u.tribe] ?? '' : u.kind === 'lesser' ? 'On Turn 6, choose a Trinket: a bonus that lasts the rest of the match.'
   : u.kind === 'greater' ? 'On Turn 9, choose a second, stronger Trinket.' : u.kind === 'daily' ? 'A new match every day, with a set hero and a special rule. Finish 1st to win it.'
-  : u.kind === 'anomalies' ? 'Some matches now have a special rule that changes the whole game.'
+  : u.kind === 'anomalies' ? 'A special rule that changes the whole match. Turn them on in Options to get one every match.'
   : u.kind === 'choices' ? (u.n === 2 ? 'Each hero has their own Hero Power. Before each match, pick 1 of 2.' : `Before each match, you now pick 1 of ${u.n}.`) : '';
 const unlockArt = (u: Unlock): string => u.kind === 'faction' ? `<div class="tribe-badge t-${u.tribe}"><div class="tb-face" style="background-image:url('${tribeFace(u.tribe)}');${faceSize(u.tribe)}"></div></div>`
   : u.kind === 'lesser' ? '<div class="trinket-orb un-orb"></div>' : u.kind === 'greater' ? '<div class="trinket-orb greater un-orb"></div>'

@@ -200,7 +200,7 @@
    "name": "Lake Boy",
    "tribe": "monsters",
    "tier": 2,
-   "atk": 3,
+   "atk": 5,
    "hp": 6,
    "text": "When you buy this, you take 2 damage.",
    "goldenText": "When you buy this, you take 2 damage.",
@@ -1679,8 +1679,8 @@
    "tier": 5,
    "atk": 8,
    "hp": 8,
-   "text": "Whenever a friendly unit gains stats, this gains +4 Health.",
-   "goldenText": "Whenever a friendly unit gains stats, this gains +8 Health.",
+   "text": "Whenever another friendly unit gains stats, this gains +4 Health.",
+   "goldenText": "Whenever another friendly unit gains stats, this gains +8 Health.",
    "keywords": []
   },
   {

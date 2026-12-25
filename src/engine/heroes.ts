@@ -10,7 +10,7 @@ import type { CUnit, Side, Combat } from './combat';
 import { EFFECTS, GEMS, hasBattlecry, playEggs, spendGold } from './effects';
 import { fxHooks, withFx } from './fx';
 import { shopHooks } from './hooks';
-import { discoverOptions, drawFromPool, gainCard, gainNew, queueDiscover, queuePowerDiscover, randomCardOfTier, returnToPool, techUp } from './game';
+import { discoverOptions, drawFromPool, gainCard, gainNew, queueDiscover, queuePowerDiscover, randomCardOfTier, returnToPool } from './game';
 
 export interface HeroDef {
   id: string;
@@ -389,6 +389,8 @@ export interface TrinketDef {
   greater?: boolean;
   /** only offered when this tribe is in the match (like heroes' needsTribe) */
   needsTribe?: Tribe;
+  /** only offered from this Shop Tier on */
+  minTier?: number;
   onGain?(g: GameState, p: Player): void;
   endTurn?(g: GameState, p: Player): void;
   soc?(c: Combat, s: Side): void;
@@ -409,8 +411,7 @@ export interface TrinketDef {
 
 export const TRINKETS: TrinketDef[] = [
   // lesser (offered at the start of turn 6)
-  { id: 'healing_draught', name: "Techin'", cost: 0, text: 'Become Tier 3. Your Shop no longer offers Tier 1 or 2 units.',
-    onGain: (g, p) => { while (p.tier < 3) { techUp(p); heroHooks.onTierUp(g, p); } } },
+  { id: 'healing_draught', name: "Techin'", cost: 0, minTier: 3, text: 'Your Shop no longer offers Tier 1 or 2 units.' }, // see game.ts newShopUnit
   { id: 'whetstone', name: 'Crop Circle', cost: 1, needsTribe: 'brambor', text: 'End of Turn: Gain a random Brambor unit.', endTurn: (g, p) => {
     const id = drawFromPool(g, (cid) => isTribe(cid, 'brambor') && def(cid).tier <= p.tier);
     if (id) gainNew(g, p, id);
@@ -654,7 +655,7 @@ export function offerTrinkets(g: GameState, p: Player, greater: boolean, free = 
   if (anom(g, 'no_trinkets')) return; // (No Trinkets, an Anomaly)
   if (p.trinketOffer) { (p.trinketQueue ??= []).push({ greater, free }); return; }
   p.trinketFree = free;
-  const pool = TRINKETS.filter((t) => !!t.greater === greater && !p.trinkets.includes(t.id) && (!t.needsTribe || g.tribes.includes(t.needsTribe)));
+  const pool = TRINKETS.filter((t) => !!t.greater === greater && !p.trinkets.includes(t.id) && p.tier >= (t.minTier ?? 1) && (!t.needsTribe || g.tribes.includes(t.needsTribe)));
   p.trinketOffer = sample(g, pool, 4).map((t) => t.id);
   if (!p.trinketOffer.length) { p.trinketOffer = null; nextTrinketOffer(g, p); } // (none left to offer)
 }

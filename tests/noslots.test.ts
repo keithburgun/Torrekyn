@@ -5,7 +5,7 @@ import { makeUnit, def, CARDS, isTribe } from '../src/engine/core';
 import { Combat } from '../src/engine/combat';
 import { gemLevel, EFFECTS } from '../src/engine/effects';
 import { peebSync } from '../src/engine/fx';
-import { pickTrinket, TRINKETS } from '../src/engine/heroes';
+import { offerTrinkets, pickTrinket, TRINKETS } from '../src/engine/heroes';
 // a test-only Trinket: +3/+3 to your units at Start of Combat (what Bannerlord's Standard used to do)
 if (!TRINKETS.some((t) => t.id === 'test_soc33')) TRINKETS.push({ id: 'test_soc33', name: 'Test +3/+3', cost: 0, greater: true, text: '', soc: (_c, s) => { for (const u of s.units) { u.atk += 3; u.hp += 3; } } });
 import type { GameState, Player, Tribe, Unit } from '../src/engine/types';
@@ -166,11 +166,14 @@ describe('cards rewritten without slots', () => {
     expect(p.trinkets).toContain(pickId);
   });
 
-  it("Techin': become Tier 3, and the Shop has no Tier 1 or 2 units", () => {
+  it("Techin': the Shop has no Tier 1 or 2 units (your Tier stays); only offered from Tier 3", () => {
     const { g, p } = setup();
-    p.tier = 1; p.gold = 10; p.trinketOffer = ['healing_draught']; p.trinketFree = true;
+    const offered = (tier: number) => { p.tier = tier; let n = 0; for (let i = 0; i < 200; i++) { p.trinketOffer = null; offerTrinkets(g, p, false); if (p.trinketOffer!.includes('healing_draught')) n++; } return n; };
+    expect([offered(1), offered(2)]).toEqual([0, 0]);
+    expect(offered(3)).toBeGreaterThan(0);
+    p.tier = 4; p.gold = 10; p.trinketOffer = ['healing_draught']; p.trinketFree = true;
     expect(pickTrinket(g, p, 'healing_draught')).toBe(true);
-    expect(p.tier).toBe(3);
+    expect(p.tier).toBe(4);
     expect(p.gold).toBe(10);
     for (let i = 0; i < 10; i++) { reroll(g, p); expect(p.shop.filter((u) => !def(u.cardId).spell).every((u) => def(u.cardId).tier >= 3)).toBe(true); p.gold = 10; }
   });
@@ -574,7 +577,7 @@ describe('v0.12.3 Kindred', () => {
     }
   });
 
-  it('Turtlepult: +4 Health whenever a friendly unit gains stats, in the shop and in battle (Golden: +8)', () => {
+  it('Turtlepult: +4 Health whenever another friendly unit gains stats, in the shop and in battle (Golden: +8)', () => {
     for (const golden of [false, true]) {
       const { g, p, o } = setup();
       const pb = U(g, 'peebnup_bubber', 8, 8, golden);
@@ -594,13 +597,13 @@ describe('v0.12.3 Kindred', () => {
       const c = fight(g, p, o, [a, b, bub], [U(g, 'skel', 0, 99)]);
       c.run();
       const f = afterSoc(c);
-      // all 3 (itself too) gained stats (Bannerlord's), so +4 each (Golden +8) on top of its own 3
-      expect(at(c, f, 'peebnup_bubber')!.hp).toBe(8 + 3 + 12 * (golden ? 2 : 1));
+      // the 2 others gained stats (Bannerlord's), so +4 each (Golden +8) on top of its own 3; its own gain doesn't count
+      expect(at(c, f, 'peebnup_bubber')!.hp).toBe(8 + 3 + 8 * (golden ? 2 : 1));
       // Attack counts too: Sword gives the left-most unit +4 Attack
       const { g: g2, p: p2 } = setup();
       const t = U(g2, 'ash', 1, 1), pb2 = U(g2, 'peebnup_bubber', 8, 8, golden);
       p2.board = [t, pb2]; peebSync(g2, p2);
-      p2.hand = [U(g2, 'sword')]; play(g2, p2, 0, 2);
+      p2.hand = [U(g2, 'sword')]; play(g2, p2, 0, 2, t.uid);
       expect(pb2.hp).toBe(8 + 4 * (golden ? 2 : 1));
     }
   });
@@ -674,15 +677,15 @@ describe('v0.12.3 Kindred', () => {
     // Blue Gem on another unit: both gain +4, nothing more
     p.hand = [U(g, 'tourmaline')]; play(g, p, 0, 3, k.uid);
     expect([A.hp, B.hp]).toEqual([12, 12]);
-    // Blue Gem on Turtlepult A (+1/+1): A and B each get +4 once (A's own gain counts); what they get from that doesn't
+    // Blue Gem on Turtlepult A (+1/+1): only B gets +4 (not A: it's the one gaining); what B gets doesn't set A off
     p.hand = [U(g, 'tourmaline')]; play(g, p, 0, 3, A.uid);
-    expect([A.hp, B.hp]).toEqual([17, 16]);
-    // in battle: Bannerlord's +3/+3 to all 3 units; each Turtlepult gets +4 for each of the 3 on top of its own 3
+    expect([A.hp, B.hp]).toEqual([13, 16]);
+    // in battle: Bannerlord's +3/+3 to all 3 units; each Turtlepult gets +4 for each of the 2 others on top of its own 3
     p.trinkets = ['test_soc33'];
     const c = fight(g, p, o, [U(g, 'doctor', 1, 50), U(g, 'peebnup_bubber', 1, 8), U(g, 'peebnup_bubber', 1, 8)], [U(g, 'skel', 0, 99)]);
     c.run();
     const f = afterSoc(c);
-    expect(c.frames[f].sides[0].filter((u) => u.cardId === 'peebnup_bubber').map((u) => u.hp)).toEqual([23, 23]);
+    expect(c.frames[f].sides[0].filter((u) => u.cardId === 'peebnup_bubber').map((u) => u.hp)).toEqual([19, 19]);
   });
 });
 

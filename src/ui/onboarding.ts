@@ -70,13 +70,15 @@ export function unlockShown(n: number) { const s = onboardState(); put({ ...s, s
 const has = (kind: Unlock['kind']) => { const s = onboardState(); return !!s.all || upTo(s.n).some((u) => u.kind === kind); };
 export const dailyUnlocked = () => has('daily');
 export const anomaliesUnlocked = () => has('anomalies');
+/** Anomalies in new games: off until the player turns them on in Options (then every match has one) */
+export const anomaliesOn = () => anomaliesUnlocked() && store.get('torrekin-anomalies') === 'on';
 
 /** what a new match may use; whatever was just unlocked is sure to turn up in the next one. Nothing locked: undefined */
 export function matchLimits(): NewGameLimits | undefined {
   const s = onboardState();
   if (s.all) return undefined;
   const got = upTo(s.n), fresh = unlocksAt(s.n);
-  if (s.n >= ONBOARD_MATCHES) return s.n === ONBOARD_MATCHES && matchLimits.firstFull() ? { anomaly: true } : undefined;
+  if (s.n >= ONBOARD_MATCHES) return undefined;
   const heroesOf = (us: Unlock[]) => us.flatMap((u) => (u.kind === 'heroes' ? u.ids : []));
   const tribesOf = (us: Unlock[]) => us.flatMap((u) => (u.kind === 'faction' ? [u.tribe] : []));
   return {
@@ -87,8 +89,6 @@ export function matchLimits(): NewGameLimits | undefined {
     greater: got.some((u) => u.kind === 'greater') ? (fresh.some((u) => u.kind === 'greater') ? 'sure' : 'maybe') : 'no',
   };
 }
-/** the first match after Anomalies unlock has one (the rating's game count says whether it's been played) */
-matchLimits.firstFull = () => (store.getJSON<{ games?: number }>('torrekin-rating')?.games ?? 0) === ONBOARD_MATCHES;
 
 /** every faction and hero is on the track (checked by tests/onboarding.test.ts) */
 export const trackIds = () => ({ tribes: [...START_TRIBES, ...upTo(99).flatMap((u) => (u.kind === 'faction' ? [u.tribe] : []))], heroes: [START_HERO, ...upTo(99).flatMap((u) => (u.kind === 'heroes' ? u.ids : []))], allTribes: ALL_TRIBES, allHeroes: HEROES.map((h) => h.id) });
