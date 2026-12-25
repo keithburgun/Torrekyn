@@ -856,12 +856,14 @@ export class App {
   private leaderboardRaw() {
     if (this.lbFrozen) return this.lbFrozen;
     const g = this.g!;
+    // every Health bar is out of the biggest starting Health in the match, so they shrink down the list
+    const most = Math.max(1, ...g.players.map((p) => Math.max(p.maxHealth ?? heroHealth(p.hero), p.health)));
     const order = [...g.players].sort((a, b) => (b.alive ? 1 : 0) - (a.alive ? 1 : 0) || b.health - a.health || a.placement - b.placement);
     if (L.portrait) {
       // phones: just a portrait, a health bar and the number; tap a player for the details
       const chips = order.map((p) => {
         const next = this.me.nextOpponent === p.id;
-        const pct = Math.max(0, Math.min(100, (p.health / heroHealth(p.hero)) * 100));
+        const pct = Math.max(0, Math.min(100, (p.health / most) * 100));
         return `<button class="pchip ${p.human ? 'me' : ''} ${next ? 'next' : ''} ${p.alive ? '' : 'dead'}" data-act="inspect" data-id="${p.id}" aria-label="${esc(p.name)}, ${p.health} Health">
           <div class="avatar" style="background-image:url('${heroArt(p.hero)}')">${next ? '<span class="tag">NEXT</span>' : ''}${p.human ? '<span class="tag you">YOU</span>' : ''}${!p.alive ? `<span class="place">${ordinal(p.placement)}</span>` : ''}</div>
           <div class="hpbar"><div style="width:${pct}%"></div></div>
@@ -874,7 +876,7 @@ export class App {
     const rows = order.map((p) => {
       const h = heroDef(p.hero);
       const next = this.me.nextOpponent === p.id;
-      const pct = Math.max(0, Math.min(100, (p.health / heroHealth(p.hero)) * 100));
+      const pct = Math.max(0, Math.min(100, (p.health / most) * 100));
       return `<div class="row ${p.human ? 'me' : ''} ${next ? 'next' : ''} ${p.alive ? '' : 'dead'}" data-act="inspect" data-id="${p.id}">
         <div class="avatar" style="background-image:url('${heroArt(p.hero)}')"></div>
         <div class="meta">
@@ -1050,9 +1052,10 @@ export class App {
     const before = (id: number) => (i > 0 ? rec.battles[i - 1].health[id] : undefined) ?? heroHealth(rec.players[id]?.hero);
     const opp = b.oppId;
     const order = rec.players.map((p, id) => ({ ...p, id, health: before(id) })).sort((a, c) => (c.health > 0 ? 1 : 0) - (a.health > 0 ? 1 : 0) || c.health - a.health);
+    const most = Math.max(1, ...order.map((p) => Math.max(heroHealth(p.hero), p.health))); // (as in a match: out of the biggest)
     if (L.portrait) {
       const chips = order.map((p) => {
-        const pct = Math.max(0, Math.min(100, (p.health / heroHealth(p.hero)) * 100));
+        const pct = Math.max(0, Math.min(100, (p.health / most) * 100));
         return `<div class="pchip ${p.id === 0 ? 'me' : ''} ${p.id === opp ? 'next' : ''} ${p.health > 0 ? '' : 'dead'}">
           <div class="avatar" style="background-image:url('${heroArt(p.hero)}')">${p.id === opp ? '<span class="tag">VS</span>' : ''}${p.id === 0 ? '<span class="tag you">YOU</span>' : ''}</div>
           <div class="hpbar"><div style="width:${pct}%"></div></div><div class="hpn">${Math.max(0, p.health)}</div></div>`;
@@ -1061,7 +1064,7 @@ export class App {
       return `<div class="abs pstrip replay-lb" style="left:${lb.x}px;top:${lb.y}px;width:${lb.w}px;height:${lb.h}px">${chips}</div>`;
     }
     const rows = order.map((p) => {
-      const pct = Math.max(0, Math.min(100, (p.health / heroHealth(p.hero)) * 100));
+      const pct = Math.max(0, Math.min(100, (p.health / most) * 100));
       return `<div class="row ${p.id === 0 ? 'me' : ''} ${p.id === opp ? 'next' : ''} ${p.health > 0 ? '' : 'dead'}">
         <div class="avatar" style="background-image:url('${heroArt(p.hero)}')"></div>
         <div class="meta"><div class="nm">${esc(p.name)}</div><div class="hero-nm">${esc(heroDef(p.hero)?.name ?? '')}</div>

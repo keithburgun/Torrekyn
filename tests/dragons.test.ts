@@ -150,6 +150,22 @@ describe('Monsters', () => {
     const b = c.sides[0].units.find((u) => u.cardId === 'beetle')!;
     expect([b.atk, b.hp]).toEqual([4, 3]);
   });
+  it("White Worm's Mission: 50 damage dealt, 3 White Gems (Golden: 6), once", async () => {
+    const { runCombat } = await import('../src/engine/combat');
+    for (const golden of [false, true]) {
+      const { g, p, o } = setup();
+      const w = makeUnit(g, 'white_worm', golden); w.atk = 30; w.hp = 500;
+      const foe = () => { const x = makeUnit(g, 'skel'); x.atk = 0; x.hp = 30; return x; };
+      p.board = [w]; p.hand = [];
+      const gems = () => p.hand.filter((x) => x.cardId === 'white_gem').length;
+      o.board = [foe()]; runCombat(g, p, o, false);
+      expect([gems(), w.mem.mission]).toEqual([0, 30]);
+      o.board = [foe()]; runCombat(g, p, o, false);
+      expect(gems()).toBe(golden ? 6 : 3);
+      o.board = [foe(), foe()]; runCombat(g, p, o, false);
+      expect(gems()).toBe(golden ? 6 : 3);
+    }
+  });
   it('Rust Angel: its Bubble takes 3 hits', () => {
     const { g, p, o } = setup();
     const c = fightM(g, p, o, [makeUnit(g, 'rust_angel')], [makeUnit(g, 'skel')]);

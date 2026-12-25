@@ -3125,8 +3125,8 @@
    "name": "Bully",
    "tribe": "monsters",
    "tier": 3,
-   "atk": 4,
-   "hp": 4,
+   "atk": 3,
+   "hp": 8,
    "text": "Rally: Deal 1 damage to your other units.",
    "goldenText": "Rally: Deal 1 damage to your other units twice.",
    "keywords": []
@@ -3149,8 +3149,8 @@
    "tier": 3,
    "atk": 3,
    "hp": 7,
-   "text": "Mission: Once this deals 100 damage, get 5 White Gems.",
-   "goldenText": "Mission: Once this deals 100 damage, get 10 White Gems.",
+   "text": "Mission: Once this deals 50 damage, get 3 White Gems.",
+   "goldenText": "Mission: Once this deals 50 damage, get 6 White Gems.",
    "keywords": []
   },
   {
@@ -3158,8 +3158,8 @@
    "name": "Bomb",
    "tribe": "monsters",
    "tier": 4,
-   "atk": 4,
-   "hp": 4,
+   "atk": 13,
+   "hp": 1,
    "text": "Deathrattle: Deal 1 damage to all units.",
    "goldenText": "Deathrattle: Deal 1 damage to all units twice.",
    "keywords": []

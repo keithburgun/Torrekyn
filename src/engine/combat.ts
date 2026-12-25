@@ -863,12 +863,12 @@ export function runCombat(g: GameState, a: Player, b: Player, bIsGhost: boolean)
     for (const u of i === 0 ? a.board : b.board) {
       u.mem.ltBattles = (u.mem.ltBattles ?? 0) + 1;
       for (const [k, n] of Object.entries(c.life.get(u.uid) ?? {})) u.mem[k] = (u.mem[k] ?? 0) + n;
-      // White Worm's Mission: once it has dealt 100 damage, 5 White Gems (Golden: 10)
+      // White Worm's Mission: once it has dealt 50 damage, 3 White Gems (Golden: 6)
       if (u.cardId === 'white_worm' && !u.mem.mDone) {
-        u.mem.mission = Math.min(100, u.mem.ltDealt ?? 0);
-        if (u.mem.mission >= 100) {
+        u.mem.mission = Math.min(50, u.mem.ltDealt ?? 0);
+        if (u.mem.mission >= 50) {
           u.mem.mDone = 1;
-          withFx(g, s.owner, { unit: u }, 'Mission done!', () => { for (let k = 0; k < 5 * mult(u); k++) gainNew(g, s.owner, 'white_gem'); });
+          withFx(g, s.owner, { unit: u }, 'Mission done!', () => { for (let k = 0; k < 3 * mult(u); k++) gainNew(g, s.owner, 'white_gem'); });
         }
       }
       // Devilsaur's Mission: once it has dealt 60 damage (over its battles), a random Tier 7 unit (Golden: 2)

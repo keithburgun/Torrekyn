@@ -2,6 +2,12 @@
 
 Newest first. The version shows on the title screen.
 
+## 0.16.434 — 2026-12-25
+
+- The player list's Health bars are all measured against the biggest starting Health in the match, so they get shorter down the list.
+- White Worm's Mission: 50 damage for 3 White Gems (was 100 for 5). Golden: 6.
+- Bomb is 13/1 (was 4/4). Bully is 3/8 (was 4/4).
+
 ## 0.16.433 — 2026-12-25
 
 - Cursed Vines: "Rally: Play a random Gem." (Golden: 2.)
