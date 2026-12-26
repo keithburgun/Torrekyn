@@ -28,6 +28,8 @@ export interface FxEvent {
   counters: { key: string; text: string }[];
   /** part of a run of repeated Arrive effects: played at double speed */
   fast?: boolean;
+  /** its buffs land all at the same moment, not one after another (Bonker) */
+  together?: boolean;
   /** words floated up from the source (Hill Sorc: "+1 Attack") */
   float?: string;
   /** units that became a different card (Hack Factory): shown as a fade to white and back, not as stat changes */
@@ -122,6 +124,9 @@ function snap(g: GameState, p: Player): Snap {
 }
 
 let depth = 0;
+let together = false;
+/** the effect running now: show its buffs landing all at once */
+export const fxTogether = () => { if (depth > 0) together = true; };
 
 /**
  * Run an effect and, for the human, queue an event describing what it changed. Effects triggered from
@@ -142,6 +147,7 @@ export function withFx<T>(g: GameState, p: Player, who: { unit?: Unit; hero?: bo
     try { return fn(); } finally { depth--; noteEnch(p, eb, srcName); peebSync(g, p); lakeCheck(p); }
   }
   const before = snap(g, p);
+  together = false;
   depth++;
   try {
     return fn();
@@ -153,6 +159,7 @@ export function withFx<T>(g: GameState, p: Player, who: { unit?: Unit; hero?: bo
     const ev: FxEvent = {
       phase, src: who.unit?.uid, hero: who.hero, name: who.name ?? (who.unit ? def(who.unit.cardId).name : ''), label,
       buffs: [], gains: [], summons: [], gold: after.gold - before.gold, goldNext: after.goldNext - before.goldNext, counters: [],
+      ...(together ? { together } : {}),
     };
     for (const [uid, a] of after.units) {
       const b = before.units.get(uid);

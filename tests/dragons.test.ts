@@ -287,4 +287,26 @@ describe('Bonker', () => {
     expect(eggFrames).toHaveLength(1);
     expect(eggFrames[0].fx!.filter((x: { k: string }) => x.k === 'gem')).toHaveLength(4);
   });
+  it('all at once even with units that react to Eggs (Growl, Corn Snail, Helliga): the reactions come after', () => {
+    for (const golden of [false, true]) {
+      const { g, p, o } = setup();
+      const mk = (id: string, gold = false) => { const u = makeUnit(g, id, gold); u.atk = 1; u.hp = 99; return u; };
+      const army = [mk('growl'), mk('corn_snail'), mk('bonker', golden), mk('helliga'), mk('skel'), mk('skel')];
+      const c = fight(g, p, o, army, [Object.assign(makeUnit(g, 'skel'), { atk: 0, hp: 9999, kw: [] })]);
+      const before = c.frames.length;
+      const n = golden ? 2 : 1;
+      const us = c.sides[0].units;
+      EFFECTS.bonker.rally!(c.ctx(us[2]), c.sides[1].units[0]);
+      const frames = c.frames.slice(before);
+      expect(frames[0].note).toMatch(/^Bonker/);
+      expect(frames[0].fx!.filter((x) => x.k === 'gem')).toHaveLength(6 * n);
+      // the first step: each unit has its Eggs and nothing else yet
+      expect(frames[0].sides[0].map((u) => u.atk)).toEqual([1, 1, 1, 1, 1, 1].map((x) => x + n));
+      const notes = frames.map((f) => f.note!);
+      expect(notes.filter((x) => x.startsWith('Bonker'))).toHaveLength(1);
+      expect(notes).toContain(`Helliga: +${12 * n}/+${12 * n}`); // 6 (or 12) Spells, in one step
+      expect(notes.some((x) => x.startsWith('Growl'))).toBe(true);
+      expect(notes.some((x) => x.startsWith('Corn Snail: Mission done'))).toBe(true);
+    }
+  });
 });

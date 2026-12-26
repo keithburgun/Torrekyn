@@ -2,6 +2,11 @@
 
 Newest first. The version shows on the title screen.
 
+## 0.16.438 — 2026-12-26
+
+- Bonker's Crystal Eggs fly out and land on all your units at the same time, in battle and in the Shop. Units that react to them (Growl, Corn Snail, Helliga) do so afterwards.
+- In battle, a Gem that buffs several units also lands on them all at once.
+
 ## 0.16.437 — 2026-12-25
 
 - Corn Snail: "Mission: Play 3 Spells to gain +6/+6." Gems and Crystal Eggs your units play now count, in battle (e.g. Cursed Vines) and in the Shop, and the +6/+6 is kept.

@@ -2142,7 +2142,7 @@ export class App {
             return;
           }
           const dur = this.fxHurry ? 120 : 340 * speed;
-          const delay = (this.fxHurry ? 20 : 70 * speed) * i;
+          const delay = e.together ? 0 : (this.fxHurry ? 20 : 70 * speed) * i;
           longest = Math.max(longest, dur + delay);
           if (!el) return;
           const to = this.centre(el);

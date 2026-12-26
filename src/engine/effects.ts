@@ -11,7 +11,7 @@ import { ALL_TRIBES, TRIBE_NAMES, addEnch, addKw, addTempKw, TMP_KW, addShopBuff
 import type { CUnit, Combat, Side } from './combat';
 import { shopHooks } from './hooks';
 import { anom, spellsFor } from './anomalies';
-import { unitPing, withFx } from './fx';
+import { fxTogether, unitPing, withFx } from './fx';
 import {
   destroyUnit, discoverOptions, gainNew, gainCard, inPlay, returnToPool, maxGoldFor, queueDiscover, randomCardOfTier, sellUnit, drawFromPool, runBattlecry, fitItemShop,
 } from './game';
@@ -332,6 +332,7 @@ function noteEggs(t: Body, a: number, h: number) {
  *  Growl plays don't set off Growls themselves (two Growls would pass Eggs back and forth for ever). */
 let growlBusy = false;
 function eggOnUnit(c: Ctx, t: Body) {
+  if (eggBatch) { eggBatch.push(() => eggOnUnit(c, t)); return; }
   if (t.cardId !== 'growl' || t.hp <= 0 || growlBusy) return;
   const others = sample(c.g, c.board.filter((u) => u !== t && u.hp > 0), 3);
   if (!others.length) return;
@@ -363,8 +364,25 @@ export function playEggs(c: Ctx, target: Body | undefined, n: number, forGood = 
   }
   // (quiet: the caller shows several at once, as one step)
   if (c.combat && n > 0 && !quiet) c.combat.snap('trigger', { source: source?.id, note: `${source ? def(source.cardId).name + ': ' : ''}${n > 1 ? `${n} Crystal Eggs` : 'Crystal Egg'}` });
+  if (eggBatch) return; // (playEggsOnAll does these for the lot)
   spellInCombat(c, n, quiet); // (Helliga)
   snailsCount(c.g, c.p, c.board, n, c.combat);
+}
+
+/** while Eggs are landing on many units at once: what reacts to an Egg (Growl), kept for after they've all landed */
+let eggBatch: (() => void)[] | null = null;
+/** `n` Crystal Eggs on each of these units, all landing at the same time (one step in a battle, one moment in the Shop); then
+ *  whatever reacts to them (Helliga, Corn Snail, Growl) */
+function playEggsOnAll(c: Ctx, targets: Body[], n: number, note: string) {
+  if (!targets.length) return;
+  const after: (() => void)[] = [];
+  eggBatch = after;
+  try { for (const u of targets) playEggs(c, u, n, false, true); } finally { eggBatch = null; }
+  if (c.combat) c.combat.snap('trigger', { source: (c.self as CUnit).id, note });
+  else fxTogether();
+  spellInCombat(c, n * targets.length); // (Helliga)
+  snailsCount(c.g, c.p, c.board, n * targets.length, c.combat);
+  for (const f of after) f();
 }
 
 // ---------------- Monsters: Beetles ----------------
@@ -1784,11 +1802,9 @@ export const EFFECTS: Record<string, Effect> = {
     // Crystal Eggs on every friendly unit, all landing at once (one step of the battle, not one per unit)
     rally: (c) => {
       const cc = cctx(c);
-      const to = [...cc.board];
-      for (const u of to) playEggs(cc, u, c.m, false, true);
-      if (to.length) c.c.snap('trigger', { source: c.self.id, note: `Bonker: ${c.m > 1 ? `${c.m} Crystal Eggs` : 'a Crystal Egg'} on each friendly unit` });
+      playEggsOnAll(cc, [...cc.board], c.m, `Bonker: ${c.m > 1 ? `${c.m} Crystal Eggs` : 'a Crystal Egg'} on each friendly unit`);
     },
-    rallyShop: (c) => { for (const u of [...c.p.board]) playEggs(c, u, c.m); },
+    rallyShop: (c) => playEggsOnAll(c, [...c.p.board], c.m, 'Bonker'),
   },
   platinum: {
     activate: { cost: 1, run: (c) => { c.p.shopDiscount = (c.p.shopDiscount ?? 0) + c.m; } },

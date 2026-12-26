@@ -730,10 +730,17 @@ export class CombatPlayer {
     if (!gems.length) return;
     unitSfx.gem();
     const anims: Promise<unknown>[] = [];
-    gems.slice(0, 12).forEach((e, i) => {
+    // they all fly at the same time, whatever they land on; only several on the same unit follow each other
+    const waves = new Map<number, number>();
+    let lastWave = -1;
+    gems.slice(0, 28).forEach((e) => {
+      const i = waves.get(e.to) ?? 0;
+      waves.set(e.to, i + 1);
       const from = (e.from !== undefined ? this.center(e.from) : null) ?? this.heroCenter(e.fromSide ?? 0);
       const to = this.center(e.to);
       if (!from || !to) return;
+      const lands = i > lastWave; // (one landing sound for each wave)
+      lastWave = Math.max(lastWave, i);
       const p = document.createElement('div');
       p.className = 'gem-shot';
       p.style.left = `${from.x}px`;
@@ -749,7 +756,7 @@ export class CombatPlayer {
         ],
         { duration: this.t(520), delay: i * this.t(90), easing: 'ease-in-out', fill: 'forwards' },
       );
-      anims.push(a.finished.then(() => { p.remove(); unitSfx.gemLand(); this.spot('gem-pop', to.x, to.y, this.t(500)); }).catch(() => p.remove()));
+      anims.push(a.finished.then(() => { p.remove(); if (lands) unitSfx.gemLand(); this.spot('gem-pop', to.x, to.y, this.t(500)); }).catch(() => p.remove()));
     });
     await Promise.all(anims);
   }
