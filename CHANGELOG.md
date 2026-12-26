@@ -2,6 +2,10 @@
 
 Newest first. The version shows on the title screen.
 
+## 0.16.442 — 2026-12-26
+
+- Fixed: Gargoil's Deathrattle set off by Frost Beast killed its target with Doomstrike. It deals 5 damage, and Gargoil keeps its Doomstrike.
+
 ## 0.16.441 — 2026-12-26
 
 - Root is 1/6 (was 2/8).

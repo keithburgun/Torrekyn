@@ -196,6 +196,21 @@ describe('rework', () => {
     expect(last.every((x) => x.hp === 95 || x.hp === 100)).toBe(true);
   });
 
+  it("Frost Beast triggering a living Gargoil: 5 damage, no Doomstrike kill, and it keeps its Doomstrike for its attack", () => {
+    for (const golden of [false, true]) {
+      const { g, p, o } = setup();
+      const big = [1, 2, 3].map(() => { const x = u(g, 'skel', 0, 100); x.kw = []; return x; });
+      const c = fight(g, p, o, [u(g, 'gargoil', 10, 1, golden), u(g, 'frost_beast', 10, 10)], big);
+      const [garg, beast] = c.sides[0].units;
+      EFFECTS.frost_beast.soc!(c.ctx(beast));
+      expect(c.sides[1].units.length).toBe(3);
+      expect(300 - c.sides[1].units.reduce((n, x) => n + x.hp, 0)).toBe(golden ? 10 : 5);
+      expect(garg.kw).toContain('venomous');
+      c.damage(c.sides[1].units[0], 1, garg); // its own damage still kills
+      expect(c.sides[1].units[0].hp).toBe(0);
+    }
+  });
+
   it('Secret: your last unit dying summons a regular Beastoid, Golden or not', () => {
     for (const golden of [false, true]) {
       const { g, p, o } = setup();

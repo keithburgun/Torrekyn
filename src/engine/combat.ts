@@ -377,10 +377,10 @@ export class Combat {
     t.taken = (t.taken ?? 0) + amount;
     this.tally(source, 'ltDealt', amount);
     this.tally(t, 'ltTaken', amount);
-    // Doomstrike only works while their unit is alive: a Deathrattle's damage (Gargoil's 10s) is plain
-    // damage. In an attack both hits land together, so a defender killed by the attacker still strikes back with it.
+    // Doomstrike only works while their unit is alive, and never for a Deathrattle's damage (Gargoil's, even set off
+    // while it's alive by Frost Beast): that's plain damage. In an attack both hits land together, so a defender killed by the attacker still strikes back with it.
     // Doomstrike is used up by any damage it deals to a unit, even when that damage alone was enough to kill it
-    if (source && (source.hp > 0 || this.inExchange) && has(source, 'venomous')) {
+    if (source && source !== this.rattling && (source.hp > 0 || this.inExchange) && has(source, 'venomous')) {
       if (t.hp > 0) {
         t.taken = (t.taken ?? 0) + t.hp;
         t.hp = 0;
@@ -586,13 +586,16 @@ export class Combat {
     return true;
   }
 
+  /** the living unit whose Deathrattle is running now (its damage isn't a Doomstrike) */
+  private rattling: CUnit | null = null;
   /** a living unit's Deathrattle, triggered without it dying (Frost Beast) */
   fireDeathrattle(u: CUnit) {
     const dr = EFFECTS[u.cardId]?.deathrattle;
     const s = this.sides[u.side];
     if (!dr || u.hp <= 0) return;
     this.drDepth++;
-    try { dr(this.ctx(u, s.units.indexOf(u) + 1)); } finally { this.drDepth--; }
+    this.rattling = u;
+    try { dr(this.ctx(u, s.units.indexOf(u) + 1)); } finally { this.drDepth--; this.rattling = null; }
     if (s.persistent) s.owner.deathrattlesGame = (s.owner.deathrattlesGame ?? 0) + 1;
     for (const w of s.units) if (w.cardId === 'warmech' && w.hp > 0) { w.atk += 2 * mult(w); }
     this.snap('trigger', { source: u.id, note: `${def(u.cardId).name}: Deathrattle` });
