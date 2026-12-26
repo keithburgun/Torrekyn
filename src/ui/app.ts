@@ -2136,8 +2136,9 @@ export class App {
           if (t.kind === 'gain') {
             // one card at a time: each lands before the next is drawn
             const dur = this.fxHurry ? 140 : 420 * speed;
-            const delay = after + drawn++ * (dur + (this.fxHurry ? 10 : 40));
-            longest = Math.max(longest, dur + delay);
+            const air = out ? dur * 1.25 : dur; // (hopping out of a card takes a little longer: see handDealer)
+            const delay = after + drawn++ * (air + (this.fxHurry ? 10 : 40));
+            longest = Math.max(longest, air + delay);
             dealer.draw(t.uid, delay, dur, out);
             return;
           }
@@ -2324,6 +2325,13 @@ export class App {
         layout(Math.max(140, dur * 0.6), uid);
         const below = L.H + h * 0.6 - (L.handY + h / 2);
         const tilt = i % 2 ? 7 : -7;
+        // End of Turn: the flying copy stays as the card in the hand
+        const settle = () => {
+          if (!fly.classList.contains('fx-gain-fly')) return;
+          fly.classList.remove('fx-gain-fly'); fly.classList.add('in-hand'); fly.dataset.id = String(uid);
+          fly.getAnimations().forEach((a) => a.cancel());
+          fly.style.transition = '';
+        };
         const fx0 = from ? from.x - (x + w / 2) : 0, fy0 = from ? from.y - (L.handY + h / 2) : 0;
         fly.animate(from ? [
           { transform: `translate(${fx0}px, ${fy0}px) scale(0.3)` },
@@ -2335,17 +2343,11 @@ export class App {
           { transform: `translate(0px, -${Math.round(h * 0.1)}px) rotate(${-tilt / 3}deg)`, offset: 0.7 },
           { transform: 'none' },
         ], { duration: from ? dur * 1.25 : dur, easing: from ? 'cubic-bezier(.3, .6, .4, 1)' : 'cubic-bezier(.2, .8, .3, 1)', fill: 'both' }).finished.then(() => {
-          if (real === fly) {
-            // End of Turn: the flying copy stays as the card in the hand
-            fly.getAnimations().forEach((a) => a.cancel());
-            fly.classList.remove('fx-gain-fly'); fly.classList.add('in-hand'); fly.dataset.id = String(uid);
-            fly.style.transition = '';
-            return;
-          }
+          if (real === fly) { settle(); return; }
           fly.remove();
           real.style.visibility = '';
           real.classList.remove('buff-flash'); void real.offsetWidth; real.classList.add('buff-flash');
-        }).catch(() => fly.remove());
+        }).catch(() => { if (real === fly) settle(); else fly.remove(); }); // (cut short by the hand making room: it's still a card you got)
         setTimeout(() => sfx.deploy(), dur - 60);
       }, delay);
     };

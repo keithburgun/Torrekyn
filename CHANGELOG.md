@@ -2,6 +2,10 @@
 
 Newest first. The version shows on the title screen.
 
+## 0.16.443 — 2026-12-26
+
+- Fixed: at End of Turn, the first Gem Builder gave you vanished as the second one came out, until the battle started.
+
 ## 0.16.442 — 2026-12-26
 
 - Fixed: Gargoil's Deathrattle set off by Frost Beast killed its target with Doomstrike. It deals 5 damage, and Gargoil keeps its Doomstrike.
