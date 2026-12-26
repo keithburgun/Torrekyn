@@ -685,8 +685,8 @@
    "name": "Root",
    "tribe": "brambor",
    "tier": 2,
-   "atk": 2,
-   "hp": 8,
+   "atk": 1,
+   "hp": 6,
    "text": "Arrive: This game, whenever the Shop is refreshed, give a random unit in it +6/+6.",
    "goldenText": "Arrive: This game, whenever the Shop is refreshed, give a random unit in it +12/+12.",
    "keywords": []

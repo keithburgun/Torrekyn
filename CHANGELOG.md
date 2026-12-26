@@ -2,6 +2,10 @@
 
 Newest first. The version shows on the title screen.
 
+## 0.16.441 — 2026-12-26
+
+- Root is 1/6 (was 2/8).
+
 ## 0.16.440 — 2026-12-26
 
 - Merge-o, Devilsaur and Miniboss have Taunt.
