@@ -3193,11 +3193,9 @@
    "tier": 4,
    "atk": 2,
    "hp": 6,
-   "text": "Resilient. Whenever another friendly Monster deals damage, this gains +2/+2 permanently.",
-   "goldenText": "Resilient. Whenever another friendly Monster deals damage, this gains +4/+4 permanently.",
-   "keywords": [
-    "resilient"
-   ]
+   "text": "Whenever another friendly Monster deals damage, this gains +2/+2 permanently.",
+   "goldenText": "Whenever another friendly Monster deals damage, this gains +4/+4 permanently.",
+   "keywords": []
   },
   {
    "id": "cyanotoad",

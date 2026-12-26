@@ -2,6 +2,10 @@
 
 Newest first. The version shows on the title screen.
 
+## 0.16.439 — 2026-12-26
+
+- Old Skull-Arms no longer has Resilient.
+
 ## 0.16.438 — 2026-12-26
 
 - Bonker's Crystal Eggs fly out and land on all your units at the same time, in battle and in the Shop. Units that react to them (Growl, Corn Snail, Helliga) do so afterwards.
