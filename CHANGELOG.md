@@ -2,6 +2,10 @@
 
 Newest first. The version shows on the title screen.
 
+## 0.16.440 — 2026-12-26
+
+- Merge-o, Devilsaur and Miniboss have Taunt.
+
 ## 0.16.439 — 2026-12-26
 
 - Old Skull-Arms no longer has Resilient.

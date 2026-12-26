@@ -1989,9 +1989,11 @@
    "tier": 4,
    "atk": 12,
    "hp": 12,
-   "text": "Mergeable.",
-   "goldenText": "Mergeable.",
-   "keywords": []
+   "text": "Taunt. Mergeable.",
+   "goldenText": "Taunt. Mergeable.",
+   "keywords": [
+    "taunt"
+   ]
   },
   {
    "id": "hack_factory",
@@ -2760,9 +2762,11 @@
    "tier": 2,
    "atk": 2,
    "hp": 3,
-   "text": "Arrive: Your Crystal Eggs give an extra +1 Health this game.",
-   "goldenText": "Arrive: Your Crystal Eggs give an extra +2 Health this game.",
-   "keywords": []
+   "text": "Taunt. Arrive: Your Crystal Eggs give an extra +1 Health this game.",
+   "goldenText": "Taunt. Arrive: Your Crystal Eggs give an extra +2 Health this game.",
+   "keywords": [
+    "taunt"
+   ]
   },
   {
    "id": "charza",
@@ -2885,9 +2889,11 @@
    "tier": 4,
    "atk": 10,
    "hp": 10,
-   "text": "Mission: Once this deals 60 damage, get a random Tier 7 unit.",
-   "goldenText": "Mission: Once this deals 60 damage, get 2 random Tier 7 units.",
-   "keywords": []
+   "text": "Taunt. Mission: Once this deals 60 damage, get a random Tier 7 unit.",
+   "goldenText": "Taunt. Mission: Once this deals 60 damage, get 2 random Tier 7 units.",
+   "keywords": [
+    "taunt"
+   ]
   },
   {
    "id": "razorfin",

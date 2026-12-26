@@ -1313,7 +1313,7 @@ describe('keyword panels', () => {
     const { cardKeywords, keywordPanelsHtml } = await import('../src/ui/view');
     expect(cardKeywords({ cardId: 'warmech', golden: false })).toEqual(['Bubble', 'Reborn', 'Deathrattle']);
     expect(cardKeywords({ cardId: 'pink_gem', golden: false })).toEqual(['Spell', 'Taunt']);
-    expect(cardKeywords({ cardId: 'merge_o', golden: false, kw: ['divineShield'] })).toEqual(['Mergeable', 'Bubble']);
+    expect(cardKeywords({ cardId: 'merge_o', golden: false, kw: ['divineShield'] })).toEqual(['Taunt', 'Mergeable', 'Bubble']);
     expect(cardKeywords({ cardId: 'avenger', golden: false })).toEqual(['Avenge']);
     expect(keywordPanelsHtml({ cardId: 'corrivath_harp', golden: false })).toContain('End of Turn');
   });
