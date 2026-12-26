@@ -100,7 +100,7 @@ export function unitScore(p: Player, u: Unit, zone: 'board' | 'hand' | 'shop' = 
     }
   }
   if (on(p, 'econ')) {
-    let e = (u.mem.done ? 0 : ECON[u.cardId] ?? 0) * knob(p, 'econK') * (u.golden ? 1.8 : 1);
+    let e = (u.mem.done || u.mem.mDone ? 0 : ECON[u.cardId] ?? 0) * knob(p, 'econK') * (u.golden ? 1.8 : 1);
     if (u.cardId === 'grief' && p.tier >= CONFIG.maxTier) e = 0;
     // Arrive effects and Discovers pay off when played; once on the board only recurring effects still matter
     if (zone === 'board' && ['command', 'remember', 'librarian'].includes(u.cardId)) e = 0;

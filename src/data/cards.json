@@ -427,8 +427,8 @@
    "tier": 1,
    "atk": 2,
    "hp": 2,
-   "text": "After you play 3 Spells, give this +6/+6. (Only once.)",
-   "goldenText": "After you play 3 Spells, give this +12/+12. (Only once.)",
+   "text": "Mission: Play 3 Spells to gain +6/+6.",
+   "goldenText": "Mission: Play 3 Spells to gain +12/+12.",
    "keywords": []
   },
   {

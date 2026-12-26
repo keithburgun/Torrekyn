@@ -1,7 +1,7 @@
 {
   "name": "torrekin",
   "private": true,
-  "version": "0.16.436",
+  "version": "0.16.437",
   "type": "module",
   "scripts": {
     "dev": "vite",

@@ -11,7 +11,14 @@ export function save(g: GameState) {
 
 export function loadSave(): GameState | null {
   const g = store.getJSON<GameState>(KEY);
-  return g && g.version === SAVE_VERSION ? g : null;
+  if (!g || g.version !== SAVE_VERSION) return null;
+  // a match from before Corn Snail's Mission (0.16.437): its count and "done" mark had other names
+  for (const pl of g.players) for (const u of [...pl.board, ...pl.hand]) {
+    if (u.cardId !== 'corn_snail') continue;
+    if (u.mem.spells) { u.mem.mission ??= u.mem.spells; delete u.mem.spells; }
+    if (u.mem.done) { u.mem.mDone = 1; delete u.mem.done; }
+  }
+  return g;
 }
 
 export function clearSave() {

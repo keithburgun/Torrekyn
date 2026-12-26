@@ -17,7 +17,7 @@ test('Corn Snail: a fourth Spell cast while it is still growing does not grow it
     me.hero = me.heroOffer[0]; me.heroOffer = null; a.g.phase = 'shop'; a.screen = 'shop';
     me.powers = []; me.discovers = []; me.trinketOffer = null; me.gold = 5;
     const U = (uid: number, cardId: string, atk: number, hp: number, mem = {}) => ({ uid, cardId, golden: false, atk, hp, kw: [], mem });
-    me.board = [U(90001, 'corn_snail', 2, 2, { spells: 2 })];
+    me.board = [U(90001, 'corn_snail', 2, 2, { mission: 2 })];
     me.hand = [U(90002, 'coin', 0, 0), U(90003, 'coin', 0, 0)];
     a.commit();
   });

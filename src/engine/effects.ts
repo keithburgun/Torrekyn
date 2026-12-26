@@ -156,6 +156,7 @@ function playGemOn(c: Ctx, gemId: string, target: Body | undefined) {
     }
   }
   spellInCombat(c, 1); // (Helliga)
+  snailsCount(c.g, c.p, c.board, 1, c.combat);
 }
 
 /**
@@ -261,7 +262,29 @@ function missionStep(u: Unit, n: number, need: number): boolean {
   u.mem.mDone = 1;
   return true;
 }
-export const MISSION_NEED: Record<string, number> = { crypt_drake: 18, planner: 8, devilsaur: 60 };
+export const MISSION_NEED: Record<string, number> = { crypt_drake: 18, planner: 8, devilsaur: 60, corn_snail: 3 };
+
+/** Corn Snail's Mission: `n` Spells were played (cast by you, or Gems and Crystal Eggs your units play, in the Shop or in a
+ *  battle) while it's alive in your army. +6/+6 for good, once (a copy that's only in this battle: for the battle) */
+export function snailsCount(g: GameState, p: Player, board: Body[], n: number, combat?: Combat) {
+  for (const b of [...board]) {
+    if (b.cardId !== 'corn_snail' || b.hp <= 0 || b.mem.mDone) continue;
+    const done = missionStep(b as Unit, n, MISSION_NEED.corn_snail);
+    const by = 6 * mult(b);
+    if (!combat) {
+      if (done) withFx(g, p, { unit: b as Unit }, 'Mission done!', () => { b.atk += by; b.hp += by; });
+      continue;
+    }
+    const u = lasting(g, p, b, combat);
+    if (u) { u.mem.mission = b.mem.mission; if (done) u.mem.mDone = 1; }
+    if (!done) continue;
+    const hook = combat.hook;
+    combat.hook = 'Corn Snail'; // (named in the Enchantments panel)
+    combat.perm(b as CUnit, (x) => { x.atk += by; x.hp += by; }, by, by);
+    combat.hook = hook;
+    combat.snap('trigger', { source: (b as CUnit).id, note: `Corn Snail: Mission done! +${by}/+${by}` });
+  }
+}
 
 /** a unit's Rally, triggered in the Shop (Slinger, Ruupart's Blade): its Shop version if it has one; otherwise its battle
  *  Rally, in a throwaway battle (Bully's damage, and Biker's gains from it). It's a Rally triggered, so Warlock grows */
@@ -341,6 +364,7 @@ export function playEggs(c: Ctx, target: Body | undefined, n: number, forGood = 
   // (quiet: the caller shows several at once, as one step)
   if (c.combat && n > 0 && !quiet) c.combat.snap('trigger', { source: source?.id, note: `${source ? def(source.cardId).name + ': ' : ''}${n > 1 ? `${n} Crystal Eggs` : 'Crystal Egg'}` });
   spellInCombat(c, n, quiet); // (Helliga)
+  snailsCount(c.g, c.p, c.board, n, c.combat);
 }
 
 // ---------------- Monsters: Beetles ----------------
@@ -1476,7 +1500,7 @@ export const EFFECTS: Record<string, Effect> = {
     },
   },
   shotgun: {}, // see castSpell (game.ts): other units +2 Attack per Spell
-  corn_snail: {}, // see castSpell (game.ts): grows after 3 Spells, once
+  corn_snail: {}, // Mission: counted in snailsCount (castSpell, playGemOn, playEggs)
   medic: {
     // Arrive: +1 Health (Golden +2) for each Health your hero is missing, for good (Health was doubled: 1 keeps it as strong)
     battlecry: (c) => {

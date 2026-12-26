@@ -1,6 +1,6 @@
 import { isMergeable,
   ALL_TRIBES, CARDS, CONFIG, TMP_KW, addEnch, addKw, addTempKw, has, applyShopBuffs, tavernAura, cloneUnit, ownerBonus, def, displayName, effStats, handUnits, isSpell, isTribe, log, makeUnit, mult, pick, rand, randInt, sample, shuffle, handLimit } from './core';
-import { EFFECTS, GEMS, battlecryTimes, gemTimes, hasBattlecry, withSpellBonus, spendGold, spellOnUnit, flushDice } from './effects';
+import { EFFECTS, GEMS, battlecryTimes, gemTimes, hasBattlecry, withSpellBonus, spendGold, spellOnUnit, snailsCount, flushDice } from './effects';
 import { Combat, runCombat, triggerDeathrattleInShop } from './combat';
 import { aiTakeTurn, aiChooseDiscover, finalSort } from './ai';
 import { setFxPhase, withFx, heroPing, unitPing, peebSync, lakeCheck } from './fx';
@@ -484,7 +484,7 @@ export function drainOverflow(g: GameState, p: Player) {
 /** abilities a copy picked up (Deathrattles, Rallies, Leapfrog, Recurring Nightmare, Pumpkin's collection, Crystal Egg stats): added up */
 const TRIPLE_SUM = /^(rattle|nightmare|leap|balloon\d+|dr_.+|eggA|eggH)$/;
 /** progress toward a goal: the Golden copy starts as far along as the furthest of the three (never set back by tripling) */
-const TRIPLE_PROGRESS: Record<string, string> = { mission: 'mDone', spells: 'done', spent: '', spent8: '', turns: '' };
+const TRIPLE_PROGRESS: Record<string, string> = { mission: 'mDone', spent: '', spent8: '', turns: '' };
 /** marks that stay if any copy had them */
 const TRIPLE_ANY = ['allTypes', 'starch'];
 
@@ -493,7 +493,7 @@ function tripleMem(gold: Unit, three: Unit[]) {
   for (const u of three) for (const [k, n] of Object.entries(u.mem)) if (TRIPLE_SUM.test(k)) gold.mem[k] = (gold.mem[k] ?? 0) + n;
   for (const k of TRIPLE_ANY) if (three.some((u) => u.mem[k])) gold.mem[k] = 1;
   for (const [k, doneKey] of Object.entries(TRIPLE_PROGRESS)) {
-    // a copy that already finished (a Mission done, Corn Snail grown) got its reward: the Golden one works on its own,
+    // a copy that already finished (a Mission done) got its reward: the Golden one works on its own,
     // bigger reward from the best of the others; it's only finished if all three were
     const open = doneKey ? three.filter((u) => !u.mem[doneKey]) : three;
     if (doneKey && !open.length) { gold.mem[doneKey] = 1; gold.mem[k] = Math.max(...three.map((u) => u.mem[k] ?? 0)); continue; }
@@ -890,12 +890,7 @@ export function castSpell(g: GameState, p: Player, handIdx: number, targetUid?: 
     if (b.cardId !== 'shotgun') continue;
     withFx(g, p, { unit: b }, 'Ability', () => { for (const o of p.board) if (o !== b) o.atk += 2 * mult(b); });
   }
-  // Corn Snail: counts the Spells you play while it's in your army; the third one grows it, once
-  for (const b of [...p.board]) {
-    if (b.cardId !== 'corn_snail' || b.mem.done) continue;
-    b.mem.spells = (b.mem.spells ?? 0) + 1;
-    if (b.mem.spells >= 3) withFx(g, p, { unit: b }, 'Ability', () => { b.mem.done = 1; b.atk += 6 * mult(b); b.hp += 6 * mult(b); });
-  }
+  snailsCount(g, p, p.board, 1); // (Corn Snail's Mission)
   log(p, `Cast ${def(u.cardId).name}.`);
   drainOverflow(g, p);
   return OK;

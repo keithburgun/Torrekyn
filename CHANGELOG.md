@@ -2,6 +2,10 @@
 
 Newest first. The version shows on the title screen.
 
+## 0.16.437 — 2026-12-25
+
+- Corn Snail: "Mission: Play 3 Spells to gain +6/+6." Gems and Crystal Eggs your units play now count, in battle (e.g. Cursed Vines) and in the Shop, and the +6/+6 is kept.
+
 ## 0.16.436 — 2026-12-25
 
 - Phones: under your Gold, the quest box and the faction colours no longer overlap (the faction box is about half as tall). "+Gold next turn" moved to the Match screen.

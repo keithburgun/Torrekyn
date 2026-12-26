@@ -235,3 +235,51 @@ describe('Helliga', () => {
     expect(same).toBeGreaterThan(0); expect(same).toBeLessThan(30); // (1 in 5 by chance)
   });
 });
+
+describe("Corn Snail's Mission (play 3 Spells: +6/+6)", () => {
+  const start = (mine: (g: GameState) => Unit[], persistent = true) => {
+    const { g, p } = setup();
+    p.board = mine(g);
+    const o = g.players[1];
+    const c = new Combat(g, { p, board: p.board, tier: 1, persistent }, { p: o, board: [U(g, 'skel', 0, 999)], tier: 1, persistent: false });
+    return { g, p, c };
+  };
+  it('Gems a unit plays in battle count (Cursed Vines), and the +6/+6 is for good', async () => {
+    const { EFFECTS } = await import('../src/engine/effects');
+    const { p, c } = start((g) => [U(g, 'cursed_vines', 1, 500), U(g, 'corn_snail')]);
+    const snail = p.board[1], [vines, body] = c.sides[0].units;
+    const rally = () => EFFECTS.cursed_vines.rally!(c.ctx(vines), c.sides[1].units[0]);
+    rally(); rally();
+    expect([snail.mem.mission, body.mem.mission, snail.mem.mDone]).toEqual([2, 2, undefined]);
+    expect([snail.atk, snail.hp]).toEqual([2, 2]);
+    rally();
+    expect([snail.atk, snail.hp, snail.mem.mDone, body.mem.mDone]).toEqual([8, 8, 1, 1]);
+    expect(body.atk).toBeGreaterThanOrEqual(8);
+    expect(c.frames.some((f) => f.note?.startsWith('Corn Snail: Mission done'))).toBe(true);
+    rally(); rally(); rally(); rally();
+    expect([snail.atk, snail.hp]).toEqual([8, 8]); // once
+  });
+  it('Crystal Eggs played in battle count, together with Spells from the Shop; a dead one counts nothing', () => {
+    const { g, p, c } = start((g) => [U(g, 'splashmaster', 1, 50), U(g, 'corn_snail'), U(g, 'corn_snail')]);
+    p.board[1].mem.mission = 1; c.sides[0].units[1].mem.mission = 1;
+    c.sides[0].units[2].hp = 0;
+    const s = c.sides[0];
+    playEggs({ g, p, self: s.units[0], m: 1, board: s.units, combat: c, side: s }, s.units[0], 2);
+    expect([p.board[1].atk, p.board[1].hp]).toEqual([8, 8]);
+    expect([p.board[2].atk, p.board[2].mem.mission ?? 0]).toEqual([2, 0]);
+  });
+  it('a practice battle never changes your own Corn Snail', () => {
+    const { g, p, c } = start((g) => [U(g, 'splashmaster', 1, 50), U(g, 'corn_snail')], false);
+    const s = c.sides[0];
+    playEggs({ g, p, self: s.units[0], m: 1, board: s.units, combat: c, side: s }, s.units[0], 3);
+    expect([p.board[1].atk, p.board[1].mem.mission ?? 0]).toEqual([2, 0]);
+    expect(s.units[1].atk).toBe(8);
+  });
+  it('a Gem a unit plays in the Shop counts too (Slinger on Cursed Vines)', () => {
+    const { g, p } = setup();
+    const v = U(g, 'cursed_vines', 1, 5), snail = U(g, 'corn_snail', 2, 2);
+    p.board = [U(g, 'slinger'), v, snail];
+    expect(activate(g, p, 0, v.uid).ok).toBe(true);
+    expect(snail.mem.mission).toBe(1);
+  });
+});

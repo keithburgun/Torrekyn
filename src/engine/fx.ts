@@ -51,13 +51,12 @@ export function heroPing(g: GameState, p: Player, name: string, label: string, f
 /** Progress shown on a card ("2/4"), if it has one. */
 export function unitCounter(u: Unit): string | null {
   // a finished one-time ability shows no counter: its card text says "(Done!)" instead (bigCardHtml)
-  if (u.cardId === 'corn_snail') return u.mem.done ? null : `${u.mem.spells ?? 0}/3`;
   if (u.cardId === 'larva') { if (u.mem.done) return null; const left = (u.golden ? 2 : 3) - (u.mem.turns ?? 0); return `${left} turn${left === 1 ? '' : 's'} left`; }
   if (u.cardId === 'scout') return `T${Math.min(CONFIG.maxTier, 1 + (u.mem.age ?? 0) * (u.golden ? 2 : 1))}`;
   if (u.cardId === 'commitment') { const n = (1 + (u.mem.imp ?? 0)) * (u.golden ? 2 : 1); return `+${n}/+${n}`; }
   if (u.cardId === 'green_gem') { const n = (1 + (u.mem.imp ?? 0)) * (u.golden ? 2 : 1); return `+${n}/+${n}`; }
-  // Missions (Dragons): progress until it's done
-  const need = ({ crypt_drake: 18, planner: 8, devilsaur: 60, white_worm: 50 } as Record<string, number>)[u.cardId];
+  // Missions: progress until it's done
+  const need = ({ crypt_drake: 18, planner: 8, devilsaur: 60, white_worm: 50, corn_snail: 3 } as Record<string, number>)[u.cardId];
   if (need) return u.mem.mDone ? null : `${Math.min(need, u.mem.mission ?? 0)}/${need}`;
   if (u.cardId === 'egg_of_eggs') { const left = 2 - (u.mem.turns ?? 0); return left <= 0 ? '6 Eggs' : `${left} turn${left === 1 ? '' : 's'} to 6 Eggs`; }
   if (u.cardId === 'courier') return `${u.mem.spent ?? 0}/5 Gold`;
