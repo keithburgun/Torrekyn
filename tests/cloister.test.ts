@@ -37,13 +37,28 @@ describe('Cloister hand units', () => {
     expect([h.atk, h.hp]).toEqual([7, 7]);
   });
 
-  it('Teacher: each time it takes damage, a unit in your hand gets +3/+2', () => {
-    const { g, p, o } = setup();
-    const h = U(g, 'skel', 1, 1);
-    p.hand = [h];
-    fight(g, p, o, [U(g, 'teacher', 0, 6)], [U(g, 'skel', 1, 3)]).run(); // hit 6 times (it never kills: 0 Attack)
-    expect(h.atk).toBe(1 + 3 * 6);
-    expect(h.hp).toBe(1 + 2 * 6);
+  it('Teacher: Arrive gives your units +1/+1, and Cloister ones (itself too) +1/+1 more (Golden: double)', () => {
+    for (const golden of [false, true]) {
+      const { g, p } = setup();
+      const n = golden ? 2 : 1;
+      const other = U(g, 'skel', 3, 3), cloister = U(g, 'assassin_bug', 3, 3), t = U(g, 'teacher', 2, 6), inHand = U(g, 'assassin_bug', 3, 3);
+      t.golden = golden;
+      p.board = [other, cloister]; p.hand = [t, inHand];
+      play(g, p, 0, 2);
+      expect([other, cloister, t, inHand].map((u) => [u.atk, u.hp])).toEqual([[3 + n, 3 + n], [3 + 2 * n, 3 + 2 * n], [2 + 2 * n, 6 + 2 * n], [3, 3]]);
+    }
+  });
+
+  it('Sensei: Arrive gives your Cloister units in hand and army (itself too) +3/+3 (Golden +6/+6)', () => {
+    for (const golden of [false, true]) {
+      const { g, p } = setup();
+      const n = golden ? 6 : 3;
+      const other = U(g, 'skel', 3, 3), cloister = U(g, 'assassin_bug', 3, 3), s = U(g, 'sensei', 5, 5), h1 = U(g, 'hunter', 3, 3), h2 = U(g, 'skel', 3, 3);
+      s.golden = golden;
+      p.board = [other, cloister]; p.hand = [s, h1, h2];
+      play(g, p, 0, 2);
+      expect([other, cloister, s, h1, h2].map((u) => [u.atk, u.hp])).toEqual([[3, 3], [3 + n, 3 + n], [5 + n, 5 + n], [3 + n, 3 + n], [3, 3]]);
+    }
   });
 
   it('Trapdoor: in your hand, +6/+6 each time you play a Cloister unit', () => {

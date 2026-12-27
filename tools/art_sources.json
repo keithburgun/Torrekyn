@@ -1018,8 +1018,13 @@
    "px": true
   },
   "poison": {
-   "src": "S/Demons/toxicwaste.png",
-   "px": true
+   "src": "L/avenger_unit.png",
+   "px": true,
+   "retro": {
+    "copy": "L/avenger_unit.png"
+   },
+   "clear": true,
+   "_note": "Avenger (was Oil Barrel): S/Skelly/evewilliams.png"
   },
   "vampire": {
    "src": "U/ui-vampire.png",

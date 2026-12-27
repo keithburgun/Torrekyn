@@ -52,7 +52,7 @@ export interface Side {
 
 const MAX_STEPS = 400;
 
-const DAMAGED_EVEN_DYING = new Set(['teacher', 'frizzy_bird', 'beetle_ghost']);
+const DAMAGED_EVEN_DYING = new Set(['frizzy_bird', 'beetle_ghost']);
 
 export class Combat {
   /** a Deathrattle going off in the Shop (Mausoleum, Beetle Buster...): no real battle (Bomb doesn't hurt your army there) */
@@ -398,7 +398,7 @@ export class Combat {
     if (source && isTribe(source, 'monsters')) {
       for (const w of [...this.sides[source.side].units]) if (w !== source && w.hp > 0) EFFECTS[w.cardId]?.onFriendlyMonsterDealt?.(this.ctx(w), source);
     }
-    // (Teacher, Frizzy Bird, Beetle Ghost: even the hit that kills it)
+    // (Frizzy Bird, Beetle Ghost: even the hit that kills it)
     if (t.hp > 0 || DAMAGED_EVEN_DYING.has(t.cardId)) EFFECTS[t.cardId]?.onDamaged?.(this.ctx(t));
     // Arachna Witch: another friendly unit took damage
     for (const w of [...this.sides[t.side].units]) if (w !== t && w.hp > 0) EFFECTS[w.cardId]?.onFriendlyDamaged?.(this.ctx(w), t);

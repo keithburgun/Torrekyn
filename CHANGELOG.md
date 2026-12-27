@@ -2,6 +2,13 @@
 
 Newest first. The version shows on the title screen.
 
+## 0.16.445 — 2026-12-27
+
+- Teacher: "Arrive: Give your units +1/+1. Then give your Cloister units +1/+1." (Golden: +2/+2 each.) It no longer buffs your hand when damaged.
+- Oil Barrel is now Avenger, a Cloister unit with a new sprite (was Neutral).
+- Slime is Neutral (was Cloister).
+- New Tier 5 Cloister: Sensei, 5/5. "Arrive: Give your Cloister units in your hand and army +3/+3." (Golden: +6/+6.)
+
 ## 0.16.444 — 2026-12-26
 
 - The Tier 7 Cloister unit Vesper is now Nosferatu, and the hero Nosferatu is now Vesper. Only the names changed.

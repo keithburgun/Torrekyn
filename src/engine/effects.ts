@@ -1703,8 +1703,19 @@ export const EFFECTS: Record<string, Effect> = {
     onKill: (c) => { if (c.side.persistent) buff(pick(c.g, handUnits(c.p)), 3 * c.m, 3 * c.m); },
   },
   teacher: {
-    // whenever it takes damage (and lives), a random unit in your hand gets +3/+2 for good (Golden +6/+4)
-    onDamaged: (c) => { if (c.side.persistent) buff(pick(c.g, handUnits(c.p)), 3 * c.m, 2 * c.m); },
+    // Arrive: your units (itself too) +1/+1, then your Cloister units +1/+1 more (Golden: double)
+    battlecry: (c) => {
+      for (const u of c.board) buff(u, c.m, c.m);
+      for (const u of c.board) if (isTribe(u, 'cloister')) buff(u, c.m, c.m);
+    },
+  },
+  sensei: {
+    // Arrive: your Cloister units, in your army (itself too) and in your hand, +3/+3 (Golden: +6/+6). Set off in a battle,
+    // the army's is for that battle and the hand's is kept (never from a practice battle)
+    battlecry: (c) => {
+      const hand = c.combat && !c.side?.persistent ? [] : handUnits(c.p);
+      for (const u of [...c.board, ...hand]) if (isTribe(u, 'cloister')) buff(u, 3 * c.m, 3 * c.m);
+    },
   },
   rumbler: {
     // Start of Combat: the Attack of the highest-Attack unit in your hand (Golden: double), for this battle

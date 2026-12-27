@@ -927,7 +927,7 @@
   {
    "id": "larva",
    "name": "Slime",
-   "tribe": "cloister",
+   "tribe": "neutral",
    "tier": 4,
    "atk": 1,
    "hp": 1,
@@ -980,6 +980,17 @@
    "keywords": [
     "divineShield"
    ]
+  },
+  {
+   "id": "sensei",
+   "name": "Sensei",
+   "tribe": "cloister",
+   "tier": 5,
+   "atk": 5,
+   "hp": 5,
+   "text": "Arrive: Give your Cloister units in your hand and army +3/+3.",
+   "goldenText": "Arrive: Give your Cloister units in your hand and army +6/+6.",
+   "keywords": []
   },
   {
    "id": "shine_like_a_knife",
@@ -1477,8 +1488,8 @@
   },
   {
    "id": "poison",
-   "name": "Oil Barrel",
-   "tribe": "neutral",
+   "name": "Avenger",
+   "tribe": "cloister",
    "tier": 5,
    "atk": 1,
    "hp": 1,
@@ -2149,8 +2160,8 @@
    "tier": 3,
    "atk": 2,
    "hp": 6,
-   "text": "Whenever this takes damage, give a unit in your hand +3/+2.",
-   "goldenText": "Whenever this takes damage, give a unit in your hand +6/+4.",
+   "text": "Arrive: Give your units +1/+1. Then give your Cloister units +1/+1.",
+   "goldenText": "Arrive: Give your units +2/+2. Then give your Cloister units +2/+2.",
    "keywords": []
   },
   {
