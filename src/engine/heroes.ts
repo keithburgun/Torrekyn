@@ -68,7 +68,7 @@ export interface HeroDef {
 }
 
 const BATTLECRIES_FOR_COFFEE = 4;
-/** Nosferatu's (was Vesper) Reflection starts on this Turn */
+/** Vesper's Reflection starts on this Turn */
 export const VESPER_TURN = 7;
 /** Kayasha's The Twenty Pages: a Triple Reward per this many Tiers of cards bought */
 const KAYASHA_TIERS = 20;
@@ -341,7 +341,7 @@ export const HEROES: HeroDef[] = [
     text: '',
   },
   {
-    id: 'vesper', name: 'Nosferatu', title: 'The pale prince', power: 'Reflection', avatar: 22, health: 50, passive: true, thisTurn: (g) => g.round >= 7,
+    id: 'vesper', name: 'Vesper', title: 'The pale prince', power: 'Reflection', avatar: 22, health: 50, passive: true, thisTurn: (g) => g.round >= 7,
     text: `When you have room in combat, summon a copy of your highest-Attack unit. (Once each battle; unlocks on Turn ${VESPER_TURN}.)`,
     // see Combat.fireBaubles
     progress: (g) => (g.round >= VESPER_TURN ? 'Active' : `Turn ${VESPER_TURN}`), // ('Active' shows no badge: once on, it's simply always on)

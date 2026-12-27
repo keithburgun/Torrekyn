@@ -44,7 +44,7 @@ export interface Side {
   alabaster?: number;
   /** The Owl Trinket's Owls already summoned this battle */
   owlsOut?: number;
-  /** Nosferatu's Reflection has made its copy this battle */
+  /** Vesper's Reflection has made its copy this battle */
   vesperOut?: number;
   /** Beetle Basket: Taunt Beetles still waiting for room in this battle (taken from the player when the battle starts) */
   basket?: number;
@@ -622,7 +622,7 @@ export class Combat {
     }
     // Band Leader: units that act when there's room
     for (const u of [...s.units]) if (EFFECTS[u.cardId]?.whenRoom && u.hp > 0 && s.units.length < CONFIG.boardSize && this.enemy(s).units.some((e) => e.hp > 0)) EFFECTS[u.cardId]!.whenRoom!(this.ctx(u));
-    // Nosferatu's Reflection (from Turn 7): once each battle, when there's room, a copy of your highest-Attack unit
+    // Vesper's Reflection (from Turn 7): once each battle, when there's room, a copy of your highest-Attack unit
     if (!s.vesperOut && this.g.round >= VESPER_TURN && powersOf(s.owner).some((h) => h.id === 'vesper')
       && s.units.length < CONFIG.boardSize && this.enemy(s).units.some((u) => u.hp > 0)) {
       const best = s.units.filter((u) => u.hp > 0).reduce<CUnit | null>((b, u) => (!b || u.atk > b.atk ? u : b), null);

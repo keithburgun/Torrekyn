@@ -2,6 +2,10 @@
 
 Newest first. The version shows on the title screen.
 
+## 0.16.444 — 2026-12-26
+
+- The Tier 7 Cloister unit Vesper is now Nosferatu, and the hero Nosferatu is now Vesper. Only the names changed.
+
 ## 0.16.443 — 2026-12-26
 
 - Fixed: at End of Turn, the first Gem Builder gave you vanished as the second one came out, until the battle started.
