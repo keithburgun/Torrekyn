@@ -164,13 +164,13 @@
   },
   {
    "id": "ancient_name_neverending",
-   "name": "Ancient Name",
+   "name": "Resurrector",
    "tribe": "neverending",
    "tier": 5,
-   "atk": 15,
-   "hp": 12,
-   "text": "Arrive and Deathrattle: Give your units in hand and in your army +3/+3.",
-   "goldenText": "Arrive and Deathrattle: Give your units in hand and in your army +6/+6.",
+   "atk": 10,
+   "hp": 8,
+   "text": "End of Turn: Destroy the Neverending unit to the left of this, then summon an exact copy of it.",
+   "goldenText": "End of Turn: Destroy the Neverending unit to the left of this, then summon an exact copy of it. Do this twice.",
    "keywords": []
   },
   {

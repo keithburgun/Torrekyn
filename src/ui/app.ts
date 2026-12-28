@@ -2129,6 +2129,30 @@ export class App {
           after = Math.max(after, dur + (this.fxHurry ? 20 : 120));
         }
         const out = after ? src : undefined;
+        // Resurrector: the unit goes down (as units die in battle), then the copy comes back in its place, Reborn's way
+        (e.raised ?? []).forEach((r, i) => {
+          const half = this.fxHurry ? 110 : 520;
+          const start = i * half * 2;
+          longest = Math.max(longest, start + half * 2);
+          if (!i) after = Math.max(after, half); // (what its Deathrattle does lands once it's dead)
+          setTimeout(() => {
+            const el = card(r.from);
+            if (!el) return;
+            el.dataset.id = String(r.to); // (the copy from here on: later effects find it)
+            const at = this.centre(el);
+            sfx.destroy();
+            el.classList.remove('buff-flash', 'reborn-in');
+            el.animate([{ opacity: 1, filter: 'none', translate: '0px 0px' }, { opacity: 0, filter: 'grayscale(1) brightness(0.6)', translate: '0px 18px' }], { duration: half * 0.7, easing: 'ease-in', fill: 'forwards' });
+            setTimeout(() => {
+              for (const a of el.getAnimations()) a.cancel();
+              el.style.setProperty('--life', `${half}ms`);
+              el.classList.add('reborn-in');
+              setTimeout(() => el.classList.remove('reborn-in'), half + 50);
+              dust(this.stage, at.x, L.slotTop + L.slotH, L.cardW, 850);
+              sfx.reborn();
+            }, half);
+          }, start);
+        });
         const targets: { uid: number; kind: 'buff' | 'gain' | 'summon'; b?: FxEvent['buffs'][number] }[] = [
           ...e.buffs.map((b) => ({ uid: b.uid, kind: 'buff' as const, b })), ...e.summons.map((uid) => ({ uid, kind: 'summon' as const })), ...e.gains.map((uid) => ({ uid, kind: 'gain' as const })),
         ];

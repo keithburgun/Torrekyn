@@ -36,6 +36,8 @@ export interface FxEvent {
   transforms?: number[];
   /** cards it took out of your hand (Builder's discard): they fly into the source before what it gives comes out */
   discards?: number[];
+  /** units destroyed and brought back as an exact copy (Resurrector): the old unit's uid and the copy's */
+  raised?: { from: number; to: number }[];
 }
 
 /** a unit's effect that changes nothing you can see on the cards (Hill Sorc): it lights up and floats `float` */
@@ -125,6 +127,9 @@ function snap(g: GameState, p: Player): Snap {
 
 let depth = 0;
 let together = false;
+/** the effect running now destroyed this unit and brought back an exact copy */
+let raised: { from: number; to: number }[] = [];
+export const fxRaised = (from: number, to: number) => { if (depth > 0) raised.push({ from, to }); };
 /** the effect running now: show its buffs landing all at once */
 export const fxTogether = () => { if (depth > 0) together = true; };
 
@@ -148,6 +153,7 @@ export function withFx<T>(g: GameState, p: Player, who: { unit?: Unit; hero?: bo
   }
   const before = snap(g, p);
   together = false;
+  raised = [];
   depth++;
   try {
     return fn();
@@ -159,10 +165,11 @@ export function withFx<T>(g: GameState, p: Player, who: { unit?: Unit; hero?: bo
     const ev: FxEvent = {
       phase, src: who.unit?.uid, hero: who.hero, name: who.name ?? (who.unit ? def(who.unit.cardId).name : ''), label,
       buffs: [], gains: [], summons: [], gold: after.gold - before.gold, goldNext: after.goldNext - before.goldNext, counters: [],
-      ...(together ? { together } : {}),
+      ...(together ? { together } : {}), ...(raised.length ? { raised } : {}),
     };
     for (const [uid, a] of after.units) {
       const b = before.units.get(uid);
+      if (!b && raised.some((r) => r.to === uid)) continue; // (back again: shown by `raised`)
       if (!b) { if (a.zone !== 'shop') (a.zone === 'hand' ? ev.gains : ev.summons).push(uid); continue; }
       if (b.zone !== a.zone) continue; // just moved (played)
       // a different card now (Hack Factory): not a gain or loss of stats
@@ -173,7 +180,7 @@ export function withFx<T>(g: GameState, p: Player, who: { unit?: Unit; hero?: bo
     // a card that left your hand without going anywhere you can see (not played to your army): taken by the effect
     for (const [uid, b] of before.units) if (b.zone === 'hand' && !after.units.has(uid)) (ev.discards ??= []).push(uid);
     for (const [k, t] of after.counters) if (before.counters.get(k) !== t && t) ev.counters.push({ key: k, text: t });
-    if (ev.buffs.length || ev.transforms?.length || ev.gains.length || ev.summons.length || ev.gold || ev.goldNext || ev.counters.length || ev.discards?.length) (p.fx ??= []).push(ev);
+    if (ev.buffs.length || ev.transforms?.length || ev.gains.length || ev.summons.length || ev.gold || ev.goldNext || ev.counters.length || ev.discards?.length || ev.raised) (p.fx ??= []).push(ev);
     peebSync(g, p);
   }
 }

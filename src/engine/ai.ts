@@ -61,7 +61,7 @@ const ECON: Record<string, number> = {
   computer: 8, robot_boy: 10, robot_boy_buddy: 14, shopkeep: 4, intern: 3, purveyor: 10, miner: 6, gem_digger: 6, pickaxe: 6, scout: 4, grief: 8,
   exploit: 8, golden_light: 12, potato_lord: 10, jeweler: 3, distant_land: 8, larva: 12, adder: 6, invisible_hand: 0, builder: 5,
   distributor: 6, life: 14, beast_vine: 16, hug: 6, organizer: 7, corrivath_harp: 10, corn_snail: 6, root: 10, andromeda_robin: 8, hack_factory: 9,
-  helliga: 8, shadow_place: 8,
+  helliga: 8, shadow_place: 8, ancient_name_neverending: 6,
 };
 
 /**
@@ -539,6 +539,25 @@ function arrangeBySim(g: GameState, p: Player): boolean {
  * The very last thing a bot does each turn, after its End of Turn effects and its bot bonus stats: line up the army
  * (the bonus lands quietly before the battle, so to you it just looks like a bot with bigger units).
  */
+/** what Resurrector should kill each turn: the Neverending Deathrattles worth the most in the Shop, best first */
+const RAISE = ['ash', 'castleabra', 'ghostmage', 'necromancer', 'thicket', 'skeleton', 'lich'];
+/** just before End of Turn effects: put the right unit to the left of each Resurrector */
+export function endTurnSort(p: Player) {
+  const beside = (u: Unit, by: Unit) => {
+    if (u.mem.locked || by.mem.locked) return;
+    move(p, p.board.indexOf(u), 0); // (out of the way first, so the index left of `by` is simple)
+    move(p, 0, p.board.indexOf(by) - 1);
+  };
+  const used = new Set<Unit>();
+  for (const by of [...p.board]) {
+    if (by.cardId === 'ancient_name_neverending') {
+      const rank = (u: Unit) => { const i = RAISE.indexOf(u.cardId); return i < 0 ? 99 : i - (u.golden ? 0.5 : 0); };
+      const best = p.board.filter((u) => u !== by && !used.has(u) && rank(u) < 99).sort((a, b) => rank(a) - rank(b))[0];
+      if (best) { beside(best, by); used.add(best); used.add(by); }
+    }
+  }
+}
+
 export function finalSort(p: Player) {
   arrange(p);
   if (on(p, 'plans')) carryLeft(p);

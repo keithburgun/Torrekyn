@@ -11,9 +11,9 @@ import { ALL_TRIBES, TRIBE_NAMES, addEnch, addKw, addTempKw, TMP_KW, addShopBuff
 import type { CUnit, Combat, Side } from './combat';
 import { shopHooks } from './hooks';
 import { anom, spellsFor } from './anomalies';
-import { fxTogether, unitPing, withFx } from './fx';
+import { fxRaised, fxTogether, unitPing, withFx } from './fx';
 import {
-  destroyUnit, discoverOptions, gainNew, gainCard, inPlay, returnToPool, maxGoldFor, queueDiscover, randomCardOfTier, sellUnit, drawFromPool, runBattlecry, fitItemShop,
+  destroyUnit, tavernDeathrattle, discoverOptions, gainNew, gainCard, inPlay, returnToPool, maxGoldFor, queueDiscover, randomCardOfTier, sellUnit, drawFromPool, runBattlecry, fitItemShop,
 } from './game';
 
 export interface Ctx {
@@ -405,6 +405,23 @@ function summonBeside(c: Ctx, id: string, golden: boolean) {
   c.p.board.splice(i < 0 ? c.p.board.length : i + 1, 0, makeUnit(c.g, id, golden));
 }
 
+/** (Resurrector) destroy a unit in your army and bring an exact copy back, left of `by`. The copy always has room: if the
+ * Deathrattle filled the army, the last unit it summoned gives way */
+function resurrect(g: GameState, p: Player, t: Unit, by: Unit) {
+  const copy = cloneUnit(t);
+  copy.uid = g.nextUid++;
+  const at = p.board.indexOf(t), had = new Set(p.board.map((u) => u.uid));
+  p.board.splice(at, 1); // (not returned to the pool: the copy is the same card)
+  tavernDeathrattle(g, p, t, at);
+  if (p.board.length >= CONFIG.boardSize) {
+    const extra = [...p.board].reverse().find((u) => !had.has(u.uid));
+    if (extra) p.board.splice(p.board.indexOf(extra), 1);
+  }
+  for (const r of p.board) if (r.cardId === 'returner') buff(r, 3 * mult(r), 3 * mult(r));
+  p.board.splice(Math.max(0, p.board.indexOf(by)), 0, copy);
+  fxRaised(t.uid, copy.uid);
+}
+
 /** Sorrow Cave (id courier): whenever you've spent 5 Gold (counted while it's in your army), your Dragons get +3/+1 (Golden +6/+2). Every Gold you spend goes through here. */
 export function spendGold(g: GameState, p: Player, n: number) {
   p.gold -= n;
@@ -630,14 +647,14 @@ export const EFFECTS: Record<string, Effect> = {
     },
   },
   ancient_name_neverending: {
-    battlecry: (c) => {
-      for (const u of c.board) buff(u, 3 * c.m, 3 * c.m);
-      for (const u of handUnits(c.p)) buff(u, 3 * c.m, 3 * c.m);
-    },
-    // Deathrattle: the same, to the army still fighting (for this combat) and the units in hand (for good)
-    deathrattle: (c) => {
-      for (const u of c.side.units) if (u.hp > 0 && u !== c.self) buff(u, 3 * c.m, 3 * c.m);
-      if (c.side.persistent) for (const u of handUnits(c.p)) buff(u, 3 * c.m, 3 * c.m);
+    // Resurrector (was Ancient Name; the id stays so saves still load). End of Turn: the Neverending unit to its left is
+    // destroyed (its Deathrattle goes off, for good, as with Mausoleum), then an exact copy takes its place (Golden: twice)
+    endTurn: (c) => {
+      for (let k = 0; k < c.m; k++) {
+        const t = c.p.board[c.p.board.indexOf(c.self as Unit) - 1];
+        if (!t || !isTribe(t, 'neverending') || t.mem.locked) return;
+        resurrect(c.g, c.p, t, c.self as Unit);
+      }
     },
   },
   returner: {}, // whenever you summon a Neverending unit: +3/+3 for good, +9/+9 if it didn't fit (combat.ts returnerGrow; summonBeside)

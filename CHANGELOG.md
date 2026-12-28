@@ -2,6 +2,10 @@
 
 Newest first. The version shows on the title screen.
 
+## 0.16.451 — 2026-12-28
+- Ancient Name is now Resurrector (Tier 5 Neverending, 10/8): "End of Turn: Destroy the Neverending unit to the left of this, then summon an exact copy of it." (Golden: twice.) The Deathrattle goes off, for good. The copy always gets its place back, even if the Deathrattle fills the army. New art.
+- Bots put their best Deathrattle beside it.
+
 ## 0.16.450 — 2026-12-28
 - Summoning from hand: a card summoned into the battle (Band Leader, Ambush, Caravan) shows a lock in your hand. It can't be summoned again that battle, but can still be buffed.
 - Green Ninja only sends a copy, so the one in your hand is no longer darkened, and Band Leader or Ambush can still summon it.

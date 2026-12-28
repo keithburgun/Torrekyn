@@ -91,7 +91,7 @@ describe('mechanics', () => {
 
   it('reborn returns with 1 health', () => {
     const g = newGame(3);
-    const big = makeUnit(g, 'ancient_name_neverending'); // 15/12
+    const big = makeUnit(g, 'ancient_name_neverending'); 
     const reborn = makeUnit(g, 'skel');
     reborn.kw = ['reborn'];
     const { c } = fight(g, [reborn], [big]);

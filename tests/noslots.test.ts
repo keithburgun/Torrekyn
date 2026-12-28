@@ -1296,11 +1296,6 @@ describe('Gems (v0.13.2)', () => {
     expect(n.atk).toBe(1); // Neutral isn't a faction
   });
 
-  it('Ancient Name: Arrive and Deathrattle', () => {
-    expect(def('ancient_name_neverending').text).toMatch(/^Arrive and Deathrattle:/);
-    expect(typeof EFFECTS.ancient_name_neverending.deathrattle).toBe('function');
-  });
-
   it('White Gem buffs a unit only once, even Googa (every faction)', () => {
     const { g, p } = setup();
     const goo = U(g, 'amalgam', 1, 1);

@@ -2,7 +2,7 @@ import { isMergeable,
   ALL_TRIBES, CARDS, CONFIG, TMP_KW, addEnch, addKw, addTempKw, has, applyShopBuffs, tavernAura, cloneUnit, ownerBonus, def, displayName, effStats, handUnits, isSpell, isTribe, log, makeUnit, mult, pick, rand, randInt, sample, shuffle, handLimit } from './core';
 import { EFFECTS, GEMS, battlecryTimes, gemTimes, hasBattlecry, withSpellBonus, spendGold, spellOnUnit, snailsCount, flushDice } from './effects';
 import { Combat, runCombat, triggerDeathrattleInShop } from './combat';
-import { aiTakeTurn, aiChooseDiscover, finalSort } from './ai';
+import { aiTakeTurn, aiChooseDiscover, endTurnSort, finalSort } from './ai';
 import { setFxPhase, withFx, heroPing, unitPing, peebSync, lakeCheck } from './fx';
 import { ANOMALIES, anom, canReroll, onlyFaction, spellsFor } from './anomalies';
 import { PERSONAS, matchPersonas, personaProfile } from './personas';
@@ -1133,6 +1133,7 @@ export function endTurn(g: GameState, /** bots that have had their turn already 
     if (p.trinketOffer) p.trinketOffer = null;
     p.trinketQueue = [];
     while (p.discovers.length) chooseDiscover(g, p, 0);
+    if (!p.human || g.simulateAll) endTurnSort(p);
     endTurnEffects(g, p); // (a bot's bonus stats come at the very end of this)
     // (your own End of Turn Discovers, e.g. an Arrive Shadow Place set off, wait for you in the next Shop)
     while (p.discovers.length && (!p.human || g.simulateAll)) chooseDiscover(g, p, 0);

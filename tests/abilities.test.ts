@@ -47,6 +47,7 @@ describe('every ability changes something', () => {
             p.shop = ['skel', 'knight'].map((x) => makeUnit(g, x)); // (Vacummer eats one)
             const self = makeUnit(g, id, golden);
             p.board.splice(2, 0, self);
+            if (id === 'ancient_name_neverending') p.board[1] = makeUnit(g, 'castleabra'); // (Resurrector: something of its faction to raise)
             const before = snap(g, p);
             (e[hook] as (c: unknown) => void)({ g, p, self, m: golden ? 2 : 1, board: p.board, target: e.target ? p.board[1] : undefined });
             changed = snap(g, p) !== before;
