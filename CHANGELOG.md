@@ -2,6 +2,10 @@
 
 Newest first. The version shows on the title screen.
 
+## 0.16.447 — 2026-12-27
+- Every rival's free stats are 20% lower (the top one's go from +26/+26 a turn at full strength to about +21/+21).
+- Rival ratings re-measured.
+
 ## 0.16.446 — 2026-12-28
 - Stronger bots. The Expert finishes above the previous one 61% of the time with equal stats (+78 Elo); the top rivals gained 72 to 84.
   - They pick Trinkets by what each was measured to be worth, and by what suits their army.
