@@ -812,8 +812,8 @@ export const EFFECTS: Record<string, Effect> = {
     onGain: (c, u) => { if (isTribe(u, 'kindred')) buff(c.self, 5 * c.m, 5 * c.m); },
   },
   hug: {
-    // Dancer (was Stuffie Magic): Start of Combat: your Kindred units +3/+3 for this battle (Golden +6/+6)
-    soc: (c) => { for (const u of c.side.units) if (u.hp > 0 && isTribe(u, 'kindred')) buff(u, 3 * c.m, 3 * c.m); },
+    // Dancer (was Stuffie Magic): Start of Combat: your Kindred units +2/+2 for this battle (Golden +4/+4)
+    soc: (c) => { for (const u of c.side.units) if (u.hp > 0 && isTribe(u, 'kindred')) buff(u, 2 * c.m, 2 * c.m); },
   },
   pink_gem: {
     // +3 Health for good (+2 per improvement), and Taunt until next turn

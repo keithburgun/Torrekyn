@@ -471,8 +471,8 @@
    "tier": 2,
    "atk": 4,
    "hp": 4,
-   "text": "Start of Combat: Give your Kindred units +3/+3.",
-   "goldenText": "Start of Combat: Give your Kindred units +6/+6.",
+   "text": "Start of Combat: Give your Kindred units +2/+2.",
+   "goldenText": "Start of Combat: Give your Kindred units +4/+4.",
    "keywords": []
   },
   {
