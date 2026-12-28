@@ -55,12 +55,12 @@ export function judgeFeatures(board: Unit[], round: number, tier: number, health
 }
 
 type Q8 = { rows: number; cols: number; scale: number; q: string };
-type Model = { vocab: string[]; nScalar: number; field?: boolean; layers: { w: number[][]; b: number[] }[]; yMean: number; yStd: number };
+type Model = { vocab: string[]; nScalar: number; field?: boolean; layers: { w: Float64Array[]; b: number[] }[]; yMean: number; yStd: number };
 /** weights are stored as signed bytes (base64) with a scale per layer */
-function unpack(w: Q8): number[][] {
-  const bin = atob(w.q), out: number[][] = [];
+function unpack(w: Q8): Float64Array[] {
+  const bin = atob(w.q), out: Float64Array[] = [];
   for (let r = 0; r < w.rows; r++) {
-    const row = new Array<number>(w.cols);
+    const row = new Float64Array(w.cols);
     for (let c = 0; c < w.cols; c++) { const b = bin.charCodeAt(r * w.cols + c); row[c] = (b > 127 ? b - 256 : b) * w.scale; }
     out.push(row);
   }
@@ -70,8 +70,13 @@ type Raw = { vocab?: string[]; nScalar?: number; field?: boolean; yMean?: number
 const load = (RAW: Raw): Model | undefined => RAW.layers?.length
   ? { vocab: RAW.vocab!, nScalar: RAW.nScalar!, field: !!RAW.field, yMean: RAW.yMean!, yStd: RAW.yStd!, layers: RAW.layers.map((l) => ({ w: unpack(l.w), b: l.b })) }
   : undefined;
-const MODEL = load(MODEL_JSON as unknown as Raw);
-const VOCAB_INDEX = new Map((MODEL?.vocab ?? VOCAB).map((id, i) => [id, i]));
+let MODEL = load(MODEL_JSON as unknown as Raw);
+let VOCAB_INDEX = new Map((MODEL?.vocab ?? VOCAB).map((id, i) => [id, i]));
+/** (bot tests) other networks, for bots with the altJudge knob (1 = the first), to compare them with this one */
+const MAIN = { m: MODEL, v: VOCAB_INDEX };
+let ALT: (typeof MAIN)[] = [];
+export const setAltJudge = (raws: unknown[]) => { ALT = raws.map((r) => { const m = load(r as Raw); return { m, v: new Map((m?.vocab ?? VOCAB).map((id, i) => [id, i])) }; }); };
+export const useAltJudge = (k: number) => { if (!ALT.length) return; const x = ALT[k - 1] ?? MAIN; MODEL = x.m; VOCAB_INDEX = x.v; };
 export const judgeReady = () => !!MODEL && MODEL.nScalar === N_SCALAR;
 
 /** predicted finishing place (1 = first) for this army; NaN without a trained model */
@@ -80,13 +85,14 @@ export function judge(board: Unit[], round: number, tier: number, health: number
   const m = MODEL!;
   // first layer: sparse input (w is [input][hidden])
   const [l0, ...rest] = m.layers;
-  let h = l0.b.slice();
+  let h: Float64Array = Float64Array.from(l0.b);
   for (const [i, v] of judgeFeatures(board, round, tier, health, VOCAB_INDEX, m.field ? field : undefined)) { const row = l0.w[i]; if (row) for (let j = 0; j < h.length; j++) h[j] += row[j] * v; }
-  h = h.map((x) => (x > 0 ? x : 0));
+  const relu = (x: Float64Array) => { for (let j = 0; j < x.length; j++) if (x[j] < 0) x[j] = 0; return x; };
+  relu(h);
   rest.forEach((l, k) => {
-    const o = l.b.slice();
+    const o = Float64Array.from(l.b);
     for (let i = 0; i < h.length; i++) { const hi = h[i]; if (hi) { const row = l.w[i]; for (let j = 0; j < o.length; j++) o[j] += row[j] * hi; } }
-    h = k < rest.length - 1 ? o.map((x) => (x > 0 ? x : 0)) : o;
+    h = k < rest.length - 1 ? relu(o) : o;
   });
   return h[0] * m.yStd + m.yMean;
 }

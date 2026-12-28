@@ -52,7 +52,9 @@ K2 = 100
 out['stage'] = {c: [round((s + K2 * out['units'][c]) / (n + K2), 3) for s, n in st[c]] for c in sorted(st) if c in out['units']}
 here = os.path.dirname(os.path.abspath(__file__))
 out['heroTribe'] = {k: dict(sorted(v.items())) for k, v in sorted(hero_tribe.items())}
-json.dump(out, open(os.path.join(here, '..', 'src/data/aiLearned.json'), 'w'), indent=1)
+_f = os.path.join(here, '..', 'src/data/aiLearned.json')
+out.update({k: v for k, v in json.load(open(_f)).items() if k in ('trinketGain', 'trinketArmy')})  # (tools/trinket_worth.py's)
+json.dump(out, open(_f, 'w'), indent=1)
 
 names = {c['id']: c['name'] for c in json.load(open(os.path.join(here, '..', 'src/data/cards.json')))['cards']}
 print(f"{len(rows)} snapshots;", ', '.join(f"{len(out[k])} {k}" for k in ('units', 'trinkets', 'powers', 'spells')))

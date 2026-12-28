@@ -1,6 +1,9 @@
 /**
  * Self-play data for learned unit values: every bot's army after each turn, with where that bot finished.
  * Skipped normally. Run:  LEARN=1 LEARN_OUT=file.json LEARN_GAMES=300 npx vitest run tests/learn.test.ts
+ *   LEARN_BOT: the profile every bot plays (use an Expert one: values learned from the mixed-skill rivals made Expert bots
+ *   32 Elo worse). LEARN_EXPLORE=1: each bot leans on the learned values more or less and picks a little randomly, so what
+ *   units are worth isn't tangled up with which bots like them.
  * (tools/learn_values.py turns the files into src/data/aiLearned.json)
  */
 import { describe, it } from 'vitest';
@@ -21,7 +24,10 @@ describe.skipIf(!process.env.LEARN)('learn', () => {
       const g = newGame(seed0 + s);
       g.simulateAll = true;
       selectHero(g, pick(g, human(g).heroOffer!)!);
-      if (prof) g.players.forEach((p) => { p.bot = prof; });
+      if (prof) g.players.forEach((p) => {
+        const r = Math.random;
+        p.bot = process.env.LEARN_EXPLORE ? { ...prof, noise: [0, 0.3, 1][Math.floor(r() * 3)], x: { ...prof.x, learnK: [0, 17, 35][Math.floor(r() * 3)], judgeK: [0, 25][Math.floor(r() * 2)] } } : prof;
+      });
       const snaps: [number, number, number, string[], string[], string[], string[]][] = [];
       const cast = g.players.map(() => 0);
       const feats: [number, [number, number][]][] = [];

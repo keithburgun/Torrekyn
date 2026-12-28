@@ -2,6 +2,15 @@
 
 Newest first. The version shows on the title screen.
 
+## 0.16.446 — 2026-12-28
+- Stronger bots. The Expert finishes above the previous one 61% of the time with equal stats (+78 Elo); the top rivals gained 72 to 84.
+  - They pick Trinkets by what each was measured to be worth, and by what suits their army.
+  - They level up only when there's still Gold for a buy, and the best few no longer level on a whim.
+  - A Gold short of a better unit with a full army, they sell their weakest unit first.
+  - Their card values are up to date with all the recent card changes, and they trust them more.
+- Bots that plan their whole turn think more than twice as fast.
+- Rival ratings re-measured.
+
 ## 0.16.445 — 2026-12-27
 
 - Teacher: "Arrive: Give your units +1/+1. Then give your Cloister units +1/+1." (Golden: +2/+2 each.) It no longer buffs your hand when damaged.

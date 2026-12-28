@@ -13,19 +13,21 @@ ap.add_argument('--epochs', type=int, default=12)
 ap.add_argument('--lr', type=float, default=2e-3)
 ap.add_argument('--l2', type=float, default=1e-5)
 ap.add_argument('--out', default=os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', 'src/data/aiJudge.json'))
+ap.add_argument('--nofield', action='store_true', help='leave out the features about the other players')
 a = ap.parse_args()
 
 datas = [json.load(open(f)) for f in a.files]
 vocab, ns = datas[0]['vocab'], datas[0]['nScalar']
 assert all(d['vocab'] == vocab and d['nScalar'] == ns for d in datas), 'files from different card lists'
 rows = [r for d in datas for r in d['rows']]
-nf = datas[0].get('nField', 0)
-assert all(d.get('nField', 0) == nf for d in datas), 'files with and without the field features'
+nf = 0 if a.nofield else datas[0].get('nField', 0)
+assert a.nofield or all(d.get('nField', 0) == nf for d in datas), 'files with and without the field features'
 D = ns + len(vocab) + nf
 X = np.zeros((len(rows), D), np.float32)
 y = np.zeros(len(rows), np.float32)
 for k, (f, pl) in enumerate(rows):
-    for i, v in f: X[k, i] = v
+    for i, v in f:
+        if i < D: X[k, i] = v
     y[k] = pl
 ym, ys = float(y.mean()), float(y.std())
 Y = ((y - ym) / ys)[:, None]

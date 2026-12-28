@@ -145,13 +145,15 @@ export function putBack(g: GameState, id: string, n: number) {
 
 /** Draw a random card id from the pool matching the filter (weighted by copies left). Takes a copy. */
 export function drawFromPool(g: GameState, filter: (id: string) => boolean, take = true): string | undefined {
-  const ids = Object.keys(g.pool).filter((id) => g.pool[id] > 0 && filter(id));
+  const ids: string[] = [], counts: number[] = [];
+  let total = 0;
+  for (const id in g.pool) { const n = g.pool[id]; if (n > 0 && filter(id)) { ids.push(id); counts.push(n); total += n; } }
   // every copy gone: nothing (as in Battlegrounds, a unit that's run out just stops turning up)
   if (!ids.length) return undefined;
-  const total = ids.reduce((s, id) => s + g.pool[id], 0);
   let r = randInt(g, total);
-  for (const id of ids) {
-    r -= g.pool[id];
+  for (let i = 0; i < ids.length; i++) {
+    const id = ids[i];
+    r -= counts[i];
     if (r < 0) {
       if (take) g.pool[id]--;
       return id;

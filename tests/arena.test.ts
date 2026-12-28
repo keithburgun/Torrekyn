@@ -3,12 +3,15 @@
  * placement and head-to-head record (how often it finished above the other), converted to an Elo gap.
  * Skipped normally. Run:  ARENA=1 npx vitest run tests/arena.test.ts
  *   ARENA_A / ARENA_B: JSON profiles (default: A = baseline features off, B = Expert)
+ *   ALT_LEARN / ALT_JUDGE: other aiLearned.json / aiJudge.json files (comma-separated), used by bots with x.altLearn / x.altJudge 1, 2...
  *   ARENA_GAMES: number of games (default 600)
  */
 import { describe, it } from 'vitest';
 import { newGame, selectHero, endTurn, human } from '../src/engine/game';
 import { pick, shuffle } from '../src/engine/core';
-import { BASELINE, EXPERT, setPlanning } from '../src/engine/ai';
+import { readFileSync } from 'fs';
+import { BASELINE, EXPERT, setAltLearned, setPlanning } from '../src/engine/ai';
+import { setAltJudge } from '../src/engine/judge';
 import type { BotProfile } from '../src/engine/types';
 
 export function arena(profiles: BotProfile[], games: number, seed0 = 7000) {
@@ -45,6 +48,8 @@ describe.skipIf(!process.env.ARENA)('arena', () => {
   it('A vs B', () => {
     const A: BotProfile = process.env.ARENA_A ? JSON.parse(process.env.ARENA_A) : BASELINE;
     const B: BotProfile = process.env.ARENA_B ? JSON.parse(process.env.ARENA_B) : EXPERT;
+    if (process.env.ALT_LEARN) setAltLearned(process.env.ALT_LEARN.split(',').map((f) => JSON.parse(readFileSync(f, 'utf8'))));
+    if (process.env.ALT_JUDGE) setAltJudge(process.env.ALT_JUDGE.split(',').map((f) => JSON.parse(readFileSync(f, 'utf8'))));
     const games = Number(process.env.ARENA_GAMES ?? 600);
     const r = arena([A, B], games, Number(process.env.ARENA_SEED ?? 7000));
     const [a, b] = r.place;

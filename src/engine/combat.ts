@@ -151,8 +151,20 @@ export class Combat {
     }
   }
 
+  /** a bot's practice battle (ai.ts): only the result matters, so no frames are kept for a replay */
+  practice = false;
+  private seenKw = new Map<number, Set<Keyword>>();
   snap(kind: CombatFrame['kind'], extra: Partial<CombatFrame> = {}) {
     this.peebSync();
+    if (this.practice) {
+      for (const s of this.sides) for (const u of s.units) if (u.kw.length && !u.processed) {
+        let k = this.seenKw.get(u.id);
+        if (!k) this.seenKw.set(u.id, k = new Set());
+        for (const x of u.kw) k.add(x);
+      }
+      if (this.fx.length) this.fx = [];
+      return;
+    }
     const f = (s: Side): CombatFrameUnit[] =>
       s.units.filter((u) => !u.processed).map((u) => ({
         id: u.id, cardId: u.cardId, golden: u.golden, atk: u.atk, hp: Math.max(0, u.hp), kw: [...u.kw], ...(EFFECTS[u.cardId]?.avenge ? { avenge: u.avenge } : {}), ...(u.mem.rattle ? { rattle: 1 } : {}), ...(u.cardId === 'pumpkin' ? { drs: Object.fromEntries(Object.entries(u.mem).filter(([k]) => k.startsWith('dr_'))) } : {}), ...(u.mem.sellBonus ? { sellBonus: u.mem.sellBonus } : {}), ...(u.hp <= 0 ? { dead: true, ...(u.hp < 0 ? { over: -u.hp } : {}) } : {}),
@@ -205,6 +217,7 @@ export class Combat {
     u.hp += h * m;
     // any keyword it gained at some point in the battle (a Bubble gained and then broken still counts)
     const seen = new Set<Keyword>(cu.kw);
+    this.seenKw.get(cu.id)?.forEach((k) => seen.add(k));
     for (const f of this.frames) for (const x of f.sides[cu.side]) if (x.id === cu.id) x.kw.forEach((k) => seen.add(k));
     const nk = [...seen].filter((k) => !cu.startKw.includes(k) && !u.kw.includes(k));
     u.kw.push(...nk);

@@ -13,16 +13,16 @@ import eloData from '../data/personaElo.json';
  * blunders grow, and the weakest also level their Tavern late.
  */
 const UNLOCK: Record<Feature, number> = {
-  triples: 0.2, hero: 0.25, discover: 0.3, tribe: 0.35, value: 0.4, freeze: 0.5, econ: 0.55, spend: 0.6, reroll: 0.65, arrange: 0.8,
+  triples: 0.2, hero: 0.25, discover: 0.3, tribe: 0.35, value: 0.4, freeze: 0.5, econ: 0.55, spend: 0.6, reroll: 0.65, arrange: 2,
   growth: 0.45, hold: 0.5, smartsell: 0.6, place: 0.7, hand: 0.3,
-  level: 0, simbuy: 2, powerFirst: 2, engine: 2, plans: 2, trinkets: 0.45, spells: 0.65, // spells: buying Spells that beat the best unit, measured +49 Elo (0.16.410); level: everyone uses the leveling curve now; simbuy/powerFirst/engine/plans never (measured not to help); trinkets: measured +100 Elo
+  level: 0, simbuy: 2, powerFirst: 2, engine: 2, plans: 2, trinkets: 0.45, spells: 0.65, // spells: buying Spells that beat the best unit, measured +49 Elo (0.16.410); level: everyone uses the leveling curve now; simbuy/powerFirst/engine/plans/arrange never (measured not to help); trinkets: measured +100 Elo
 };
 
 export function profileForSkill(skill: number): BotProfile {
   // below 0 (the lowest-rated personas only): the same dial carried on down, everything a beginner does wrong, more so
   const s = Math.max(-1.5, Math.min(1, skill));
   const f = Object.fromEntries(FEATURES.map((k) => [k, s >= UNLOCK[k]])) as Record<string, boolean>;
-  const x: Record<string, number> = {};
+  let x: Record<string, number> = {};
   if (s < 0.45) {
     // beginners level late and never on a whim
     f.level = true;
@@ -33,6 +33,9 @@ export function profileForSkill(skill: number): BotProfile {
   if (s < 0.5) { x.lazy = +Math.min(0.9, (0.5 - s) * 1.2).toFixed(2); x.keep = +((0.5 - s) * 40).toFixed(1); }
   // the best few plan their whole turn, in the background while you play yours (ai.ts planStep, botTurns.ts)
   if (s >= 0.5) x.planN = 8;
+  // only the better bots have the later lessons (0.16.446): measured Trinkets, keeping Gold for a buy after leveling,
+  // selling first to afford something better, trusting the learned values more
+  if (s < 0.38) x = { spare: 0, sellBuy: 0, trinkM: 0, learnK: 35, lvl3: 4, lvl6: 11, spellMin: 4, econK: 1.6, growthK: 0.6, ...x };
   // below 0: some turns they don't shop at all
   if (s < 0) x.idle = +Math.min(1, -s * 0.66).toFixed(2);
   return { noise: +(3 * (1 - s) ** 2).toFixed(3), blunder: +Math.min(0.9, 0.3 * (1 - s) ** 2).toFixed(3), f, x };
@@ -49,7 +52,7 @@ export interface Persona {
   quirk?: { tribe?: Tribe; x?: Record<string, number>; f?: Partial<Record<Feature, boolean>> };
   /** favourite factions, most liked first (a slight lean when buying) */
   favs?: Tribe[];
-  /** chance to level up when it means to and it costs 4 Gold (see BotProfile.tech) */
+  /** chance to level up when it means to and it costs 4 Gold (see BotProfile.tech); not used from skill 0.5 up */
   tech?: number;
   /** the low-rated personas: their skill is used as it is (no SKILL_FLOOR), and goes below 0 */
   raw?: boolean;
@@ -107,7 +110,8 @@ export function personaProfile(per: Persona): BotProfile {
   if (per.quirk?.f) b.f = { ...b.f, ...per.quirk.f };
   if (per.quirk?.tribe) b.tribe = per.quirk.tribe;
   if (per.favs) b.favs = per.favs;
-  if (per.tech !== undefined) b.tech = per.tech;
+  // (the best few level by the curve; leveling on a whim measured 4 to 13 Elo worse)
+  if (per.tech !== undefined && per.skill < 0.5) b.tech = per.tech;
   if (per.bonus) b.bonus = per.bonus;
   return b;
 }

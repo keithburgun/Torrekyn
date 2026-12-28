@@ -121,7 +121,18 @@ One bot brain with a profile: feature switches, evaluation noise, a blunder chan
 
 Card values (`cardValues.json`) were re-measured with Tier 6 included. **Result: the new Expert finishes above the previous one 64% of the time (+99 Elo) and wins 26% of mixed lobbies against its 7%.**
 
-Tried and dropped (no gain): slower leveling curves, simulation-tested buying (−10 and 5× slower), using Hero Powers before shopping, deeper positioning search.
+**0.16.446** (measured with `tests/knobs.test.ts`: every bot in every game gets a random mix of settings, so dozens are measured at once, about ±5 Elo in 5,000 games):
+
+| Change | What it does | Measured |
+|---|---|---|
+| Trinkets | Each Trinket's worth measured by random picks (`tests/trinketworth.test.ts` → `tools/trinket_worth.py`), with more for an army it suits | +39 |
+| Gold after leveling | Levels only with Gold left for a buy (unless well behind or cheap) | +8 to +24 |
+| Sell first | A Gold short of a clearly better unit with a full army: sells the weakest unit first | +8 to +13 |
+| Learned values | From Expert games with some variety (`LEARN_BOT`, `LEARN_EXPLORE`), blended with random buys (`tests/buyworth.test.ts` → `tools/buy_worth.py`); trusted twice as much | +12, +8, +13 |
+
+All together: Expert +78 Elo against the previous one (800 games, equal stats); norikajims +84, mint +72 with their free stats. Refit in this order: `learn_values.py`, `trinket_worth.py`, `buy_worth.py`. Values learned from the mixed-skill rivals' games made Expert bots 32 Elo *worse*.
+
+Tried and dropped (no gain): more practice battles for positioning, the judge picking Discovers, Refreshing with the last 3 Gold (−12), freezing any good Shop (−16), leveling on a whim (−4 to −13), learned Spell values (−6). Also slower leveling curves, simulation-tested buying (−10 and 5× slower), using Hero Powers before shopping, deeper positioning search.
 
 **Result: the Expert bot finishes above the original bot 77% of the time (+210 Elo) and wins 27% of mixed lobbies against its 6%.**
 

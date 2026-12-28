@@ -7,13 +7,21 @@
  * The Expert bot has every switch on and no noise.
  */
 import { ALL_TRIBES, CONFIG, def, effStats, handUnits, isMergeable, isSpell, isTribe, rand, shuffle, tribeOf, handLimit } from './core';
-import { fieldOf, judge, judgeReady } from './judge';
+import { fieldOf, judge, judgeReady, useAltJudge } from './judge';
 import LEARNED_JSON from '../data/aiLearned.json';
-type Learned = { units: Record<string, number>; stage: Record<string, number[]>; trinkets: Record<string, number>; powers: Record<string, number>; spells: Record<string, number>; heroTribe?: Record<string, Record<string, number>> };
-const LEARNED = LEARNED_JSON as unknown as Learned;
+type Learned = { units: Record<string, number>; stage: Record<string, number[]>; trinkets: Record<string, number>; powers: Record<string, number>; spells: Record<string, number>; heroTribe?: Record<string, Record<string, number>>; trinketGain?: Record<string, [number, Record<string, number>]>; trinketArmy?: Record<string, number> };
+let LEARNED = LEARNED_JSON as unknown as Learned;
+/** (bot tests) other sets of learned values, for bots with the altLearn knob (1 = the first), to compare them with this one */
+const LEARNED_MAIN = LEARNED;
+let LEARNED_ALT: Learned[] = [];
+export const setAltLearned = (raws: unknown[]) => { LEARNED_ALT = raws as Learned[]; };
+const useData = (p: Player) => {
+  if (LEARNED_ALT.length) LEARNED = LEARNED_ALT[knob(p, 'altLearn') - 1] ?? LEARNED_MAIN;
+  useAltJudge(knob(p, 'altJudge'));
+};
 import { Combat } from './combat';
 import { EFFECTS, GEMS, gemLevel, hasBattlecry, scoutTier, eggGives } from './effects';
-import { buy, play, reroll, sell, upgrade, chooseDiscover, validTargets, move, toggleFreeze, handLocked, maxGoldFor, startTurn, endTurnEffects, activate, activateBlocked, activateTargets, activation, canReroll, canUpgrade, maxTierOf } from './game';
+import { buy, play, reroll, sell, upgrade, chooseDiscover, validTargets, move, toggleFreeze, handLocked, maxGoldFor, startTurn, endTurnEffects, activate, activateBlocked, activateTargets, activation, canReroll, canUpgrade, maxTierOf, sellValue } from './game';
 import { getFxPhase, setFxPhase } from './fx';
 import { buyCost, canUseHeroPower, pickTrinket, powerCost, powersOf, trinketDef, useHeroPower } from './heroes';
 import type { BotProfile, Discover, GameState, Player, Unit, Tribe } from './types';
@@ -28,7 +36,7 @@ export type Feature = (typeof FEATURES)[number];
 
 export const BASELINE: BotProfile = { noise: 0, blunder: 0, f: Object.fromEntries(FEATURES.map((k) => [k, false])) };
 /** features the Expert uses (the others were measured and didn't help: see DESIGN_NOTES "Bots") */
-const EXPERT_OFF: Feature[] = ['simbuy', 'powerFirst', 'engine', 'plans'];
+const EXPERT_OFF: Feature[] = ['simbuy', 'powerFirst', 'engine', 'plans', 'arrange']; // (arrange: slow, and measured no help once every army gets its last sort, finalSort)
 export const EXPERT: BotProfile = { noise: 0, blunder: 0, f: Object.fromEntries(FEATURES.map((k) => [k, !EXPERT_OFF.includes(k)])) };
 
 /** Hero Powers ranked by how well Expert bots did with them (800-game balance run), best first; for Abragail's picks */
@@ -39,7 +47,7 @@ const POWER_RANK = ['may_danaris', 'trevor_l', 'clover', 'andromeda_robin', 'rob
 const prof = (p: Player): BotProfile => p.bot ?? EXPERT;
 const on = (p: Player, k: Feature) => prof(p).f?.[k] ?? EXPERT.f![k] ?? false;
 /** tuning numbers, with the Expert's values as defaults */
-export const KNOBS: Record<string, number> = { valueK: 2.4, tierW: 3.5, atkW: 0.9, hpW: 0.7, lvl3: 4, lvl4: 6, lvl5: 8, lvl6: 11, cheap: 1, lowHp: 0, spare: 0, econK: 1.6, simOpps: 3, simN: 3, simShuffles: 2, rerollGold: 1, rerollBar: 1.15, simBuyK: 40, simBuyTop: 3, trip2: 60, trip1: 10, tribeW: 3, tribeTierW: 1, lazy: 0, idle: 0, keep: 0, growthK: 0.6, growthTurns: 5, engK: 0.5, engTurns: 5, engSeeds: 2, engTop: 4, planPiece: 30, planTier: 2, planFuel: 8, planCommit: 2, planHunt: 3, spellK: 1, spellMin: 4, gemKeyed: 0, learnK: 35, learnStage: 1, learnSpellK: 0, learnTrink: 1, learnPower: 1, judgeK: 25, judgeSellK: 0, learnHero: 0, planN: 0, planTop: 4, planTurns: 2, planWin: 0.7, planEnd: 2.5, planJudge: 1, planEdge: 0.03, planZ: 1 }; // (learnHero: hero power x faction values, measured no help: -1 Elo) // (judgeSellK: the judge choosing what to sell, measured no help: -7 Elo at 25, +1 at 50)
+export const KNOBS: Record<string, number> = { valueK: 2.4, tierW: 3.5, atkW: 0.9, hpW: 0.7, lvl3: 5, lvl4: 6, lvl5: 8, lvl6: 13, cheap: 1, lowHp: 0, spare: 1, econK: 1.2, simOpps: 3, simN: 3, simShuffles: 2, rerollGold: 1, rerollBar: 1.15, simBuyK: 40, simBuyTop: 3, trip2: 60, trip1: 10, tribeW: 3, tribeTierW: 1, lazy: 0, idle: 0, keep: 0, growthK: 0.45, growthTurns: 5, engK: 0.5, engTurns: 5, engSeeds: 2, engTop: 4, planPiece: 30, planTier: 2, planFuel: 8, planCommit: 2, planHunt: 3, spellK: 1, spellMin: 7, gemKeyed: 0, learnK: 70, learnStage: 1, learnSpellK: 0, learnTrink: 1, learnPower: 1, judgeK: 25, judgeSellK: 0, learnHero: 0, planN: 0, planTop: 4, planTurns: 2, planWin: 0.7, planEnd: 2.5, planJudge: 1, planEdge: 0.03, planZ: 1, altLearn: 0, altJudge: 0, sellBuy: 6, trinkRand: 0, trinkM: 1, buyRand: 0 }; // (learnHero: hero power x faction values, measured no help: -1 Elo) // (judgeSellK: the judge choosing what to sell, measured no help: -7 Elo at 25, +1 at 50) // Measured by tests/knobs.test.ts (0.16.446, thousands of games, +/-5 Elo): trinkM +39, spare (Gold left for a buy after leveling) +8 to +24, sellBuy +8 to +13, learnK 35 to 70 +13. No help: positioning by more practice battles, at the very end of the turn or by hill-climbing; the judge picking Discovers; Refreshing with 3 Gold left (-12); freezing Shops with a good unit in them (-16)
 const knob = (p: Player, k: string) => prof(p).x?.[k] ?? EXPERT.x?.[k] ?? KNOBS[k];
 /** evaluation noise for this bot (uniform, symmetric) */
 const jitter = (g: GameState, p: Player, scale = 10) => ((prof(p).noise ?? 0) ? (rand(g) * 2 - 1) * (prof(p).noise ?? 0) * scale : 0);
@@ -89,7 +97,7 @@ export function unitScore(p: Player, u: Unit, zone: 'board' | 'hand' | 'shop' = 
   if (on(p, 'value')) s += knob(p, 'valueK') * (ABILITY[u.cardId]?.[u.golden ? 1 : 0] ?? 0);
   // learned from self-play (tests/learn.test.ts + tools/learn_values.py): how much better bots with this unit in their
   // army finished than others on the same round and Tier, in placements (negative = better). Measured: learnK 16 +45
-  // Elo, 30 a further +24, 50 no more (0.16.411). Re-run after big card changes.
+  // Elo, 30 a further +24 (0.16.411), 70 +13 more once they came from Expert games (0.16.446). Re-run after big card changes.
   if (on(p, 'value')) {
     const r = G?.round ?? 6, st = knob(p, 'learnStage') ? LEARNED.stage[u.cardId]?.[r <= 5 ? 0 : r <= 9 ? 1 : 2] : undefined;
     s -= knob(p, 'learnK') * (st ?? LEARNED.units[u.cardId] ?? 0);
@@ -488,6 +496,7 @@ function simScore(g: GameState, p: Player, order: Unit[], opps: ReturnType<typeo
   for (const o of opps) {
     for (let i = 0; i < n; i++) {
       const c = new Combat(g, { p: me, board: order, tier: p.tier, persistent: false }, { p: o.owner, board: o.board, tier: o.tier, persistent: false });
+      c.practice = true;
       const w = c.run();
       s += w === 0 ? 1 : w === -1 ? 0.5 : 0;
       k++;
@@ -665,8 +674,25 @@ function planStep(g: GameState, p: Player): Step | undefined {
   return best;
 }
 
+/** a unit in the Shop worth freezing for next turn: a triple piece, or one of a higher Tier than the Shop's */
+const worthFreezing = (p: Player, u: Unit) => {
+  const copies = [...p.board, ...p.hand].filter((x) => x.cardId === u.cardId && !x.golden).length;
+  return copies >= 2 || (copies === 1 && def(u.cardId).tier >= 3) || def(u.cardId).tier > p.tier;
+};
+
+/** (bot tests) with a list here, bots with the trinkRand knob take a random Trinket they can afford, or none, and note it */
+export type TrinketNote = { id: number; round: number; offer: string[]; took: string | null; tribes: Record<string, number>; dr: number; arr: number };
+let trinketNotes: TrinketNote[] | undefined;
+export const setTrinketNotes = (l: TrinketNote[] | undefined) => { trinketNotes = l; };
+
+/** (bot tests) with a list here, bots with the buyRand knob (a chance) sometimes buy a random affordable card instead, and note it */
+export type BuyNote = { id: number; round: number; tier: number; n: number; tribe: string; offer: string[]; took: string };
+let buyNotes: BuyNote[] | undefined;
+export const setBuyNotes = (l: BuyNote[] | undefined) => { buyNotes = l; };
+
 export function aiTakeTurn(g: GameState, p: Player) {
   G = g;
+  useData(p);
   while (p.discovers.length) chooseDiscover(g, p, aiChooseDiscover(g, p, p.discovers[0]));
   for (let guard = 0; guard < 6 && p.trinketOffer; guard++) {
     // (one after another when two were won at once; a free one can take any of them)
@@ -674,6 +700,13 @@ export function aiTakeTurn(g: GameState, p: Player) {
     const best = on(p, 'trinkets')
       ? affordable.filter((t) => trinketGain(p, t) > 0).sort((a, b) => trinketGain(p, b) - trinketGain(p, a))[0]
       : affordable.sort((a, b) => trinketDef(b).cost - trinketDef(a).cost)[0];
+    if (trinketNotes && knob(p, 'trinkRand')) {
+      const took = [...affordable, null][Math.floor(rand(g) * (affordable.length + 1))];
+      trinketNotes.push({ id: p.id, round: g.round, offer: [...affordable], took, tribes: Object.fromEntries(ALL_TRIBES.map((t) => [t, p.board.filter((u) => isTribe(u, t)).length])),
+        dr: p.board.filter((u) => EFFECTS[u.cardId]?.deathrattle).length, arr: [...p.board, ...p.hand].filter((u) => EFFECTS[u.cardId]?.battlecry).length });
+      pickTrinket(g, p, took);
+      continue;
+    }
     pickTrinket(g, p, best ?? null);
   }
   const blunder = rand(g) < (prof(p).blunder ?? 0);
@@ -714,6 +747,13 @@ export function aiTakeTurn(g: GameState, p: Player) {
     // (never on turn 1, or with no army at all: everyone buys a unit to start with)
     const starting = g.round <= 1 || (!p.board.length && !p.hand.some((u) => !isSpell(u)));
     if (guard === 0 && !starting && rand(g) < knob(p, 'idle')) break;
+    if (buyNotes && !PLANNING && rand(g) < knob(p, 'buyRand') && p.board.length < CONFIG.boardSize && p.hand.length < handLimit(p)) {
+      const can = p.shop.filter((u) => p.gold >= buyCost(p, u.cardId) && !(isSpell(u) && starting));
+      if (can.length > 1) {
+        const u = can[Math.floor(rand(g) * can.length)], note = { id: p.id, round: g.round, tier: p.tier, n: p.board.length, tribe: mainTribe(p) ?? '', offer: can.map((x) => x.cardId), took: u.cardId };
+        if (buy(g, p, p.shop.indexOf(u)).ok) { buyNotes.push(note); continue; }
+      }
+    }
     if (p.shop.some((u) => p.gold >= buyCost(p, u.cardId))) {
       let bi = -1;
       let bs = -Infinity;
@@ -727,9 +767,12 @@ export function aiTakeTurn(g: GameState, p: Player) {
         .sort((a, b) => b.s - a.s);
       // the army judge (judge.ts): how much better a place the army with this unit is predicted to finish
       if (knob(p, 'judgeK') && judgeReady() && !blunder) {
+        const own = [...p.board, ...p.hand.filter((u) => !isSpell(u))];
+        const worth = new Map(own.length >= CONFIG.boardSize ? own.map((u) => [u, boardScore(p, u)]) : []);
         const army = (extra?: Unit) => {
-          const a = [...p.board, ...p.hand.filter((u) => !isSpell(u)), ...(extra ? [extra] : [])];
-          while (a.length > CONFIG.boardSize) a.splice(a.indexOf(a.reduce((w, u) => (boardScore(p, u) < boardScore(p, w) ? u : w))), 1);
+          const a = [...own, ...(extra ? [extra] : [])];
+          if (extra && a.length > CONFIG.boardSize) worth.set(extra, boardScore(p, extra));
+          while (a.length > CONFIG.boardSize) a.splice(a.indexOf(a.reduce((w, u) => (worth.get(u)! < worth.get(w)! ? u : w))), 1);
           return judge(a, g.round + 1, p.tier, p.health, fld);
         };
         const fld = fieldOf(g, p);
@@ -800,6 +843,19 @@ export function aiTakeTurn(g: GameState, p: Player) {
         continue;
       }
     }
+    // a Gold or so short of a unit that beats the weakest one: sell that one first, instead of after
+    if (knob(p, 'sellBuy') && !blunder && g.round > 1 && p.board.length >= CONFIG.boardSize && p.gold < CONFIG.buyCost && p.hand.length < handLimit(p)) {
+      const w = worstBoardIndex(p);
+      const pay = w >= 0 ? p.gold + sellValue(p.board[w], p) : 0;
+      const c = w < 0 ? undefined : p.shop.filter((u) => !isSpell(u) && buyCost(p, u.cardId) <= pay && buyCost(p, u.cardId) > p.gold)
+        .map((u) => ({ u, s: shopScore(g, p, u) })).sort((a, b) => b.s - a.s)[0];
+      if (c && c.s > boardScore(p, p.board[w]) + knob(p, 'sellBuy')) {
+        sell(g, p, w);
+        while (p.discovers.length) chooseDiscover(g, p, aiChooseDiscover(g, p, p.discovers[0]));
+        const i = p.shop.indexOf(c.u);
+        if (i >= 0 && buy(g, p, i).ok) continue;
+      }
+    }
     if (canReroll(p) && (p.freeRerolls || p.gold >= CONFIG.rerollCost + (p.gold >= 4 ? 0 : 99))) {
       reroll(g, p);
       continue;
@@ -810,11 +866,7 @@ export function aiTakeTurn(g: GameState, p: Player) {
   useActivations(g, p);
   // leftover gold that can't buy anything: look for a triple piece or a strong unit to freeze for next turn
   if (on(p, 'spend') && !blunder) {
-    const worthFreezing = () => p.shop.some((u) => {
-      const copies = [...p.board, ...p.hand].filter((x) => x.cardId === u.cardId && !x.golden).length;
-      return copies >= 2 || (copies === 1 && def(u.cardId).tier >= 3) || def(u.cardId).tier > p.tier;
-    });
-    for (let guard = 0; guard < 5 && p.gold >= CONFIG.rerollCost && p.gold < CONFIG.buyCost && !worthFreezing(); guard++) {
+    for (let guard = 0; guard < 5 && p.gold >= CONFIG.rerollCost && p.gold < CONFIG.buyCost && !p.shop.some((u) => worthFreezing(p, u)); guard++) {
       if (!reroll(g, p).ok) break;
     }
   }
@@ -873,6 +925,7 @@ function useHeroPowers(g: GameState, p: Player) {
 
 export function aiChooseDiscover(g: GameState, p: Player, d: Discover): number {
   G = g;
+  useData(p);
   if (d.powers) {
     if (!on(p, 'hero')) return 0;
     const r = (id: string) => {
@@ -973,6 +1026,7 @@ function sandboxShop(g: GameState, p: Player, keep: Set<number>) {
 function sandboxBattle(g: GameState, p: Player, opp: { owner: Player; board: Unit[]; tier: number } | undefined) {
   if (!opp) return;
   const c = new Combat(g, { p, board: p.board, tier: p.tier, persistent: true }, { p: opp.owner, board: opp.board, tier: opp.tier, persistent: false });
+  c.practice = true;
   c.run();
   for (const fn of c.sides[0].afterFns) fn();
 }
@@ -1173,6 +1227,14 @@ const TRINKET_TRIBE: Record<string, Tribe> = { bronze_compass: 'neverending', in
   dragon_tear: 'dragons', monster_magic: 'monsters', monster_kibble: 'monsters', eggstravaganza: 'dragons', creature_of_egg: 'dragons',
   sack_of_potatoes: 'brambor', gold_compass: 'azure', strike_from_the_dark: 'cloister' };
 function trinketGain(p: Player, id: string): number {
+  // measured (tests/trinketworth.test.ts + tools/trinket_worth.py): places gained, and how much more with an army it suits
+  const m = knob(p, 'trinkM') ? LEARNED.trinketGain?.[id] : undefined;
+  if (m) {
+    const avg = LEARNED.trinketArmy ?? {};
+    const count = (k: string) => k === 'dr' ? p.board.filter((u) => EFFECTS[u.cardId]?.deathrattle).length
+      : k === 'arr' ? [...p.board, ...p.hand].filter((u) => EFFECTS[u.cardId]?.battlecry).length : p.board.filter((u) => isTribe(u, k as Tribe)).length;
+    return m[0] + Object.entries(m[1]).reduce((t, [k, v]) => t + v * (count(k) - (avg[k] ?? 0)), 0);
+  }
   let v = TRINKET_GAIN[id] ?? (knob(p, 'learnTrink') && LEARNED.trinkets?.[id] !== undefined ? -knob(p, 'learnTrink') * LEARNED.trinkets[id] : 0.1);
   const t = TRINKET_TRIBE[id];
   if (t) v += 0.15 * Math.max(0, p.board.filter((u) => isTribe(u, t)).length - 2);
