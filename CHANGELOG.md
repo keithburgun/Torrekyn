@@ -2,6 +2,9 @@
 
 Newest first. The version shows on the title screen.
 
+## 0.16.449 — 2026-12-27
+- Root is 1/3 (was 1/6).
+
 ## 0.16.448 — 2026-12-27
 - Rivals' free stats: each unit now gets a random 0% to 180% of the amount (was 30% to 180%), rolled separately for Attack and Health. Ratings re-measured.
 - Card Viewer: a Mission tag.
