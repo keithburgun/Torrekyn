@@ -1220,10 +1220,11 @@ export class App {
       return `<div class="tip-power"><b>${esc(h.power)}</b> ${h.passive ? '(Passive)' : `(${powerCost(g, p, h)}g)`}${st.note ? ` · <i>${esc(st.note)}</i>` : ''}<br>${esc(h.text)}</div>`;
     }).join('');
     const hint = powers.length > 1 ? 'Click your hero to choose a power.' : main ? (p.usedPowers.includes(main.id) ? 'Used this turn.' : '') : '';
+    const named = [...new Set(powers.flatMap((h) => textInfo(h.text).cards))].slice(0, 2); // (Derby's Flaming Yardstick)
     let h = `<div class="my-hero ${state}" ${act} style="left:${L.cx - 35}px;top:${L.heroY - 35}px">
       <div class="hero-portrait" style="background-image:url('${heroArt(p.hero)}')"><div class="hp">${p.health}</div></div>
       ${costBadge}${this.heroCountHtml()}
-      ${powers.length ? `<div class="tip">${tipRows}${hint ? `<i>${hint}</i>` : ''}</div>` : ''}
+      ${powers.length ? `<div class="tip">${tipRows}${hint ? `<i>${hint}</i>` : ''}</div>${named.length ? `<div class="tip-cards">${named.map((id) => `<div class="pop-card rel">${relatedCardHtml(id, p)}</div>`).join('')}</div>` : ''}` : ''}
     </div>`;
     p.trinkets.forEach((t, i) => {
       const td = trinketDef(t);
@@ -1686,6 +1687,7 @@ export class App {
           <div class="hn">${esc(h.power)}</div>
           <div class="pw"><span class="pc">${esc(h.name)} · ${h.passive ? 'Passive' : `${powerCost(this.g!, this.me, h)} gold`}</span></div>
           <div class="pt">${esc(h.text)}</div>
+          ${this.heroInfoHtml(h.text, i >= d.options.length / 2 ? 'left' : 'right')}
         </div>`;
       }).join('')}</div></div>`;
     }

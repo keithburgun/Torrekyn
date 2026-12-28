@@ -1060,13 +1060,20 @@ html.bg-sad #stage .cv-full { background-image: url('../assets/ui/game_bg.png');
 #stage .herocard .hero-info.right { left: calc(100% + 14px); }
 #stage .herocard .hero-info.left { right: calc(100% + 14px); align-items: flex-end; }
 #stage .herocard .hero-info .kw-panel { width: 270px; box-sizing: border-box; }
-#stage .herocard .hero-info .pop-card { width: 236px; height: 300px; }
+/* (the card inside is drawn 1.48 times its box: room for all of it, or it covers the hero's own text) */
+#stage .herocard .hero-info .pop-card { width: 349px; height: 444px; flex: none; }
+/* it lies over the next hero: the mouse goes through it, so that one can still be hovered */
+#stage:not(.portrait) .herocard .hero-info { pointer-events: none; }
 #stage:not(.portrait) .herocard:hover { z-index: 70; }
 #stage:not(.portrait) .herocard:hover .hero-info { display: flex; }
 #stage .herocard .hero-more { display: none; }
 #stage.portrait .herocard .hero-more { display: block; margin-top: auto; }
 #stage.portrait .herocard.info-open .hero-info { display: flex; position: static; width: 100%; align-items: center; }
 #stage.portrait .herocard.info-open .hero-info .kw-panel { width: 100%; }
+/* in a match: the cards your Hero Power names, beside its tooltip */
+#stage .my-hero .tip-cards { display: none; position: absolute; bottom: calc(100% + 14px); left: calc(50% + 139px); z-index: 60; gap: 12px; pointer-events: none; }
+#stage .my-hero:hover .tip-cards { display: flex; }
+#stage .my-hero .tip-cards .pop-card { width: 349px; height: 444px; flex: none; }
 #stage .herocard .hero-info .kw-panel, #stage .herocard .hero-info .pop-card { animation: related-in 0.2s ease-out 0.15s both; }
 #stage.portrait .herocard.info-open .hero-info .pop-card { zoom: 0.72; }
 

@@ -2,6 +2,12 @@
 
 Newest first. The version shows on the title screen.
 
+## 0.16.448 — 2026-12-27
+- Rivals' free stats: each unit now gets a random 0% to 180% of the amount (was 30% to 180%), rolled separately for Attack and Health. Ratings re-measured.
+- Card Viewer: a Mission tag.
+- Choose Your Hero: the panel beside a hero no longer blocks the hero under it (Derby Pocket next to Andromeda Robin or Robot Boy never showed his Flaming Yardstick), and no longer covers its own hero's text.
+- Hovering your hero in a match also shows the cards its Hero Power names, and so does choosing a new Hero Power.
+
 ## 0.16.447 — 2026-12-27
 - Every rival's free stats are 20% lower (the top one's go from +26/+26 a turn at full strength to about +21/+21).
 - Rival ratings re-measured.

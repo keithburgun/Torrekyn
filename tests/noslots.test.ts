@@ -816,7 +816,7 @@ describe('Golden Light', () => {
 });
 
 describe('bot bonus', () => {
-  it('bots get their own free stats at End of Turn (persona bonus; from turn 5, full on turn 14), 30-180% of it each time; none without a bonus or for you; triggers nothing', async () => {
+  it('bots get their own free stats at End of Turn (persona bonus; from turn 5, full on turn 14), 0-180% of it each time, Attack and Health rolled apart; none without a bonus or for you; triggers nothing', async () => {
     const { newGame, endTurnEffects } = await import('../src/engine/game');
     for (const bonus of [0, 3]) {
       const g = newGame(5, 'You');
@@ -827,26 +827,28 @@ describe('bot bonus', () => {
       g.round = 14;
       endTurnEffects(g, bot); endTurnEffects(g, me);
       for (const u of [bot.board[0], bot.hand[0]]) {
-        const n = u.atk - 2;
-        if (bonus) { expect(n).toBeGreaterThanOrEqual(1); expect(n).toBeLessThanOrEqual(5); } else expect(n).toBe(0);
-        expect(u.hp).toBe(2 + n); // +X/+X: the same number for both stats
+        for (const n of [u.atk - 2, u.hp - 2]) {
+          expect(n).toBeGreaterThanOrEqual(0); expect(n).toBeLessThanOrEqual(bonus ? 5 : 0);
+        }
       }
       expect(me.board[0].atk).toBe(2);
     }
-    // a +6 bonus: many End of Turns land between 30% and 180% of the ramped amount, and use the range
+    // a +6 bonus: many End of Turns land between 0% and 180% of the ramped amount, and use the range
     const g = newGame(6, 'You');
     const bot = g.players[1];
     bot.bot = { ...bot.bot, bonus: 6 };
     for (const r of [1, 4, 9, 14, 18]) {
-      const seen = new Set<number>();
+      const seen = new Set<number>(), seenHp = new Set<number>();
+      let apart = 0;
       for (let k = 0; k < 60; k++) {
         g.round = r; bot.board = [{ uid: g.nextUid++, cardId: 'ash', golden: false, atk: 0, hp: 0, kw: [], mem: {} }]; bot.hand = [];
         endTurnEffects(g, bot);
-        seen.add(bot.board[0].atk);
+        seen.add(bot.board[0].atk); seenHp.add(bot.board[0].hp);
+        if (bot.board[0].atk !== bot.board[0].hp) apart++;
       }
       const full = 6 * Math.min(1, Math.max(0, r - 4) / 10);
-      for (const v of seen) { expect(v).toBeGreaterThanOrEqual(Math.round(full * 0.3)); expect(v).toBeLessThanOrEqual(Math.round(full * 1.8)); }
-      if (r >= 14) { expect(Math.min(...seen)).toBeLessThanOrEqual(3); expect(Math.max(...seen)).toBeGreaterThanOrEqual(9); }
+      for (const v of [...seen, ...seenHp]) { expect(v).toBeGreaterThanOrEqual(0); expect(v).toBeLessThanOrEqual(Math.round(full * 1.8)); }
+      if (r >= 14) { for (const s of [seen, seenHp]) { expect(Math.min(...s)).toBeLessThanOrEqual(1); expect(Math.max(...s)).toBeGreaterThanOrEqual(9); } expect(apart).toBeGreaterThan(30); }
       if (r <= 4) expect([...seen]).toEqual([0]);
     }
     // every unit rolls its own amount
@@ -862,10 +864,10 @@ describe('bot bonus', () => {
     bot.board = [tp, other]; bot.hand = [];
     peebSync(g, bot);
     endTurnEffects(g, bot);
-    const gain = other.hp - 2;
-    expect(gain).toBeGreaterThan(0);
+    expect(other.hp + other.atk).toBeGreaterThan(4);
+    const mine = [tp.atk, tp.hp];
     peebSync(g, bot);
-    expect(tp.hp).toBe(3 + (tp.atk - 1)); // only its own bonus: nothing from the other unit's
+    expect([tp.atk, tp.hp]).toEqual(mine); // only its own bonus: nothing from the other unit's
   });
 });
 

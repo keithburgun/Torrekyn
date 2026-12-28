@@ -1109,8 +1109,8 @@ export function endTurnEffects(g: GameState, p: Player) {
 /**
  * The stronger bots cheat: each persona has its own free stats (BotProfile.bonus, personas.ts), part of what its
  * measured rating is. Every End of Turn its units in hand and army get +X/+X: nothing before turn 5, then up
- * linearly to the full bonus on turn 14, and each unit gets its own random 30% to 180% of it (rounded; the same
- * number for Attack and Health). A special gain that triggers nothing (no Turtlepult, no "whenever this gains").
+ * linearly to the full bonus on turn 14, and each unit gets its own random 0% to 180% of it (rounded), rolled
+ * separately for Attack and Health. A special gain that triggers nothing (no Turtlepult, no "whenever this gains").
  */
 const BONUS_FROM = 4, BONUS_FULL = 14;
 function botBonus(g: GameState, p: Player) {
@@ -1119,9 +1119,8 @@ function botBonus(g: GameState, p: Player) {
   if (!full) return;
   peebSync(g, p); // settle real Health gains first, so marking these as seen can't swallow one
   for (const u of [...p.board, ...handUnits(p)]) {
-    const n = Math.round(full * (0.3 + 1.5 * rand(g))); // each unit rolls its own
-    u.atk += n;
-    u.hp += n;
+    u.atk += Math.round(full * 1.8 * rand(g)); // each unit rolls its own, Attack and Health apart
+    u.hp += Math.round(full * 1.8 * rand(g));
     u.mem.pv = u.hp; u.mem.pa = u.atk; // a silent gain: Turtlepult doesn't see it, nothing else reacts
   }
 }
