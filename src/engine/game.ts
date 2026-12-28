@@ -252,6 +252,7 @@ export function startTurn(g: GameState, p: Player) {
   p.usedPowers = [];
   p.spentThisTurn = 0;
   p.heroMem.anomBuys = 0;
+  p.heroMem.gemRound = 0; p.heroMem.shell_turn = 0; // (Julia, Defensive Shell: ready again)
   p.shopDiscount = 0; // (Platinum lasts a turn)
   peebSync(g, p); // stats your units kept from the battle (Turtlepult): still part of the battle, so not animated in the Shop
   setFxPhase('start');

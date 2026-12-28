@@ -2,6 +2,9 @@
 
 Newest first. The version shows on the title screen.
 
+## 0.16.453 — 2026-12-28
+- "First ... each turn" abilities say (Used!) once they've gone off this turn: Julia, Defensive Shell, Two for One and First One's Free. Another Chance says it once it has saved you.
+
 ## 0.16.452 — 2026-12-28
 - Dancer gives your Kindred units +2/+2 at Start of Combat (was +3/+3; Golden +4/+4).
 

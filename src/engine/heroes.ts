@@ -812,3 +812,15 @@ export { effStats };
 
 // hero progress for the effect events (e.g. "Coffee Run 2/5"); kept here so fx.ts doesn't import heroes
 fxHooks.heroProgress = (g, p) => powersOf(p).map((h) => { const t = h.progress?.(g, p); return t ? `${h.power} ${t}` : ''; }).filter(Boolean).join(' · ');
+
+/** ' (Used!)' after the text of a "first ... each turn" ability (a unit, Trinket or Anomaly) that has gone off this turn, or
+ *  a once-a-match one that's spent; otherwise nothing */
+export function usedNote(p: Player | undefined, id: string): string {
+  const m = p?.heroMem as Record<string, number> | undefined;
+  if (!p || !m) return '';
+  const used = id === 'library' ? !!m.gemRound // Julia: your first Gem each turn
+    : id === 'defensive_shell' ? !!m.shell_turn
+    : id === 'another_chance' ? (m.anotherChanceUsed ?? 0) >= Math.max(1, trinketCount(p, 'another_chance'))
+    : id === 'double_first_buy' || id === 'free_first' ? !!m.anomBuys : false;
+  return used ? ' (Used!)' : '';
+}

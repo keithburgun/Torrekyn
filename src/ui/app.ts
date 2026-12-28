@@ -17,7 +17,7 @@ import {
   LATE_DAMAGE_TURN, BASE_DAMAGE, baseDamage, damageRange, canReroll, canUpgrade, maxTierOf, activate, activateBlocked, activateTargets, activation, buy, chooseDiscover, endTurn, maxGoldFor, move, needsTarget, newGame, play, reroll, selectHero, sell, sellValue, toggleFreeze, upgrade, validTargets, handLocked,
   setShop,
 } from '../engine/game';
-import { HEROES, buyCost, canUseHeroPower, heroDef, heroHealth, mainActive, pickTrinket, powerCost, powersOf, trinketDef, useHeroPower, type HeroDef } from '../engine/heroes';
+import { HEROES, buyCost, canUseHeroPower, heroDef, heroHealth, mainActive, pickTrinket, powerCost, powersOf, trinketDef, usedNote, useHeroPower, type HeroDef } from '../engine/heroes';
 import type { CombatResult, GameState, Player, Unit } from '../engine/types';
 import { CombatPlayer, SPEEDS, speedSetting } from './combatView';
 import { art, bigCardHtml, cardArt, cardHtml, offeredUnit, setStat, statOf, esc, getArtStyle, heroArt, relatedCards, relatedCardHtml, textInfo, setArtStyle, unitView, KEYWORD_HELP, KW_ICON, keywordPanelsHtml, enchRows, enchPanelHtml, type ArtStyle } from './view';
@@ -1229,7 +1229,7 @@ export class App {
     p.trinkets.forEach((t, i) => {
       const td = trinketDef(t);
       h += `<div class="trinket-orb ${td.greater ? 'greater' : ''}" style="left:${L.cx - 118 - i * 70}px;top:${L.heroY - 30}px">
-        <div class="tip"><b>${esc(td.name)}</b><br>${esc(td.text)}${td.progress ? `<br><i>${esc(td.progress(p))}</i>` : ""}</div></div>`;
+        <div class="tip"><b>${esc(td.name)}</b><br>${esc(td.text + usedNote(p, td.id))}${td.progress ? `<br><i>${esc(td.progress(p))}</i>` : ""}</div></div>`;
     });
     const quests = p.quests.filter((q) => q.have < q.need);
     if (quests.length) {
@@ -1275,7 +1275,7 @@ export class App {
     }).join('');
     const an = anomalyDef(g.anomaly);
     const d = g.daily;
-    const anChip = an ? `<div class="tribes-chip anomaly-chip" title="${esc(an.name)}: ${esc(an.text)}"><span class="tlabel">Anomaly:</span> ${esc(an.name)}</div>`
+    const anChip = an ? `<div class="tribes-chip anomaly-chip" title="${esc(an.name)}: ${esc(an.text + usedNote(this.me, an.id))}"><span class="tlabel">Anomaly:</span> ${esc(an.name)}</div>`
       : d ? `<div class="tribes-chip anomaly-chip daily-chip" title="Daily Challenge: ${esc(dailyRuleName(d))}. ${esc(dailyRuleText(d))} Finish 1st to win."><span class="tlabel">Daily:</span> ${esc(d.rule === 'turns' ? `Turn ${g.round} of ${d.turns}` : dailyRuleName(d))}</div>` : '';
     return `${anChip}<div class="tribes-chip ${this.showTribes ? 'open' : ''}" data-act="tribes" style="left:${b.x}px;top:${b.y}px;width:${b.w}px">
       <span class="tlabel">Factions</span><span class="tdots">${dots}</span>
@@ -1609,14 +1609,14 @@ export class App {
     const stat = (n: number | string, label: string, cls = '') => `<div class="mi-stat ${cls}"><b>${n}</b><span>${esc(label)}</span></div>`;
     const trinkets = p.trinkets.map((tid) => {
       const td = trinketDef(tid);
-      return `<div class="mi-item"><div class="mi-name">${esc(td.name)} <span class="mi-sub">${td.greater ? 'Greater' : 'Lesser'} Trinket${td.progress ? ` · ${esc(td.progress(p))}` : ''}</span></div><div class="mi-text">${esc(td.text)}</div></div>`;
+      return `<div class="mi-item"><div class="mi-name">${esc(td.name)} <span class="mi-sub">${td.greater ? 'Greater' : 'Lesser'} Trinket${td.progress ? ` · ${esc(td.progress(p))}` : ''}</span></div><div class="mi-text">${esc(td.text + usedNote(p, td.id))}</div></div>`;
     }).join('');
     const quests = p.quests.map((q) => `<div class="mi-item"><div class="mi-name">${q.kind === 'bill' ? 'Demons' : 'Kindred'} quest <span class="mi-sub">${Math.min(q.have, q.need)}/${q.need}${q.have >= q.need ? ' · Done' : ''}</span></div></div>`).join('');
     const ups = [...(p.goldNextTurn ? [`+${p.goldNextTurn} Gold next turn`] : []), ...upgradeLines(p)];
     const an = g.anomaly ? anomalyDef(g.anomaly) : undefined;
     const rules = [
       `<div class="mi-text"><b>Factions:</b> ${g.tribes.map((t) => esc(TRIBE_NAMES[t])).join(', ')}</div>`,
-      an ? `<div class="mi-item"><div class="mi-name">Anomaly: ${esc(an.name)}</div><div class="mi-text">${esc(an.text)}</div></div>` : '',
+      an ? `<div class="mi-item"><div class="mi-name">Anomaly: ${esc(an.name)}</div><div class="mi-text">${esc(an.text + usedNote(p, an.id))}</div></div>` : '',
       g.daily ? `<div class="mi-item"><div class="mi-name">Daily Challenge: ${esc(dailyRuleName(g.daily))}</div></div>` : '',
     ].join('');
     return `<div class="modal match-modal" data-act="match-close"><div class="panel match-panel">
@@ -1668,7 +1668,7 @@ export class App {
       const td = trinketDef(s.id);
       title = td.name;
       sub = td.greater ? 'Greater Trinket' : 'Lesser Trinket';
-      body = td.text + (td.progress ? ` (${td.progress(this.me)})` : "");
+      body = td.text + usedNote(this.me, td.id) + (td.progress ? ` (${td.progress(this.me)})` : "");
     }
     return `<div class="modal sheet-wrap" data-act="sheet-close"><div class="panel sheet">
       <div class="sheet-title">${esc(title)}</div><div class="sheet-sub">${esc(sub)}</div>

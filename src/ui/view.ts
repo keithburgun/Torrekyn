@@ -1,3 +1,4 @@
+import { usedNote } from '../engine/heroes';
 import artManifest from '../data/art.json';
 import { store } from '../save/store';
 import artV2 from '../data/artV2.json';
@@ -325,6 +326,7 @@ export function bigCardHtml(u: { cardId: string; golden: boolean; atk: number; h
   if (u.cardId === 'larva' && u.mem?.done) text += ' (Done!)';
   if (u.cardId === 'lake' && u.mem?.lakeBubbled) text += ' (Done!)';
   if (u.mem?.mDone) text += ' (Done!)';
+  text += usedNote(p, u.cardId); // Julia, once this turn's first Gem is played
   if (u.cardId === 'intern') text += ` (Sells for ${1 + (u.mem?.sellBonus ?? 0)} Gold)`;
   const kwExtra = u.kw.filter((k) => !d.keywords.includes(k) && KW_ICON[k]).map((k) => KW_ICON[k][1]);
   const bA = d.atk * (u.golden ? 2 : 1), bH = d.hp * (u.golden ? 2 : 1);
