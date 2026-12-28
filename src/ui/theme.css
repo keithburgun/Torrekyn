@@ -712,7 +712,10 @@ html, body { background: #202125; }
 /* Last 3 Battles: Won in green, Lost in red */
 #stage .lh-row b.w { color: var(--good-c) !important; }
 #stage .lh-row b.l { color: var(--hp-num) !important; }
-#stage .card.hand-used { filter: grayscale(1) brightness(0.55); }
+/* a card in hand already summoned into this battle: dark, with a lock (its stats keep updating: it can still be buffed) */
+#stage .card.hand-used > :not(.hand-lock):not(.stat) { filter: grayscale(1) brightness(0.55); }
+#stage .card .hand-lock { position: absolute; left: 0; right: 0; top: 36%; display: flex; justify-content: center; color: var(--body); z-index: 6; pointer-events: none; }
+#stage .card .hand-lock svg.pix-ico { width: calc(18 * var(--u)); height: calc(20 * var(--u)); max-height: none; filter: drop-shadow(0 calc(2 * var(--u)) 0 var(--ink-dark)); }
 /* replay: turn, previous / next turn and Exit, top centre; the other players' panel stays on the left */
 #stage .replay-bar { transform: translate(-50%, -50%); display: flex; align-items: center; gap: calc(3 * var(--u)); z-index: 60; }
 #stage .replay-bar .rb-turn { font-family: var(--display); font-size: var(--fs-head); color: var(--gold-c); padding: 0 calc(3 * var(--u)); white-space: nowrap; }

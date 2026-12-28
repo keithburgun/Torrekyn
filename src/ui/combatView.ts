@@ -208,9 +208,10 @@ export class CombatPlayer {
       seen.add(c.uid);
       this.handCards.set(c.uid, c);
       const { x, y } = pos(i);
+      const lock = c.used ? `<div class="hand-lock">${PIX.lock}</div>` : ''; // summoned into this battle
       const html = cardHtml({ cardId: c.cardId, golden: c.golden, atk: c.atk, hp: c.hp, kw: c.kw }, on
-        ? { zone: 'combat', idx: i, x, y, small: on.handSize.small, large: on.handSize.large, extraClass: `in-hand battle-hand${c.used ? ' hand-used' : ''}` }
-        : { zone: 'combat', idx: i, x, y, small: L.small, extraClass: `combat-hand${c.used ? ' hand-used' : ''}` });
+        ? { zone: 'combat', idx: i, x, y, small: on.handSize.small, large: on.handSize.large, extraClass: `in-hand battle-hand${c.used ? ' hand-used' : ''}`, badge: lock }
+        : { zone: 'combat', idx: i, x, y, small: L.small, extraClass: `combat-hand${c.used ? ' hand-used' : ''}`, badge: lock });
       const tmp = document.createElement('div');
       tmp.innerHTML = html;
       const fresh = tmp.firstElementChild as HTMLElement;

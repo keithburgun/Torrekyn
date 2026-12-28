@@ -2,6 +2,10 @@
 
 Newest first. The version shows on the title screen.
 
+## 0.16.450 — 2026-12-28
+- Summoning from hand: a card summoned into the battle (Band Leader, Ambush, Caravan) shows a lock in your hand. It can't be summoned again that battle, but can still be buffed.
+- Green Ninja only sends a copy, so the one in your hand is no longer darkened, and Band Leader or Ambush can still summon it.
+
 ## 0.16.449 — 2026-12-27
 - Root is 1/3 (was 1/6).
 

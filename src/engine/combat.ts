@@ -297,17 +297,20 @@ export class Combat {
     return cu;
   }
 
-  /** Bring a card from hand into battle as a temporary copy. */
-  /** summon a copy of a unit from hand (scale: its stats are multiplied, e.g. Golden Green Ninja doubles them) */
   /** hand cards already summoned into this battle: each can be summoned from hand once, then it's locked */
   readonly usedFromHand = new Set<number>();
   /** can this hand card still be summoned into the battle? */
   handFree = (u: Unit) => !this.usedFromHand.has(u.uid);
 
-  spawnUnit(s: Side, u: Unit, pos: number, scale = 1): CUnit | null {
-    if (this.usedFromHand.has(u.uid)) return null;
+  /**
+   * Summon a unit from hand into the battle. The card itself goes, for this battle only: the one left in hand is locked (it
+   * can't be summoned again, but still takes buffs). With `copy` (Green Ninja) only a copy goes, and the card stays free.
+   * scale: its stats are multiplied (Golden Green Ninja's copy has double).
+   */
+  spawnUnit(s: Side, u: Unit, pos: number, scale = 1, copy = false): CUnit | null {
+    if (!copy && this.usedFromHand.has(u.uid)) return null;
     if (s.units.length >= CONFIG.boardSize) return this.noRoom(s, u.cardId);
-    this.usedFromHand.add(u.uid);
+    if (!copy) this.usedFromHand.add(u.uid);
     const st = effStats(s.owner, u, 'hand');
     const cu = this.makeCU(s.idx, u.cardId, u.golden, st.atk * scale, st.hp * scale, st.kw, null, { ...u.mem, fromHand: 1 });
     s.units.splice(Math.max(0, Math.min(pos, s.units.length)), 0, cu);
@@ -776,13 +779,13 @@ export class Combat {
     }
     this.snap('trigger', { note: 'Start of Combat' });
     this.resolveDeaths();
-    // Green Ninja: from your hand, it joins the battle if there's room (a temporary copy; the card stays in hand)
+    // Green Ninja: a copy of the one in your hand joins the battle if there's room; the card itself stays free to be summoned
     for (const s of [this.sides[this.attacking], this.sides[1 - this.attacking]]) {
       if (!s.persistent) continue;
       for (const u of s.owner.hand) {
         if (u.cardId !== 'orange_ninja' || this.usedFromHand.has(u.uid)) continue;
         if (s.units.length >= CONFIG.boardSize) break; // no room: it just stays home (not a summon)
-        if (!this.spawnUnit(s, u, s.units.length, u.golden ? 2 : 1)) break; // Golden: the copy has double stats
+        if (!this.spawnUnit(s, u, s.units.length, u.golden ? 2 : 1, true)) break; // Golden: the copy has double stats
       }
     }
     for (const s of [this.sides[this.attacking], this.sides[1 - this.attacking]]) {
