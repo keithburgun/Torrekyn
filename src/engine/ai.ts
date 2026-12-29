@@ -540,7 +540,7 @@ function arrangeBySim(g: GameState, p: Player): boolean {
  * (the bonus lands quietly before the battle, so to you it just looks like a bot with bigger units).
  */
 /** what Resurrector should kill each turn: the Neverending Deathrattles worth the most in the Shop, best first */
-const RAISE = ['ash', 'castleabra', 'ghostmage', 'necromancer', 'thicket', 'skeleton', 'lich'];
+const RAISE = ['ash', 'castleabra', 'ghostmage', 'necromancer', 'skeleton', 'lich'];
 /** just before End of Turn effects: put the right unit to the left of each Resurrector */
 export function endTurnSort(p: Player) {
   const beside = (u: Unit, by: Unit) => {

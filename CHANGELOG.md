@@ -2,6 +2,9 @@
 
 Newest first. The version shows on the title screen.
 
+## 0.16.458 — 2026-12-29
+- Party Priest is out of the game.
+
 ## 0.16.457 — 2026-12-29
 - Avenger is green.
 - Castleabra: "Deathrattle: Your Neverending units (wherever they are) have +2 Attack this game." (Golden: +4 Attack; was +1/+1.)

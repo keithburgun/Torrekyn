@@ -17,7 +17,7 @@ export interface CardDef {
   goldenText: string;
   keywords: Keyword[];
   token?: boolean;
-  /** never shown (the bots' plain stand-in): no art */
+  /** never shown: the bots' plain stand-in, or (with token) a card taken out of the game, kept so older matches and replays still load (Party Priest) */
   hidden?: boolean;
   /** counts as every tribe (Amalgam, Beast Vine) */
   allTribes?: boolean;

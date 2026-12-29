@@ -16,6 +16,7 @@ DICE.defer = true; // (Gambler's rolls wait for the die on screen)
 import {
   LATE_DAMAGE_TURN, BASE_DAMAGE, baseDamage, damageRange, canReroll, canUpgrade, maxTierOf, activate, activateBlocked, activateTargets, activation, buy, chooseDiscover, endTurn, maxGoldFor, move, needsTarget, newGame, play, reroll, selectHero, sell, sellValue, toggleFreeze, upgrade, validTargets, handLocked,
   setShop,
+  tidyPool,
 } from '../engine/game';
 import { HEROES, buyCost, canUseHeroPower, heroDef, heroHealth, mainActive, pickTrinket, powerCost, powersOf, trinketDef, usedNote, useHeroPower, type HeroDef } from '../engine/heroes';
 import type { CombatResult, GameState, Player, Unit } from '../engine/types';
@@ -2561,6 +2562,7 @@ export class App {
 
   /** a game saved before a keyword was retired (Bounty Hunter): drop keywords the game no longer has */
   private tidySave(g: GameState) {
+    tidyPool(g);
     for (const pl of g.players) for (const u of [...pl.board, ...pl.hand, ...pl.shop]) {
       if (!u?.kw) continue;
       u.kw = u.kw.filter((k) => KW_ICON[k as keyof typeof KW_ICON]);

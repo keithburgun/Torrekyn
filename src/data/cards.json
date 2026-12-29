@@ -81,7 +81,9 @@
    "hp": 1,
    "text": "Deathrattle: Give a random friendly unit Reborn.",
    "goldenText": "Deathrattle: Give 2 random friendly units Reborn.",
-   "keywords": []
+   "keywords": [],
+   "token": true,
+   "hidden": true
   },
   {
    "id": "sickle",

@@ -607,6 +607,7 @@ export const EFFECTS: Record<string, Effect> = {
     onDeathAny: (c, dead) => { if (isTribe(dead, 'neverending')) c.self.atk += c.m; },
   },
   thicket: {
+    // Party Priest: out of the game since 0.16.458, kept for matches saved before.
     // Deathrattle: Reborn to a random friendly unit (Golden: 2)
     deathrattle: (c) => {
       for (const u of sample(c.g, c.side.units.filter((x) => x.hp > 0 && !has(x, 'reborn')), c.m)) addKw(u, 'reborn');

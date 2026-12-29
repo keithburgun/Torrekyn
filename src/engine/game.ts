@@ -125,6 +125,11 @@ export const human = (g: GameState) => g.players[0];
 export const alivePlayers = (g: GameState) => g.players.filter((p) => p.alive);
 
 // ---------------- pool ----------------
+/** a match saved before a card was taken out of the game (Party Priest): no more of it turn up */
+export function tidyPool(g: GameState) {
+  for (const id of Object.keys(g.pool)) if (def(id).token) delete g.pool[id];
+}
+
 export function inPlay(g: GameState, cardId: string) {
   const d = def(cardId);
   return !d.token && !d.spell && (d.tribe === 'neutral' || g.tribes.includes(d.tribe));

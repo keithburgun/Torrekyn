@@ -122,3 +122,18 @@ describe('Treasure says how your last battle went', () => {
     expect(bigCardHtml(makeUnit(g, 'knight'), '', p)).not.toMatch(/class="text[^"]*\boff\b/); // only Treasure
   });
 });
+
+describe('Party Priest is out of the game', () => {
+  it('never in a new match or the Card Viewer, whatever the factions; a match or replay from before still loads', async () => {
+    const { newGame, tidyPool } = await import('../src/engine/game') as typeof import('../src/engine/game');
+    const { CARDS } = await import('../src/engine/core');
+    const d = CARDS.find((c) => c.name === 'Party Priest')!;
+    expect(d.token && d.hidden).toBe(true); // (no pool, Discover, "random unit" or Card Viewer takes these)
+    for (let s = 0; s < 12; s++) expect(newGame(s, 'Me').pool[d.id]).toBeUndefined();
+    const g = newGame(3, 'Me');
+    g.pool[d.id] = 9; const knights = g.pool.knight;
+    tidyPool(g);
+    expect(g.pool[d.id]).toBeUndefined();
+    expect(g.pool.knight).toBe(knights);
+  });
+});
