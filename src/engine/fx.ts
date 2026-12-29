@@ -116,7 +116,8 @@ const signed = (n: number) => (n < 0 ? `${n}` : `+${n}`);
 function fxLine(p: Player, ev: FxEvent, before: Snap): string {
   const all = new Map([...p.board, ...p.hand].map((u) => [u.uid, u] as const));
   const shop = new Map(p.shop.map((u) => [u.uid, u] as const));
-  const name = (uid: number) => { const u = all.get(uid) ?? shop.get(uid); return u ? `${logName(u)}${all.has(uid) ? '' : ' (in the Shop)'}` : before.units.get(uid)?.id ? def(before.units.get(uid)!.id!).name : 'a unit'; };
+  const gone = new Map((p.tripleEvents ?? []).flatMap((t) => (t.units ?? []).map((s) => [s.unit.uid, s.unit] as const))); // (combined into a Golden card since)
+  const name = (uid: number) => { const u = all.get(uid) ?? shop.get(uid) ?? gone.get(uid); return u ? `${logName(u)}${shop.has(uid) && !all.has(uid) ? ' (in the Shop)' : ''}` : before.units.get(uid)?.id ? def(before.units.get(uid)!.id!).name : 'a unit'; };
   const out: string[] = [];
   const groups = new Map<string, number[]>();
   for (const b of ev.buffs) {
@@ -185,6 +186,7 @@ export function withFx<T>(g: GameState, p: Player, who: { unit?: Unit; hero?: bo
     try { return fn(); } finally { depth--; noteEnch(p, eb, srcName); peebSync(g, p); lakeCheck(p); }
   }
   const before = snap(g, p);
+  const triples0 = p.tripleEvents?.length ?? 0;
   together = false;
   raised = [];
   lit = [];
@@ -211,8 +213,22 @@ export function withFx<T>(g: GameState, p: Player, who: { unit?: Unit; hero?: bo
       const kw = a.kw.filter((k) => !b.kw.includes(k));
       if (a.atk !== b.atk || a.hp !== b.hp || kw.length) ev.buffs.push({ uid, atk: a.atk - b.atk, hp: a.hp - b.hp, kw });
     }
+    // triples the effect made (Gold Banner giving the third copy)
+    const trips = (p.tripleEvents ?? []).slice(triples0).filter((t) => !t.slime);
+    const tripled = new Set(trips.flatMap((t) => t.uids));
+    if (phase === 'shop') {
+      // in the Shop the screen shows it in the order it happened: the effect's cards are drawn into your hand one at a
+      // time, the ones that then combined too, and the Golden card comes from the triple, not from the effect
+      for (const t of trips) {
+        t.staged = true;
+        const fresh = t.uids.filter((uid) => !before.units.has(uid));
+        const at = ev.gains.indexOf(t.goldenUid);
+        if (at >= 0) ev.gains.splice(at, 1, ...fresh); else ev.gains.push(...fresh);
+      }
+    }
     // a card that left your hand without going anywhere you can see (not played to your army): taken by the effect
-    for (const [uid, b] of before.units) if (b.zone === 'hand' && !after.units.has(uid)) (ev.discards ??= []).push(uid);
+    // (but not one that combined into a Golden card)
+    for (const [uid, b] of before.units) if (b.zone === 'hand' && !after.units.has(uid) && !tripled.has(uid)) (ev.discards ??= []).push(uid);
     for (const [k, t] of after.counters) if (before.counters.get(k) !== t && t) ev.counters.push({ key: k, text: t });
     if (ev.buffs.length || ev.transforms?.length || ev.gains.length || ev.summons.length || ev.gold || ev.goldNext || ev.counters.length || ev.discards?.length || ev.raised) {
       (p.fx ??= []).push(ev);

@@ -31,7 +31,7 @@ import { checkForUpdates, versionLabel } from './update';
 import { audioPrefs, isMuted, setAudioPrefs, setMuted, setMusic, sfx, soundStatus, unitSfx } from './sfx';
 import { rollDie } from './dice';
 import { statsPanelHtml, type StatsTab, cardViewerHtml, tribesAnnounceHtml, anomalyAnnounceHtml, dailyAnnounceHtml, unlockHtml, viewerCount, viewerGridHtml, type ViewerState } from './screens';
-import { playSlime, playTriple } from './ceremony';
+import { playSlime, playTriple, type View as CardView } from './ceremony';
 import { placeBoardBg, placeHud } from './hud';
 import { dust } from './fx';
 import type { FxEvent } from '../engine/fx';
@@ -257,7 +257,26 @@ export class App {
   /** the Anomaly screen's lightning flash has played (redraws of that screen don't replay it) */
   private anomalyFlashed = false;
 
-  render() {
+  /**
+   * A triple made by an effect (Gold Banner giving the third copy) is shown in the order it happened: first the screen
+   * as it was just before the three combined (the copies still in your army, the effect's cards drawn into your hand),
+   * and only then the triple. While that's set, the screen is drawn with this army and hand; the game itself already
+   * holds the Golden card. Nothing can be done until the triple has played (busy).
+   */
+  private preView: { board: Unit[]; hand: Unit[] } | null = null;
+  private viewing = false;
+  /** run `fn` seeing your army and hand as the screen shows them right now (see preView) */
+  private viewed<T>(fn: () => T): T {
+    const pv = this.preView, me = this.g?.players[0];
+    if (!pv || !me || this.viewing) return fn();
+    const real = { board: me.board, hand: me.hand };
+    this.viewing = true;
+    me.board = pv.board; me.hand = pv.hand;
+    try { return fn(); } finally { me.board = real.board; me.hand = real.hand; this.viewing = false; }
+  }
+
+  render(): void {
+    if (this.preView && !this.viewing) { this.viewed(() => this.render()); return; }
     L = currentLayout();
     this.stage.classList.toggle('portrait', L.portrait);
     this.stage.classList.toggle('tall', !!L.tall);
@@ -1936,11 +1955,33 @@ export class App {
     const fx = this.screen === 'shop' ? this.takeFx() : [];
     this.trackUndo();
     // remember where the copies were before they disappear from the screen
-    const where = new Map<number, { x: number; y: number; gained?: boolean }>();
+    const where = new Map<number, { x: number; y: number; gained?: boolean; view?: CardView }>();
     for (const e of events) for (const uid of e.uids) {
       const el = this.stage.querySelector(`.card[data-id="${uid}"]`) as HTMLElement | null;
       if (el) where.set(uid, { x: parseFloat(el.style.left), y: parseFloat(el.style.top), gained: el.dataset.zone === 'shop' });
     }
+    // a triple an effect made: the screen first shows the moment before the three combined
+    const staged = events.filter((e) => e.staged && e.units?.length);
+    if (staged.length && !this.preView) {
+      const onScreen = (zone: string) => [...this.stage.querySelectorAll<HTMLElement>(`.card[data-zone="${zone}"][data-id]:not(.ghost)`)]
+        .sort((a, b) => parseFloat(a.style.left) - parseFloat(b.style.left)).map((el) => Number(el.dataset.id));
+      const was = { board: onScreen('board'), hand: onScreen('hand') };
+      const view = { board: [...this.me.board], hand: [...this.me.hand] };
+      for (const e of [...staged].reverse()) {
+        // the Golden card's place in your hand is taken by the copies the effect had just given you
+        const fresh = e.units!.filter((s) => s.zone === 'hand' && !was.hand.includes(s.unit.uid)).map((s) => s.unit);
+        const at = view.hand.findIndex((u) => u.uid === e.goldenUid);
+        if (at >= 0) view.hand.splice(at, 1, ...fresh); else view.hand.push(...fresh);
+        // the ones that were already there go back where they were on screen
+        for (const zone of ['board', 'hand'] as const) {
+          const back = e.units!.filter((s) => s.zone === zone && !fresh.includes(s.unit))
+            .map((s) => ({ u: s.unit, i: was[zone].includes(s.unit.uid) ? was[zone].indexOf(s.unit.uid) : s.idx })).sort((a, b) => a.i - b.i);
+          for (const b of back) view[zone].splice(Math.min(b.i, view[zone].length), 0, b.u);
+        }
+      }
+      this.preView = view;
+      this.busy = true;
+    } else staged.length = 0; // (one is already being shown: these play the plain way after it)
     // units that effect playback animates itself are left alone by the generic feedback
     this.fxSkip = new Set(fx.flatMap((e) => [...e.buffs.map((b) => b.uid), ...e.gains, ...e.summons]));
     for (const e of events) this.fxSkip.delete(e.goldenUid);
@@ -1962,8 +2003,13 @@ export class App {
       }
       const gate = this.fxGate;
       void (async () => {
-        await gate;
-        if (fx.length) await this.playFx(fx.filter((e) => !events.some((t) => e.gains.includes(t.goldenUid) && e.gains.length === 1)), false);
+        try {
+          await gate;
+          if (fx.length) await this.playFx(fx.filter((e) => !events.some((t) => e.gains.includes(t.goldenUid) && e.gains.length === 1)), false);
+        } finally {
+          // (whatever happened to the effects, the screen goes on to the game as it really is)
+          if (staged.length) this.endPreView(staged, where);
+        }
         if (events.length) await this.celebrate(events, where);
       })();
     }
@@ -2071,7 +2117,7 @@ export class App {
     // new cards stay hidden until they arrive
     for (const e of events) for (const uid of [...e.gains, ...e.summons]) { const el = card(uid); if (el) el.style.visibility = 'hidden'; }
     // cards drawn into the hand come one at a time, the hand re-centring around each as it arrives
-    const dealer = this.handDealer(events.flatMap((e) => e.gains), stale);
+    const dealer = this.viewed(() => this.handDealer(events.flatMap((e) => e.gains), stale));
     // the screen already shows the final stats: wind them back, so each buff's number changes as its float lands
     // (before the wait for a Refresh's deal: a card being dealt shows its stats from before the effect, e.g. Root's)
     // (a redraw part-way, from whatever you do next, draws the cards anew with their final stats: a buff still to land
@@ -2482,10 +2528,30 @@ export class App {
     for (const e of els) { e.classList.remove('count-pop'); void e.offsetWidth; e.classList.add('count-pop'); }
   }
 
+  /** The effect has been shown with the copies still there (preView): note where each of the three is on screen, then
+   *  draw the game as it really is (the rest of your army closes up; the Golden card waits out of sight for its triple). */
+  private endPreView(staged: TripleEvent[], where: Map<number, { x: number; y: number; gained?: boolean; view?: CardView }>) {
+    if (!this.preView) return;
+    for (const e of staged) for (const s of e.units ?? []) {
+      const el = this.stage.querySelector(`.card[data-id="${s.unit.uid}"]:not(.ghost)`) as HTMLElement | null;
+      const view = this.viewed(() => unitView(this.me, s.unit, s.zone, s.idx));
+      if (el) where.set(s.unit.uid, { x: parseFloat(el.style.left), y: parseFloat(el.style.top), view });
+      else where.delete(s.unit.uid);
+    }
+    this.preView = null;
+    if (this.screen !== 'shop') { this.busy = false; return; }
+    this.render();
+    for (const e of staged) { const el = this.stage.querySelector(`.card[data-id="${e.goldenUid}"]`) as HTMLElement | null; if (el) el.style.visibility = 'hidden'; }
+  }
+
   /** Play the triple ceremony for each triple (and Slime's change for each Slime), one after another. */
-  async celebrate(events: TripleEvent[], where: Map<number, { x: number; y: number; gained?: boolean }>) {
+  async celebrate(events: TripleEvent[], where: Map<number, { x: number; y: number; gained?: boolean; view?: CardView }>) {
     this.busy = true;
     save(this.g!);
+    try { await this.celebrateEach(events, where); } finally { this.busy = false; }
+  }
+
+  private async celebrateEach(events: TripleEvent[], where: Map<number, { x: number; y: number; gained?: boolean; view?: CardView }>) {
     for (const e of events) {
       const fallback = this.lastShopPos ?? { x: L.cx - L.cardW / 2, y: L.shopY };
       // a copy that wasn't on screen (gained straight into your hand) comes in from the shop row like a bought card
@@ -2496,7 +2562,6 @@ export class App {
       if (e.slime) { await playSlime(this.stage, L, { cardId: e.cardId, ...e.slime, kw: [...def(e.cardId).keywords] }, view, handEl, this.me.tier); continue; }
       await playTriple(this.stage, L, e.cardId, sources, view, handEl, this.me.tier);
     }
-    this.busy = false;
   }
 
   /** achievements waiting to be shown; popups appear one at a time so they never pile up over the screen */

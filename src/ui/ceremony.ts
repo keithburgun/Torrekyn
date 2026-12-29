@@ -11,8 +11,8 @@ import { bigCardHtml, cardHtml, esc } from './view';
 
 interface Pos { x: number; y: number }
 /** where a copy was; `gained`: the copy that just arrived (from the shop, or out of nowhere) */
-interface Src extends Pos { gained?: boolean }
-interface View { cardId: string; golden: boolean; atk: number; hp: number; kw: Keyword[] }
+interface Src extends Pos { gained?: boolean; /** the copy as it looks (its own stats); else the plain card */ view?: View }
+export interface View { cardId: string; golden: boolean; atk: number; hp: number; kw: Keyword[] }
 
 const wait = (ms: number, skip: { on: boolean }) => new Promise<void>((res) => {
   const t0 = performance.now();
@@ -38,7 +38,7 @@ export async function playTriple(stage: HTMLElement, L: Layout, cardId: string, 
 
   const clones = sources.map((s, i) => {
     const tmp = document.createElement('div');
-    tmp.innerHTML = cardHtml(base, { zone: 'fx', idx: i, x: s.x, y: s.y, small: L.small });
+    tmp.innerHTML = cardHtml(s.view ?? base, { zone: 'fx', idx: i, x: s.x, y: s.y, small: L.small });
     const el = tmp.firstElementChild as HTMLElement;
     el.style.zIndex = '2';
     el.style.transition = 'none';

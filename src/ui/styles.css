@@ -676,7 +676,9 @@ b { font-weight: 800; }
 @keyframes toast-in { from { opacity: 0; transform: translateX(60px) scale(0.9); } }
 
 /* ---------------- triple ceremony ---------------- */
-.triple-overlay { position: absolute; inset: 0; z-index: 95; background: rgba(12, 8, 18, 0.62); animation: fade-in 0.35s both; cursor: pointer; }
+/* (the dark comes up behind the cards: the copies that combine are there from the first moment, not faded in) */
+.triple-overlay { position: absolute; inset: 0; z-index: 95; background: rgba(12, 8, 18, 0.62); animation: veil-in 0.35s both; cursor: pointer; }
+@keyframes veil-in { from { background-color: rgba(12, 8, 18, 0); } }
 .triple-overlay.closing { animation: fade-out 0.26s both; }
 @keyframes fade-in { from { opacity: 0; } }
 @keyframes fade-out { to { opacity: 0; } }

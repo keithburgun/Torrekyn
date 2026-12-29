@@ -92,7 +92,14 @@ export interface BotProfile {
 }
 
 /** three copies that became one Golden card, or (`slime`) a Slime in your hand that became a Golden unit (`cardId`: what it was) */
-export interface TripleEvent { cardId: string; uids: number[]; goldenUid: number; slime?: { golden: boolean; atk: number; hp: number } }
+export interface TripleEvent {
+  cardId: string; uids: number[]; goldenUid: number; slime?: { golden: boolean; atk: number; hp: number };
+  /** the three as they were, and where (army first, in the order they combine) */
+  units?: { zone: 'board' | 'hand'; idx: number; unit: Unit }[];
+  /** made by an effect in the Shop (Gold Banner giving the third copy): the screen first shows the effect with the
+   *  copies still there (cards drawn one at a time), and only then the three combining */
+  staged?: boolean;
+}
 
 export interface Player {
   id: number;

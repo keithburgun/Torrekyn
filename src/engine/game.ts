@@ -525,7 +525,8 @@ export function checkTriples(g: GameState, p: Player) {
   for (;;) {
     const counts = new Map<string, Unit[]>();
     // locked units count too: tripling frees them (the Golden copy arrives unlocked)
-    for (const u of [...p.hand, ...p.board]) {
+    // (the copies in your army combine first, then those in your hand, oldest first)
+    for (const u of [...p.board, ...p.hand]) {
       if (u.golden || isSpell(u)) continue; // (Spells don't triple)
       const arr = counts.get(u.cardId) ?? [];
       arr.push(u);
@@ -536,6 +537,7 @@ export function checkTriples(g: GameState, p: Player) {
     const three = trip.slice(0, 3);
     const d = def(three[0].cardId);
     const gold = makeUnit(g, d.id, true);
+    const units = p.human ? three.map((u) => { const onBoard = p.board.includes(u); return { zone: onBoard ? 'board' as const : 'hand' as const, idx: (onBoard ? p.board : p.hand).indexOf(u), unit: JSON.parse(JSON.stringify(u)) as Unit }; }) : [];
     // keywords that are only until next turn (Purple Gem's Reborn, Pink Gem's Bubble) stay temporary on the Golden one
     const temp = (u: Unit, k: Keyword) => !!(TMP_KW[k] && u.mem[TMP_KW[k]!]);
     const permanent = new Set<Keyword>(gold.kw);
@@ -562,7 +564,7 @@ export function checkTriples(g: GameState, p: Player) {
     tripleMem(gold, three);
     gold.mem.tripleReward = 1;
     p.hand.push(gold);
-    if (p.human) (p.tripleEvents ??= []).push({ cardId: d.id, uids: three.map((u) => u.uid), goldenUid: gold.uid });
+    if (p.human) (p.tripleEvents ??= []).push({ cardId: d.id, uids: three.map((u) => u.uid), goldenUid: gold.uid, units });
     log(p, `Tripled ${d.name}! Golden ${d.name} added to hand.`);
   }
   drainOverflow(g, p);

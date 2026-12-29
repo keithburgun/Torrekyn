@@ -2,6 +2,11 @@
 
 Newest first. The version shows on the title screen.
 
+## 0.16.462 — 2026-12-29
+- A triple made by a Spell or an ability (Gold Banner giving you the third copy) now plays one step at a time: the cards it gives are drawn into your hand one after the other, with the copies in your army still in place; then the three come together; then the Golden card goes to your hand. (The army's copies used to vanish at once, and the Golden card was dealt into your hand before the triple played.)
+- The copies in your army combine first, then the ones in your hand.
+- In the triple, each copy shows its own stats, and they no longer fade in.
+
 ## 0.16.461 — 2026-12-29
 - Slime changes in the middle of the screen: it comes up from your hand, shakes, turns white and becomes its Golden Tier 5 unit, which then goes to your hand. (Click to hurry it along.)
 - The Golden unit a Slime becomes gives the usual Golden reward when you play it.
