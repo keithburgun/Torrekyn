@@ -1,6 +1,6 @@
-import { isMergeable,
+import { say, logName, logList, isMergeable,
   ALL_TRIBES, CARDS, CONFIG, TMP_KW, addEnch, addKw, addTempKw, has, applyShopBuffs, tavernAura, cloneUnit, ownerBonus, def, displayName, effStats, handUnits, isSpell, isTribe, log, makeUnit, mult, pick, rand, randInt, sample, shuffle, handLimit } from './core';
-import { EFFECTS, GEMS, battlecryTimes, gemTimes, hasBattlecry, withSpellBonus, spendGold, spellOnUnit, snailsCount, flushDice } from './effects';
+import { EFFECTS, GEMS, battlecryTimes, gemTimes, hasBattlecry, withSpellBonus, spendGold, spellOnUnit, snailsCount, handDeaths, flushDice } from './effects';
 import { Combat, runCombat, triggerDeathrattleInShop } from './combat';
 import { aiTakeTurn, aiChooseDiscover, endTurnSort, finalSort } from './ai';
 import { setFxPhase, withFx, heroPing, unitPing, peebSync, lakeCheck } from './fx';
@@ -254,6 +254,8 @@ export function startTurn(g: GameState, p: Player) {
   p.heroMem.anomBuys = 0;
   p.heroMem.gemRound = 0; p.heroMem.shell_turn = 0; // (Julia, Defensive Shell: ready again)
   p.shopDiscount = 0; // (Platinum lasts a turn)
+  say(p, `# Turn ${g.round}`);
+  say(p, () => `${p.gold} Gold, ${p.health} Health, Shop Tier ${p.tier}.`);
   peebSync(g, p); // stats your units kept from the battle (Turtlepult): still part of the battle, so not animated in the Shop
   setFxPhase('start');
   // Anomalies at the start of a turn
@@ -299,7 +301,7 @@ export function startTurn(g: GameState, p: Player) {
     if (u.mem.turns === 2) withFx(g, p, { unit: u }, 'Now 6 Crystal Eggs', () => undefined);
   }
   setFxPhase('shop');
-  if (p.frozen) p.frozen = false;
+  if (p.frozen) { p.frozen = false; say(p, () => `Your frozen Shop: ${logList(p.shop)}.`); }
   else { rollShop(g, p); afterRefresh(g, p, false); }
   drainOverflow(g, p);
   // "until your next turn" buffs wear off (Purple Gem, Pink Gem)
@@ -586,6 +588,7 @@ export function queuePowerDiscover(g: GameState, p: Player, options: string[], r
 
 function takeDiscover(g: GameState, p: Player, d: Discover, idx: number) {
   const id = d.options[Math.max(0, Math.min(idx, d.options.length - 1))];
+  say(p, () => { const nm = (x: string) => (d.powers ? heroDef(x)?.power ?? x : def(x).name); return `> Chose ${nm(id)} (from ${d.options.map(nm).join(', ')}). ${d.reason}.`; });
   if (d.powers) {
     gainPower(g, p, id, d.replace ?? 'abragail');
     log(p, `Learned ${heroDef(id)?.power}.`);
@@ -644,6 +647,7 @@ export function buy(g: GameState, p: Player, shopIdx: number): ActionResult {
   if (p.gold < cost) return fail('Not enough gold');
   if (p.hand.length >= handLimit(p)) return fail('Your hand is full');
   if (u.cardId === 'lake' && p.health <= 2) return fail('Not enough Health'); // (Haunted Lake: you take 2 damage)
+  say(p, () => `> Bought ${logName(u)} for ${cost} Gold (${p.gold - cost} left).`);
   spendGold(g, p, cost);
   p.shop.splice(shopIdx, 1);
   delete u.mem.tavernExtra;
@@ -689,6 +693,7 @@ function buySpell(g: GameState, p: Player, shopIdx: number): ActionResult {
   const cost = d.healthCost ? d.cost ?? 0 : buyCost(p, u.cardId); // (Platinum makes Spells cheaper too)
   if (d.healthCost ? p.health <= cost : p.gold < cost) return fail(d.healthCost ? 'Not enough Health' : 'Not enough gold');
   if (p.hand.length >= handLimit(p)) return fail('Your hand is full');
+  say(p, () => `> Bought ${d.name} for ${cost} ${d.healthCost ? 'Health' : `Gold (${p.gold - cost} left)`}.`);
   if (d.healthCost) p.health -= cost; else spendGold(g, p, cost);
   p.shop.splice(shopIdx, 1);
   gainCard(g, p, u, 'buy');
@@ -715,6 +720,7 @@ export function sellUnit(g: GameState, p: Player, u: Unit) {
   const i = p.board.indexOf(u);
   if (i < 0) return;
   p.board.splice(i, 1);
+  say(p, () => `> Sold ${logName(u)} for ${sellValue(u, p)} Gold.`);
   p.gold += sellValue(u, p);
   returnToPool(g, u);
   const onSell = EFFECTS[u.cardId]?.onSell;
@@ -735,7 +741,7 @@ export function destroyUnit(g: GameState, p: Player, u: Unit, dies = false) {
   if (i < 0) return; // already gone (a repeated Arrive destroying itself again): don't return it to the pool twice
   p.board.splice(i, 1);
   returnToPool(g, u);
-  if (dies) tavernDeathrattle(g, p, u, i);
+  if (dies) { handDeaths(p); tavernDeathrattle(g, p, u, i); }
 }
 
 /**
@@ -815,6 +821,7 @@ export function play(g: GameState, p: Player, handIdx: number, pos: number, targ
   if (p.board.length >= CONFIG.boardSize && !mergeTarget) return fail('Your army is full');
   if (handLocked(p, u)) return fail(`Unlocks at Shop Tier ${u.mem.unlockTier}`);
   delete u.mem.unlockTier;
+  say(p, () => { const t = p.board.find((b) => b.uid === targetUid); return `> Played ${logName(u)}${t ? ` on ${logName(t)}` : ''}.`; });
   p.hand.splice(handIdx, 1);
   pos = Math.max(0, Math.min(pos, p.board.length));
   p.board.splice(pos, 0, u);
@@ -862,6 +869,7 @@ export function castSpell(g: GameState, p: Player, handIdx: number, targetUid?: 
     if (!ok.length) return fail(p.board.length ? 'No unit can take that' : 'You have no units to cast that on');
     if (target && !ok.includes(target)) return fail("That unit can't take it");
   }
+  say(p, () => `> Cast ${def(u.cardId).name}${target ? ` on ${logName(target)}` : ''}.`);
   p.hand.splice(handIdx, 1);
   if (GEMS.includes(u.cardId)) {
     p.lastGem = u.cardId; // (Cori Harp)
@@ -884,8 +892,6 @@ export function castSpell(g: GameState, p: Player, handIdx: number, targetUid?: 
   (p.castLog ??= []).push(u.cardId); // (the Spells you've cast, in order: bot learning, tests/learn.test.ts)
   heroHooks.onCast(g, p); // (Monster Magic)
   if (target && p.board.includes(target)) withFx(g, p, { unit: target }, 'Ability', () => spellOnUnit(g, p, target)); // (Planner's Mission)
-  // Jim: a Gem played on it, +1/+1 (Golden +2/+2)
-  if (target?.cardId === 'jim' && GEMS.includes(u.cardId) && p.board.includes(target)) withFx(g, p, { unit: target }, 'Ability', () => { target.atk += mult(target); target.hp += mult(target); });
   // Vivi: each Spell you cast improves it
   for (const b of p.board) if (b.cardId === 'commitment') b.mem.imp = (b.mem.imp ?? 0) + 1;
   // Shotgun: whenever you play a Spell, your other units get +2 Attack (Golden +4)
@@ -894,7 +900,6 @@ export function castSpell(g: GameState, p: Player, handIdx: number, targetUid?: 
     withFx(g, p, { unit: b }, 'Ability', () => { for (const o of p.board) if (o !== b) o.atk += 2 * mult(b); });
   }
   snailsCount(g, p, p.board, 1); // (Corn Snail's Mission)
-  log(p, `Cast ${def(u.cardId).name}.`);
   drainOverflow(g, p);
   return OK;
 }
@@ -989,12 +994,12 @@ export function activate(g: GameState, p: Player, boardIdx: number, targetUid?: 
     target = targetUid !== undefined ? ok.find((b) => b.uid === targetUid) : pick(g, ok);
     if (!target) return fail("That unit can't take it");
   }
+  say(p, () => `> Activated ${logName(u)}${a.cost ? ` for ${a.cost} Gold` : ''}${target ? ` on ${logName(target)}` : ''}.`);
   spendGold(g, p, a.cost);
   u.mem.actRound = g.round;
   // Slinger: on screen it's the chosen unit's Rally that goes off (it lights up, and what it does flies from it)
   if (a.target === 'rally' && target) withFx(g, p, { unit: target }, 'Rally (Slinger)', () => a.run({ g, p, self: u, m: mult(u), board: p.board, target }));
   else withFx(g, p, { unit: u }, 'Activate', () => a.run({ g, p, self: u, m: mult(u), board: p.board, target }));
-  log(p, `Activated ${def(u.cardId).name}.`);
   checkTriples(g, p);
   drainOverflow(g, p);
   return OK;
@@ -1005,6 +1010,7 @@ export function move(p: Player, from: number, to: number): ActionResult {
   if (!u) return fail('Nothing there');
   if (u.mem.locked) return fail('That unit is locked');
   to = Math.max(0, Math.min(to, p.board.length - 1));
+  if (from !== to) say(p, () => `> Moved ${logName(u)} from place ${from + 1} to ${to + 1}.`);
   p.board.splice(from, 1);
   p.board.splice(to, 0, u);
   return OK;
@@ -1015,9 +1021,10 @@ export { canReroll };
 export function reroll(g: GameState, p: Player): ActionResult {
   if (busy(p)) return fail('Choose a card first');
   if (!canReroll(p)) return fail(p.dailyRule ? "No Refreshes in today's challenge" : "The Shop can't be Refreshed this game");
-  if (p.freeRerolls) p.freeRerolls--; // Gambler's free Refreshes are used first
+  if (p.freeRerolls) { p.freeRerolls--; say(p, () => `> Refreshed the Shop for free (${p.freeRerolls} free left).`); } // Gambler's free Refreshes are used first
   else {
     if (p.gold < CONFIG.rerollCost) return fail('Not enough gold');
+    say(p, () => `> Refreshed the Shop (${p.gold - CONFIG.rerollCost} Gold left).`);
     spendGold(g, p, CONFIG.rerollCost);
   }
   p.frozen = false;
@@ -1032,15 +1039,16 @@ export function reroll(g: GameState, p: Player): ActionResult {
  * random unit. On screen they land once the new Shop has been dealt.
  */
 function afterRefresh(g: GameState, p: Player, byYou: boolean) {
+  say(p, () => `The Shop: ${logList(p.shop)}.`);
   const roots = p.rootRefresh ?? 0;
-  const tinkers = byYou && p.board.some((b) => EFFECTS[b.cardId]?.onRefresh);
+  const tinkers = p.board.some((b) => (byYou && EFFECTS[b.cardId]?.onRefresh) || EFFECTS[b.cardId]?.onAnyRefresh);
   if (!roots && !tinkers) return;
   const target = pick(g, p.shop.filter((x) => !isSpell(x)));
   if (!target) return;
   // (through withFx: on screen it lands a beat after the new Shop is dealt, with its +6/+6 floating up)
   if (roots) withFx(g, p, { unit: target, name: 'Root' }, 'Refresh', () => { target.atk += 6 * roots; target.hp += 6 * roots; addEnch(target, 'Root', 6 * roots, 6 * roots); });
-  if (byYou) for (const b of [...p.board]) {
-    const e = EFFECTS[b.cardId]?.onRefresh;
+  for (const b of [...p.board]) {
+    const e = (byYou ? EFFECTS[b.cardId]?.onRefresh : undefined) ?? EFFECTS[b.cardId]?.onAnyRefresh; // (Jim: every refresh)
     // (through withFx: on screen a dot flies from the Tinker to each unit it gives a keyword, once the new Shop has landed)
     if (e) withFx(g, p, { unit: b }, 'Refresh', () => e({ g, p, self: b, m: mult(b), board: p.board, target }));
   }
@@ -1049,6 +1057,7 @@ function afterRefresh(g: GameState, p: Player, byYou: boolean) {
 export function toggleFreeze(p: Player): ActionResult {
   if (p.heroMem.skipRound !== undefined && !p.frozen && p.shop.length === 0 && p.gold === 0) return fail('Nothing to freeze');
   p.frozen = !p.frozen;
+  say(p, p.frozen ? '> Froze the Shop.' : '> Unfroze the Shop.');
   return OK;
 }
 
@@ -1062,6 +1071,7 @@ export function upgrade(g: GameState, p: Player): ActionResult {
   if (!canUpgrade(p)) return fail(p.dailyRule ? "Your Shop stays Tier 4 in today's challenge" : 'The Shop upgrades itself this game');
   if (p.tier >= maxTierOf(p)) return fail('Already at max tier');
   if (p.gold < p.upgradeCost) return fail('Not enough gold');
+  say(p, () => `> Upgraded the Shop to Tier ${p.tier + 1} for ${p.upgradeCost} Gold.`);
   spendGold(g, p, p.upgradeCost);
   techUp(p);
   heroHooks.onTierUp(g, p);
@@ -1135,6 +1145,7 @@ export function endTurn(g: GameState, /** bots that have had their turn already 
     p.trinketQueue = [];
     while (p.discovers.length) chooseDiscover(g, p, 0);
     if (!p.human || g.simulateAll) endTurnSort(p);
+    say(p, '> Ended the turn.');
     endTurnEffects(g, p); // (a bot's bonus stats come at the very end of this)
     // (your own End of Turn Discovers, e.g. an Arrive Shadow Place set off, wait for you in the next Shop)
     while (p.discovers.length && (!p.human || g.simulateAll)) chooseDiscover(g, p, 0);
@@ -1142,6 +1153,7 @@ export function endTurn(g: GameState, /** bots that have had their turn already 
   }
   g.phase = 'combat';
   setFxPhase('combat');
+  for (const p of alivePlayers(g)) say(p, `@${g.round}`);
   const results: CombatResult[] = [];
   const done = new Set<number>();
   const aliveBefore = alivePlayers(g).length;
@@ -1223,6 +1235,11 @@ export function endTurn(g: GameState, /** bots that have had their turn already 
     g.deadOrder.push(p.id);
   }
   g.lastCombats = results;
+  // the Log: how everyone else's battles went, and who's out
+  const me = human(g);
+  const nm = (id: number, r: CombatResult) => (id >= 0 ? g.players[id].name : `${g.players[r.ghostOf ?? 0]?.name}'s ghost`);
+  for (const r of results) if (r.a !== me.id && r.b !== me.id) say(me, () => (r.winner === -1 ? `${nm(r.a, r)} and ${nm(r.b, r)} drew.` : `${nm(r.winner === 0 ? r.a : r.b, r)} beat ${nm(r.winner === 0 ? r.b : r.a, r)} for ${r.damage}.`));
+  for (const p of dying) say(me, `${p.human ? 'You are' : `${p.name} is`} out of the match: place ${p.placement}.`);
   const alive = alivePlayers(g);
   // Be #1 in X Turns (a Daily Challenge): after Turn X the game ends, placed by Health
   if (g.daily?.turns && g.round >= g.daily.turns && human(g).alive && alive.length > 1) {

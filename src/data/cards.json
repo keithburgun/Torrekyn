@@ -2068,8 +2068,8 @@
    "tier": 2,
    "atk": 1,
    "hp": 4,
-   "text": "Activate (2): Destroy another Neverending unit to get a copy of it.",
-   "goldenText": "Activate (2): Destroy another Neverending unit to get 2 copies of it.",
+   "text": "After 15 friendly units die while this is in your hand, it becomes Golden.",
+   "goldenText": "After 15 friendly units die while this is in your hand, it becomes Golden.",
    "keywords": []
   },
   {
@@ -2417,8 +2417,8 @@
    "tier": 2,
    "atk": 5,
    "hp": 1,
-   "text": "When you play a Gem on this, it gains +1/+1.",
-   "goldenText": "When you play a Gem on this, it gains +2/+2.",
+   "text": "After the Shop is refreshed, give its right-most unit +2 Attack and Reborn.",
+   "goldenText": "After the Shop is refreshed, give its right-most unit +4 Attack and Reborn.",
    "keywords": []
   },
   {
@@ -2878,8 +2878,8 @@
    "tier": 4,
    "atk": 5,
    "hp": 6,
-   "text": "Activate (1): Cards in the Shop cost 1 less this turn.",
-   "goldenText": "Activate (1): Cards in the Shop cost 2 less this turn.",
+   "text": "Activate (1): Cards in the Shop have a discount of 1 Gold. (Does not stack.)",
+   "goldenText": "Activate (1): Cards in the Shop have a discount of 2 Gold. (Does not stack.)",
    "keywords": []
   },
   {

@@ -4,7 +4,7 @@
  * ticked up. Effects are wrapped with `withFx`; it compares your units before and after and queues an
  * event on `p.fx`. Bots and simulations skip all of this.
  */
-import { addEnch, addKw, CONFIG, def, effStats, enchTotal } from './core';
+import { addEnch, addKw, CONFIG, def, effStats, enchTotal, logName, say } from './core';
 import type { GameState, Player, Unit } from './types';
 
 export type FxPhase = 'shop' | 'end' | 'combat' | 'start';
@@ -38,6 +38,8 @@ export interface FxEvent {
   discards?: number[];
   /** units destroyed and brought back as an exact copy (Resurrector): the old unit's uid and the copy's */
   raised?: { from: number; to: number }[];
+  /** other units whose ability did part of it (The Tree Man, Deathberry Bush in a Deathrattle set off in the Shop): they flash white */
+  lit?: number[];
 }
 
 /** a unit's effect that changes nothing you can see on the cards (Hill Sorc): it lights up and floats `float` */
@@ -56,6 +58,7 @@ export function heroPing(g: GameState, p: Player, name: string, label: string, f
 export function unitCounter(u: Unit): string | null {
   // a finished one-time ability shows no counter: its card text says "(Done!)" instead (bigCardHtml)
   if (u.cardId === 'larva') { if (u.mem.done) return null; const left = (u.golden ? 2 : 3) - (u.mem.turns ?? 0); return `${left} turn${left === 1 ? '' : 's'} left`; }
+  if (u.cardId === 'mausoleum') return u.golden ? null : `${u.mem.deaths ?? 0}/15`;
   if (u.cardId === 'scout') return `T${Math.min(CONFIG.maxTier, 1 + (u.mem.age ?? 0) * (u.golden ? 2 : 1))}`;
   if (u.cardId === 'commitment') { const n = (1 + (u.mem.imp ?? 0)) * (u.golden ? 2 : 1); return `+${n}/+${n}`; }
   if (u.cardId === 'green_gem') { const n = (1 + (u.mem.imp ?? 0)) * (u.golden ? 2 : 1); return `+${n}/+${n}`; }
@@ -107,6 +110,33 @@ function noteEnch(p: Player, before: Map<number, { u: Unit; id: string; atk: num
   }
 }
 
+const KW_WORD: Record<string, string> = { taunt: 'Taunt', divineShield: 'Bubble', reborn: 'Reborn', venomous: 'Doomstrike', windfury: 'Flurry', resilient: 'Resilient' };
+const signed = (n: number) => (n < 0 ? `${n}` : `+${n}`);
+/** an effect in words, for the Log: "Teacher (Arrive): +1/+1 to Party Guy 2/2, Sensei 6/6" */
+function fxLine(p: Player, ev: FxEvent, before: Snap): string {
+  const all = new Map([...p.board, ...p.hand].map((u) => [u.uid, u] as const));
+  const shop = new Map(p.shop.map((u) => [u.uid, u] as const));
+  const name = (uid: number) => { const u = all.get(uid) ?? shop.get(uid); return u ? `${logName(u)}${all.has(uid) ? '' : ' (in the Shop)'}` : before.units.get(uid)?.id ? def(before.units.get(uid)!.id!).name : 'a unit'; };
+  const out: string[] = [];
+  const groups = new Map<string, number[]>();
+  for (const b of ev.buffs) {
+    const what = [b.atk || b.hp ? `${signed(b.atk)}/${signed(b.hp)}` : '', ...b.kw.map((k) => KW_WORD[k] ?? k)].filter(Boolean).join(' and ');
+    groups.set(what, [...(groups.get(what) ?? []), b.uid]);
+  }
+  if (ev.discards?.length) out.push(`took ${ev.discards.map(name).join(', ')} from your hand`);
+  // (Golden Resurrector does it twice: the unit is named once, as it is now)
+  if (ev.raised?.length) out.push(`${name(ev.raised[ev.raised.length - 1].to)} was destroyed and came back${ev.raised.length > 1 ? ` (x${ev.raised.length})` : ''}`);
+  for (const [what, uids] of groups) out.push(`${what} to ${uids.map(name).join(', ')}`);
+  if (ev.transforms?.length) out.push(`changed into ${ev.transforms.map(name).join(', ')}`);
+  if (ev.gains.length) out.push(`you got ${ev.gains.map(name).join(', ')}`);
+  if (ev.summons.length) out.push(`summoned ${ev.summons.map(name).join(', ')}`);
+  if (ev.gold) out.push(`${signed(ev.gold)} Gold`);
+  if (ev.goldNext) out.push(`${signed(ev.goldNext)} Gold next turn`);
+  const c = ev.counters.filter((x) => x.key !== 'quest').map((x) => x.text);
+  if (c.length) out.push(`now ${c.join(', ')}`);
+  return `${ev.name === 'Battle' ? 'Kept from the battle' : `${ev.name}${ev.label ? ` (${ev.label})` : ''}`}: ${out.join('; ')}.`;
+}
+
 function snap(g: GameState, p: Player): Snap {
   const units = new Map<number, { atk: number; hp: number; kw: string[]; zone: 'board' | 'hand' | 'shop'; id?: string }>();
   const counters = new Map<string, string>();
@@ -130,6 +160,9 @@ let together = false;
 /** the effect running now destroyed this unit and brought back an exact copy */
 let raised: { from: number; to: number }[] = [];
 export const fxRaised = (from: number, to: number) => { if (depth > 0) raised.push({ from, to }); };
+/** the effect running now: this unit's passive ability had a part in it */
+let lit: number[] = [];
+export const fxLit = (uid: number) => { if (depth > 0 && !lit.includes(uid)) lit.push(uid); };
 /** the effect running now: show its buffs landing all at once */
 export const fxTogether = () => { if (depth > 0) together = true; };
 
@@ -154,6 +187,7 @@ export function withFx<T>(g: GameState, p: Player, who: { unit?: Unit; hero?: bo
   const before = snap(g, p);
   together = false;
   raised = [];
+  lit = [];
   depth++;
   try {
     return fn();
@@ -165,7 +199,7 @@ export function withFx<T>(g: GameState, p: Player, who: { unit?: Unit; hero?: bo
     const ev: FxEvent = {
       phase, src: who.unit?.uid, hero: who.hero, name: who.name ?? (who.unit ? def(who.unit.cardId).name : ''), label,
       buffs: [], gains: [], summons: [], gold: after.gold - before.gold, goldNext: after.goldNext - before.goldNext, counters: [],
-      ...(together ? { together } : {}), ...(raised.length ? { raised } : {}),
+      ...(together ? { together } : {}), ...(raised.length ? { raised } : {}), ...(lit.length ? { lit } : {}),
     };
     for (const [uid, a] of after.units) {
       const b = before.units.get(uid);
@@ -180,7 +214,10 @@ export function withFx<T>(g: GameState, p: Player, who: { unit?: Unit; hero?: bo
     // a card that left your hand without going anywhere you can see (not played to your army): taken by the effect
     for (const [uid, b] of before.units) if (b.zone === 'hand' && !after.units.has(uid)) (ev.discards ??= []).push(uid);
     for (const [k, t] of after.counters) if (before.counters.get(k) !== t && t) ev.counters.push({ key: k, text: t });
-    if (ev.buffs.length || ev.transforms?.length || ev.gains.length || ev.summons.length || ev.gold || ev.goldNext || ev.counters.length || ev.discards?.length || ev.raised) (p.fx ??= []).push(ev);
+    if (ev.buffs.length || ev.transforms?.length || ev.gains.length || ev.summons.length || ev.gold || ev.goldNext || ev.counters.length || ev.discards?.length || ev.raised) {
+      (p.fx ??= []).push(ev);
+      say(p, () => fxLine(p, ev, before));
+    }
     peebSync(g, p);
   }
 }

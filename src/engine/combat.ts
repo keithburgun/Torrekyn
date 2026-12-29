@@ -6,10 +6,10 @@
  *  - Flurry attacks twice; deaths resolve left-to-right, attacking side first.
  */
 import { CARDS, addEnch, addKw, addTempKw, cloneUnit, def, effStats, has, isTribe, makeUnit, mult, ownerBonus, pick, rand, removeKw, sample, tribeOf, CONFIG, TMP_KW } from './core';
-import { EFFECTS, balloonRally, hasBattlecry, battlecryTimes, type CCtx } from './effects';
+import { handDeaths, EFFECTS, balloonRally, hasBattlecry, battlecryTimes, type CCtx } from './effects';
 import { gainNew, returnToPool, combatDamage, drawFromPool, baseDamage, DAMAGE_PER_UNIT, onBattlecryTriggered } from './game';
 import { heroHooks, heroSoc, powersOf, trinketCount, VESPER_TURN } from './heroes';
-import { withFx } from './fx';
+import { fxLit, withFx } from './fx';
 import { anom } from './anomalies';
 import { shopHooks } from './hooks';
 import type { Body, CombatFrame, CombatFrameUnit, CombatFx, CombatResult, GameState, Keyword, Player, Tribe, Unit } from './types';
@@ -140,15 +140,32 @@ export class Combat {
       // Roll Guard: after it gains stats, +1 Attack (Golden +2); that extra doesn't set it off again
       for (const u of s.units) if (u.cardId === 'roll_guard' && delta.has(u.id) && u.hp > 0 && !u.processed) {
         u.atk += mult(u);
+        this.light(u);
         this.seenAtk.set(u.id, u.atk);
       }
       // +4 (Golden +8) for each other friendly unit that gained stats in this event; what it gets from this doesn't count again
       for (const pb of peebs) {
         const others = delta.size - (delta.has(pb.id) ? 1 : 0);
-        if (others > 0) pb.hp += 4 * others * mult(pb);
+        if (others > 0) { pb.hp += 4 * others * mult(pb); this.light(pb); }
         this.seenHp.set(pb.id, pb.hp + (pb.taken ?? 0));
       }
     }
+  }
+
+  /** units whose ability is going off right now: they flash white with the next frame */
+  private lit = new Set<number>();
+  light(u: CUnit) {
+    if (this.practice) return;
+    this.lit.add(u.id);
+    if (this.tavern && u.src !== null) fxLit(u.src);
+  }
+  /** run a unit's "whenever..." ability: if it changed anything, the unit lights up (one that shows itself as a frame's source already does) */
+  private watch(u: CUnit, fn: () => void) {
+    if (this.practice) { fn(); return; }
+    const sig = () => { let n = 0; for (const s of this.sides) { n += s.units.length * 7919 + s.owner.hand.length * 104729; for (const x of s.units) n += x.atk * 31 + x.hp * 17 + x.kw.length * 1009; } return n; };
+    const was = sig(), frames = this.frames.length;
+    fn();
+    if (sig() !== was && !this.frames.slice(frames).some((f) => f.source === u.id)) this.light(u);
   }
 
   /** a bot's practice battle (ai.ts): only the result matters, so no frames are kept for a replay */
@@ -174,6 +191,7 @@ export class Combat {
     if (kind === 'trigger' && frame.note && frame.source === undefined && frame.noteSide === undefined && this.heroSide !== undefined) frame.noteSide = this.heroSide;
     const mine = !this.g.simulateAll && this.sides.find((s) => s.persistent && s.owner.human);
     if (mine) frame.hand = mine.owner.hand.map((u) => ({ uid: u.uid, cardId: u.cardId, golden: u.golden, atk: u.atk, hp: u.hp, kw: [...u.kw], ...(this.usedFromHand.has(u.uid) ? { used: true } : {}) }));
+    if (this.lit.size) { frame.flash = [...this.lit]; this.lit.clear(); }
     if (this.fx.length) {
       frame.fx = this.fx;
       this.fx = [];
@@ -249,6 +267,7 @@ export class Combat {
     if (cardId) this.returnerGrow(s, cardId, false);
     const trees = s.units.filter((u) => u.cardId === 'tree_man' && u.hp > 0);
     if (!trees.length) return null;
+    for (const t of trees) this.light(t);
     for (const t of trees) for (const u of s.units) if (u.hp > 0) { u.atk += 2 * mult(t); u.hp += 4 * mult(t); }
     this.snap('trigger', { note: `The Tree Man: No room! All units +${2 * mult(trees[0])}/+${4 * mult(trees[0])}` });
     return null;
@@ -268,7 +287,7 @@ export class Combat {
     // T-Rex: +4/+3 per Monster summoned this game (counted for your real army; the ones fighting grow too)
     if (isTribe(cardId, 'monsters') && s.persistent) {
       s.owner.monstersSummoned = (s.owner.monstersSummoned ?? 0) + 1;
-      for (const t of s.units) if (t.cardId === 't_rex' && t.hp > 0) { t.atk += 4 * mult(t); t.hp += 3 * mult(t); }
+      for (const t of s.units) if (t.cardId === 't_rex' && t.hp > 0) { this.light(t); t.atk += 4 * mult(t); t.hp += 3 * mult(t); }
     }
     // a fresh unit gets the same "all your X units have…" bonuses as the ones you brought in
     const bonus = ownerBonus(s.owner, { cardId, golden } as Body);
@@ -324,7 +343,7 @@ export class Combat {
   returnerGrow(s: Side, cardId: string, fits: boolean, summoned?: CUnit) {
     if (!isTribe(cardId, 'neverending')) return;
     const rs = s.units.filter((w) => w.cardId === 'returner' && w.hp > 0 && w !== summoned);
-    for (const w of rs) { const n = (fits ? 3 : 9) * mult(w); this.perm(w, (u) => { u.atk += n; u.hp += n; }, n, n); }
+    for (const w of rs) { const n = (fits ? 3 : 9) * mult(w); this.light(w); this.perm(w, (u) => { u.atk += n; u.hp += n; }, n, n); }
     if (rs.length) this.snap('trigger', { source: rs[0].id, note: fits ? 'Returner: +3/+3' : "Returner: it didn't fit! +9/+9" });
   }
 
@@ -335,7 +354,7 @@ export class Combat {
     // Alabaster (from Start of Combat): Reborn for the next friendly summons; not a unit coming back from Reborn
     // (that would loop, and Battlegrounds doesn't either)
     if ((s.alabaster ?? 0) > 0 && !has(cu, 'reborn') && !cu.mem.wasReborn) { s.alabaster!--; addKw(cu, 'reborn'); }
-    for (const w of [...s.units]) if (w !== cu && w.hp > 0) EFFECTS[w.cardId]?.onSummonFriendly?.(this.ctx(w), cu);
+    for (const w of [...s.units]) if (w !== cu && w.hp > 0) this.watch(w, () => EFFECTS[w.cardId]?.onSummonFriendly?.(this.ctx(w), cu));
     this.berries(s, cu);
   }
 
@@ -351,6 +370,7 @@ export class Combat {
     if (this.berryBusy || this.drDepth <= 0) return;
     const k = s.units.filter((u) => u.cardId === 'deathberry_bush' && u.hp > 0 && u !== cu).reduce((n, u) => n * (u.golden ? 3 : 2), 1);
     if (k <= 1) return;
+    for (const u of s.units) if (u.cardId === 'deathberry_bush' && u.hp > 0 && u !== cu) this.light(u);
     this.berryBusy = true;
     try {
       for (let i = 1; i < k; i++) {
@@ -382,7 +402,7 @@ export class Combat {
       removeKw(t, 'divineShield');
       this.addFx({ k: 'shield', to: t.id });
       for (const s of this.sides) for (const w of [...s.units]) {
-        if (w.hp > 0) EFFECTS[w.cardId]?.onShieldLost?.(this.ctx(w), t);
+        if (w.hp > 0) this.watch(w, () => EFFECTS[w.cardId]?.onShieldLost?.(this.ctx(w), t));
       }
       return;
     }
@@ -412,12 +432,12 @@ export class Combat {
     }
     // Old Skull-Arms: another friendly Monster dealt damage
     if (source && isTribe(source, 'monsters')) {
-      for (const w of [...this.sides[source.side].units]) if (w !== source && w.hp > 0) EFFECTS[w.cardId]?.onFriendlyMonsterDealt?.(this.ctx(w), source);
+      for (const w of [...this.sides[source.side].units]) if (w !== source && w.hp > 0) this.watch(w, () => EFFECTS[w.cardId]?.onFriendlyMonsterDealt?.(this.ctx(w), source));
     }
     // (Frizzy Bird, Beetle Ghost: even the hit that kills it)
     if (t.hp > 0 || DAMAGED_EVEN_DYING.has(t.cardId)) EFFECTS[t.cardId]?.onDamaged?.(this.ctx(t));
     // Arachna Witch: another friendly unit took damage
-    for (const w of [...this.sides[t.side].units]) if (w !== t && w.hp > 0) EFFECTS[w.cardId]?.onFriendlyDamaged?.(this.ctx(w), t);
+    for (const w of [...this.sides[t.side].units]) if (w !== t && w.hp > 0) this.watch(w, () => EFFECTS[w.cardId]?.onFriendlyDamaged?.(this.ctx(w), t));
     // Pyro only spills when it's the one attacking (not when it's hit back while defending)
     if (t.hp <= 0 && !spill && attacking && source?.cardId === 'pyro' && source.hp > 0) {
       const excess = amount - before;
@@ -470,11 +490,12 @@ export class Combat {
             this.snap('trigger', { source: f.id, note: `${def(f.cardId).name}: Avenge` });
           }
         }
+        if (s.persistent && handDeaths(s.owner)) this.snap('trigger', { note: 'Mausoleum becomes Golden!' });
         // hero powers that count friendly deaths
         heroHooks.onFriendlyDeath(this, s, u);
         // watchers on both sides
         for (const side of this.sides) for (const w of [...side.units]) {
-          if (w.hp > 0) EFFECTS[w.cardId]?.onDeathAny?.(this.ctx(w), u);
+          if (w.hp > 0) this.watch(w, () => EFFECTS[w.cardId]?.onDeathAny?.(this.ctx(w), u));
         }
         // Pumpkins (Andromeda Robin) take the Deathrattle of any other friendly unit that dies (not the enemy's), for
         // this battle only; the same one again stacks (a Golden one counts as two)
@@ -507,16 +528,18 @@ export class Combat {
             this.snap('trigger', { note: `Rattler: Summon ${def(id).name}` });
           }
           if (s.persistent) s.owner.deathrattlesGame = (s.owner.deathrattlesGame ?? 0) + times;
-          for (const w of s.units) if (w.cardId === 'warmech' && w.hp > 0) { w.atk += 2 * mult(w) * times; }
+          for (const w of s.units) if (w.cardId === 'warmech' && w.hp > 0) { this.light(w); w.atk += 2 * mult(w) * times; }
         }
         this.tally(u, 'ltDeaths');
         if (dr && !pumpkinEmpty) {
           this.tally(u, 'ltDr', times);
+          // (Amp Cabinet, Sea Queen: they're why it goes off again)
+          if (times > 1) for (const f of s.units) if ((f.cardId === 'tom_judith' || f.cardId === 'sea_queen') && f.hp > 0) this.light(f);
           this.drDepth++;
           try { for (let i = 0; i < times; i++) dr(this.ctx(u, Math.min(pos, s.units.length))); } finally { this.drDepth--; }
           // WARMECH: +2 Attack (Golden +4) per Deathrattle triggered this game, growing as they happen
           if (s.persistent) s.owner.deathrattlesGame = (s.owner.deathrattlesGame ?? 0) + times;
-          for (const w of s.units) if (w.cardId === 'warmech' && w.hp > 0) { w.atk += 2 * mult(w) * times; }
+          for (const w of s.units) if (w.cardId === 'warmech' && w.hp > 0) { this.light(w); w.atk += 2 * mult(w) * times; }
           this.snap('trigger', { source: u.id, note: `${def(u.cardId).name}: Deathrattle` });
         }
         // Airfrog's Deathrattle, passed on ("give a friendly Monster +1/+1 and this Deathrattle"): after the unit's own
@@ -558,7 +581,7 @@ export class Combat {
             s.units.splice(Math.min(pos, s.units.length), 0, r);
             this.addFx({ k: 'reborn', to: r.id });
             for (const side of this.sides) for (const w of [...side.units]) {
-              if (w.hp > 0) EFFECTS[w.cardId]?.onRebornAny?.(this.ctx(w), r);
+              if (w.hp > 0) this.watch(w, () => EFFECTS[w.cardId]?.onRebornAny?.(this.ctx(w), r));
             }
             // coming back counts as being summoned (as in Battlegrounds): Faris, Alabaster, hero powers, Deathberry Bush
             this.onSummoned(s, r);
@@ -613,7 +636,7 @@ export class Combat {
     this.rattling = u;
     try { dr(this.ctx(u, s.units.indexOf(u) + 1)); } finally { this.drDepth--; this.rattling = null; }
     if (s.persistent) s.owner.deathrattlesGame = (s.owner.deathrattlesGame ?? 0) + 1;
-    for (const w of s.units) if (w.cardId === 'warmech' && w.hp > 0) { w.atk += 2 * mult(w); }
+    for (const w of s.units) if (w.cardId === 'warmech' && w.hp > 0) { this.light(w); w.atk += 2 * mult(w); }
     this.snap('trigger', { source: u.id, note: `${def(u.cardId).name}: Deathrattle` });
   }
 
@@ -688,12 +711,12 @@ export class Combat {
       this.inExchange = true;
       e!.rally!(this.ctx(a), t);
       this.inExchange = false;
-      for (const w of [...side.units]) if (w.hp > 0) EFFECTS[w.cardId]?.onRallyFriendly?.(this.ctx(w), a);
+      for (const w of [...side.units]) if (w.hp > 0) this.watch(w, () => EFFECTS[w.cardId]?.onRallyFriendly?.(this.ctx(w), a));
     }
     // Rally
     if (e?.rally && !splash) {
       e.rally(this.ctx(a), t);
-      for (const w of [...side.units]) if (w.hp > 0) EFFECTS[w.cardId]?.onRallyFriendly?.(this.ctx(w), a);
+      for (const w of [...side.units]) if (w.hp > 0) this.watch(w, () => EFFECTS[w.cardId]?.onRallyFriendly?.(this.ctx(w), a));
       this.snap('trigger', { source: a.id, note: `${def(a.cardId).name}: Rally` });
       this.resolveDeaths();
       if (a.hp <= 0) return;
@@ -706,7 +729,7 @@ export class Combat {
     const gained = [1, 2].flatMap((m) => Array<number>(a.mem[`balloon${m}`] ?? 0).fill(m));
     if (gained.length) {
       for (const m of gained) balloonRally(this.ctx(a), m);
-      for (const w of [...side.units]) if (w.hp > 0) EFFECTS[w.cardId]?.onRallyFriendly?.(this.ctx(w), a);
+      for (const w of [...side.units]) if (w.hp > 0) this.watch(w, () => EFFECTS[w.cardId]?.onRallyFriendly?.(this.ctx(w), a));
       this.snap('trigger', { source: a.id, note: `${def(a.cardId).name}: Ballooneer's Rally` });
       this.resolveDeaths();
       if (a.hp <= 0) return;

@@ -4,7 +4,7 @@
  * Each hook is called from game.ts / combat.ts.
  */
 import { anom, spellsFor } from './anomalies';
-import { addKw, addEnch, onePerFaction, def, effStats, handUnits, isSpell, isTribe, log, makeUnit, noteHave, ownerBonus, pick, rand, sample, ALL_TRIBES, CONFIG, handLimit } from './core';
+import { say, logName, addKw, addEnch, onePerFaction, def, effStats, handUnits, isSpell, isTribe, log, makeUnit, noteHave, ownerBonus, pick, rand, sample, ALL_TRIBES, CONFIG, handLimit } from './core';
 import type { GameState, Player, Tribe, Unit } from './types';
 import type { CUnit, Side, Combat } from './combat';
 import { EFFECTS, GEMS, hasBattlecry, playEggs, rallyInTavern, spendGold } from './effects';
@@ -702,6 +702,7 @@ export function useHeroPower(g: GameState, p: Player, target?: Unit, id?: string
   if (!h || !canUseHeroPower(g, p, h.id) || !h.use) return false;
   if ((h.target || h.targetShop) && !target) return false;
   if (h.targetShop && target && isSpell(target)) return false; // (Tavern powers take units, not the Spell)
+  say(p, () => `> Used ${h.power}${powerCost(g, p, h) ? ` for ${powerCost(g, p, h)} Gold` : ''}${target ? ` on ${logName(target)}` : ''}.`);
   spendGold(g, p, powerCost(g, p, h));
   p.usedPowers.push(h.id);
   heroFx(g, p, h, () => h.use!(g, p, target));
@@ -759,6 +760,7 @@ export const heroHooks = {
 export function pickTrinket(g: GameState, p: Player, id: string | null): boolean {
   if (!p.trinketOffer) return false;
   if (id === null) {
+    say(p, () => `> Took no Trinket (offered ${p.trinketOffer!.map((t) => trinketDef(t).name).join(', ')}).`);
     p.trinketOffer = null;
     p.trinketFree = false;
     nextTrinketOffer(g, p);
@@ -768,6 +770,7 @@ export function pickTrinket(g: GameState, p: Player, id: string | null): boolean
   const t = trinketDef(id);
   const cost = p.trinketFree ? 0 : t.cost; // Devotion's Trinket is free
   if (p.gold < cost) return false;
+  say(p, () => `> Took the Trinket ${t.name} for ${cost} Gold (offered ${p.trinketOffer!.map((x) => trinketDef(x).name).join(', ')}).`);
   spendGold(g, p, cost);
   p.trinkets.push(id);
   p.trinketOffer = null;

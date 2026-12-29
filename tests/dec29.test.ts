@@ -1,0 +1,110 @@
+/** Jim, Mausoleum and Platinum as reworked on Dec 29. */
+import { describe, it, expect } from 'vitest';
+import { newGame, selectHero, human, activate, reroll, startTurn, destroyUnit, play, toggleFreeze } from '../src/engine/game';
+import { ALL_TRIBES, def, isSpell, makeUnit } from '../src/engine/core';
+import { buyCost } from '../src/engine/heroes';
+import { Combat } from '../src/engine/combat';
+import { unitCounter } from '../src/engine/fx';
+import type { GameState, Player } from '../src/engine/types';
+
+function setup() {
+  const g = newGame(9, 'You', ALL_TRIBES);
+  selectHero(g, human(g).heroOffer![0]);
+  delete g.anomaly;
+  const p = human(g);
+  p.powers = []; p.hero = undefined; p.hand = []; p.trinkets = []; p.discovers = []; p.trinketOffer = null; p.board = []; p.gold = 20;
+  return { g, p };
+}
+
+describe('Jim: after the Shop is refreshed, its right-most unit gets +2 Attack and Reborn', () => {
+  const units = (p: Player) => p.shop.filter((u) => !isSpell(u));
+  const check = (p: Player, atk: number) => {
+    const us = units(p), last = us[us.length - 1];
+    expect(last.atk).toBe(def(last.cardId).atk + atk);
+    expect(last.kw).toContain('reborn');
+    for (const u of us.slice(0, -1)) { expect(u.atk).toBe(def(u.cardId).atk); expect(u.kw).toEqual(def(u.cardId).keywords); }
+  };
+  it('on your own Refresh (Golden +4; two Jims add up)', () => {
+    for (const [golds, atk] of [[[false], 2], [[true], 4], [[false, false], 4]] as const) {
+      const { g, p } = setup();
+      p.board = golds.map((x) => makeUnit(g, 'jim', x));
+      reroll(g, p);
+      check(p, atk);
+    }
+  });
+  it('at the start of a turn too, but not to a frozen Shop', () => {
+    const { g, p } = setup();
+    p.board = [makeUnit(g, 'jim')];
+    g.round++; startTurn(g, p);
+    check(p, 2);
+    if (!p.frozen) toggleFreeze(p);
+    const was = units(p).map((u) => u.uid + ':' + u.atk);
+    g.round++; startTurn(g, p);
+    expect(units(p).filter((u) => was.some((w) => w.startsWith(u.uid + ':'))).map((u) => u.uid + ':' + u.atk)).toEqual(was);
+  });
+  it('not from your hand, and Gems on it do nothing special any more', () => {
+    const { g, p } = setup();
+    p.hand = [makeUnit(g, 'jim')];
+    reroll(g, p);
+    expect(units(p).every((u) => u.atk === def(u.cardId).atk)).toBe(true);
+    const j = makeUnit(g, 'jim');
+    p.board = [j]; p.hand = [makeUnit(g, 'purple_gem')];
+    play(g, p, 0, 0, j.uid);
+    expect([j.atk, j.hp]).toEqual([def('jim').atk + 1, def('jim').hp + 1]);
+  });
+});
+
+describe('Mausoleum: after 15 friendly units die while it is in your hand, it becomes Golden', () => {
+  const die = (g: GameState, p: Player, n: number, persistent = true) => {
+    for (let left = n; left > 0; left -= 6) {
+      const k = Math.min(6, left);
+      const c = new Combat(g, { p, board: Array.from({ length: k }, () => makeUnit(g, 'knight')), tier: 1, persistent }, { p: g.players[1], board: [makeUnit(g, 'knight')], tier: 1, persistent: false });
+      for (const u of [...c.sides[0].units]) { u.kw = []; c.damage(u, 999); }
+      c.resolveDeaths();
+    }
+  };
+  it('counts deaths in your battles and in the Shop, keeps its extra stats, and pays the Golden reward when played', () => {
+    const { g, p } = setup();
+    const m = makeUnit(g, 'mausoleum'); m.atk += 3;
+    p.hand = [m];
+    die(g, p, 13);
+    expect(unitCounter(m)).toBe('13/15');
+    const s = makeUnit(g, 'knight'); p.board = [s];
+    destroyUnit(g, p, s, true);
+    expect(m.golden).toBe(false);
+    die(g, p, 1);
+    expect(m.golden).toBe(true);
+    expect([m.atk, m.hp]).toEqual([2 * def('mausoleum').atk + 3, 2 * def('mausoleum').hp]);
+    expect(unitCounter(m)).toBeNull();
+    play(g, p, 0, 0);
+    expect(p.discovers.length).toBe(1);
+  });
+  it('not on the board, not in a battle that is not yours, not for enemy deaths', () => {
+    const { g, p } = setup();
+    const m = makeUnit(g, 'mausoleum'), b = makeUnit(g, 'mausoleum');
+    p.hand = [m]; p.board = [b];
+    die(g, p, 20, false);
+    expect(m.mem.deaths ?? 0).toBe(0);
+    die(g, g.players[1], 20);
+    expect(m.mem.deaths ?? 0).toBe(0);
+    die(g, p, 20);
+    expect([m.golden, b.golden]).toEqual([true, false]);
+  });
+});
+
+describe('Platinum: a flat 1 Gold off', () => {
+  it('using it again, or a second one, takes no more off; it ends with the turn', () => {
+    const { g, p } = setup();
+    p.board = [makeUnit(g, 'platinum'), makeUnit(g, 'platinum')];
+    const full = buyCost(p, 'knight');
+    for (const i of [0, 1]) { expect(activate(g, p, i).ok).toBe(true); expect(buyCost(p, 'knight')).toBe(full - 1); }
+    g.round++; startTurn(g, p);
+    expect(buyCost(p, 'knight')).toBe(full);
+  });
+  it('a Golden one: 2 off, and no stacking either', () => {
+    const { g, p } = setup();
+    p.board = [makeUnit(g, 'platinum'), makeUnit(g, 'platinum', true), makeUnit(g, 'platinum')];
+    const full = buyCost(p, 'knight');
+    for (const [i, off] of [[0, 1], [1, 2], [2, 2]]) { activate(g, p, i); expect(buyCost(p, 'knight')).toBe(full - off); }
+  });
+});

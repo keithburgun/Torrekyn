@@ -268,6 +268,8 @@ export interface CombatFrame {
   /** an attack whose damage also lands on these units (Tank, Sickle): they're hit at the same moment */
   splash?: number[];
   source?: number;
+  /** units whose ability had a part in this (The Tree Man, Deathberry Bush, Vampire...): they flash white */
+  flash?: number[];
   note?: string;
   /** a note from a hero power or trinket: shown at that side's hero, not in the middle */
   noteSide?: 0 | 1;

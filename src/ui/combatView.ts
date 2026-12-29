@@ -10,8 +10,8 @@ import { dust, puff } from './fx';
 import frogArt from '../assets/fx/airfrog-hop.png';
 
 
-/** battle speeds: Normal, then > (1.5x as fast) and >> (2.5x as fast); Normal itself runs 15% faster than the old ×1 */
-export const BASE_SPEED = 1.15;
+/** battle speeds: Normal, then > (1.5x as fast) and >> (2.5x as fast); Normal itself runs about 27% faster than the old ×1 */
+export const BASE_SPEED = 1.265;
 export const SPEEDS = [{ v: 1, label: 'Normal' }, { v: 1.5, label: '>' }, { v: 2.5, label: '>>' }];
 export const speedLabel = (v: number) => SPEEDS.find((s) => s.v === v)?.label ?? 'Normal';
 /** the saved setting (older saves stored 2 and 4 for the old ×2 and ×4) */
@@ -762,6 +762,16 @@ export class CombatPlayer {
     await Promise.all(anims);
   }
 
+  /** a unit's ability goes off: it flashes white, like an Arrive in the Shop */
+  private whiteFlash(id: number) {
+    const el = this.els.get(id);
+    if (!el) return;
+    el.classList.remove('arrive-flash');
+    void el.offsetWidth;
+    el.classList.add('arrive-flash');
+    setTimeout(() => el.classList.remove('arrive-flash'), 600);
+  }
+
   private flashSource(id: number | undefined) {
     if (id === undefined) return false;
     const el = this.els.get(id);
@@ -776,6 +786,7 @@ export class CombatPlayer {
     void el.offsetWidth;
     el.style.setProperty('--life', `${this.t(650)}ms`);
     el.classList.add('activate');
+    this.whiteFlash(id);
     setTimeout(() => el.classList.remove('activate'), this.t(700));
     return true;
   }
@@ -787,6 +798,7 @@ export class CombatPlayer {
       // 1. the unit whose ability is happening lights up, then any bolts fly
       // (an ability with its own sound plays it: Exploding Barrel, Hack Factory, Band Leader...)
       if (f.kind === 'trigger' && f.source !== undefined) unitSfx.ability(this.units.get(f.source)?.cardId);
+      for (const id of f.flash ?? []) if (id !== f.source) this.whiteFlash(id);
       if (f.kind === 'trigger' && this.flashSource(f.source)) await sleep(this.t(220));
       await this.projectiles(fx);
     }
@@ -854,7 +866,7 @@ export class CombatPlayer {
         this.layer.appendChild(el);
         this.els.set(id, el);
       } else {
-        const keep = ['activate', 'reborn-in', 'summon-in'].filter((c) => el!.classList.contains(c));
+        const keep = ['activate', 'arrive-flash', 'reborn-in', 'summon-in'].filter((c) => el!.classList.contains(c));
         const hadTaunt = el.classList.contains('kw-taunt');
         el.className = fresh.className;
         for (const c of keep) el.classList.add(c);

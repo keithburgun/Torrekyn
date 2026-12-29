@@ -2,6 +2,15 @@
 
 Newest first. The version shows on the title screen.
 
+## 0.16.456 — 2026-12-29
+- New: the Log. Options > Log during a match tells exactly what happened, turn by turn: what you did, what each effect did, and your battles blow by blow. Copy This Turn copies it as text. A battle you're still watching isn't told in advance.
+- Jim: "After the Shop is refreshed, give its right-most unit +2 Attack and Reborn." (Golden: +4 Attack.)
+- Mausoleum: "After 15 friendly units die while this is in your hand, it becomes Golden." Playing it then Discovers a unit a Tier higher, like any Golden unit.
+- Platinum: a flat 1 Gold off the Shop this turn (Golden: 2). It no longer stacks.
+- Units flash white at the moment their ability goes off, passive ones included (The Tree Man, Deathberry Bush, Vampire, Turtlepult, Amp Cabinet...), in battle and in the Shop.
+- Every battle speed is 10% faster.
+- Fixed: Options left open as a battle began couldn't be closed until it was over.
+
 ## 0.16.455 — 2026-12-29
 - New Tier 5 Neverending: Henrietta, 4/5. "Avenge (1): Gain +1/+2 permanently." (Golden: +2/+4.)
 

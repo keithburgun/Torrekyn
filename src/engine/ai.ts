@@ -309,10 +309,10 @@ export function spellScore(g: GameState | undefined, p: Player, id: string): num
   return v * Math.sqrt(3 / cost);
 }
 
-/** cards the bot keeps in hand for now: Larva hatches there, Green Ninja joins from there */
+/** cards the bot keeps in hand for now: Slime hatches there, Green Ninja joins from there, Mausoleum turns Golden there */
 function holdInHand(p: Player, u: Unit): boolean {
   if (!on(p, 'hold') || p.hand.length >= handLimit(p) - 1) return false;
-  if ((u.cardId === 'larva' && !u.mem.done) || u.cardId === 'orange_ninja') return true;
+  if ((u.cardId === 'larva' && !u.mem.done) || u.cardId === 'orange_ninja' || (u.cardId === 'mausoleum' && !u.golden)) return true;
   return false;
 }
 
@@ -911,7 +911,7 @@ function useActivations(g: GameState, p: Player) {
     if (u.cardId === 'wishing_well') target = best(ts);
     else if (u.cardId === 'keeper') target = best(ts);
     else if (u.cardId === 'slinger') target = best(ts.filter((t) => EFFECTS[t.cardId]?.rallyShop));
-    else if (u.cardId === 'mausoleum') target = room ? best(ts.filter((t) => hasBattlecry(t.cardId))) : undefined;
+    else if (u.cardId === 'platinum' && ((p.shopDiscount ?? 0) >= (u.golden ? 2 : 1) || p.gold < 5)) continue; // (doesn't stack, and pays off from the second buy)
     else if (u.cardId === 'quina') { /* no target, nothing to the hand */ }
     else if (u.cardId === 'stat_hacker') target = best(ts.filter((t) => t.atk + t.hp < 80 * (u.golden ? 2 : 1))); // (only where it's a gain)
     else if (!room) continue; // Bunnker, Conjurer: the card goes to your hand

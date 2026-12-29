@@ -44,7 +44,8 @@ import { ALL_TRIBES } from '../engine/core';
 import { anomalyDef } from '../engine/anomalies';
 /** Quick Casting (Options, on by default): a targeted Spell dropped right on a unit it can take is cast on it at once */
 const quickCastOn = () => store.get('torrekin-quickcast') !== 'off';
-import { clearMatches, deleteMatch, exportJson, exportName, finalBattleHtml, getMatch, importJson, listMatches, liveMatch, recordBattle, recordEnd, replayGame, replayHtml, saveFile, type MatchMeta, type MatchRecord } from './replays';
+import { logHtml, logText, logTurns, type LogBattle, type LogTurn } from './matchLog';
+import { clearMatches, deleteMatch, exportJson, exportName, finalBattleHtml, getMatch, importJson, listMatches, liveMatch, recordBattle, recordEnd, replayGame, replayHtml, saveFile, type MatchMeta, type MatchRecord , type ReplayBattle } from './replays';
 /** Tinker's keyword gifts fly as a little white dot rather than the usual glowing orb */
 const TINKER_NAME = def('tinker').name;
 
@@ -117,6 +118,32 @@ export class App {
   options = false; // options window open
   /** Options > Controls (rebinding keys and controller buttons); `rebinding`: the action waiting for its new key */
   controls = false;
+  /** Options > Log (during a match): the turn it shows, and its battles (from the match's recording) */
+  private logView: { at: number; copied: boolean; battles: ReplayBattle[] } | null = null;
+  /** the Log by turn; a battle still on screen (or about to be) isn't told yet */
+  private logByTurn(): LogTurn[] {
+    const g = this.g!, log = this.me.log;
+    const battle = (round: number): LogBattle | undefined => {
+      const b = this.logView?.battles.find((x) => x.round === round);
+      return b && { r: b.r, meSide: b.meSide, opp: g.players[b.oppId]?.name ?? 'your opponent', health: b.health[0] };
+    };
+    const last = [...log].reverse().find((l) => /^@\d+$/.test(l));
+    return logTurns(log, battle, (this.battle || this.toBattle || this.screen === 'combat') && last ? Number(last.slice(1)) : null);
+  }
+  private openLog() {
+    this.logView = { at: 0, copied: false, battles: [] };
+    this.logView.at = this.logByTurn().length - 1;
+    this.render();
+    const g = this.g!;
+    // (after a reload the match's recording has to be read back first)
+    void (async () => {
+      const rec = liveMatch(g) ?? (g.replayId ? await getMatch(g.replayId) : null);
+      if (!this.logView || !rec) return;
+      this.logView.battles = rec.battles;
+      this.render();
+    })();
+  }
+  private logPanel() { const t = this.logByTurn(); this.logView!.at = Math.max(0, Math.min(this.logView!.at, t.length - 1)); return logHtml(t, this.logView!.at, this.logView!.copied); }
   rebinding: Action | null = null;
   /** the cloud-save sign-in window: which form, and any message to show */
   account: { msg: string; ok?: boolean; busy?: boolean } | null = null;
@@ -269,7 +296,7 @@ export class App {
     // the version, small and faint in the bottom-right corner while playing (for bug reports and screenshots)
     if (this.screen === 'shop' || this.screen === 'combat') html += `<div class="game-version">${esc(versionLabel())}</div>`;
     html += this.tutHtml();
-    if (this.options) html += this.controls ? this.controlsHtml() : this.optionsHtml();
+    if (this.options) html += this.logView && this.g ? this.logPanel() : this.controls ? this.controlsHtml() : this.optionsHtml();
     if (this.account) html += this.accountHtml();
     if (this.matchInfo && this.g) html += this.matchInfoHtml();
     if (this.viewer) html += cardViewerHtml(this.viewer, this.g);
@@ -1081,10 +1108,12 @@ export class App {
    * and achievements are drawn in a layer of their own on top, so the gear works mid-battle.
    */
   private renderOverlays() {
+    // (one drawn with the screen itself, open as the battle began: this layer has it from here on, so it can be closed)
+    this.stage.querySelectorAll(':scope > .modal').forEach((m) => m.remove());
     let el = this.stage.querySelector<HTMLElement>('#ovl');
     let html = '';
     if (this.matchInfo && this.g) html += this.matchInfoHtml();
-    if (this.options) html += this.controls ? this.controlsHtml() : this.optionsHtml();
+    if (this.options) html += this.logView && this.g ? this.logPanel() : this.controls ? this.controlsHtml() : this.optionsHtml();
     if (this.account) html += this.accountHtml();
     if (this.viewer) html += cardViewerHtml(this.viewer, this.g);
     if (this.history) html += statsPanelHtml(this.history.tab, this.history.list, this.history.msg);
@@ -1320,6 +1349,7 @@ export class App {
         <button class="btn" data-act="controls">Controls</button>
         <button class="btn" data-act="cards">Card Viewer</button>
         <button class="btn" data-act="stats">Stats</button>
+        ${this.g && (this.screen === 'shop' || this.screen === 'combat') ? '<button class="btn" data-act="log" title="Exactly what happened this match, turn by turn">Log</button>' : ''}
         ${this.screen === 'title' ? '<button class="btn" data-act="tutorial">Tutorial</button>' : ''}
         ${this.screen === 'shop' ? '<button class="btn" data-act="menu">Quit to Title</button>' : ''}
         ${onboarding() ? '<button class="btn" data-act="unlock-all" title="Every faction, hero, Trinket, Anomaly and the Daily Challenge, right away">Unlock Everything</button>' : ''}
@@ -1417,6 +1447,7 @@ export class App {
       case 'skip': press(find('[data-cact="skip"]')); return;
       case 'speed': press(find('[data-cact="speed"]')); return;
       case 'back': {
+        if (this.logView) { this.logView = null; this.render(); return; }
         if (this.controls) { this.controls = false; this.rebinding = null; this.render(); return; }
         const close = find('[data-act="close-options"], [data-act$="-close"], [data-act="close-inspect"], [data-act="cancel-target"], [data-act="cv-close"], [data-act="new-no"], [data-act="modal-show"], [data-act="title"], [data-cact="exit"]');
         if (press(close)) return;
@@ -2075,8 +2106,9 @@ export class App {
         srcEl?.classList.remove('fx-src', 'arrive-flash');
         void srcEl?.offsetWidth;
         srcEl?.classList.add('fx-src');
-        // an Arrive going off: the unit flashes white
-        if (/^Arrive/.test(e.label)) srcEl?.classList.add('arrive-flash');
+        // its ability going off: the unit flashes white (so do others that had a part in it, e.g. Deathberry Bush)
+        if (!e.hero) srcEl?.classList.add('arrive-flash');
+        for (const uid of e.lit ?? []) { const l = card(uid); if (l && l !== srcEl) { l.classList.remove('arrive-flash'); void l.offsetWidth; l.classList.add('arrive-flash'); } }
         const lab = document.createElement('div');
         lab.className = 'fx-label';
         const short = (t: string) => { const one = t.split(' · ').find((x) => x.startsWith(e.name)) ?? t.split(' · ').pop() ?? t; return one.startsWith(e.name) ? one.slice(e.name.length).trim() : one; };
@@ -2890,8 +2922,16 @@ export class App {
       case 'title': this.screen = 'title'; this.render(); break;
       case 'menu': this.options = false; this.screen = 'title'; this.render(); break;
       case 'options': unitSfx.panelOpen(); this.closeZoom(); this.options = true; this.render(); break;
-      case 'close-options': unitSfx.panelClose(); this.options = false; this.confirmOpt = null; this.render(); break;
+      case 'close-options': unitSfx.panelClose(); this.options = false; this.logView = null; this.confirmOpt = null; this.render(); break;
       case 'controls': this.controls = true; this.rebinding = null; this.render(); break;
+      case 'log': this.openLog(); break;
+      case 'log-close': this.logView = null; this.render(); break;
+      case 'log-turn': if (this.logView) { this.logView.at += Number(el.dataset.d); this.logView.copied = false; this.render(); const l = this.stage.querySelector('.lg-lines'); if (l) l.scrollTop = 0; } break;
+      case 'log-copy': {
+        const t = this.logView && this.logByTurn()[this.logView.at];
+        if (t) void navigator.clipboard?.writeText(logText(t)).then(() => { if (this.logView) { this.logView.copied = true; this.render(); } }, () => this.toast('Could not copy here.'));
+        break;
+      }
       case 'controls-close': captureNext(null); this.controls = false; this.rebinding = null; this.render(); break;
       case 'binds-reset': captureNext(null); resetBinds(); this.rebinding = null; this.render(); break;
       case 'rebind': {

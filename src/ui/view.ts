@@ -325,6 +325,7 @@ export function bigCardHtml(u: { cardId: string; golden: boolean; atk: number; h
   if (u.cardId === 'scout' && (u.mem?.age ?? 0) > 0) text = text.replace(/Tier 1 unit/, `Tier ${scoutTier(u)} unit`);
   if (u.cardId === 'larva' && u.mem?.done) text += ' (Done!)';
   if (u.cardId === 'lake' && u.mem?.lakeBubbled) text += ' (Done!)';
+  if (u.cardId === 'mausoleum' && u.golden && u.mem?.deaths) text += ' (Done!)';
   if (u.mem?.mDone) text += ' (Done!)';
   text += usedNote(p, u.cardId); // Julia, once this turn's first Gem is played
   if (u.cardId === 'intern') text += ` (Sells for ${1 + (u.mem?.sellBonus ?? 0)} Gold)`;

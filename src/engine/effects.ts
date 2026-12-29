@@ -53,6 +53,8 @@ export interface Effect {
   onBattlecry?(c: Ctx): void;
   endTurn?(c: Ctx): void;
   onRefresh?(c: Ctx): void;
+  /** the Shop was refreshed, by you or not (the start-of-turn one too) */
+  onAnyRefresh?(c: Ctx): void;
   startTurn?(c: Ctx): void;
   soc?(c: CCtx): void;
   /** in a battle, before each attack, while its side has room (combat.ts fireBaubles) */
@@ -141,10 +143,10 @@ function playGemOn(c: Ctx, gemId: string, target: Body | undefined) {
   const gem: Body = { cardId: gemId, golden: false, atk: 0, hp: 0, kw: [], mem: {} } as unknown as Body;
   const source = c.combat ? (c.self as CUnit) : undefined;
   // Gem Wizard (Kindred): +5/+5 each time you play a Gem (for this battle, when it happens in one)
-  for (const b of c.board) if (b.cardId === 'gem_wizard_kindred' && b.hp > 0) buff(b, 5 * mult(b), 5 * mult(b));
-  for (const b of c.board) if (b.cardId === 'crystal_hollow' && b.hp > 0) buff(b, 0, 3 * mult(b));
+  for (const b of c.board) if (b.cardId === 'gem_wizard_kindred' && b.hp > 0) { c.combat?.light(b as CUnit); buff(b, 5 * mult(b), 5 * mult(b)); }
+  for (const b of c.board) if (b.cardId === 'crystal_hollow' && b.hp > 0) { c.combat?.light(b as CUnit); buff(b, 0, 3 * mult(b)); }
   spellOnUnit(c.g, c.p, target, c.combat); // (Planner)
-  if (target.cardId === 'jim' && target.hp > 0) buff(target, mult(target), mult(target)); // Jim: a Gem on it, +1/+1 (Golden +2/+2)
+  if (c.combat) for (const b of c.board) if (b.hp > 0 && ((b.cardId === 'gem_wizard' && gemId === 'red_gem') || b.cardId === 'invisible_hand')) c.combat.light(b as CUnit);
   for (let i = 0; i < times; i++) {
     const before = c.combat ? new Map(c.board.map((u) => [u, `${u.atk}/${u.hp}/${u.kw.join()}`])) : null;
     withSpellBonus(c.p, [...c.board], () => EFFECTS[gemId]?.battlecry?.({ ...c, self: gem, m: 1, target }), c.board);
@@ -405,6 +407,24 @@ function summonBeside(c: Ctx, id: string, golden: boolean) {
   c.p.board.splice(i < 0 ? c.p.board.length : i + 1, 0, makeUnit(c.g, id, golden));
 }
 
+export const MAUSOLEUM_DEATHS = 15;
+/** a friendly unit died (in one of your battles, or destroyed in the Shop): each Mausoleum in your hand counts it. At 15 it
+ *  becomes Golden, keeping its extra stats, with the usual reward when you play it. True if one just did. */
+export function handDeaths(p: Player): boolean {
+  let any = false;
+  for (const u of p.hand) {
+    if (u.cardId !== 'mausoleum' || u.golden) continue;
+    u.mem.deaths = (u.mem.deaths ?? 0) + 1;
+    if (u.mem.deaths < MAUSOLEUM_DEATHS) continue;
+    const d = def(u.cardId);
+    u.golden = true; u.atk += d.atk; u.hp += d.hp;
+    u.mem.tripleReward = 1;
+    log(p, `${d.name} became Golden!`);
+    any = true;
+  }
+  return any;
+}
+
 /** (Resurrector) destroy a unit in your army and bring an exact copy back, left of `by`. The copy always has room: if the
  * Deathrattle filled the army, the last unit it summoned gives way */
 function resurrect(g: GameState, p: Player, t: Unit, by: Unit) {
@@ -412,6 +432,7 @@ function resurrect(g: GameState, p: Player, t: Unit, by: Unit) {
   copy.uid = g.nextUid++;
   const at = p.board.indexOf(t), had = new Set(p.board.map((u) => u.uid));
   p.board.splice(at, 1); // (not returned to the pool: the copy is the same card)
+  handDeaths(p);
   tavernDeathrattle(g, p, t, at);
   if (p.board.length >= CONFIG.boardSize) {
     const extra = [...p.board].reverse().find((u) => !had.has(u.uid));
@@ -530,24 +551,7 @@ export const EFFECTS: Record<string, Effect> = {
     // Reborn. Deathrattle: your Neverending units +2/+4 (Golden +4/+8), for this battle
     deathrattle: (c) => { for (const u of c.side.units) if (u.hp > 0 && u !== c.self && isTribe(u, 'neverending')) buff(u, 2 * c.m, 4 * c.m); },
   },
-  mausoleum: {
-    // destroy another Neverending unit; a copy of it (its stats and keywords too) goes to your hand (Golden: 2 copies)
-    activate: {
-      cost: 2, target: 'neverending',
-      run: (c) => {
-        const t = c.target as Unit | undefined;
-        if (!t) return;
-        destroyUnit(c.g, c.p, t, true); // its Deathrattle goes off (for good: we're in the Tavern)
-        for (let i = 0; i < c.m; i++) {
-          const copy = cloneUnit(t);
-          copy.uid = c.g.nextUid++;
-          copy.mem = { ...t.mem };
-          delete copy.mem.pv; delete copy.mem.pa; delete copy.mem.actRound;
-          gainCard(c.g, c.p, copy);
-        }
-      },
-    },
-  },
+  mausoleum: {}, // after 15 friendly units die while it's in your hand, it becomes Golden: handDeaths
   slinger: {
     // the chosen unit's Rally happens now, in the Shop, without an attack (one that needs a target does nothing)
     activate: {
@@ -769,7 +773,17 @@ export const EFFECTS: Record<string, Effect> = {
     avenge: [4, 3],
     avengeFn: (c) => { addKw(c.self, 'reborn'); addKw(c.self, 'taunt'); },
   },
-  jim: {}, // When you play a Gem on this, +1/+1 (Golden +2/+2): castSpell (game.ts) and playGemOn
+  jim: {
+    // after the Shop is refreshed (the start-of-turn one included, like Root): its right-most unit, +2 Attack (Golden +4) and Reborn
+    onAnyRefresh: (c) => {
+      const u = c.p.shop.filter((x) => !isSpell(x)).pop();
+      if (!u) return;
+      const nk: Keyword[] = has(u, 'reborn') ? [] : ['reborn'];
+      u.atk += 2 * c.m;
+      for (const k of nk) addKw(u, k);
+      addEnch(u, 'Jim', 2 * c.m, 0, nk);
+    },
+  },
   catapult: {
     // 25 damage (Golden: 50) to the right-most enemy unit
     soc: (c) => {
@@ -1847,7 +1861,8 @@ export const EFFECTS: Record<string, Effect> = {
     rallyShop: (c) => playEggsOnAll(c, [...c.p.board], c.m, 'Bonker'),
   },
   platinum: {
-    activate: { cost: 1, run: (c) => { c.p.shopDiscount = (c.p.shopDiscount ?? 0) + c.m; } },
+    // a flat 1 Gold off this turn's Shop (Golden 2), however many times it's used
+    activate: { cost: 1, run: (c) => { c.p.shopDiscount = Math.max(c.p.shopDiscount ?? 0, c.m); } },
   },
   courier: {}, // spendGold
   headhunter: {

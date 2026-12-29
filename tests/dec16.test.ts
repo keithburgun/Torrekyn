@@ -105,16 +105,6 @@ describe('0.16.351', () => {
     }
   });
 
-  it('Jim: a Gem played on it gives +1/+1 more', () => {
-    const { g, p } = setup();
-    const j = u(g, 'jim');
-    p.board = [j]; p.hand = [u(g, 'pink_gem')];
-    const [a0, h0] = [j.atk, j.hp];
-    play(g, p, 0, 0, j.uid);
-    const pinkOnly = (() => { const g2 = setup().g, p2 = g2.players[0], s = u(g2, 'skel', 5, 1); p2.board = [s]; p2.hand = [u(g2, 'pink_gem')]; play(g2, p2, 0, 0, s.uid); return [s.atk - 5, s.hp - 1]; })();
-    expect([j.atk - a0, j.hp - h0]).toEqual([pinkOnly[0] + 1, pinkOnly[1] + 1]);
-  });
-
   it('Shinobi: Bubble; Avenge (3) plays 2 Green Gems on it and it attacks. Time Cannot Destroy: Avenge (4), Reborn and Taunt', () => {
     expect(def('omar_evans').keywords).toContain('divineShield');
     const { g, p, o } = setup();

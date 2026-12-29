@@ -1166,6 +1166,17 @@ html.bg-sad #stage .cv-full { background-image: url('../assets/ui/game_bg.png');
 #stage .options .opt-cloud > div:not(.opt-row) { margin-top: 0 !important; }
 #stage .options .opt-actions { display: flex; gap: calc(4 * var(--u)); justify-content: center; flex-wrap: wrap; margin-top: calc(2 * var(--u)); }
 #stage .options .opt-actions .btn.primary { font-family: var(--text); font-size: var(--fs-text) !important; padding-left: calc(10 * var(--u)); padding-right: calc(10 * var(--u)); }
+/* Options > Log: a turn at a time, in a scrolling list */
+#stage .options.match-log { width: 860px; max-width: calc(100% - 20px); height: 640px; max-height: calc(100% - 20px); display: flex; flex-direction: column; box-sizing: border-box; }
+#stage .match-log .lg-nav { display: flex; align-items: center; justify-content: center; gap: calc(8 * var(--u)); }
+#stage .match-log .lg-nav b { min-width: calc(50 * var(--u)); text-align: center; font-size: var(--fs-head); color: var(--title); }
+#stage .match-log .lg-lines { flex: 1; min-height: 0; overflow-y: auto; text-align: left; padding: calc(3 * var(--u)) calc(6 * var(--u)); background: rgba(0, 0, 0, 0.25); user-select: text; }
+#stage .match-log .lg-lines h3 { margin: calc(6 * var(--u)) 0 calc(3 * var(--u)); color: var(--title); font-size: var(--fs-head); text-align: left; }
+#stage .match-log .lg-lines p { margin: 0 0 calc(2 * var(--u)) calc(8 * var(--u)); color: var(--body); font-size: var(--fs-text); line-height: 0.95; }
+#stage .match-log .lg-lines p.lg-act { margin-left: 0; margin-top: calc(4 * var(--u)); color: var(--gold-c); }
+#stage.portrait .options.match-log { height: calc(100% - 60px); }
+/* an ability going off in battle: the little hop, and the white flash */
+#stage .card.activate.arrive-flash { animation: activate var(--life, 650ms) ease-out, arriveFlash 0.55s steps(6) both; }
 /* phones: one column, each label above its choices */
 #stage.portrait .options { width: 900px; padding: calc(6 * var(--u)) calc(8 * var(--u)); gap: calc(4 * var(--u)); }
 #stage.portrait .options .opt-cols { grid-template-columns: 1fr; gap: calc(3 * var(--u)); }

@@ -281,7 +281,17 @@ export function effStats(p: Player, u: Unit, zone: 'board' | 'hand' | 'shop', in
   return { atk: Math.max(0, atk), hp: Math.max(1, hp), kw };
 }
 
+/** The Log (Options, during a match; shown by ui/matchLog.ts). "# " starts a turn, "> " is something you did, "@N" is where
+ *  turn N's battle goes (written out from its recording), anything else is something that happened. */
 export function log(p: Player, msg: string) {
   p.log.push(msg);
-  if (p.log.length > 60) p.log.shift();
+  const max = p.human ? 4000 : 60;
+  if (p.log.length > max) p.log.splice(0, p.log.length - max);
 }
+/** a line only your own Log keeps (bots play far too many turns in their heads to write each one down) */
+export function say(p: Player, msg: string | (() => string)) { if (p.human) log(p, typeof msg === 'string' ? msg : msg()); }
+/** a card as the Log names it: "Golden Teacher 6/8" */
+export function logName(u: { cardId: string; golden: boolean; atk: number; hp: number }): string {
+  return `${u.golden ? 'Golden ' : ''}${def(u.cardId).name}${isSpell(u.cardId) ? '' : ` ${u.atk}/${u.hp}`}`;
+}
+export const logList = (us: { cardId: string; golden: boolean; atk: number; hp: number }[]) => us.map(logName).join(', ') || 'nothing';

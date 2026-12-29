@@ -2,7 +2,7 @@
  * Activate units: once per turn in the Tavern, pay Gold to use them.
  */
 import { describe, it, expect } from 'vitest';
-import { newGame, selectHero, human, activate, activateBlocked, activateTargets } from '../src/engine/game';
+import { destroyUnit, newGame, selectHero, human, activate, activateBlocked, activateTargets } from '../src/engine/game';
 import { ALL_TRIBES, SPELLS, def, isSpell, makeUnit } from '../src/engine/core';
 import type { GameState } from '../src/engine/types';
 
@@ -37,21 +37,6 @@ describe('Activate', () => {
       p.gold = 1;
       expect(activateBlocked(g, p, well)).toMatch(/Gold/);
     }
-  });
-
-  it('Mausoleum: destroys another Neverending unit and puts a copy (with its stats) in your hand', () => {
-    const { g, p } = setup();
-    const m = U(g, 'mausoleum');
-    const nev = def('skel').tribe === 'neverending' ? U(g, 'skel', 9, 9) : null;
-    expect(nev).not.toBeNull();
-    const azure = U(g, 'wishing_well');
-    p.board = [m, nev!, azure];
-    expect(activateTargets(p, m)).toEqual([nev]); // not itself, not the Azure unit
-    expect(activate(g, p, 0, nev!.uid).ok).toBe(true);
-    expect(p.board).not.toContain(nev);
-    expect(p.hand.map((u) => [u.cardId, u.atk, u.hp])).toEqual([['skel', 9, 9]]);
-    expect(p.hand[0].uid).not.toBe(nev!.uid);
-    expect(p.gold).toBe(8);
   });
 
   it('Bunnker gets a random Tier 2 Spell; Conjurer steals the highest-Attack unit in the Tavern', () => {
@@ -114,21 +99,20 @@ describe('Activate', () => {
   });
 });
 
-describe('Deathrattles in the Tavern (Mausoleum)', () => {
+describe('Deathrattles in the Tavern (a unit destroyed there)', () => {
   const mk = async () => setup();
-  it('Mausoleum on Earthen Husk: its Deathrattle gives another unit Reborn, for good', async () => {
+  it('Earthen Husk destroyed: its Deathrattle gives another unit Reborn, for good', async () => {
     const { g, p } = await mk();
     const other = makeUnit(g, 'knight'); other.kw = [];
     p.board = [makeUnit(g, 'mausoleum'), makeUnit(g, 'thicket'), other];
-    expect(activate(g, p, 0, p.board[1].uid).ok).toBe(true);
+    destroyUnit(g, p, p.board[1], true);
     expect(p.board.map((u) => u.cardId)).toEqual(['mausoleum', 'knight']);
     expect(p.board.some((u) => u.kw.includes('reborn'))).toBe(true);
-    expect(p.hand.some((u) => u.cardId === 'thicket')).toBe(true);
   });
   it('a summoning Deathrattle in the Tavern adds real units to your army (if there is room)', async () => {
     const { g, p } = await mk();
     p.board = [makeUnit(g, 'mausoleum'), makeUnit(g, 'skeleton')];
-    activate(g, p, 0, p.board[1].uid);
+    destroyUnit(g, p, p.board[1], true);
     expect(p.board.map((u) => u.cardId)).toEqual(['mausoleum', 'skel', 'skel']);
     expect(new Set(p.board.map((u) => u.uid)).size).toBe(3);
   });
