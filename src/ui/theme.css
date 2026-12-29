@@ -743,6 +743,14 @@ html, body { background: #202125; }
 /* an Arrive going off: the unit flashes white */
 @keyframes arriveFlash { 0% { filter: brightness(1); } 15% { filter: brightness(2.6) saturate(0.3); } 45% { filter: brightness(1.5); } 100% { filter: brightness(1); } }
 #stage .card.arrive-flash { animation: arriveFlash 0.55s steps(6) both; }
+/* the Shop glowing white and back (something changed for everything in it), and a button that just got something */
+#stage .fx-white { position: absolute; inset: 0; background: #fff; pointer-events: none; z-index: 30; opacity: 0; animation: fxWhite 0.65s steps(9) both; }
+@keyframes fxWhite { 0% { opacity: 0; } 35% { opacity: 0.9; } 50% { opacity: 0.9; } 100% { opacity: 0; } }
+/* (they stay readable for a while, then fade) */
+@keyframes boonUp { 0% { opacity: 0; transform: translate(-50%, 10px); } 10% { opacity: 1; transform: translate(-50%, 0); } 65% { opacity: 1; transform: translate(-50%, -24px); } 100% { opacity: 0; transform: translate(-50%, -40px); } }
+/* words for what no card shows: "+2 Free Refreshes", "Potato Gem improved" */
+#stage .float-num.boon { color: var(--gold-c); --sh1: transparent; --sh2: transparent; white-space: nowrap; z-index: 80; animation: boonUp 1.7s both; font-size: calc(13 * var(--u)) !important;
+  background: var(--ink-dark); padding: calc(3 * var(--u)) calc(5 * var(--u)) calc(2 * var(--u)); line-height: 1; }
 /* "you already own one of these" (Tavern): no outline, the card glows with a soft white overlay (a little stronger
    for a card that would make a triple; its TRIPLE! tag stays) */
 #stage .card.pair-hint .face, #stage .card.triple-hint .face { box-shadow: none !important; animation: none !important; }
@@ -1428,7 +1436,7 @@ html.bg-sad #stage .hero-modal .hero-anomaly b { color: var(--title); }
 #stage .projectile.hero { background-image: url('../assets/fx/orb_hero.png') !important; }
 #stage .projectile.kill { background-image: url('../assets/fx/orb_kill.png') !important; }
 #stage .fx-orb { width: 27px; height: 27px; background-image: url('../assets/fx/orb_gold.png') !important; }
-#stage .fx-orb.dot { width: 9px; height: 9px; background-image: url('../assets/fx/orb.png') !important; }
+#stage .fx-orb.dot, #stage .fx.hop-dot { width: 18px; height: 18px; background-image: url('../assets/fx/orb.png') !important; }
 #stage .hero-burst { width: 44px; height: 44px; margin: -22px 0 0 -22px; background-image: url('../assets/fx/burst.png') !important; }
 #stage .triple-flash { width: 682px; height: 682px; background-image: url('../assets/fx/flash.png') !important; }
 #stage .triple-spark { width: 15px; height: 15px; background-image: url('../assets/fx/spark.png') !important; }

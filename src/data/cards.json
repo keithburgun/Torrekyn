@@ -541,8 +541,8 @@
    "tier": 3,
    "atk": 7,
    "hp": 3,
-   "text": "End of Turn: Discard a random card from your hand to gain 2 random Gems.",
-   "goldenText": "End of Turn: Discard a random card from your hand to gain 4 random Gems.",
+   "text": "End of Turn: Discard your right-most card in hand to gain 2 Pink Gems.",
+   "goldenText": "End of Turn: Discard your right-most card in hand to gain 4 Pink Gems.",
    "keywords": []
   },
   {
@@ -629,8 +629,8 @@
    "tier": 1,
    "atk": 3,
    "hp": 1,
-   "text": "Arrive: Gain 1 Gold next turn.",
-   "goldenText": "Arrive: Gain 2 Gold next turn.",
+   "text": "Deathrattle: Gain 1 Gold next turn.",
+   "goldenText": "Deathrattle: Gain 2 Gold next turn.",
    "keywords": []
   },
   {
@@ -675,8 +675,8 @@
    "tier": 2,
    "atk": 1,
    "hp": 6,
-   "text": "Avenge (3): Gain a random Brambor unit.",
-   "goldenText": "Avenge (3): Gain 2 random Brambor units.",
+   "text": "Avenge (3): Gain a Potato Gem and a random Brambor unit.",
+   "goldenText": "Avenge (3): Gain 2 Potato Gems and 2 random Brambor units.",
    "keywords": []
   },
   {
@@ -731,10 +731,10 @@
    "name": "Cursed Vines",
    "tribe": "brambor",
    "tier": 3,
-   "atk": 2,
-   "hp": 2,
-   "text": "Rally: Play a random Gem.",
-   "goldenText": "Rally: Play 2 random Gems.",
+   "atk": 4,
+   "hp": 8,
+   "text": "Rally: Play a Potato Gem.",
+   "goldenText": "Rally: Play 2 Potato Gems.",
    "keywords": []
   },
   {
@@ -803,8 +803,8 @@
    "tier": 5,
    "atk": 30,
    "hp": 30,
-   "text": "Flurry. When this attacks and kills a unit, improve your Potato Gems.",
-   "goldenText": "Flurry. When this attacks and kills a unit, improve your Potato Gems twice.",
+   "text": "Flurry. Rally: Improve your Potato Gems.",
+   "goldenText": "Flurry. Rally: Improve your Potato Gems twice.",
    "keywords": [
     "windfury"
    ]
@@ -966,8 +966,8 @@
    "tier": 4,
    "atk": 5,
    "hp": 2,
-   "text": "Rally: Gain and play a random Gem.",
-   "goldenText": "Rally: Gain and play 2 random Gems.",
+   "text": "Rally: Gain 2 Green Gems.",
+   "goldenText": "Rally: Gain 4 Green Gems.",
    "keywords": []
   },
   {

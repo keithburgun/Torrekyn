@@ -419,6 +419,22 @@ const synth = {
   deal() {
     tone({ f: 1400, f2: 700, d: 0.05, type: 'triangle', v: 0.1 });
   },
+  /** a little white dot hops from a card to the one it gives something */
+  dot() {
+    tone({ f: 880, f2: 1320, d: 0.09, type: 'triangle', v: 0.16 });
+    tone({ f: 1760, t: 0.05, d: 0.07, type: 'sine', v: 0.07 });
+  },
+  /** the whole Shop glows: something changed for everything in it */
+  shopGlow() {
+    [392, 587, 784, 1175].forEach((f, i) => tone({ f, t: i * 0.05, d: 0.45, type: 'sine', v: 0.13, a: 0.03 }));
+    noise({ d: 0.5, v: 0.05, lp: 9000, hp: 3000 });
+  },
+  /** free Refreshes: a gust of air */
+  gust() {
+    noise({ d: 0.55, v: 0.32, lp: 7000, hp: 500 });
+    noise({ t: 0.12, d: 0.4, v: 0.18, lp: 3000, hp: 250 });
+    tone({ f: 300, f2: 900, d: 0.35, type: 'sine', v: 0.08 });
+  },
   /** a hero power goes off by itself: a bright rising chime */
   heroFx() {
     [523, 659, 784, 1047].forEach((f, i) => tone({ f, t: i * 0.07, d: 0.32, type: 'triangle', v: 0.22 }));
@@ -526,7 +542,7 @@ const ATTACK: Record<string, SampleName> = {
   tank: 'tank', igloo_tank: 'tank', omar_evans: 'slash', assassin: 'slash', sickle: 'slash2',
   warmech: 'mech_hit', robo: 'robot', robolo: 'robot', robot_boy: 'robot', robot_boy_buddy: 'robot', left_twinbot: 'robot', right_twinbot: 'robot',
   mining_robot: 'robot', biker: 'rev', miner: 'rev', rumbler: 'engine', t_rex: 'brute', pit_dog: 'bite', growl: 'brute', howler: 'bite', spider: 'bite',
-  assassin_bug: 'bite', razorfin: 'squid', devilsaur: 'brute', beetle: 'troggle', amalgam: 'abomination', miniboss: 'abomination', knight: 'metal_whack', royal_guard: 'metal_whack', locas: 'metal_whack',
+  assassin_bug: 'bite', razorfin: 'squid', devilsaur: 'brute', beetle: 'troggle', amalgam: 'abomination', miniboss: 'abomination', knight: 'metal_whack', royal_guard: 'metal_whack',
   bully: 'smash', bonker: 'whack',
 };
 /** a unit's shot at an enemy (otherwise the usual zap) */

@@ -181,7 +181,7 @@ describe('hero powers', () => {
     expect(heroDef('derby_pocket')!.health).toBe(60);
     expect(def('esperanta').name).toBe('Flaming Yardstick');
     const yard = () => p.hand.filter((u) => u.cardId === 'esperanta').length;
-    const playArrive = () => { p.board = []; p.hand = p.hand.filter((u) => u.cardId === 'esperanta'); p.hand.push(unit(g, 'sapling')); expect(play(g, p, p.hand.length - 1, 0).ok).toBe(true); };
+    const playArrive = () => { p.board = []; p.hand = p.hand.filter((u) => u.cardId === 'esperanta'); p.hand.push(unit(g, 'oracle')); expect(play(g, p, p.hand.length - 1, 0).ok).toBe(true); };
     for (let i = 0; i < 3; i++) playArrive();
     expect(yard()).toBe(0);
     expect(heroDef('derby_pocket')!.progress!(g, p)).toBe('3/4');

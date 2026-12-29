@@ -11,7 +11,7 @@ import { ALL_TRIBES, TRIBE_NAMES, addEnch, addKw, addTempKw, TMP_KW, addShopBuff
 import type { CUnit, Combat, Side } from './combat';
 import { shopHooks } from './hooks';
 import { anom, spellsFor } from './anomalies';
-import { fxRaised, fxTogether, unitPing, withFx } from './fx';
+import { fxRaised, fxTogether, vacuumed, withFx } from './fx';
 import {
   destroyUnit, tavernDeathrattle, discoverOptions, gainNew, gainCard, inPlay, returnToPool, maxGoldFor, queueDiscover, randomCardOfTier, sellUnit, drawFromPool, runBattlecry, fitItemShop,
 } from './game';
@@ -177,13 +177,6 @@ export function balloonRally(c: CCtx, m: number) {
 /** the `n` highest-Attack Cloister units in hand not summoned into this battle yet (Ambush, Band Leader) */
 const bestCloisterInHand = (c: CCtx, n: number) =>
   handUnits(c.p).filter((u) => isTribe(u, 'cloister') && c.c.handFree(u)).sort((a, b) => atkOf(c.p, b) - atkOf(c.p, a)).slice(0, n);
-
-/** Cursed Vines and Gem Digger play a random Gem (get: and one of the same goes to your hand; not from a practice battle's copy) */
-function vinesGem(c: Ctx, get = false) {
-  const gem = pick(c.g, GEMS)!;
-  if (get && (!c.combat || c.side?.persistent)) gain(c, gem);
-  playGemOn(c, gem, EFFECTS[gem].target ? c.self : pick(c.g, c.board));
-}
 
 /** a shop-style context for a combat hook (so Gem Arrive effects can run in battle) */
 function cctx(c: CCtx): Ctx {
@@ -518,13 +511,22 @@ export const EFFECTS: Record<string, Effect> = {
     // Brambor in the Tavern have +2/+2 (Golden +4/+4) while this is in play: core.tavernAura
   },
   enforcer: {
-    // End of Turn: the Tavern unit with the most Health goes back to the pool, and this gains its stats (Golden: double)
+    // End of Turn: the Shop unit with the most Health goes back to the pool, and this gains its stats (Golden: double).
+    // Several Vacummers all take the same unit (and with Sarinee, all the same second one), each gaining its stats
     endTurn: (c) => {
-      const us = c.p.shop.filter((u) => !isSpell(u));
-      if (!us.length) return;
-      const t = us.reduce((a, b) => (b.hp > a.hp ? b : a));
-      c.p.shop.splice(c.p.shop.indexOf(t), 1);
-      returnToPool(c.g, t);
+      const v = c.p.vacuum ?? { got: [], n: {} };
+      const uid = (c.self as Unit).uid, i = v.n[uid] ?? 0;
+      let t = v.got[i];
+      if (!t) {
+        const us = c.p.shop.filter((u) => !isSpell(u));
+        if (!us.length) return;
+        const u = us.reduce((a, b) => (b.hp > a.hp ? b : a));
+        c.p.shop.splice(c.p.shop.indexOf(u), 1);
+        returnToPool(c.g, u);
+        v.got.push(t = { uid: u.uid, atk: u.atk, hp: u.hp });
+      }
+      v.n[uid] = i + 1;
+      vacuumed(t.uid);
       buff(c.self, t.atk * c.m, t.hp * c.m);
     },
   },
@@ -860,14 +862,14 @@ export const EFFECTS: Record<string, Effect> = {
   },
   vulnerability: {}, // passive, see combat
   builder: {
-    // End of Turn: discard a random card from your hand to gain 2 random Gems (Golden: 4)
+    // End of Turn: discard the right-most card in your hand to gain 2 Pink Gems (Golden: 4)
     endTurn: (c) => {
-      if (!c.p.hand.length) return;
-      const t = pick(c.g, c.p.hand)!;
-      c.p.hand.splice(c.p.hand.indexOf(t), 1);
+      const t = c.p.hand[c.p.hand.length - 1];
+      if (!t) return;
+      c.p.hand.pop();
       if (!isSpell(t)) returnToPool(c.g, t);
       log(c.p, `Builder discarded ${def(t.cardId).name}.`);
-      for (let i = 0; i < 2 * c.m; i++) gain(c, pick(c.g, GEMS));
+      for (let i = 0; i < 2 * c.m; i++) gain(c, 'pink_gem');
     },
   },
   contractor: {
@@ -920,8 +922,8 @@ export const EFFECTS: Record<string, Effect> = {
 
   // ===== Brambor =====
   sapling: {
-    // Arrive: Gain 1 Gold next turn (Golden: 2)
-    battlecry: (c) => { if (!c.combat) c.p.goldNextTurn += c.m; },
+    // Deathrattle: Gain 1 Gold next turn (Golden: 2)
+    deathrattle: (c) => { if (c.side.persistent) c.p.goldNextTurn += c.m; },
   },
   farmer: {
     // Arrive: gain a Potato Gem (Golden: 2)
@@ -937,8 +939,9 @@ export const EFFECTS: Record<string, Effect> = {
     avengeFn: (c) => { for (let i = 0; i < 2 * c.m; i++) playGemOn(cctx(c), 'ancient_name_brambor', c.self); },
   },
   honeysuckle_brambor: {
+    // a Potato Gem and a random Brambor unit (Golden: 2 of each)
     avenge: [3, 3],
-    avengeFn: (c) => { for (let i = 0; i < c.m; i++) gain(c, randomTribeUpTo(c, 'brambor')); },
+    avengeFn: (c) => { for (let i = 0; i < c.m; i++) { gain(c, 'ancient_name_brambor'); gain(c, randomTribeUpTo(c, 'brambor')); } },
   },
   root: {
     // Arrive: for the rest of the game, each Refresh gives a random Tavern unit +6/+6 (see reroll; Golden: twice)
@@ -956,14 +959,14 @@ export const EFFECTS: Record<string, Effect> = {
     soc: (c) => { const u = pick(c.g, c.side.units.filter((x) => x !== c.self && x.hp > 0 && isTribe(x, 'brambor'))); if (u) u.atk += c.self.atk * c.m; },
   },
   cursed_vines: {
-    // a random Gem (Golden: 2). One that needs a target goes on itself (a rule, not on the card); a Red Gem picks its own at random
-    rallyShop: (c) => { for (let i = 0; i < c.m; i++) vinesGem(c); },
-    rally: (c) => { for (let i = 0; i < c.m; i++) vinesGem(cctx(c)); },
+    // a Potato Gem (Golden: 2)
+    rallyShop: (c) => { for (let i = 0; i < c.m; i++) playGemOn(c, 'ancient_name_brambor', c.self); },
+    rally: (c) => { for (let i = 0; i < c.m; i++) playGemOn(cctx(c), 'ancient_name_brambor', c.self); },
   },
   gem_digger: {
-    // a random Gem: one to your hand, and the same one played (Golden: 2); aimed as Cursed Vines' are
-    rallyShop: (c) => { for (let i = 0; i < c.m; i++) vinesGem(c, true); },
-    rally: (c) => { for (let i = 0; i < c.m; i++) vinesGem(cctx(c), true); },
+    // 2 Green Gems to your hand (Golden: 4)
+    rallyShop: (c) => { for (let i = 0; i < 2 * c.m; i++) gain(c, 'green_gem'); },
+    rally: (c) => { if (c.side.persistent) for (let i = 0; i < 2 * c.m; i++) gain(c, 'green_gem'); },
   },
   witch: {
     rally: (c) => { for (let i = 0; i < c.m; i++) c.c.damage(c.c.randomEnemy(c.side), c.self.atk, c.self); },
@@ -992,8 +995,9 @@ export const EFFECTS: Record<string, Effect> = {
   chosen_name: { avenge: [1, 1], avengeFn: (c) => addKw(c.self, 'venomous') }, // Doomstrike. Avenge (1): Doomstrike again
   starchmage: {}, // a Potato Gem you gain brings another (game.ts gainCard)
   andromeda_robin: {
-    // Enchantress: Flurry (a keyword). When it attacks and kills a unit, your Potato Gems improve (Golden: twice)
-    onAttackKill: (c) => { if (c.side.persistent) improveGem(c.p, 'ancient_name_brambor', c.m); },
+    // Enchantress: Flurry (a keyword). Rally: your Potato Gems improve (Golden: twice)
+    rallyShop: (c) => improveGem(c.p, 'ancient_name_brambor', c.m),
+    rally: (c) => { if (c.side.persistent) improveGem(c.p, 'ancient_name_brambor', c.m); },
   },
   researcher: {
     // Arrive: Discover a Spell, any up to your Tier (Golden: 2)
@@ -1485,9 +1489,7 @@ export const EFFECTS: Record<string, Effect> = {
   hill_sorc: {
     // Arrive: your Spells give +1 Attack or +1 Health more from now on, chosen at random (Golden +2)
     battlecry: (c) => {
-      const atk = rand(c.g) < 0.5;
-      // (a float on it says which it was)
-      unitPing(c.g, c.p, c.self as Unit, 'Arrive', `+${c.m} ${atk ? 'Attack' : 'Health'}`);
+      const atk = rand(c.g) < 0.5; // (boons.ts: words float up saying which it was)
       if (atk) c.p.spellAtk = (c.p.spellAtk ?? 0) + c.m;
       else c.p.spellHp = (c.p.spellHp ?? 0) + c.m;
     },

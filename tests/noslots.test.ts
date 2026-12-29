@@ -133,15 +133,14 @@ describe('cards rewritten without slots', () => {
     expect([pw.atk, pw.hp]).toEqual([7, 7]);
   });
 
-  it('Builder: End of Turn discards a random card from your hand for 2 random Gems (Golden: 4)', async () => {
+  it('Builder: End of Turn discards the right-most card in your hand for 2 Pink Gems (Golden: 4)', async () => {
     const { endTurnEffects } = await import('../src/engine/game');
     const { GEMS } = await import('../src/engine/effects');
     const { g, p } = setup();
-    p.hand = [U(g, 'knight', 1, 1)];
+    p.hand = [U(g, 'skel', 1, 1), U(g, 'knight', 1, 1)];
     p.board = [U(g, 'builder', 1, 1)];
     endTurnEffects(g, p);
-    expect(p.hand.some((u) => u.cardId === 'knight')).toBe(false);
-    expect(p.hand.filter((u) => GEMS.includes(u.cardId)).length).toBe(2);
+    expect(p.hand.map((u) => u.cardId)).toEqual(['skel', 'pink_gem', 'pink_gem']);
     const gb = U(g, 'builder', 1, 1); gb.golden = true;
     p.board = [gb]; p.hand = [U(g, 'knight', 1, 1)];
     endTurnEffects(g, p);
@@ -190,24 +189,15 @@ describe('cards rewritten without slots', () => {
     expect(c2.frames[afterSoc(c2)].sides[0].length).toBe(7); // Golden wants four, only one fits
   });
 
-  it('Cursed Vines: Rally plays a random Gem (Golden: 2); one that needs a target goes on itself', () => {
-    const seen = new Set<string>();
-    for (let seed = 1; seed <= 60; seed++) for (const golden of [false, true]) {
-      const { g, p, o } = setup(seed);
+  it('Cursed Vines: Rally plays a Potato Gem (Golden: 2): Shop units +2 Health each time', () => {
+    for (const golden of [false, true]) {
+      const { g, p, o } = setup();
+      p.shopBuff = [];
       const c = fight(g, p, o, [U(g, 'cursed_vines', 1, 100, golden), U(g, 'skel', 1, 100)], [U(g, 'skel', 0, 100)]);
-      const [vines, other] = c.sides[0].units;
-      const was = [other.atk, other.hp, other.kw.join()];
-      EFFECTS.cursed_vines.rally!(c.ctx(vines), c.sides[1].units[0]);
-      const gems = c.frames.filter((f) => f.note?.startsWith('Cursed Vines: ')).map((f) => f.note!.replace('Cursed Vines: ', ''));
-      expect(gems.length).toBe(golden ? 2 : 1);
-      gems.forEach((x) => seen.add(x));
-      // the other unit only ever gets something from the Gems that pick their own units
-      if (gems.every((x) => !['Red Gem', 'White Gem'].includes(x))) {
-        expect([other.atk, other.hp, other.kw.join()]).toEqual(was);
-        if (gems.some((x) => x !== 'Potato Gem')) expect(vines.atk + vines.hp).toBeGreaterThan(101);
-      }
+      EFFECTS.cursed_vines.rally!(c.ctx(c.sides[0].units[0]), c.sides[1].units[0]);
+      expect(c.frames.filter((f) => f.note === 'Cursed Vines: Potato Gem').length).toBe(golden ? 2 : 1);
+      expect(p.shopBuff.reduce((n, b) => n + b.h, 0)).toBe(golden ? 4 : 2);
     }
-    expect(seen.size).toBe(GEMS.length);
   });
 
   it('Hideout (was Elder): Start of Combat gives other Brambor units its Attack', () => {

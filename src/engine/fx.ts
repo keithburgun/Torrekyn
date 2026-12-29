@@ -6,6 +6,7 @@
  */
 import { addEnch, addKw, CONFIG, def, effStats, enchTotal, logName, say } from './core';
 import type { GameState, Player, Unit } from './types';
+import { boonDiff, boonSnap, type Boon } from './boons';
 
 export type FxPhase = 'shop' | 'end' | 'combat' | 'start';
 
@@ -38,6 +39,10 @@ export interface FxEvent {
   discards?: number[];
   /** units destroyed and brought back as an exact copy (Resurrector): the old unit's uid and the copy's */
   raised?: { from: number; to: number }[];
+  /** what it gave you that no card shows: free Refreshes, better Gems, bonuses in the Shop (boons.ts) */
+  boons?: Boon[];
+  /** the Shop unit it vacuumed up (Vacummer): that card flies into it before its stats go up */
+  vacuum?: number;
   /** other units whose ability did part of it (The Tree Man, Deathberry Bush in a Deathrattle set off in the Shop): they flash white */
   lit?: number[];
 }
@@ -133,6 +138,7 @@ function fxLine(p: Player, ev: FxEvent, before: Snap): string {
   if (ev.summons.length) out.push(`summoned ${ev.summons.map(name).join(', ')}`);
   if (ev.gold) out.push(`${signed(ev.gold)} Gold`);
   if (ev.goldNext) out.push(`${signed(ev.goldNext)} Gold next turn`);
+  if (ev.boons?.length) out.push(ev.boons.map((b) => b.text).join(', '));
   const c = ev.counters.filter((x) => x.key !== 'quest').map((x) => x.text);
   if (c.length) out.push(`now ${c.join(', ')}`);
   return `${ev.name === 'Battle' ? 'Kept from the battle' : `${ev.name}${ev.label ? ` (${ev.label})` : ''}`}: ${out.join('; ')}.`;
@@ -163,6 +169,9 @@ let raised: { from: number; to: number }[] = [];
 export const fxRaised = (from: number, to: number) => { if (depth > 0) raised.push({ from, to }); };
 /** the effect running now: this unit's passive ability had a part in it */
 let lit: number[] = [];
+let vac: number | undefined;
+/** (Vacummer) the running effect took this Shop unit */
+export const vacuumed = (uid: number) => { vac = uid; };
 export const fxLit = (uid: number) => { if (depth > 0 && !lit.includes(uid)) lit.push(uid); };
 /** the effect running now: show its buffs landing all at once */
 export const fxTogether = () => { if (depth > 0) together = true; };
@@ -185,7 +194,8 @@ export function withFx<T>(g: GameState, p: Player, who: { unit?: Unit; hero?: bo
     depth++;
     try { return fn(); } finally { depth--; noteEnch(p, eb, srcName); peebSync(g, p); lakeCheck(p); }
   }
-  const before = snap(g, p);
+  const before = snap(g, p), boons0 = boonSnap(p);
+  vac = undefined;
   const triples0 = p.tripleEvents?.length ?? 0;
   together = false;
   raised = [];
@@ -226,11 +236,15 @@ export function withFx<T>(g: GameState, p: Player, who: { unit?: Unit; hero?: bo
         if (at >= 0) ev.gains.splice(at, 1, ...fresh); else ev.gains.push(...fresh);
       }
     }
+    // (Gold next turn has its own float already)
+    const boons = boonDiff(boons0, boonSnap(p)).filter((x) => !/Gold next turn/.test(x.text));
+    if (boons.length) ev.boons = boons;
+    if (vac !== undefined) ev.vacuum = vac;
     // a card that left your hand without going anywhere you can see (not played to your army): taken by the effect
     // (but not one that combined into a Golden card)
     for (const [uid, b] of before.units) if (b.zone === 'hand' && !after.units.has(uid) && !tripled.has(uid)) (ev.discards ??= []).push(uid);
     for (const [k, t] of after.counters) if (before.counters.get(k) !== t && t) ev.counters.push({ key: k, text: t });
-    if (ev.buffs.length || ev.transforms?.length || ev.gains.length || ev.summons.length || ev.gold || ev.goldNext || ev.counters.length || ev.discards?.length || ev.raised) {
+    if (ev.buffs.length || ev.transforms?.length || ev.gains.length || ev.summons.length || ev.gold || ev.goldNext || ev.counters.length || ev.discards?.length || ev.raised || boons.length || ev.vacuum !== undefined) {
       (p.fx ??= []).push(ev);
       say(p, () => fxLine(p, ev, before));
     }

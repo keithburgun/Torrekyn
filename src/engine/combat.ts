@@ -10,6 +10,7 @@ import { handDeaths, EFFECTS, balloonRally, hasBattlecry, battlecryTimes, type C
 import { gainNew, returnToPool, combatDamage, drawFromPool, baseDamage, DAMAGE_PER_UNIT, onBattlecryTriggered } from './game';
 import { heroHooks, heroSoc, powersOf, trinketCount, VESPER_TURN } from './heroes';
 import { fxLit, withFx } from './fx';
+import { boonDiff, boonSnap } from './boons';
 import { anom } from './anomalies';
 import { shopHooks } from './hooks';
 import type { Body, CombatFrame, CombatFrameUnit, CombatFx, CombatResult, GameState, Keyword, Player, Tribe, Unit } from './types';
@@ -171,6 +172,8 @@ export class Combat {
   /** a bot's practice battle (ai.ts): only the result matters, so no frames are kept for a replay */
   practice = false;
   private seenKw = new Map<number, Set<Keyword>>();
+  /** what you had at the last frame (free Refreshes, Gem levels...): what's new since is floated up in words */
+  private boons?: ReturnType<typeof boonSnap>;
   snap(kind: CombatFrame['kind'], extra: Partial<CombatFrame> = {}) {
     this.peebSync();
     if (this.practice) {
@@ -191,6 +194,11 @@ export class Combat {
     if (kind === 'trigger' && frame.note && frame.source === undefined && frame.noteSide === undefined && this.heroSide !== undefined) frame.noteSide = this.heroSide;
     const mine = !this.g.simulateAll && this.sides.find((s) => s.persistent && s.owner.human);
     if (mine) frame.hand = mine.owner.hand.map((u) => ({ uid: u.uid, cardId: u.cardId, golden: u.golden, atk: u.atk, hp: u.hp, kw: [...u.kw], ...(this.usedFromHand.has(u.uid) ? { used: true } : {}) }));
+    if (mine) {
+      const now = boonSnap(mine.owner), got = this.boons ? boonDiff(this.boons, now) : [];
+      this.boons = now;
+      if (got.length) frame.boons = got.map((b) => b.text);
+    }
     if (this.lit.size) { frame.flash = [...this.lit]; this.lit.clear(); }
     if (this.fx.length) {
       frame.fx = this.fx;

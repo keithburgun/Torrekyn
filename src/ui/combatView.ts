@@ -4,7 +4,7 @@ import { store } from '../save/store';
 import type { CombatFrame, CombatFrameUnit, CombatFx, CombatResult, GameState } from '../engine/types';
 import { bigCardHtml, cardHtml, esc, frameUnitView, heroArt, keywordPanelsHtml, relatedCards, relatedCardHtml } from './view';
 import { sfx, unitSfx } from './sfx';
-import { currentLayout, type Layout } from './layout';
+import { currentLayout, keepIn, type Layout } from './layout';
 import { placeBoardBg, placeHud } from './hud';
 import { dust, puff } from './fx';
 import frogArt from '../assets/fx/airfrog-hop.png';
@@ -762,6 +762,55 @@ export class CombatPlayer {
     await Promise.all(anims);
   }
 
+  /** an ability (or a hero power) giving units stats or a keyword: a little white dot hops from it to each of them, and
+   *  their numbers go up as it lands. (Gems and shots fly in their own way.) */
+  private async hopDots(f: CombatFrame, prev: CombatFrame | null) {
+    if (f.kind !== 'trigger' || !prev || (f.source === undefined && f.noteSide === undefined)) return;
+    const was = new Map(prev.sides.flat().map((u) => [u.id, u]));
+    const own = new Set((f.fx ?? []).filter((e) => e.k !== 'summon').map((e) => e.to));
+    const got = f.sides.flat().filter((u) => {
+      const b = was.get(u.id);
+      return b && u.id !== f.source && !own.has(u.id) && !u.dead && (u.atk > b.atk || u.hp > b.hp || u.kw.some((k) => !b.kw.includes(k)));
+    });
+    const from = f.source !== undefined ? this.center(f.source) : this.heroCenter(f.noteSide!);
+    if (!got.length || !from) return;
+    // (the start of the battle takes its time: a beat, then a slower hop)
+    const slow = /Start of Combat/.test(f.note ?? '');
+    if (slow) await sleep(this.t(180));
+    sfx.dot();
+    const dur = this.t(slow ? 460 : 300);
+    await Promise.all(got.map(async (u) => {
+      const to = this.center(u.id);
+      if (!to) return;
+      const d = document.createElement('div');
+      d.className = 'fx hop-dot';
+      d.style.left = `${from.x}px`; d.style.top = `${from.y}px`;
+      this.fxLayer.appendChild(d);
+      const dx = to.x - from.x, dy = to.y - from.y, lift = Math.max(70, Math.min(150, Math.hypot(dx, dy) * 0.35));
+      // a hop: up quickly, slower at the top, down quickly
+      const N = 12, at = Array.from({ length: N + 1 }, (_, i) => { const k = i / N; return { transform: `translate(calc(-50% + ${(dx * k).toFixed(1)}px), calc(-50% + ${(dy * k - lift * 4 * k * (1 - k)).toFixed(1)}px))` }; });
+      await d.animate(at, { duration: dur, easing: 'linear', fill: 'forwards' }).finished.catch(() => undefined);
+      d.remove();
+    }));
+  }
+
+  /** words for what an ability gave you that no card shows ("Potato Gem improved", "+1 Gold next turn") */
+  private showBoons(f: CombatFrame) {
+    if (!f.boons?.length) return;
+    const at = this.center(f.source) ?? this.L.combat.myHero;
+    f.boons.slice(0, 5).forEach((text, i) => setTimeout(() => {
+      const d = document.createElement('div');
+      d.className = 'float-num fx-float boon';
+      d.textContent = text;
+      d.style.left = `${at.x}px`;
+      d.style.top = `${at.y + this.L.cardH * 0.8}px`;
+      d.style.animationDuration = `${this.t(1700)}ms`;
+      this.fxLayer.appendChild(d);
+      keepIn(d, at.x, this.L);
+      setTimeout(() => d.remove(), this.t(1750));
+    }, this.t(i * 260)));
+  }
+
   /** a unit's ability goes off: it flashes white, like an Arrive in the Shop */
   private whiteFlash(id: number) {
     const el = this.els.get(id);
@@ -801,6 +850,7 @@ export class CombatPlayer {
       for (const id of f.flash ?? []) if (id !== f.source) this.whiteFlash(id);
       if (f.kind === 'trigger' && this.flashSource(f.source)) await sleep(this.t(220));
       await this.projectiles(fx);
+      await this.hopDots(f, prev);
     }
 
     const pos = this.pos(f);
@@ -906,6 +956,7 @@ export class CombatPlayer {
     }
     this.showHand(f, instant);
     if (instant) return;
+    this.showBoons(f);
 
 
     // 4. the attack lunge

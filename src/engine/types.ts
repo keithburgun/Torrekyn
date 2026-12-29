@@ -175,6 +175,8 @@ export interface Player {
   beetleHp?: number;
   /** Monsters summoned (or played) this game (T-Rex) */
   monstersSummoned?: number;
+  /** (during End of Turn only) the Shop units vacuumed up so far, in order, and how many each Vacummer (by uid) has had */
+  vacuum?: { got: { uid: number; atk: number; hp: number }[]; n: Record<number, number> };
   /** Beetle Basket: Taunt Beetles still waiting for room in your army */
   beetleBasket?: number;
   battlecriesThisTurn: number;
@@ -281,6 +283,8 @@ export interface CombatFrame {
   /** units whose ability had a part in this (The Tree Man, Deathberry Bush, Vampire...): they flash white */
   flash?: number[];
   note?: string;
+  /** what changed for you that no card on screen shows ("Potato Gem improved", "+1 Gold next turn"): floated up in words */
+  boons?: string[];
   /** a note from a hero power or trinket: shown at that side's hero, not in the middle */
   noteSide?: 0 | 1;
   /** your hand at this moment (only for your own battles), so cards gained or summoned from it show up */

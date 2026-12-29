@@ -158,8 +158,15 @@ describe('rework', () => {
     }
   });
 
-  it('Enchantress: Flurry; attacking and killing a unit improves your Potato Gems; Scout is Neutral', () => {
-    expect(typeof EFFECTS.andromeda_robin.onAttackKill).toBe('function');
+  it('Enchantress: Flurry; Rally: your Potato Gems improve (Golden: twice); not from a practice battle', () => {
+    for (const golden of [false, true]) for (const persistent of [false, true]) {
+      const { g, p, o } = setup();
+      p.gemBonus = {};
+      const e = u(g, 'andromeda_robin', 1, 50); e.golden = golden; e.kw = ['windfury'];
+      const c = new Combat(g, { p, board: [e], tier: 1, persistent }, { p: o, board: [u(g, 'skel', 0, 99)], tier: 1, persistent: false });
+      EFFECTS.andromeda_robin.rally!(c.ctx(c.sides[0].units[0]), c.sides[1].units[0]);
+      expect(p.gemBonus.ancient_name_brambor ?? 0).toBe(!persistent ? 0 : golden ? 2 : 1);
+    }
   });
 
   it('Doomstrike: a defender killed in the exchange still Doomstrikes its attacker; it is used up', () => {

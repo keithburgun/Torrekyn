@@ -40,7 +40,7 @@ import { getRating, isProvisional, rateGame, seatRating, setRatingDebug } from '
 import { LADDER_HIGH, PERSONAS, personaById, personaElo } from '../engine/personas';
 import { bump, dailyTriesOn, dailyWonOn, evaluate, newGameStarted, noteGame, onUnlock, recordCombat, recordDaily, recordGameEnd, type AchievementDef } from './achievements';
 import { dailyRuleName, dailyRuleText, dailySetup, todayStr, type DailySetup } from '../engine/daily';
-import { currentLayout, getMode, LANDSCAPE, setMode, type Layout, type LayoutMode } from './layout';
+import { currentLayout, getMode, keepIn, LANDSCAPE, setMode, type Layout, type LayoutMode } from './layout';
 import { ALL_TRIBES } from '../engine/core';
 import { anomalyDef } from '../engine/anomalies';
 /** Quick Casting (Options, on by default): a targeted Spell dropped right on a unit it can take is cast on it at once */
@@ -48,7 +48,6 @@ const quickCastOn = () => store.get('torrekin-quickcast') !== 'off';
 import { logHtml, logText, logTurns, type LogBattle, type LogTurn } from './matchLog';
 import { clearMatches, deleteMatch, exportJson, exportName, finalBattleHtml, getMatch, importJson, listMatches, liveMatch, recordBattle, recordEnd, replayGame, replayHtml, saveFile, type MatchMeta, type MatchRecord , type ReplayBattle } from './replays';
 /** Tinker's keyword gifts fly as a little white dot rather than the usual glowing orb */
-const TINKER_NAME = def('tinker').name;
 
 declare const __NO_UPDATES__: boolean;
 
@@ -2215,6 +2214,32 @@ export class App {
           after = Math.max(after, dur + (this.fxHurry ? 20 : 120));
         }
         const out = after ? src : undefined;
+        // Vacummer: the Shop unit is sucked up into it (with several, each takes the same one: the card stays until the last)
+        if (e.vacuum !== undefined && srcEl) {
+          const el = this.stage.querySelector<HTMLElement>(`.card[data-id="${e.vacuum}"]:not(.ghost)`);
+          if (el) {
+            const dur = this.fxHurry ? 160 : 620 * speed;
+            const c = this.centre(el);
+            const fly = el.cloneNode(true) as HTMLElement;
+            fly.classList.remove('pad-focus', 'selected');
+            fly.classList.add('ghost');
+            fly.style.transition = 'none';
+            fly.style.zIndex = '70';
+            el.parentElement?.appendChild(fly);
+            if (!events.slice(events.indexOf(e) + 1).some((x) => x.vacuum === e.vacuum)) el.remove();
+            const dx = src.x - c.x, dy = src.y - c.y;
+            fly.animate([
+              { transform: 'none' },
+              { transform: 'translate(-6px, 0) scale(1.04)', offset: 0.12 }, { transform: 'translate(6px, 0) scale(1.06)', offset: 0.24 },
+              { transform: `translate(${dx * 0.3}px, ${dy * 0.3}px) scale(0.8) rotate(25deg)`, offset: 0.55 },
+              { transform: `translate(${dx}px, ${dy}px) scale(0.12) rotate(200deg)` },
+            ], { duration: dur, easing: 'ease-in', fill: 'both' }).finished.then(() => fly.remove()).catch(() => fly.remove());
+            sfx.gust();
+            after = Math.max(after, dur);
+            longest = Math.max(longest, after);
+          }
+        }
+        longest = Math.max(longest, this.showBoons(e, src));
         // Resurrector: the unit goes down (as units die in battle), then the copy comes back in its place, Reborn's way
         (e.raised ?? []).forEach((r, i) => {
           const half = this.fxHurry ? 110 : 520;
@@ -2254,12 +2279,13 @@ export class App {
             dealer.draw(t.uid, delay, dur, out);
             return;
           }
-          const dur = this.fxHurry ? 120 : 340 * speed;
-          const delay = e.together ? 0 : (this.fxHurry ? 20 : 70 * speed) * i;
+          const dur = e.vacuum !== undefined ? 20 : this.fxHurry ? 120 : 340 * speed; // (vacuumed up: its stats land with the card)
+          const delay = (e.vacuum !== undefined ? after : 0) + (e.together ? 0 : (this.fxHurry ? 20 : 70 * speed) * i);
           longest = Math.max(longest, dur + delay);
           if (!el) return;
           const to = this.centre(el);
-          this.orb(src, to, dur, delay, e.name === TINKER_NAME ? 'dot' : '');
+          // (a unit's gain for itself: nothing flies)
+          if (t.uid !== e.src || e.hero) { this.orb(src, to, dur, delay); setTimeout(() => sfx.dot(), delay); }
           setTimeout(() => {
             if (t.kind === 'summon') {
               el.style.visibility = '';
@@ -2359,9 +2385,46 @@ export class App {
     });
   }
 
-  private orb(from: { x: number; y: number }, to: { x: number; y: number }, dur: number, delay: number, variant = '') {
+  /** What an effect gave you that no card shows (boons.ts): the Refresh or Upgrade button flashes with words floating out of
+   *  it, the whole Shop glows white, or words float up from the card. How long it takes, in ms. */
+  private showBoons(e: FxEvent, src: { x: number; y: number; h: number }): number {
+    const quick = this.fxHurry;
+    // (Root choosing its unit after a Refresh: the Shop glows, then that unit grows)
+    const boons = e.boons ?? [];
+    if (!boons.length && !(e.name === 'Root' && e.label === 'Refresh')) return 0;
+    const white = (el: HTMLElement) => {
+      const w = document.createElement('div');
+      w.className = 'fx-white';
+      el.appendChild(w);
+      setTimeout(() => w.remove(), 700);
+    };
+    const at = { refresh: 0, upgrade: 0, shop: 0, src: 0 };
+    const say = (x: number, y: number, text: string, where: keyof typeof at) => setTimeout(() => this.floatText(x, y, text, 'boon'), (quick ? 40 : 180) + at[where]++ * (quick ? 60 : 260));
+    const button = (act: string) => {
+      const b = this.stage.querySelector<HTMLElement>(`[data-act="${act}"]`);
+      if (!b) return null;
+      if (!b.querySelector('.fx-white')) white(b);
+      const r = b.getBoundingClientRect(), s = this.stage.getBoundingClientRect(), k = s.width / (this.stage.offsetWidth || 1);
+      return { x: (r.left + r.width / 2 - s.left) / k, y: (r.bottom - s.top) / k + 40 };
+    };
+    const units = [...this.stage.querySelectorAll<HTMLElement>('.card[data-zone="shop"]:not(.ghost)')];
+    const glow = () => { units.forEach(white); if (units.length) sfx.shopGlow(); };
+    if (!boons.length || boons.some((b) => b.at === 'shop')) glow();
+    if (boons.some((b) => b.at === 'refresh' || b.at === 'upgrade')) sfx.gust();
+    for (const b of boons) {
+      const p = b.at === 'refresh' ? button('reroll') : b.at === 'upgrade' ? button('upgrade')
+        : b.at === 'shop' && units.length ? { x: L.cx, y: this.centre(units[0]).y + units[0].offsetHeight * 0.8 } : null; // (under the glowing cards)
+      // (from the middle of the card, not over its label)
+      const to = p ?? { x: src.x, y: src.y - src.h * 0.1 };
+      say(to.x, to.y, b.text, b.at);
+    }
+    return boons.length ? (quick ? 150 : 700 + (boons.length - 1) * 200) : 0;
+  }
+
+  /** a little white dot hops from the card that gives something to the one that gets it */
+  private orb(from: { x: number; y: number }, to: { x: number; y: number }, dur: number, delay: number) {
     const o = document.createElement('div');
-    o.className = `fx-orb${variant ? ` ${variant}` : ''}`;
+    o.className = 'fx-orb dot';
     o.style.left = `${from.x}px`;
     o.style.top = `${from.y}px`;
     this.stage.appendChild(o);
@@ -2484,7 +2547,7 @@ export class App {
     });
   }
 
-  private floatText(x: number, y: number, text: string, kind: 'buff' | 'down' | 'gold' | 'card') {
+  private floatText(x: number, y: number, text: string, kind: 'buff' | 'down' | 'gold' | 'card' | 'boon') {
     if (!text) return;
     const f = document.createElement('div');
     f.className = `float-num fx-float ${kind}`;
@@ -2492,7 +2555,8 @@ export class App {
     f.style.left = `${x}px`;
     f.style.top = `${y}px`;
     this.stage.appendChild(f);
-    setTimeout(() => f.remove(), 1300);
+    if (kind === 'boon') keepIn(f, x, L);
+    setTimeout(() => f.remove(), kind === 'boon' ? 1700 : 1300);
   }
 
   /** a counter ticked up: pop it (and make your hero glow for hero counters) */

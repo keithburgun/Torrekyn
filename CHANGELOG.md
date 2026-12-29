@@ -2,6 +2,17 @@
 
 Newest first. The version shows on the title screen.
 
+## 0.16.463 — 2026-12-29
+- Effects show what they do, one beat at a time:
+  - In battle, a white dot hops from the unit (or hero) giving stats or a keyword to each unit that gets it, with a sound, and the numbers go up as it lands. Start of Combat abilities (Hideout...) take a moment longer. In the Shop the same white dot replaces the gold orb.
+  - Anything that changes the whole Shop (Root, Potato Gems, Platinum...) makes every card in it glow white and back, with a sound.
+  - Free Refreshes (Oracle...) flash the Refresh button with a whoosh and "+2 Free Refreshes"; a cheaper upgrade does the same at the Upgrade button.
+  - Things no card shows (better Gems, stronger Spells, Eggs or Beetles, faction bonuses, Gold next turn from a battle, maximum Gold) float up in words.
+  - Vacummer: the Shop unit is seen being sucked into it.
+- Foxglove: "Avenge (3): Gain a Potato Gem and a random Brambor unit." Gem Digger: "Rally: Gain 2 Green Gems." Cursed Vines: 4/8, "Rally: Play a Potato Gem." Builder: "End of Turn: Discard your right-most card in hand to gain 2 Pink Gems." Sapling: "Deathrattle: Gain 1 Gold next turn." Enchantress: "Flurry. Rally: Improve your Potato Gems." (Golden: twice as much.)
+- Several Vacummers now all take the same unit's stats.
+- Warrior has no attack sound of its own.
+
 ## 0.16.462 — 2026-12-29
 - A triple made by a Spell or an ability (Gold Banner giving you the third copy) now plays one step at a time: the cards it gives are drawn into your hand one after the other, with the copies in your army still in place; then the three come together; then the Golden card goes to your hand. (The army's copies used to vanish at once, and the Golden card was dealt into your hand before the triple played.)
 - The copies in your army combine first, then the ones in your hand.

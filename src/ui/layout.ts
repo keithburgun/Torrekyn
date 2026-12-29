@@ -59,6 +59,12 @@ export interface Layout {
   combat: { enemyY: number; myY: number; enemyHero: { x: number; y: number }; myHero: { x: number; y: number }; banner: number; step: number };
 }
 
+/** words centred at `x`, moved in as needed to stay on screen (and off the list of players) */
+export function keepIn(el: HTMLElement, x: number, L: Layout) {
+  const half = el.offsetWidth / 2, from = L.leader.horizontal ? 0 : L.leader.x + L.leader.w;
+  el.style.left = `${Math.max(from + half + 8, Math.min(L.W - half - 8, x))}px`;
+}
+
 export const LANDSCAPE: Layout = {
   portrait: false, W: 1600, H: 900, cx: 800, small: false, cardW: 150, cardH: 150,
   shopBig: false, shopCardW: 150, shopCardH: 150, handCardW: 130, handCardH: 130,

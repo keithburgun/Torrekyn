@@ -1107,6 +1107,7 @@ export function endTurnEffects(g: GameState, p: Player) {
   let times = 1;
   for (const u of p.board) if (u.cardId === 'sarinee') times = Math.max(times, u.golden ? 3 : 2);
   setFxPhase('end');
+  p.vacuum = { got: [], n: {} };
   for (const u of [...p.board]) {
     const e = EFFECTS[u.cardId]?.endTurn;
     if (!e) continue;
@@ -1115,6 +1116,7 @@ export function endTurnEffects(g: GameState, p: Player) {
       withFx(g, p, { unit: u }, 'End of turn', () => e({ g, p, self: u, m: mult(u), board: p.board }));
     }
   }
+  delete p.vacuum;
   // Bookends (Anomaly): the left-most and right-most units' Attack becomes the higher of the two
   if (anom(p, 'bookends') && p.board.length >= 2) {
     const a = p.board[0], b = p.board[p.board.length - 1];

@@ -61,6 +61,20 @@ describe('Brambor: Dwelling, Vacummer, Quina', () => {
     expect(p.shop.length).toBe(2);
   });
 
+  it('two Vacummers take the same unit: both gain its stats, one unit leaves the Shop (with Sarinee: two)', () => {
+    for (const twice of [false, true]) {
+      const { g, p } = setup();
+      const e1 = U(g, 'enforcer', 1, 1), e2 = U(g, 'enforcer', 1, 1); e2.golden = true;
+      p.board = [e1, e2, ...(twice ? [U(g, 'sarinee')] : [])];
+      p.shop = [U(g, 'skel', 5, 1), U(g, 'skel', 2, 9), U(g, 'skel', 1, 3)];
+      endTurnEffects(g, p);
+      expect([e1.atk, e1.hp]).toEqual(twice ? [1 + 2 + 1, 1 + 9 + 3] : [1 + 2, 1 + 9]);
+      expect([e2.atk, e2.hp]).toEqual(twice ? [1 + 4 + 2, 1 + 18 + 6] : [1 + 4, 1 + 18]);
+      expect(p.shop.length).toBe(twice ? 1 : 2);
+      expect(p.vacuum).toBeUndefined();
+    }
+  });
+
   it('Quina: Activate (2): each Brambor unit gains the stats of a random Tavern unit (which stays)', () => {
     const { g, p } = setup();
     const q = U(g, 'quina'), d = U(g, 'dwelling', 1, 1), other = U(g, 'skel', 1, 1);
@@ -135,23 +149,18 @@ describe('Item Shop, Mining Robot, five factions', () => {
       expect(p.hand.every((u) => GEMS.includes(u.cardId))).toBe(true);
     }
   });
-  it('Gem Digger (Tier 4 Cloister 5/2): Rally plays a random Gem and gives you the same one (Golden: 2 of each)', async () => {
+  it('Gem Digger: Rally gives you 2 Green Gems (Golden: 4), in battle and in the Shop; none from a practice battle', async () => {
     const { EFFECTS } = await import('../src/engine/effects');
-    const d = def('gem_digger');
-    expect([d.tribe, d.tier, d.atk, d.hp]).toEqual(['cloister', 4, 5, 2]);
-    for (let seed = 1; seed <= 30; seed++) for (const golden of [false, true]) for (const real of [true, false]) {
-      const { g, p } = setup(seed);
+    for (const golden of [false, true]) for (const real of [true, false]) {
+      const { g, p } = setup();
       const o = g.players[1];
       p.board = [makeUnit(g, 'gem_digger', golden), U(g, 'skel', 1, 50)];
       const c = new Combat(g, { p, board: p.board, tier: 4, persistent: real }, { p: o, board: [U(g, 'skel', 0, 99)], tier: 1, persistent: false });
       EFFECTS.gem_digger.rally!(c.ctx(c.sides[0].units[0]), c.sides[1].units[0]);
-      const played = c.frames.filter((f) => f.note?.startsWith('Gem Digger: ')).map((f) => f.note!.slice(12));
-      expect(played.length).toBe(golden ? 2 : 1);
-      expect(p.hand.map((u) => def(u.cardId).name)).toEqual(real ? played : []); // (none from a practice battle)
-      // in the Shop (Slinger, Ruupart's Blade)
+      expect(p.hand.map((u) => u.cardId)).toEqual(real ? Array(golden ? 4 : 2).fill('green_gem') : []);
       p.hand = [];
       EFFECTS.gem_digger.rallyShop!({ g, p, self: p.board[0], m: golden ? 2 : 1, board: p.board });
-      expect(p.hand.length).toBe(golden ? 2 : 1);
+      expect(p.hand.map((u) => u.cardId)).toEqual(Array(golden ? 4 : 2).fill('green_gem'));
     }
   });
   it('five factions are in play, two banned', () => {

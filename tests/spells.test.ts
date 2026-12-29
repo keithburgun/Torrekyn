@@ -294,12 +294,18 @@ describe('Spells', () => {
     for (const t of [1, 2, 5, 6]) { p.tier = t; reroll(g, p); expect(p.shop.filter((u) => !isSpell(u)).length).toBe(t === 1 ? 3 : t === 5 ? 5 : t === 6 ? 6 : 4); }
   });
 
-  it('Sapling: Arrive: Gain 1 Gold next turn (Golden: 2)', () => {
+  it('Sapling: Deathrattle: Gain 1 Gold next turn (Golden: 2), in battle and in the Shop; not from a practice battle', async () => {
+    const { destroyUnit } = await import('../src/engine/game');
     for (const golden of [false, true]) {
       const { g, p } = setup();
-      p.board = []; p.goldNextTurn = 0; p.hand = [makeUnit(g, 'sapling', golden)];
-      play(g, p, 0, 0);
+      p.goldNextTurn = 0; p.hand = []; p.board = [makeUnit(g, 'sapling', golden)];
+      const fight = (persistent: boolean) => new Combat(g, { p, board: p.board, tier: 1, persistent }, { p: g.players[1], board: [U(g, 'skel', 99, 99)], tier: 1, persistent: false }).run();
+      fight(false);
+      expect(p.goldNextTurn).toBe(0);
+      fight(true);
       expect(p.goldNextTurn).toBe(golden ? 2 : 1);
+      destroyUnit(g, p, p.board[0], true);
+      expect(p.goldNextTurn).toBe(golden ? 4 : 2);
     }
   });
 

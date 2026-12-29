@@ -332,8 +332,7 @@ describe('0.16.389: Hill Sorc', () => {
       p.human = true; p.fx = []; p.spellAtk = 0; p.spellHp = 0;
       p.hand = [u(g, 'hill_sorc')]; p.board = [];
       play(g, p, 0, 0);
-      const ev = (p.fx ?? []).find((e) => e.name === 'Hill Sorc');
-      expect(ev?.float).toBe(p.spellAtk ? '+1 Attack' : '+1 Health');
+      expect((p.fx ?? []).flatMap((e) => e.boons ?? []).map((b) => b.text)).toEqual([`Your Spells: ${p.spellAtk ? '+1 Attack' : '+1 Health'}`]);
     }
   });
 });
