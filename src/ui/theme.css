@@ -187,6 +187,8 @@ html, body { background: #202125; }
 #stage .bigcard .text b { color: var(--hp-num); }
 #stage .bigcard .text .kw-extra { color: #9fe3f0; }
 #stage .bigcard .text i { color: #a89878; }
+/* an ability that does nothing right now (Treasure, when you didn't lose) */
+#stage .bigcard .text.off, #stage .bigcard .text.off b { color: #6f6a72; }
 #stage .bigcard .foot { flex: none; width: 100%; display: flex; align-items: flex-end; justify-content: space-between; margin-top: calc(2 * var(--u)); height: calc(22 * var(--u)); }
 #stage .bigcard .stat, #stage .bigcard .stat.atk, #stage .bigcard .stat.hp { position: static; width: auto; height: auto; padding: 0; background: none; box-shadow: none; -webkit-mask: none; mask: none;
   font-size: var(--fs-big) !important; line-height: calc(22 * var(--u)); color: var(--frame); min-width: calc(24 * var(--u)); }

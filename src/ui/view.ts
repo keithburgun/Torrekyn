@@ -327,6 +327,9 @@ export function bigCardHtml(u: { cardId: string; golden: boolean; atk: number; h
   if (u.cardId === 'lake' && u.mem?.lakeBubbled) text += ' (Done!)';
   if (u.cardId === 'mausoleum' && u.golden && u.mem?.deaths) text += ' (Done!)';
   if (u.mem?.mDone) text += ' (Done!)';
+  // Treasure: whether it sells for more right now (not lost: greyed out)
+  const off = u.cardId === 'treasure' && p?.lostLast === false;
+  if (u.cardId === 'treasure' && p?.lostLast) text += ' (You lost your last battle.)';
   text += usedNote(p, u.cardId); // Julia, once this turn's first Gem is played
   if (u.cardId === 'intern') text += ` (Sells for ${1 + (u.mem?.sellBonus ?? 0)} Gold)`;
   const kwExtra = u.kw.filter((k) => !d.keywords.includes(k) && KW_ICON[k]).map((k) => KW_ICON[k][1]);
@@ -335,7 +338,7 @@ export function bigCardHtml(u: { cardId: string; golden: boolean; atk: number; h
   ${tierStars(d.tier, true)}
   <div class="name ${d.name.length > 15 ? 'long' : ''}"${d.name.length > 15 ? ` style="--nl:${d.name.length}"` : ''}>${esc(d.name)}</div>
   <div class="art-wrap"><div class="art" style="background-image:url('${cardArt(u.cardId)}')"></div></div>
-  <div class="text ${((n) => n > 100 ? 'dense xdense' : n > 78 ? 'dense' : '')((text?.length ?? 0) + kwExtra.join(', ').length)}"><div>${text ? formatText(text) : kwExtra.length ? '' : '<i>No ability.</i>'}${kwExtra.length ? `${text ? '<br>' : ''}<i class="kw-extra">${kwExtra.join(', ')}</i>` : ''}</div></div>
+  <div class="text ${off ? 'off ' : ''}${((n) => n > 100 ? 'dense xdense' : n > 78 ? 'dense' : '')((text?.length ?? 0) + kwExtra.join(', ').length)}"><div>${text ? formatText(text) : kwExtra.length ? '' : '<i>No ability.</i>'}${kwExtra.length ? `${text ? '<br>' : ''}<i class="kw-extra">${kwExtra.join(', ')}</i>` : ''}</div></div>
   <div class="foot">
   ${d.spell ? spellCost(d) : `<div class="stat atk ${u.atk !== bA ? 'buffed' : ''}" ${statInner(u.atk)}</div>`}
   <div class="tribe">${d.tribe === 'neutral' && !d.allTribes && !d.spell ? '' : `<span>${d.spell ? 'Spell' : d.allTribes ? 'All Types' : esc(TRIBE_SHORT[d.tribe] ?? d.tribe)}</span>`}</div>

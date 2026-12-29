@@ -136,8 +136,8 @@
    "tier": 3,
    "atk": 4,
    "hp": 4,
-   "text": "Deathrattle: Your Neverending units (wherever they are) have +1/+1 this game.",
-   "goldenText": "Deathrattle: Your Neverending units (wherever they are) have +2/+2 this game.",
+   "text": "Deathrattle: Your Neverending units (wherever they are) have +2 Attack this game.",
+   "goldenText": "Deathrattle: Your Neverending units (wherever they are) have +4 Attack this game.",
    "keywords": []
   },
   {

@@ -643,15 +643,14 @@ export const EFFECTS: Record<string, Effect> = {
     },
   },
   castleabra: {
-    // Deathrattle: your Neverending units have +1/+1 (Golden +2/+2) for the rest of the game: the ones in this battle now,
+    // Deathrattle: your Neverending units have +2 Attack (Golden +4) for the rest of the game: the ones in this battle now,
     // and everywhere after (army, hand, Tavern, Discovers: see ownerBonus)
     deathrattle: (c) => {
       if (c.side.persistent) {
-        c.p.tribeAtk.neverending = (c.p.tribeAtk.neverending ?? 0) + c.m;
-        (c.p.tribeHp ??= {}).neverending = (c.p.tribeHp.neverending ?? 0) + c.m;
-        noteHave(c.p, 'tribe:neverending', 'Castleabra', c.m, c.m);
+        c.p.tribeAtk.neverending = (c.p.tribeAtk.neverending ?? 0) + 2 * c.m;
+        noteHave(c.p, 'tribe:neverending', 'Castleabra', 2 * c.m, 0);
       }
-      for (const u of c.side.units) if (u.hp > 0 && isTribe(u, 'neverending')) { u.atk += c.m; u.hp += c.m; }
+      for (const u of c.side.units) if (u.hp > 0 && isTribe(u, 'neverending')) u.atk += 2 * c.m;
     },
   },
   ancient_name_neverending: {

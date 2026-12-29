@@ -285,7 +285,7 @@ export class CombatPlayer {
     // (whose card it is: so a Crystal Egg or a Gem in the hand says what it gives now, with its improvements)
     const side = hc ? this.me : this.r.frames.some((fr) => fr.sides[1].some((x) => x.id === id)) ? 1 : 0;
     const pid = side === 0 ? this.r.a : this.r.b === -1 ? this.r.ghostOf! : this.r.b;
-    this.zoomEl.innerHTML = bigCardHtml(fv, '', this.g.players[pid]) + (kws ? `<div class="zoom-kw">${kws}</div>` : '');
+    this.zoomEl.innerHTML = bigCardHtml(fv, '', { ...this.g.players[pid], lostLast: undefined }) + (kws ? `<div class="zoom-kw">${kws}</div>` : '');
     // the cards its text names appear beside it after half a second (kept while the same unit stays zoomed)
     if (same && rel) this.zoomEl.appendChild(rel);
     else {

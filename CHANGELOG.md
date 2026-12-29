@@ -2,6 +2,11 @@
 
 Newest first. The version shows on the title screen.
 
+## 0.16.457 — 2026-12-29
+- Avenger is green.
+- Castleabra: "Deathrattle: Your Neverending units (wherever they are) have +2 Attack this game." (Golden: +4 Attack; was +1/+1.)
+- Treasure says "(You lost your last battle.)" when it sells for more; when you didn't lose, its text is greyed out.
+
 ## 0.16.456 — 2026-12-29
 - New: the Log. Options > Log during a match tells exactly what happened, turn by turn: what you did, what each effect did, and your battles blow by blow. Copy This Turn copies it as text. A battle you're still watching isn't told in advance.
 - Jim: "After the Shop is refreshed, give its right-most unit +2 Attack and Reborn." (Golden: +4 Attack.)

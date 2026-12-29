@@ -108,3 +108,17 @@ describe('Platinum: a flat 1 Gold off', () => {
     for (const [i, off] of [[0, 1], [1, 2], [2, 2]]) { activate(g, p, i); expect(buyCost(p, 'knight')).toBe(full - off); }
   });
 });
+
+describe('Treasure says how your last battle went', () => {
+  it('lost: "(You lost your last battle.)"; won or tied: greyed out; before that is known: as printed', async () => {
+    const { bigCardHtml } = await import('../src/ui/view');
+    const { g, p } = setup();
+    const t = makeUnit(g, 'treasure');
+    const look = (lost: boolean | undefined) => { p.lostLast = lost; const h = bigCardHtml(t, '', p); return [h.includes('(You lost your last battle.)'), /class="text[^"]*\boff\b/.test(h)]; };
+    expect(look(true)).toEqual([true, false]);
+    expect(look(false)).toEqual([false, true]);
+    expect(look(undefined)).toEqual([false, false]);
+    p.lostLast = false;
+    expect(bigCardHtml(makeUnit(g, 'knight'), '', p)).not.toMatch(/class="text[^"]*\boff\b/); // only Treasure
+  });
+});
