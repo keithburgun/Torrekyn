@@ -211,10 +211,11 @@ export function fmtStat(n: number): string {
   return a < 1e6 ? short(a / 1000, 'k') : short(a / 1e6, 'M');
 }
 
-/** the end of a stat badge's opening tag and its number; longer numbers (data-n) are drawn smaller to fit the badge */
+/** the end of a stat badge's opening tag and its number; longer numbers (data-n) are drawn smaller to fit the badge
+ *  (data-whole: 128k, wider than 1.5k) */
 function statInner(v: number) {
   const t = fmtStat(v);
-  return `data-n="${t.length}"${Math.abs(v) >= 100 ? ' data-big="1"' : ''}><span>${t}</span>`;
+  return `data-n="${t.length}"${Math.abs(v) >= 100 ? ' data-big="1"' : ''}${t.length === 4 && !t.includes('.') ? ' data-whole="1"' : ''}><span>${t}</span>`;
 }
 
 /** change a card's shown stat (keeps the exact number in data-v for later arithmetic) */

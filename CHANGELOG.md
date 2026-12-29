@@ -2,6 +2,9 @@
 
 Newest first. The version shows on the title screen.
 
+## 0.16.459 — 2026-12-29
+- Large cards: stats of three digits and up (888, 1.5k, 12.8k) are drawn smaller, so they stay in their corners.
+
 ## 0.16.458 — 2026-12-29
 - Party Priest is out of the game.
 

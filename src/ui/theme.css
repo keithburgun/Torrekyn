@@ -193,6 +193,10 @@ html, body { background: #202125; }
 #stage .bigcard .stat, #stage .bigcard .stat.atk, #stage .bigcard .stat.hp { position: static; width: auto; height: auto; padding: 0; background: none; box-shadow: none; -webkit-mask: none; mask: none;
   font-size: var(--fs-big) !important; line-height: calc(22 * var(--u)); color: var(--frame); min-width: calc(24 * var(--u)); }
 #stage .bigcard .stat.hp { text-align: right; }
+/* three digits and up (128, 1.5k, 12.8k): drawn smaller, so the number stays in its corner, clear of the frame and the faction */
+#stage .bigcard .stat[data-n="3"] { font-size: calc(var(--fs-big) * 0.55) !important; }
+#stage .bigcard .stat[data-n="4"] { font-size: calc(var(--fs-big) * 0.52) !important; }
+#stage .bigcard .stat[data-n="5"], #stage .bigcard .stat[data-n="6"], #stage .bigcard .stat[data-n="4"][data-whole] { font-size: calc(var(--fs-big) * 0.42) !important; }
 #stage .bigcard .stat-gap { min-width: calc(24 * var(--u)); }
 #stage .bigcard .tribe { position: static; flex: 1; text-align: center; padding-bottom: calc(2 * var(--u)); }
 #stage .bigcard .tribe span { background: none; box-shadow: none; padding: 0; color: var(--title); border-radius: 0; }
