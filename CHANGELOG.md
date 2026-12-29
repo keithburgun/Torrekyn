@@ -2,6 +2,9 @@
 
 Newest first. The version shows on the title screen.
 
+## 0.16.460 — 2026-12-29
+- Share: the screenshot is always full HD (1920x1080, or 1080 across in portrait), however small the game's window is, and a window says "Screenshot copied to clipboard!" until you press OK. Buttons, panels and icons in the picture are whole (their corners and drawings used to be missing).
+
 ## 0.16.459 — 2026-12-29
 - Large cards: stats of three digits and up (888, 1.5k, 12.8k) are drawn smaller, so they stay in their corners.
 

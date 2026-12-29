@@ -761,24 +761,28 @@ export class App {
 
   /** Share (results screen): a screenshot of the screen, copied to the clipboard (a Daily Challenge's result as text with it) */
   async shareShot() {
+    if (this.shooting) return; // (a second click while the first picture is being made)
+    this.shooting = true;
+    try { await this.takeShot(); } finally { this.shooting = false; }
+  }
+  private shooting = false;
+  /** the "Screenshot copied to clipboard!" window is open */
+  private shotCopied = false;
+
+  private async takeShot() {
     const stage = this.stage;
-    const shot = (async () => {
-      const { toBlob } = await import('html-to-image');
-      // at the size it's on screen, in the screen's own pixels (the stage is drawn scaled to fit the window)
-      const scale = stage.getBoundingClientRect().width / (stage.offsetWidth || 1);
-      const pixelRatio = scale * (window.devicePixelRatio || 1);
-      // (the copy is drawn unscaled: the stage's own fit-to-window scaling would shrink it into a frame of empty space)
-      const blob = await toBlob(stage, { pixelRatio, style: { transform: 'none' }, filter: (n) => !(n instanceof HTMLElement && (n.classList.contains('no-shot') || n.id === 'mute-btn')) });
-      if (!blob) throw new Error('no picture');
-      return blob;
-    })();
+    // full HD however small the window is: 1920x1080, or 1080 across in portrait. A bigger screen keeps its own size
+    const scale = stage.getBoundingClientRect().width / (stage.offsetWidth || 1);
+    const ratio = Math.max(1080 / Math.min(stage.offsetWidth, stage.offsetHeight), scale * (window.devicePixelRatio || 1));
+    const shot = import('./stageShot').then((m) => m.stageShot(stage, ratio, (n) => !(n instanceof HTMLElement && (n.classList.contains('no-shot') || n.id === 'mute-btn'))));
     const text = this.g?.daily ? this.dailyShareText() : '';
     try {
       // (the promise goes straight into the clipboard item: Safari only allows the copy during the click)
       const item: Record<string, Promise<Blob> | Blob> = { 'image/png': shot };
       if (text) item['text/plain'] = new Blob([text], { type: 'text/plain' });
       await navigator.clipboard.write([new ClipboardItem(item)]);
-      this.toast('Screenshot copied! Paste it anywhere to share.');
+      if (this.screen === 'over') { this.shotCopied = true; this.render(); }
+      else this.toast('Screenshot copied to clipboard!'); // (you've already moved on)
     } catch {
       // no picture clipboard here: show the picture to copy or save by hand
       try { const b = await shot; this.shotFallback = URL.createObjectURL(b); this.render(); }
@@ -1841,6 +1845,8 @@ export class App {
       ${this.shareFallback !== null ? `<div class="confirm-veil no-shot"><div class="panel confirm-box share-box"><p>Copy your result:</p>
         <textarea class="share-text" readonly rows="7">${esc(this.shareFallback)}</textarea>
         <div class="row"><button class="btn big" data-act="share-close">Close</button></div></div></div>` : ''}
+      ${this.shotCopied ? `<div class="confirm-veil no-shot"><div class="panel confirm-box"><p>Screenshot copied to clipboard!</p>
+        <div class="row"><button class="btn big primary" data-act="copied-close">OK</button></div></div></div>` : ''}
       ${this.shotFallback ? `<div class="confirm-veil no-shot"><div class="panel confirm-box share-box"><p>Couldn't copy it here: right-click (or press and hold) the picture to copy or save it.</p>
         <img class="share-shot" src="${this.shotFallback}" alt="Screenshot of your result">
         <div class="row"><button class="btn big" data-act="shot-close">Close</button></div></div></div>` : ''}`;
@@ -2905,6 +2911,7 @@ export class App {
       // (the same challenge again, from the results: its screen, then Start)
       case 'daily-again': { const d = this.g?.daily; this.dailyNext = d ? dailySetup(d.date) : dailySetup(); this.screen = 'daily'; this.render(); break; }
       case 'share-close': this.shareFallback = null; this.render(); break;
+      case 'copied-close': this.shotCopied = false; this.render(); break;
       case 'share-shot': void this.shareShot(); break;
       case 'shot-close': if (this.shotFallback) URL.revokeObjectURL(this.shotFallback); this.shotFallback = null; this.render(); break;
       case 'new-yes': this.confirmNew = false; clearSave(); if (this.pendingDaily) { this.pendingDaily = false; this.openDaily(); } else if (this.pendingTut) { this.pendingTut = false; this.startTutorial(); } else this.startNew(); break;
