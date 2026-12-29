@@ -292,7 +292,9 @@ export function startTurn(g: GameState, p: Player) {
         const i = p.hand.indexOf(u);
         if (id && i >= 0) {
           const nu = makeUnit(g, id, true);
+          nu.mem.tripleReward = 1; // the usual Golden reward when you play it
           p.hand[i] = nu;
+          if (p.human) (p.tripleEvents ??= []).push({ cardId: u.cardId, uids: [u.uid], goldenUid: nu.uid, slime: { golden: u.golden, atk: u.atk, hp: u.hp } });
           returnToPool(g, u);
           log(p, `Slime became ${displayName(nu)}!`);
         }

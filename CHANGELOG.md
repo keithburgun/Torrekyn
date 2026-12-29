@@ -2,6 +2,11 @@
 
 Newest first. The version shows on the title screen.
 
+## 0.16.461 — 2026-12-29
+- Slime changes in the middle of the screen: it comes up from your hand, shakes, turns white and becomes its Golden Tier 5 unit, which then goes to your hand. (Click to hurry it along.)
+- The Golden unit a Slime becomes gives the usual Golden reward when you play it.
+- Manager no longer has Taunt: "Whenever a unit with Taunt is attacked, give your units +1/+1."
+
 ## 0.16.460 — 2026-12-29
 - Share: the screenshot is always full HD (1920x1080, or 1080 across in portrait), however small the game's window is, and a window says "Screenshot copied to clipboard!" until you press OK. Buttons, panels and icons in the picture are whole (their corners and drawings used to be missing).
 

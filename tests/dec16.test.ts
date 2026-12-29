@@ -251,7 +251,7 @@ describe('0.16.375: Scout', () => {
 });
 
 describe('0.16.376: Manager', () => {
-  it('a Kindred T3 Taunt unit: whenever a friendly Taunt unit is attacked, your units get +1/+1 for the battle', () => {
+  it('a Kindred T3 unit: whenever a friendly Taunt unit is attacked, your units get +1/+1 for the battle', () => {
     expect(def('manager')).toMatchObject({ tribe: 'kindred', tier: 3 });
     const { g, p, o } = setup();
     const mg = u(g, 'manager', 0, 50); const tank = u(g, 'corn_snail', 0, 50); tank.kw = ['taunt'];

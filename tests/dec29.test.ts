@@ -137,3 +137,24 @@ describe('Party Priest is out of the game', () => {
     expect(g.pool.knight).toBe(knights);
   });
 });
+
+describe('Slime becomes a Golden Tier 5 unit', () => {
+  it('that gives the usual Golden reward when you play it, and its change is shown (not counted as a triple of its own kind)', () => {
+    for (const golden of [false, true]) {
+      const { g, p } = setup();
+      const s = makeUnit(g, 'larva', golden);
+      p.hand = [s];
+      p.tripleEvents = [];
+      for (let t = 0; t < (golden ? 2 : 3); t++) { expect(p.hand[0]).toBe(s); startTurn(g, p); p.discovers = []; }
+      const nu = p.hand[0];
+      expect([nu.golden, def(nu.cardId).tier]).toEqual([true, 5]);
+      const shown = p.tripleEvents.filter((e) => e.goldenUid === nu.uid);
+      expect(shown.length).toBe(1);
+      expect(shown[0].slime?.golden).toBe(golden);
+      p.board = []; p.tier = 3; p.discovers = [];
+      play(g, p, 0, 0);
+      const reward = p.discovers.filter((d) => /Tier 4 unit/.test(JSON.stringify(d)));
+      expect(reward.length).toBe(1);
+    }
+  });
+});

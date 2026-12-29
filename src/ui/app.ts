@@ -19,7 +19,7 @@ import {
   tidyPool,
 } from '../engine/game';
 import { HEROES, buyCost, canUseHeroPower, heroDef, heroHealth, mainActive, pickTrinket, powerCost, powersOf, trinketDef, usedNote, useHeroPower, type HeroDef } from '../engine/heroes';
-import type { CombatResult, GameState, Player, Unit } from '../engine/types';
+import type { CombatResult, GameState, Player, TripleEvent, Unit } from '../engine/types';
 import { CombatPlayer, SPEEDS, speedSetting } from './combatView';
 import { art, bigCardHtml, cardArt, cardHtml, offeredUnit, setStat, statOf, esc, getArtStyle, heroArt, relatedCards, relatedCardHtml, textInfo, setArtStyle, unitView, KEYWORD_HELP, KW_ICON, keywordPanelsHtml, enchRows, enchPanelHtml, type ArtStyle } from './view';
 import { clearSave, loadSave, save } from './save';
@@ -31,7 +31,7 @@ import { checkForUpdates, versionLabel } from './update';
 import { audioPrefs, isMuted, setAudioPrefs, setMuted, setMusic, sfx, soundStatus, unitSfx } from './sfx';
 import { rollDie } from './dice';
 import { statsPanelHtml, type StatsTab, cardViewerHtml, tribesAnnounceHtml, anomalyAnnounceHtml, dailyAnnounceHtml, unlockHtml, viewerCount, viewerGridHtml, type ViewerState } from './screens';
-import { playTriple } from './ceremony';
+import { playSlime, playTriple } from './ceremony';
 import { placeBoardBg, placeHud } from './hud';
 import { dust } from './fx';
 import type { FxEvent } from '../engine/fx';
@@ -1948,8 +1948,9 @@ export class App {
     this.fxSkip = new Set();
     // the Golden card stays out of sight until the combine animation brings it in (not sitting in your hand first)
     for (const e of events) { const el = this.stage.querySelector(`.card[data-id="${e.goldenUid}"]`) as HTMLElement | null; if (el) el.style.visibility = 'hidden'; }
-    if (events.length) {
-      bump('triples', events.length);
+    const triples = events.filter((e) => !e.slime).length;
+    if (triples) {
+      bump('triples', triples);
       noteGame('triple', this.g);
     }
     if (fx.length || events.length) {
@@ -2481,8 +2482,8 @@ export class App {
     for (const e of els) { e.classList.remove('count-pop'); void e.offsetWidth; e.classList.add('count-pop'); }
   }
 
-  /** Play the triple ceremony for each triple, one after another. */
-  async celebrate(events: { cardId: string; uids: number[]; goldenUid: number }[], where: Map<number, { x: number; y: number; gained?: boolean }>) {
+  /** Play the triple ceremony for each triple (and Slime's change for each Slime), one after another. */
+  async celebrate(events: TripleEvent[], where: Map<number, { x: number; y: number; gained?: boolean }>) {
     this.busy = true;
     save(this.g!);
     for (const e of events) {
@@ -2492,6 +2493,7 @@ export class App {
       const golden = this.me.hand.find((u) => u.uid === e.goldenUid);
       const view = golden ? unitView(this.me, golden, 'hand', 0) : { cardId: e.cardId, golden: true, atk: def(e.cardId).atk * 2, hp: def(e.cardId).hp * 2, kw: [...def(e.cardId).keywords] };
       const handEl = this.stage.querySelector(`.card[data-id="${e.goldenUid}"]`) as HTMLElement | null;
+      if (e.slime) { await playSlime(this.stage, L, { cardId: e.cardId, ...e.slime, kw: [...def(e.cardId).keywords] }, view, handEl, this.me.tier); continue; }
       await playTriple(this.stage, L, e.cardId, sources, view, handEl, this.me.tier);
     }
     this.busy = false;
