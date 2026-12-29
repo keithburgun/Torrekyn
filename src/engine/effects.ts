@@ -447,6 +447,10 @@ export function spendGold(g: GameState, p: Player, n: number) {
   }
 }
 
+/** a Spell that gives Shop units stats for good (Potato Gem, Favor): "your Spells give more" counts for these too */
+function spellShopBuff(p: Player, key: Tribe | 'all', atk: number, hp: number, src: string) {
+  addShopBuff(p, key, atk + (p.spellAtk ?? 0), hp + (p.spellHp ?? 0), src);
+}
 /** a Potato Gem's Health right now (2, +1 per improvement) */
 export function potatoHp(p: Player): number {
   return 2 + gemLevel(p, 'ancient_name_brambor');
@@ -969,7 +973,7 @@ export const EFFECTS: Record<string, Effect> = {
   },
   ancient_name_brambor: {
     // Potato Gem (a Spell): Shop units have +2 Health for the rest of the game (+1 per improvement)
-    battlecry: (c) => { if (!c.combat || c.side?.persistent) addShopBuff(c.p, 'all', 0, potatoHp(c.p) * c.m, 'Potato Gem'); },
+    battlecry: (c) => { if (!c.combat || c.side?.persistent) spellShopBuff(c.p, 'all', 0, potatoHp(c.p) * c.m, 'Potato Gem'); },
   },
   chosen_name: { avenge: [1, 1], avengeFn: (c) => addKw(c.self, 'venomous') }, // Doomstrike. Avenge (1): Doomstrike again
   starchmage: {}, // a Potato Gem you gain brings another (game.ts gainCard)
@@ -1306,7 +1310,7 @@ export const EFFECTS: Record<string, Effect> = {
     // Spell: the chosen unit's tribe: its units in the Tavern have +3/+3 for the rest of the game (like Root, a
     // lasting Tavern buff; Neutral units have no tribe to favour)
     target: 'faction',
-    spell: (c) => { const t = c.target ?? pick(c.g, c.board.filter((u) => tribeOf(u) !== 'neutral')); if (t) addShopBuff(c.p, tribeOf(t), 3, 3, 'Favor'); },
+    spell: (c) => { const t = c.target ?? pick(c.g, c.board.filter((u) => tribeOf(u) !== 'neutral')); if (t) spellShopBuff(c.p, tribeOf(t), 3, 3, 'Favor'); },
   },
   swordfactory: {
     spell: (c) => { for (let i = 0; i < 3; i++) gain(c, 'sword'); },

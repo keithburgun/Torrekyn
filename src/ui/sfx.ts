@@ -523,7 +523,7 @@ export const sfx = Object.fromEntries(Object.entries(synth).map(([k, fn]) => [k,
 
 /** a unit's attack (otherwise the usual hit) */
 const ATTACK: Record<string, SampleName> = {
-  tank: 'tank', igloo_tank: 'tank', omar_evans: 'slash', assassin: 'slash', orange_ninja: 'slash2', sickle: 'slash2',
+  tank: 'tank', igloo_tank: 'tank', omar_evans: 'slash', assassin: 'slash', sickle: 'slash2',
   warmech: 'mech_hit', robo: 'robot', robolo: 'robot', robot_boy: 'robot', robot_boy_buddy: 'robot', left_twinbot: 'robot', right_twinbot: 'robot',
   mining_robot: 'robot', biker: 'rev', miner: 'rev', rumbler: 'engine', t_rex: 'brute', pit_dog: 'bite', growl: 'brute', howler: 'bite', spider: 'bite',
   assassin_bug: 'bite', razorfin: 'squid', devilsaur: 'brute', beetle: 'troggle', amalgam: 'abomination', miniboss: 'abomination', knight: 'metal_whack', royal_guard: 'metal_whack', locas: 'metal_whack',

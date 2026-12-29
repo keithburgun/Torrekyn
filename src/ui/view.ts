@@ -349,7 +349,7 @@ export function unitView(p: Player, u: Unit, zone: 'board' | 'hand' | 'shop', i:
 }
 
 /** an improved Gem's ability text, with the numbers it gives now */
-/** what a Gem gives right now, [Attack, Health]: its improvements, Golden, and (not Brambor's shop buff) the Spell bonus
+/** what a Gem gives right now, [Attack, Health]: its improvements, Golden, and the Spell bonus
  *  from Seance, Ghostmage, Academic. One source for the label over the card and the card's text, so they always agree. */
 function gemGives(p: Player, cardId: string, golden: boolean): [number, number] | undefined {
   const l = gemLevel(p, cardId);
@@ -361,11 +361,10 @@ function gemGives(p: Player, cardId: string, golden: boolean): [number, number] 
   };
   const b = base[cardId];
   if (!b) return undefined;
-  if (cardId === 'ancient_name_brambor') return b;
   return [b[0] + (p.spellAtk ?? 0), b[1] + (p.spellHp ?? 0)];
 }
 /** the stat Spells that aren't Gems: what each gives before bonuses */
-const SPELL_BASE: Record<string, [number, number]> = { sword: [4, 0], shield_neutral: [0, 3], blessin: [2, 2] };
+const SPELL_BASE: Record<string, [number, number]> = { sword: [4, 0], shield_neutral: [0, 3], blessin: [2, 2], favor: [3, 3] };
 /** what one of those (or a Crystal Egg) gives now, when that's more than its card says; undefined otherwise. Every unit a
  *  Spell gives stats to gets the whole Spell bonus (withSpellBonus), so a Sword with an Academic out gives Health too. */
 function spellGives(p: Player, cardId: string): [number, number] | undefined {
@@ -385,7 +384,7 @@ export function gemText(p: Player, cardId: string, golden: boolean, text: string
   if (sg) return text.replace(/\+\d+\/\+\d+|\+\d+ (?:Attack|Health)/g, mod(gemStr(sg, true)));
   if (!GEMS.includes(cardId)) return text;
   const l = gemLevel(p, cardId);
-  const bonus = cardId !== 'ancient_name_brambor' && ((p.spellAtk ?? 0) || (p.spellHp ?? 0));
+  const bonus = (p.spellAtk ?? 0) || (p.spellHp ?? 0);
   const g = gemGives(p, cardId, golden);
   if (!g || (!l && !bonus)) return text;
   const t = text.replace(/\+\d+\/\+\d+|\+\d+ (?:Attack|Health)/, mod(gemStr(g, true)));
@@ -398,10 +397,10 @@ function gemNote(p: Player, u: Unit): string | undefined {
   if (sg) return gemStr(sg, false);
   if (!GEMS.includes(u.cardId)) return undefined;
   const l = gemLevel(p, u.cardId);
-  const bonus = u.cardId !== 'ancient_name_brambor' && ((p.spellAtk ?? 0) || (p.spellHp ?? 0));
+  const bonus = (p.spellAtk ?? 0) || (p.spellHp ?? 0);
   if (!l && !bonus) return undefined;
   const g = gemGives(p, u.cardId, u.golden);
-  return g ? (u.cardId === 'ancient_name_brambor' ? `+${g[1]} Health` : gemStr(g, false)) : undefined;
+  return g ? gemStr(g, false) : undefined;
 }
 
 export function frameUnitView(u: CombatFrameUnit) {

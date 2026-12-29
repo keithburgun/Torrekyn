@@ -2,6 +2,10 @@
 
 Newest first. The version shows on the title screen.
 
+## 0.16.454 — 2026-12-28
+- Fixed: "Your Spells give more" (Academic, Ghostmage, Seance...) didn't count for Potato Gem or Favor. It does now, in the Shop and in battle, and both cards show their new numbers.
+- Green Ninja has no attack sound of its own any more, just the usual hit.
+
 ## 0.16.453 — 2026-12-28
 - "First ... each turn" abilities say (Used!) once they've gone off this turn: Julia, Defensive Shell, Two for One and First One's Free. Another Chance says it once it has saved you.
 
