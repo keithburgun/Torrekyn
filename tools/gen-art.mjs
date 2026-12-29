@@ -130,7 +130,7 @@ const G = {
 const GLYPH_OF = {
   skeleton: 'skull', ash: 'flame', memory: 'hourglass', ashlie: 'crown', bramble: 'thorns', thicket: 'tree', sickle: 'sickle',
   horseman: 'horse', funeral: 'coffin', lich: 'hood', necromancer: 'staff', romance: 'heart', ancient_name_neverending: 'rune',
-  returner: 'spiral', abandon: 'eclipse', lake: 'wave', shield_azure: 'shield', tourmaline: 'gem', command: 'scroll',
+  returner: 'spiral', henrietta: 'spiral', abandon: 'eclipse', lake: 'wave', shield_azure: 'shield', tourmaline: 'gem', command: 'scroll',
   royal_guard: 'helm', message: 'envelope', front_and_center: 'banner', knight: 'sword', longbow: 'bow', time_cannot_destroy: 'tower',
   catapult: 'catapult', remember: 'eye', gelf_lanz: 'spear', ocean_sky: 'sunsea', commitment: 'ring', doctor: 'cross',
   librarian: 'book', architect: 'compass', patchwork: 'patch', hug: 'heart', pink_gem: 'gem', therapist: 'mask',

@@ -2,6 +2,9 @@
 
 Newest first. The version shows on the title screen.
 
+## 0.16.455 — 2026-12-29
+- New Tier 5 Neverending: Henrietta, 4/5. "Avenge (1): Gain +1/+2 permanently." (Golden: +2/+4.)
+
 ## 0.16.454 — 2026-12-28
 - Fixed: "Your Spells give more" (Academic, Ghostmage, Seance...) didn't count for Potato Gem or Favor. It does now, in the Shop and in battle, and both cards show their new numbers.
 - Green Ninja has no attack sound of its own any more, just the usual hit.

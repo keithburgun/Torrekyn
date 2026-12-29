@@ -2270,6 +2270,15 @@
     "copy": "L/song_of_birds.png"
    },
    "clear": true
+  },
+  "henrietta": {
+   "src": "L/henrietta.png",
+   "px": true,
+   "retro": {
+    "copy": "L/henrietta.png"
+   },
+   "clear": true,
+   "_note": "x_Images/Images/Units/Skelly/guitar.png, first frame, blacks lightened"
   }
  }
 }

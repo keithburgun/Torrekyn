@@ -1377,6 +1377,14 @@ export const EFFECTS: Record<string, Effect> = {
       }
     },
   },
+  henrietta: {
+    // Avenge (1): +1/+2 for good (Golden +2/+4)
+    avenge: [1, 1],
+    avengeFn: (c) => {
+      c.c.perm(c.self, (u) => { u.atk += c.m; u.hp += 2 * c.m; }, c.m, 2 * c.m);
+      c.c.snap('trigger', { source: c.self.id, note: `Henrietta: +${c.m}/+${2 * c.m}` });
+    },
+  },
   vampire: {
     onDeathAny: (c, dead) => {
       if (dead.side !== c.self.side || dead === c.self || !hasDeathrattle(dead.cardId)) return;

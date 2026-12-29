@@ -185,6 +185,17 @@
    "keywords": []
   },
   {
+   "id": "henrietta",
+   "name": "Henrietta",
+   "tribe": "neverending",
+   "tier": 5,
+   "atk": 4,
+   "hp": 5,
+   "text": "Avenge (1): Gain +1/+2 permanently.",
+   "goldenText": "Avenge (1): Gain +2/+4 permanently.",
+   "keywords": []
+  },
+  {
    "id": "abandon",
    "name": "Caravan",
    "tribe": "neverending",
