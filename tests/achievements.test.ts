@@ -57,4 +57,13 @@ describe('achievements', () => {
     A.evaluate();
     expect(A.unlockedCount()).toBe(2);
   });
+
+  it('all heroes / all factions name what is still missing', async () => {
+    mem.set('torrekin-achievements', JSON.stringify({ unlocked: {}, stats: { [`heroWin:${HEROES[0].id}`]: 1, [`tribeWin:${ALL_TRIBES[1]}`]: 1 } }));
+    const { A } = await load();
+    const of = (id: string) => A.remaining(A.ACHIEVEMENTS.find((a) => a.id === id)!);
+    expect(of('all_heroes')).toEqual(HEROES.slice(1).map((h) => h.name));
+    expect(of('all_factions')).toEqual(ALL_TRIBES.filter((_, i) => i !== 1).map((t) => TRIBE_NAMES[t]));
+    expect(of(`win_${HEROES[1].id}`)).toEqual([]);
+  });
 });

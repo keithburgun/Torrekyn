@@ -2,6 +2,9 @@
 
 Newest first. The version shows on the title screen.
 
+## 0.16.479 — 2026-12-30
+- Achievements: locked ones are darker. Point at "1st place with all heroes" or "1st place with all factions" (phones: tap it) to see which ones remain.
+
 ## 0.16.478 — 2026-12-30
 - Stronger bots:
   - All but the weakest go to Tier 2 on turn 2 almost every time. The best four, who plan their whole turn, did so only about 40% of the time. Over 5,000 bot games, waiting a turn was worth 30 Elo less.

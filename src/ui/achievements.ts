@@ -18,6 +18,8 @@ export interface AchievementDef {
   group: string;
   /** how far along you are: [so far, needed] */
   have(s: Stats): [number, number];
+  /** for those with several parts: the names of the ones still to do */
+  left?(s: Stats): string[];
 }
 
 /** units of a faction that make an army "mostly" that faction: more than half of a full one */
@@ -33,9 +35,11 @@ const wonAt = (elo: number) => (getRating().history.some((h) => h.place <= WIN_P
 export const ACHIEVEMENTS: AchievementDef[] = [
   // (the ids are those these had before 0.16.477, so what you'd already done still counts)
   ...HEROES.map((h) => ({ id: `win_${h.id}`, name: `1st place with ${h.name}`, group: 'Heroes', have: (s: Stats): [number, number] => [won(s, `heroWin:${h.id}`), 1] })),
-  { id: 'all_heroes', name: '1st place with all heroes', group: 'Heroes', have: (s) => [HEROES.reduce((n, h) => n + won(s, `heroWin:${h.id}`), 0), HEROES.length] },
+  { id: 'all_heroes', name: '1st place with all heroes', group: 'Heroes', have: (s) => [HEROES.reduce((n, h) => n + won(s, `heroWin:${h.id}`), 0), HEROES.length],
+    left: (s) => HEROES.filter((h) => !won(s, `heroWin:${h.id}`)).map((h) => h.name) },
   ...ALL_TRIBES.map((t) => ({ id: `tw_${t}`, name: `1st place with mostly ${TRIBE_NAMES[t]}`, group: 'Factions', have: (s: Stats): [number, number] => [won(s, `tribeWin:${t}`), 1] })),
-  { id: 'all_factions', name: '1st place with all factions', group: 'Factions', have: (s) => [ALL_TRIBES.reduce((n, t) => n + won(s, `tribeWin:${t}`), 0), ALL_TRIBES.length] },
+  { id: 'all_factions', name: '1st place with all factions', group: 'Factions', have: (s) => [ALL_TRIBES.reduce((n, t) => n + won(s, `tribeWin:${t}`), 0), ALL_TRIBES.length],
+    left: (s) => ALL_TRIBES.filter((t) => !won(s, `tribeWin:${t}`)).map((t) => TRIBE_NAMES[t]) },
   ...WIN_RATINGS.map((elo) => ({ id: `elo_${elo}`, name: `Win at ${elo} Elo`, group: 'Rating', have: (): [number, number] => [wonAt(elo), 1] })),
 ];
 
@@ -58,6 +62,7 @@ export function onUnlock(f: (a: AchievementDef) => void) { notify = f; }
 export function isUnlocked(id: string) { return !!saved.unlocked[id]; }
 export function unlockedCount() { return ACHIEVEMENTS.filter((a) => isUnlocked(a.id)).length; }
 export const progress = (a: AchievementDef) => a.have(saved.stats);
+export const remaining = (a: AchievementDef) => a.left?.(saved.stats) ?? [];
 /** every counter (for the Stats screen) */
 export function allStats(): Record<string, number> { return { ...saved.stats }; }
 

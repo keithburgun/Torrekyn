@@ -3,7 +3,7 @@ import { PIX } from './pixicons';
 import { ALL_TRIBES, CARDS, TRIBE_NAMES, def } from '../engine/core';
 import { EFFECTS } from '../engine/effects';
 import type { CardDef, GameState, Tribe } from '../engine/types';
-import { ACHIEVEMENTS, allStats, isUnlocked, progress, unlockedCount } from './achievements';
+import { ACHIEVEMENTS, allStats, isUnlocked, progress, remaining, unlockedCount } from './achievements';
 import { getRating } from './rating';
 import { historyBody, type MatchMeta } from './replays';
 import { abilityTags, bigCardHtml, cardArt, esc, heroArt } from './view';
@@ -333,7 +333,8 @@ function achievementsBody() {
   const body = groups.map((grp) => `<h3 class="ach-group">${esc(grp)}</h3><div class="ach-grid">${ACHIEVEMENTS.filter((a) => a.group === grp).map((a) => {
     const done = isUnlocked(a.id);
     const [n, of] = progress(a);
-    return `<div class="ach ${done ? 'done' : ''}">
+    const left = done ? [] : remaining(a);
+    return `<div class="ach ${done ? 'done' : ''}"${left.length ? ` data-left="${esc(left.join(', '))}"` : ''}>
       <div class="ach-icon">${done ? PIX.trophy : PIX.lock}</div>
       <div class="ach-text"><div class="ach-name">${esc(a.name)}</div>
       ${of > 1 && !done ? `<div class="ach-bar"><div style="width:${Math.round((n / of) * 100)}%"></div></div><div class="ach-num">${n} / ${of}</div>` : ''}</div>

@@ -191,7 +191,9 @@ export class App {
     onAction((a) => { try { this.onInput(a); } catch (err) { this.reportError(err); } });
     window.addEventListener('pointermove', (e) => { if (e.pointerType === 'mouse' && (Math.abs(e.movementX) + Math.abs(e.movementY) > 2)) clearFocus(); });
     new MutationObserver(() => restoreFocus(stage)).observe(stage, { childList: true, subtree: true });
-    stage.addEventListener('mouseover', (e) => this.onHover(e));
+    stage.addEventListener('mouseover', (e) => { if (!matchMedia('(hover: none)').matches) this.achTip(e.target as HTMLElement); this.onHover(e); });
+    stage.addEventListener('mouseleave', () => this.achTip(null));
+    stage.addEventListener('click', (e) => this.achTip(e.target as HTMLElement)); // (phones: a tap)
     stage.addEventListener('mousemove', (e) => { this.mouse = { x: e.clientX, y: e.clientY }; });
     stage.addEventListener('contextmenu', (e) => {
       e.preventDefault();
@@ -3271,6 +3273,25 @@ export class App {
     const list = h.zone === 'shop' ? this.me.shop : h.zone === 'hand' ? this.me.hand : this.me.board;
     const u = list[h.idx];
     return u ? `${h.zone}:${h.idx}:${u.cardId}` : '';
+  }
+
+  /** Achievements: what's still missing for "all heroes" / "all factions", while the mouse is on it (phones: a tap) */
+  private achTip(at: HTMLElement | null) {
+    const tile = at?.closest?.<HTMLElement>('.ach[data-left]') ?? null;
+    const old = this.stage.querySelector<HTMLElement>('.ach-tip');
+    if (old && tile && old.dataset.for === tile.dataset.left) return;
+    old?.remove();
+    if (!tile) return;
+    const tip = document.createElement('div');
+    tip.className = 'tip ach-tip';
+    tip.dataset.for = tile.dataset.left;
+    tip.innerHTML = `<b>Remaining</b><span>${tile.dataset.left!.split(', ').map((n, i, l) => `<i>${esc(n)}${i < l.length - 1 ? ',' : ''}</i>`).join(' ')}</span>`;
+    this.stage.appendChild(tip);
+    // above the tile if it fits, else below; always inside the screen
+    const s = this.stage.getBoundingClientRect(), k = s.width / this.stage.offsetWidth, r = tile.getBoundingClientRect();
+    const x = (r.left + r.width / 2 - s.left) / k - tip.offsetWidth / 2, top = (r.top - s.top) / k - tip.offsetHeight - 10;
+    tip.style.left = `${Math.max(14, Math.min(L.W - tip.offsetWidth - 14, x))}px`;
+    tip.style.top = `${top >= 10 ? top : Math.min(L.H - tip.offsetHeight - 10, (r.bottom - s.top) / k + 10)}px`;
   }
 
   onHover(e: MouseEvent) {

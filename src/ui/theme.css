@@ -1574,3 +1574,12 @@ html.bg-sad #stage .hero-modal .hero-anomaly b { color: var(--title); }
 #stage.portrait .my-hero.has-tk .hero-count { right: auto; left: 50%; top: calc(100% + 10px); transform: translateX(-50%); }
 #stage.portrait .my-hero.has-tk .hero-count.count-pop { animation: count-pop-under 0.6s ease-out; }
 @keyframes count-pop-under { 0%, 100% { transform: translateX(-50%) scale(1); } 35% { transform: translateX(-50%) scale(1.5); } }
+
+/* Achievements: the locked ones step back; "all heroes" / "all factions" show what's missing */
+#stage .ach:not(.done) .ach-name { color: #67626f; }
+#stage .ach[data-left] { cursor: help; }
+#stage .ach-tip { display: block; bottom: auto; transform: none; width: 440px; z-index: 400; font-size: 18px; line-height: 0.85 !important; }
+#stage .ach-tip i { font-style: normal; white-space: nowrap; }
+#stage .ach-tip b { display: block; font-family: var(--display); font-weight: normal; font-size: 22px; margin-bottom: 6px; }
+#stage.portrait .ach-tip { width: 660px; font-size: 32px; }
+#stage.portrait .ach-tip b { font-size: 38px; }
