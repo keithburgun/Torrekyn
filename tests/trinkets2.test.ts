@@ -38,7 +38,7 @@ describe('new Trinkets', () => {
   });
 
   it('"each faction" effects never hit an All Types unit more than once', () => {
-    // Life of Egg: alone on the board, Amalgam gets its 7 Crystal Eggs once, not once per faction
+    // Life of Egg: alone on the board, Amalgam gets one Crystal Egg, not once per faction
     {
       const { g, p } = setup('eggstravaganza');
       const am = makeUnit(g, 'amalgam');
@@ -46,7 +46,7 @@ describe('new Trinkets', () => {
       const a0 = am.atk;
       const [ea] = eggGives(p);
       endTurnEffects(g, p);
-      expect(am.atk - a0).toBe(7 * ea);
+      expect(am.atk - a0).toBe(ea);
     }
     // White Gem: Amalgam beside a Monster gets +6/+6 once (the Monster gets its own)
     {
@@ -169,15 +169,15 @@ describe('new Trinkets', () => {
     p.board = [dr, mo, n];
     const before = [dr.atk, mo.atk, n.atk];
     endTurnEffects(g, p);
-    expect(dr.atk - before[0]).toBe(7);
-    expect(mo.atk - before[1]).toBe(7);
+    expect(dr.atk - before[0]).toBe(1);
+    expect(mo.atk - before[1]).toBe(1);
     expect(n.atk - before[2]).toBe(0); // (Neutral isn't a faction)
-    expect(dr.mem.eggA).toBe(7);
+    expect(dr.mem.eggA).toBe(1);
     dr.hp = 1; dr.atk = 0; dr.kw = ['taunt'];
     const c = fight(g, p, o, [dr], [Object.assign(makeUnit(g, 'scout'), { atk: 50, hp: 1000, kw: [] })]);
     const eggs = c.frames.flatMap((f) => f.sides[0]).filter((u) => u.cardId === 'egg_monster');
     expect(eggs.length).toBeGreaterThan(0);
-    expect(eggs[0].atk).toBe(7);
+    expect(eggs[0].atk).toBe(1);
   });
 
   it("Ruupart's Blade: End of Turn, every friendly Rally (Bonker's eggs)", () => {

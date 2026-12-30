@@ -2,6 +2,9 @@
 
 Newest first. The version shows on the title screen.
 
+## 0.16.469 — 2026-12-29
+- Life of Egg: "End of Turn: Play one Crystal Egg on one unit of each faction." (It played 7 on each of them.)
+
 ## 0.16.468 — 2026-12-29
 - The whole Shop glows only when you play or use something that changes it from then on (a Potato Gem, Root, Platinum...), no longer when Root's bonus lands after a Refresh.
 
