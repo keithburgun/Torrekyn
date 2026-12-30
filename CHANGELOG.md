@@ -2,6 +2,13 @@
 
 Newest first. The version shows on the title screen.
 
+## 0.16.478 — 2026-12-30
+- Stronger bots:
+  - All but the weakest go to Tier 2 on turn 2 almost every time. The best four, who plan their whole turn, did so only about 40% of the time. Over 5,000 bot games, waiting a turn was worth 30 Elo less.
+  - Their values for units, Trinkets and armies are re-measured with all the recent card changes, and they trust them more.
+  - The Expert finishes above the previous one 55% of the time (+32 Elo).
+- Rival ratings re-measured.
+
 ## 0.16.477 — 2026-12-30
 - New achievements, replacing all the old ones: 1st place with each hero, with mostly each faction (4 or more units), with all heroes, with all factions, and a win (top 3) at 1000, 1200, 1400, 1600, 1800 and 2000 Elo. 1st places you already had with a hero or faction still count.
 - "Have you played Torrekin before?" and the game's other questions: the buttons fit inside the box, with wider margins.

@@ -132,6 +132,8 @@ Card values (`cardValues.json`) were re-measured with Tier 6 included. **Result:
 
 All together: Expert +78 Elo against the previous one (800 games, equal stats); norikajims +84, mint +72 with their free stats. Refit in this order: `learn_values.py`, `trinket_worth.py`, `buy_worth.py`. Values learned from the mixed-skill rivals' games made Expert bots 32 Elo *worse*.
 
+**0.16.478**: Tier 2 on turn 2 is worth 30 Elo over waiting a turn (5,000 games, `lvl2`). The planning bots did it only about 40% of the time (they look 2 turns ahead): the usual leveling now decides on turn 2 (`planCurve`), and the middle bots do it whatever their appetite for leveling (`tier2`, +3 to +14). Learned values refitted (+20), army judge retrained (+7), learned values trusted more (`learnK` 100, +7). Together: Expert +32 (1,500 games, no planning). `LEVELING=1 npx vitest run tests/leveling.test.ts` shows when each bot reaches each Tier.
+
 Tried and dropped (no gain): more practice battles for positioning, the judge picking Discovers, Refreshing with the last 3 Gold (−12), freezing any good Shop (−16), leveling on a whim (−4 to −13), learned Spell values (−6). Also slower leveling curves, simulation-tested buying (−10 and 5× slower), using Hero Powers before shopping, deeper positioning search.
 
 **Result: the Expert bot finishes above the original bot 77% of the time (+210 Elo) and wins 27% of mixed lobbies against its 6%.**

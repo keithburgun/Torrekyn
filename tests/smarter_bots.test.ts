@@ -18,8 +18,8 @@ describe('smarter bots', () => {
     const { g, p } = start();
     g.round = 9; p.tier = 5;
     const ids = CARDS.filter((c) => !c.spell && !c.token && c.tier === 2).map((c) => c.id); // (all different: no triples)
-    for (let i = 0; i < CONFIG.boardSize; i++) { const u = makeUnit(g, ids[i]); u.atk = u.hp = i ? 12 : 1; p.board.push(u); }
-    const big = makeUnit(g, ids[CONFIG.boardSize]); big.atk = big.hp = 40;
+    for (let i = 0; i < CONFIG.boardSize; i++) { const u = makeUnit(g, ids[i]); u.atk = u.hp = i ? 30 : 1; p.board.push(u); }
+    const big = makeUnit(g, ids[CONFIG.boardSize]); big.atk = big.hp = 60;
     p.shop = [big]; p.gold = CONFIG.buyCost - 1; p.upgradeCost = 9;
     aiTakeTurn(g, p);
     expect(p.board.some((u) => u.uid === big.uid)).toBe(true);

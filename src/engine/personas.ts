@@ -36,6 +36,8 @@ export function profileForSkill(skill: number): BotProfile {
   // only the better bots have the later lessons (0.16.446): measured Trinkets, keeping Gold for a buy after leveling,
   // selling first to afford something better, trusting the learned values more
   if (s < 0.38) x = { spare: 0, sellBuy: 0, trinkM: 0, learnK: 35, lvl3: 4, lvl6: 11, spellMin: 4, econK: 1.6, growthK: 0.6, ...x };
+  // Tier 2 on turn 2, whatever their appetite for leveling: all but the beginners know it
+  if (s >= 0.15) x.tier2 = 0.95;
   // below 0: some turns they don't shop at all
   if (s < 0) x.idle = +Math.min(1, -s * 0.66).toFixed(2);
   return { noise: +(3 * (1 - s) ** 2).toFixed(3), blunder: +Math.min(0.9, 0.3 * (1 - s) ** 2).toFixed(3), f, x };
