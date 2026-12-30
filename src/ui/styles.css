@@ -815,10 +815,6 @@ b { font-weight: 800; }
 #stage.portrait .my-hero { appearance: none; border: 0; padding: 0; background: none; cursor: pointer; }
 #stage.portrait .my-hero .hero-portrait .hp { width: 94px; height: 90px; font-size: 42px; right: -22px; bottom: -18px; padding-bottom: 9px; }
 #stage.portrait .my-hero .tb-cost { width: 54px; height: 54px; font-size: 31px; top: -6px; right: -6px; }
-.power-pill { position: absolute; appearance: none; height: 54px; padding: 0 18px; border-radius: 999px; cursor: pointer; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
-  font-family: var(--display); font-weight: 600; font-size: 27px; color: var(--ink); background: var(--slate); border: 3px solid var(--slate-edge); box-shadow: 0 4px 0 #121016; }
-.power-pill.ready { border-color: #7ee2b8; color: #d6ffee; }
-.power-pill.passive, .power-pill.spent { color: var(--ink-soft); }
 button.trinket-orb { appearance: none; border: 0; padding: 0; cursor: pointer; }
 #stage.portrait .quest-chip { font-size: 24px; padding: 4px 10px; border-radius: 16px; }
 #stage.portrait .gold-bar { width: 236px; gap: 2px; }

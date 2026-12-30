@@ -39,7 +39,6 @@ export interface Layout {
   phone?: {
     tavern: { kp: number; btn: number; up: number; refresh: number; freeze: number; btnTop: number };
     heroSize: number;
-    pillY: number;
     trinket: { x: number; y: number; size: number; step: number };
     quest: { x: number; y: number; w: number };
     turnLabel: { x: number; y: number; w: number };
@@ -108,6 +107,7 @@ export function portraitLayout(H: number): Layout {
   const heroTop = y; y += sizes.hero + gap;
   const handY = Math.min(y, H - sizes.hand - 16);
   const heroSize = tall ? 140 : 120; // small enough that the Health orb and status label sit clear of everything
+  const heroMid = Math.round(heroTop + sizes.hero / 2 - 8); // your hero and its trinkets sit in the middle of their row
   const kp = tall ? 172 : 150;
   const btn = tall ? 128 : 116;
   const btnSize = 88;
@@ -116,7 +116,7 @@ export function portraitLayout(H: number): Layout {
     shopBig: true, shopCardW: 168, shopCardH: 168, handCardW: 168, handCardH: 168,
     slotX: (i) => 17 + i * 124, slotW: 122, slotTop, slotH: sizes.board,
     boardY: slotTop + 47, shopY: shopY + 30, shopStep: 176, tavernY,
-    heroY: heroTop + 4 + heroSize / 2, handY, handWidth: 880,
+    heroY: heroMid, handY, handWidth: 880,
     shopDrop: slotTop - 14, boardTop: slotTop - 14, boardBottom: slotTop + sizes.board + 10,
     leader: { x: 10, y: stripY, w: 790, h: sizes.strip, horizontal: true },
     endTurn: { x: 626, y: heroTop + 38 }, gold: { x: 22, y: heroTop + 2 },
@@ -128,8 +128,7 @@ export function portraitLayout(H: number): Layout {
     phone: {
       tavern: { kp, btn, up: 450 - 228, refresh: 450 + 172, freeze: 450 + 312, btnTop: tavernY + kp / 2 - btn / 2 },
       heroSize,
-      pillY: heroTop + 72 + heroSize, // below the portrait and its status label
-      trinket: { x: 270, y: heroTop + 10, size: 80, step: 96 },
+      trinket: { x: 270, y: heroMid - 88, size: 80, step: 96 },
       quest: { x: 22, y: heroTop + 88, w: 236 },
       turnLabel: { x: 626, y: heroTop - 10, w: 252 },
       endTurnW: 252,

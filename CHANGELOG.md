@@ -2,6 +2,10 @@
 
 Newest first. The version shows on the title screen.
 
+## 0.16.475 — 2026-12-30
+- Phones: the box with your Hero Power's name under your hero is gone. Your hero lights up green when its power is ready; tap it to read or use the power. Your hero and trinkets now sit in the middle of their row.
+- Phones: a hero's counter ("Turn 1/4") no longer covers your trinkets.
+
 ## 0.16.474 — 2026-12-29
 - New lock art, everywhere the game shows a lock: cards summoned from your hand, units waiting for a Shop Tier, locked units, hero powers, achievements and options.
 - Victory / Defeat: your placement ("Third place") stands right under it in large letters.

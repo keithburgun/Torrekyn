@@ -1258,16 +1258,10 @@ export class App {
     if (ph) {
       // phones: tapping the hero opens a sheet with the powers and Use buttons (there is no hover)
       const hs = ph.heroSize;
-      let out = `<button class="my-hero ${state}" data-act="hero-info" aria-label="Your hero powers" style="left:${L.cx - hs / 2}px;top:${L.heroY - hs / 2}px;width:${hs}px;height:${hs}px">
+      let out = `<button class="my-hero ${state}${p.trinkets.length ? ' has-tk' : ''}" data-act="hero-info" aria-label="Your hero powers" style="left:${L.cx - hs / 2}px;top:${L.heroY - hs / 2}px;width:${hs}px;height:${hs}px">
         <div class="hero-portrait" style="width:${hs}px;height:${hs}px;background-image:url('${heroArt(p.hero)}')"><div class="hp">${p.health}</div></div>
         ${costBadge}${this.heroCountHtml()}
       </button>`;
-      if (powers.length) {
-        const one = powers[0];
-        const st = this.powerStatus(one);
-        const label = powers.length > 1 ? `${powers.length} Hero Powers${canPower ? ' · Tap' : ''}` : `${one.power}${st.ready ? ' · Tap' : st.note && st.note !== 'Active' && !one.unlocks ? ` · ${st.note}` : ''}`;
-        out += `<button class="power-pill ${state}" data-act="hero-info" style="left:${L.cx - 170}px;top:${ph.pillY}px;width:340px">${esc(label)}</button>`;
-      }
       p.trinkets.forEach((tid, i) => {
         const td = trinketDef(tid);
         out += `<button class="trinket-orb ${td.greater ? 'greater' : ''}" data-act="trinket-info" data-id="${tid}" aria-label="${esc(td.name)}" style="left:${ph.trinket.x}px;top:${ph.trinket.y + i * ph.trinket.step}px;width:${ph.trinket.size}px;height:${ph.trinket.size}px"></button>`;
@@ -2595,7 +2589,7 @@ export class App {
           setTimeout(() => lab.remove(), this.fxHurry ? 400 : 1500);
         }
       }
-      this.stage.querySelectorAll<HTMLElement>('.hero-count, .power-pill').forEach((e) => els.push(e));
+      this.stage.querySelectorAll<HTMLElement>('.hero-count').forEach((e) => els.push(e));
       if (stale) {
         const short = text.split(' · ')[0].replace(/^.*? (?=\S+$)/, '');
         this.stage.querySelectorAll<HTMLElement>('.hero-count').forEach((e) => { if (short === 'Active') { e.previousElementSibling?.classList.contains('hero-lock') && e.previousElementSibling.remove(); e.remove(); } else e.textContent = short; });

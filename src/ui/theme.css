@@ -55,7 +55,7 @@ html, body { background: #202125; }
 #stage * { font-size: inherit !important; line-height: inherit; }
 #stage :where(button, .btn, h1, h2, h3, .card .name, .bigcard .name, .zone-label, .leader .nm, .leader .place, .hero-portrait .hp, .power .pn, .gold-display, .herocard .hn,
   .trinketcard .tn, .subtitle, .rules h3, .vs-banner, .combat-name, .float-num, .tb-cost, .end-turn, .combat-name .hpb, .tribes-chip .tlabel, .tribes-tip b, .an-label,
-  .tribe-badge .tb-name, .tb-stamp, .ach-group, .ach-name, .at-name, .triple-sub, .pchip .tag, .pchip .place, .pchip .hpn, .power-pill, #rotate-prompt .rp-title,
+  .tribe-badge .tb-name, .tb-stamp, .ach-group, .ach-name, .at-name, .triple-sub, .pchip .tag, .pchip .place, .pchip .hpn, #rotate-prompt .rp-title,
   .scene-tx.battle .tx-hp, .scene-tx.battle .tx-round, .scene-tx.battle .tx-go, .scene-tx.recruit .tx-round, .scene-tx.recruit .tx-go, .rating-badge .rb-num,
   .rating-change, .fx-label b, .fx-label .fx-count, .hero-count, .eot-banner, .ko-banner span, .rb-health, .rb-heart, .result-banner p.rb-lead, .card .avenge-count,
   .enemy-keeper .tk-portrait .hp, .enemy-keeper .tk-name, .rating-adjust .rating-val, .seg.vol .vol-val, .kw-panel b, .spell-cost, .cv-trinket .pc, .rel-count, .mh-title, .rp-rn,
@@ -88,7 +88,7 @@ html, body { background: #202125; }
 
 #stage .panel, #stage .kw-panel, #stage .ench-panel, #stage .tip, #stage .toast, #stage .modal .panel, #stage .sheet, #stage .chip, #stage .quest-chip, #stage .trinket-chip,
 #stage .herocard, #stage .trinketcard, #stage .over-stat, #stage .tribes-chip, #stage .leader .row, #stage .lb-row, #stage .pchip, #stage .mh-row, #stage .rp-final, #stage .rp-srow,
-#stage .rating-change, #stage .rating-badge, #stage .power-pill, #stage .zone-plate, #stage .ach, #stage .st-card { border: calc(1 * var(--u)) solid transparent; border-radius: 0; box-shadow: none; backdrop-filter: none;
+#stage .rating-change, #stage .rating-badge, #stage .zone-plate, #stage .ach, #stage .st-card { border: calc(1 * var(--u)) solid transparent; border-radius: 0; box-shadow: none; backdrop-filter: none;
   border-image: url('../assets/ui/panel.png') 12 fill / calc(3 * var(--u)) stretch; background: linear-gradient(to bottom, #6d6253 0 var(--u), #26252a var(--u) calc(3 * var(--u))) calc(2 * var(--u)) 0 / calc(100% - 4 * var(--u)) calc(3 * var(--u)) no-repeat border-box, linear-gradient(to bottom, #26252a 0 calc(2 * var(--u)), #6d6253 calc(2 * var(--u)) calc(3 * var(--u))) calc(2 * var(--u)) 100% / calc(100% - 4 * var(--u)) calc(3 * var(--u)) no-repeat border-box, linear-gradient(to right, #6d6253 0 var(--u), #26252a var(--u) calc(3 * var(--u))) 0 calc(2 * var(--u)) / calc(3 * var(--u)) calc(100% - 4 * var(--u)) no-repeat border-box, linear-gradient(to right, #26252a 0 calc(2 * var(--u)), #6d6253 calc(2 * var(--u)) calc(3 * var(--u))) 100% calc(2 * var(--u)) / calc(3 * var(--u)) calc(100% - 4 * var(--u)) no-repeat border-box, linear-gradient(#26252a, #26252a) calc(2 * var(--u)) calc(2 * var(--u)) / calc(100% - 4 * var(--u)) calc(100% - 4 * var(--u)) no-repeat border-box; /*bd*/ }
 #stage .zone-plate { border-image-source: url('../assets/ui/panel.png'); opacity: 0.55; background: linear-gradient(to bottom, #6d6253 0 var(--u), #26252a var(--u) calc(3 * var(--u))) calc(2 * var(--u)) 0 / calc(100% - 4 * var(--u)) calc(3 * var(--u)) no-repeat border-box, linear-gradient(to bottom, #26252a 0 calc(2 * var(--u)), #6d6253 calc(2 * var(--u)) calc(3 * var(--u))) calc(2 * var(--u)) 100% / calc(100% - 4 * var(--u)) calc(3 * var(--u)) no-repeat border-box, linear-gradient(to right, #6d6253 0 var(--u), #26252a var(--u) calc(3 * var(--u))) 0 calc(2 * var(--u)) / calc(3 * var(--u)) calc(100% - 4 * var(--u)) no-repeat border-box, linear-gradient(to right, #26252a 0 calc(2 * var(--u)), #6d6253 calc(2 * var(--u)) calc(3 * var(--u))) 100% calc(2 * var(--u)) / calc(3 * var(--u)) calc(100% - 4 * var(--u)) no-repeat border-box, linear-gradient(#26252a, #26252a) calc(2 * var(--u)) calc(2 * var(--u)) / calc(100% - 4 * var(--u)) calc(100% - 4 * var(--u)) no-repeat border-box; /*bd*/ }
 #stage.shop-drag .zone-plate.hand { opacity: 0.95; border-image-source: url('../assets/ui/panel_hi.png'); box-shadow: none; background: linear-gradient(to bottom, #d7bb90 0 var(--u), #2e2c33 var(--u) calc(3 * var(--u))) calc(2 * var(--u)) 0 / calc(100% - 4 * var(--u)) calc(3 * var(--u)) no-repeat border-box, linear-gradient(to bottom, #2e2c33 0 calc(2 * var(--u)), #d7bb90 calc(2 * var(--u)) calc(3 * var(--u))) calc(2 * var(--u)) 100% / calc(100% - 4 * var(--u)) calc(3 * var(--u)) no-repeat border-box, linear-gradient(to right, #d7bb90 0 var(--u), #2e2c33 var(--u) calc(3 * var(--u))) 0 calc(2 * var(--u)) / calc(3 * var(--u)) calc(100% - 4 * var(--u)) no-repeat border-box, linear-gradient(to right, #2e2c33 0 calc(2 * var(--u)), #d7bb90 calc(2 * var(--u)) calc(3 * var(--u))) 100% calc(2 * var(--u)) / calc(3 * var(--u)) calc(100% - 4 * var(--u)) no-repeat border-box, linear-gradient(#2e2c33, #2e2c33) calc(2 * var(--u)) calc(2 * var(--u)) / calc(100% - 4 * var(--u)) calc(100% - 4 * var(--u)) no-repeat border-box; /*bd*/ }
@@ -319,8 +319,6 @@ html, body { background: #202125; }
 #stage .combat-name.enemy .avatar { box-shadow: 0 0 0 var(--u) var(--ink-dark), 0 0 0 calc(3 * var(--u)) var(--title); }
 #stage .combat-name { color: var(--frame); }
 #stage .enemy-keeper .tk-name { color: var(--frame); }
-#stage .power-pill { font-family: var(--text); font-size: var(--fs-text) !important; line-height: var(--lh-text); border-radius: 0; color: var(--body); }
-#stage .power-pill.ready { color: var(--good-c); }
 #stage.portrait .modal .choice .bigcard { zoom: 1.4831; }
 #stage.portrait .herocard .hero-portrait { width: 150px; height: 150px; }
 /* the tribes of this match */
@@ -1573,3 +1571,8 @@ html.bg-sad #stage .hero-modal .hero-anomaly b { color: var(--title); }
 /* Victory / Defeat: your placement right under it, as large as "Your final army" */
 #stage .over-res { display: flex; flex-direction: column; align-items: center; gap: calc(2 * var(--u)); }
 #stage .over-place { color: #fff; line-height: 1; }
+
+/* phones: with trinkets on its left, a hero's counter goes under the portrait instead of over them */
+#stage.portrait .my-hero.has-tk .hero-count { right: auto; left: 50%; top: calc(100% + 10px); transform: translateX(-50%); }
+#stage.portrait .my-hero.has-tk .hero-count.count-pop { animation: count-pop-under 0.6s ease-out; }
+@keyframes count-pop-under { 0%, 100% { transform: translateX(-50%) scale(1); } 35% { transform: translateX(-50%) scale(1.5); } }
