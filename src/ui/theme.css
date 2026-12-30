@@ -882,6 +882,8 @@ html.bg-sad #stage.game-bg, #stage.game-bg.bg-night { background-image: url('../
 #stage .card > .chrome { display: none; }
 #stage.chrome-on .card > .chrome { display: block; position: absolute; left: -3.0303%; top: -3.0303%; width: 106.0606%; height: 125.7576%;
   background: none 0 0 / 100% 100% no-repeat; pointer-events: none; image-rendering: auto; }
+/* the Shop's white flash: the card's frame, not the whole square (its mask: chrome.ts) */
+#stage.chrome-on .card > .fx-white { inset: auto; left: -3.0303%; top: -3.0303%; width: 106.0606%; z-index: auto; -webkit-mask: none 0 0 / 100% 100% no-repeat; mask: none 0 0 / 100% 100% no-repeat; }
 #stage.chrome-on .card .face, #stage.chrome-on .card.golden .face, #stage.chrome-on .card.kw-taunt .face {
   border-image: none !important; border: 0 !important; background: #201f23 content-box !important; padding: 6.0606% !important; box-sizing: border-box; inset: 0 !important; -webkit-mask: none; mask: none; }
 #stage.chrome-on .card.kw-divineShield::after { display: none; }

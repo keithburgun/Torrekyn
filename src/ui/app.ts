@@ -2407,7 +2407,8 @@ export class App {
     const white = (el: HTMLElement) => {
       const w = document.createElement('div');
       w.className = 'fx-white';
-      el.appendChild(w);
+      const frame = el.querySelector(':scope > .chrome'); // (a card: just its frame, under its numbers and stars)
+      if (frame) frame.after(w); else el.appendChild(w);
       setTimeout(() => w.remove(), 700);
     };
     const at = { refresh: 0, upgrade: 0, shop: 0, src: 0 };

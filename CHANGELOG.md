@@ -2,6 +2,9 @@
 
 Newest first. The version shows on the title screen.
 
+## 0.16.482 — 2026-12-30
+- When the Shop flashes white, only each card's frame does, not the whole square.
+
 ## 0.16.481 — 2026-12-30
 - The player list shows what everyone is playing, whether you've fought them or not: a square in the colour of the faction more than half their army belongs to, or a "?" for a mix. Point at it for "Playing: Business Demons"; the large view says it too.
 - New Tier 3 Spell: **This Glow** (2 Gold): Give your units +1/+1.

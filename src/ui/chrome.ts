@@ -67,6 +67,19 @@ function ring(img: HTMLImageElement, plain66 = false) {
   return c;
 }
 
+/** the frame alone in white, as a mask: its light parts (not the dark lines, nor the pockets the stats sit in) */
+function frameMask(r: HTMLCanvasElement) {
+  const { c, x } = canvas(W, H);
+  x.drawImage(r, 0, 0);
+  const d = x.getImageData(0, 0, c.width, c.height), p = d.data;
+  for (let i = 0; i < p.length; i += 4) {
+    const on = p[i + 3] > 0 && Math.max(p[i], p[i + 1], p[i + 2]) > 75;
+    p[i] = p[i + 1] = p[i + 2] = 255; p[i + 3] = on ? 255 : 0;
+  }
+  x.putImageData(d, 0, 0);
+  return c;
+}
+
 /** the faction plate as one picture: colour window, then the frame (its shadow row tints the colour) */
 function plate(x: CanvasRenderingContext2D, ox: number, oy: number, tribe: string, plateImg: HTMLImageElement) {
   const wx = (ox + WIN.x) * S, wy = (oy + WIN.y) * S, ww = WIN.w * S, wh = WIN.h * S;
@@ -108,8 +121,13 @@ export async function buildChrome() {
         rules.push(`#stage.chrome-on .card${s} > .chrome { background-image: url(${c.toDataURL()}); }`);
       }
     }
+    // the Shop flashing white: only the frames
+    for (const [k, sel] of [['plain', ':not(.golden):not(.spell)'], ['gold', '.golden:not(.spell)'], ['spell', '.spell']] as const) {
+      const m = `url(${frameMask(rings[k]).toDataURL()})`;
+      rules.push(`#stage.chrome-on .card${sel} > .fx-white { -webkit-mask-image: ${m}; mask-image: ${m}; }`);
+    }
     // the picture's box, and the faction name over the plate's window, follow from the same numbers
-    rules.push(`#stage.chrome-on .card > .chrome { height: ${pct(H)}; }`);
+    rules.push(`#stage.chrome-on .card > .chrome, #stage.chrome-on .card > .fx-white { height: ${pct(H)}; }`);
     rules.push(`#stage.chrome-on .card .tribe-plate, #stage.chrome-on .card.small .tribe-plate, #stage.chrome-on .card.large .tribe-plate, #stage.chrome-on .card .tribe-plate.long { top: ${pct(PY - 2)} !important; }`);
     css = rules.join('\n');
     const st = document.createElement('style'); st.id = 'card-chrome'; st.textContent = css;
