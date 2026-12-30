@@ -771,9 +771,9 @@ export const EFFECTS: Record<string, Effect> = {
     avengeFn: (c) => c.c.damage(c.c.randomEnemy(c.side), c.self.atk * c.m, c.self),
   },
   time_cannot_destroy: {
-    // Avenge (4): Reborn and Taunt (Golden: Avenge (3))
-    avenge: [4, 3],
-    avengeFn: (c) => { addKw(c.self, 'reborn'); addKw(c.self, 'taunt'); },
+    // Ice Golem. Avenge (3): this and the units beside it +10/+10 (Golden: +20/+20)
+    avenge: [3, 3],
+    avengeFn: (c) => { for (const u of [c.self, ...c.c.adjacent(c.self)]) buff(u, 10 * c.m, 10 * c.m); },
   },
   jim: {
     // after the Shop is refreshed (the start-of-turn one included, like Root): its right-most unit, +2 Attack (Golden +4) and Reborn

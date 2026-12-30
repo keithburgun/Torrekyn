@@ -105,7 +105,7 @@ describe('0.16.351', () => {
     }
   });
 
-  it('Shinobi: Bubble; Avenge (3) plays 2 Green Gems on it and it attacks. Time Cannot Destroy: Avenge (4), Reborn and Taunt', () => {
+  it('Shinobi: Bubble; Avenge (3) plays 2 Green Gems on it and it attacks', () => {
     expect(def('omar_evans').keywords).toContain('divineShield');
     const { g, p, o } = setup();
     const sh = u(g, 'omar_evans', 1, 1000);
@@ -403,7 +403,7 @@ describe('0.16.403: keywords in the plural are marked whole', () => {
 
 describe('0.16.408: renames, Magician, Egg Stork, Oil Barrel', () => {
   it('the new names', () => {
-    const names: Record<string, string> = { chaos: 'Insider', command: 'Sergeant', memory: 'Night Horror', restore: 'Magician', lake: 'Lake Boy', poison: 'Avenger',
+    const names: Record<string, string> = { chaos: 'Insider', command: 'Sergeant', memory: 'Skinny Dipper', time_cannot_destroy: 'Ice Golem', corrivath_harp: 'Sunken King', restore: 'Magician', lake: 'Lake Boy', poison: 'Avenger',
       distant_land: 'Rock Golem', secret: 'Beast Master', '1000_miles': 'Game Designer', thicket: 'Party Priest', golden_light: 'Metal Detector', romance: 'Organizer',
       vulnerability: 'Champion', mechazoid_omnicron: 'Mechazoid', magic_muscleman: 'Muscleman', recurring_nightmare: 'Nightmare', distributor: 'Egg Stork', remember: 'Frostmage', devotion: 'Traveler' };
     for (const [id, n] of Object.entries(names)) expect(def(id).name).toBe(n);

@@ -881,7 +881,7 @@ export function castSpell(g: GameState, p: Player, handIdx: number, targetUid?: 
   say(p, () => `> Cast ${def(u.cardId).name}${target ? ` on ${logName(target)}` : ''}.`);
   p.hand.splice(handIdx, 1);
   if (GEMS.includes(u.cardId)) {
-    p.lastGem = u.cardId; // (Cori Harp)
+    p.lastGem = u.cardId; // (Sunken King)
     // Gem Wizard (Kindred): +5/+5 whenever you play a Gem (Golden +10/+10)
     for (const b of [...p.board]) if (b.cardId === 'gem_wizard_kindred') withFx(g, p, { unit: b }, 'Ability', () => { b.atk += 5 * mult(b); b.hp += 5 * mult(b); });
     for (const b of [...p.board]) if (b.cardId === 'crystal_hollow') withFx(g, p, { unit: b }, 'Ability', () => { b.hp += 3 * mult(b); });

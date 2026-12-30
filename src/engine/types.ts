@@ -162,7 +162,7 @@ export interface Player {
   spellsCast?: number;
   /** the Spells cast so far, in order (for bot learning) */
   castLog?: string[];
-  /** the last Gem this player played from hand (Cori Harp) */
+  /** the last Gem this player played from hand (Sunken King) */
   lastGem?: string;
   redGemBonus: number;
   /** Dragons: what every Crystal Egg gives on top of +1/+1, for the rest of the game (Miniboss, Wizened Bird, Planner, Wyvern (id refiner)) */

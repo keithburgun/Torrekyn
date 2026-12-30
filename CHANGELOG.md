@@ -2,6 +2,12 @@
 
 Newest first. The version shows on the title screen.
 
+## 0.16.465 — 2026-12-29
+- Sergeant has Taunt.
+- Night Horror is now Skinny Dipper, and Cori Harp is now Sunken King.
+- Time Cannot Destroy is now Ice Golem: "Avenge (3): Give this and adjacent units +10/+10." (Golden: +20/+20.)
+- Frostmage is 5/11 (was 20/20).
+
 ## 0.16.464 — 2026-12-29
 - Trinkets explain themselves: hover one on the Trinket screen (phones: More info) to see the cards it names (Orange Cab: Amp Cabinet), its keywords, what the text leaves out (each Gem, for It is Officially Gem Time), and which units in your army it works with. Hovering a Trinket you own shows the cards it names too.
 - Orange Cab now says "Your Amp Cabinets are every faction this game."

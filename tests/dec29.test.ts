@@ -158,3 +158,20 @@ describe('Slime becomes a Golden Tier 5 unit', () => {
     }
   });
 });
+
+describe('Ice Golem', () => {
+  it('Avenge (3): it and the living units beside it get +10/+10 (Golden: +20/+20), nobody else', async () => {
+    const { Combat } = await import('../src/engine/combat');
+    const { EFFECTS } = await import('../src/engine/effects');
+    for (const golden of [false, true]) {
+      const { g, p } = setup();
+      const board = ['skel', 'skel', 'time_cannot_destroy', 'skel', 'skel'].map((id) => makeUnit(g, id));
+      board[2].golden = golden;
+      const c = new Combat(g, { p, board, tier: 1, persistent: false }, { p: g.players[1], board: [makeUnit(g, 'skel')], tier: 1, persistent: false });
+      const us = c.sides[0].units, was = us.map((u) => [u.atk, u.hp]);
+      EFFECTS.time_cannot_destroy.avengeFn!(c.ctx(us[2]) as never);
+      const n = golden ? 20 : 10;
+      expect(us.map((u, i) => [u.atk - was[i][0], u.hp - was[i][1]])).toEqual([[0, 0], [n, n], [n, n], [n, n], [0, 0]]);
+    }
+  });
+});

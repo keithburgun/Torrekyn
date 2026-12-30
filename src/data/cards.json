@@ -38,7 +38,7 @@
   },
   {
    "id": "memory",
-   "name": "Night Horror",
+   "name": "Skinny Dipper",
    "tribe": "neverending",
    "tier": 1,
    "atk": 1,
@@ -253,9 +253,11 @@
    "tier": 2,
    "atk": 3,
    "hp": 3,
-   "text": "Arrive: Discover a Tier 1 unit.",
-   "goldenText": "Arrive: Discover a Tier 1 unit, twice.",
-   "keywords": []
+   "text": "Taunt. Arrive: Discover a Tier 1 unit.",
+   "goldenText": "Taunt. Arrive: Discover a Tier 1 unit, twice.",
+   "keywords": [
+    "taunt"
+   ]
   },
   {
    "id": "royal_guard",
@@ -314,13 +316,13 @@
   },
   {
    "id": "time_cannot_destroy",
-   "name": "Time Cannot Destroy",
+   "name": "Ice Golem",
    "tribe": "azure",
    "tier": 5,
    "atk": 16,
    "hp": 16,
-   "text": "Avenge (4): Gain Reborn and Taunt.",
-   "goldenText": "Avenge (3): Gain Reborn and Taunt.",
+   "text": "Avenge (3): Give this and adjacent units +10/+10.",
+   "goldenText": "Avenge (3): Give this and adjacent units +20/+20.",
    "keywords": []
   },
   {
@@ -339,8 +341,8 @@
    "name": "Frostmage",
    "tribe": "azure",
    "tier": 4,
-   "atk": 20,
-   "hp": 20,
+   "atk": 5,
+   "hp": 11,
    "text": "Adjacent Azure units keep keywords and stats gained during combat.",
    "goldenText": "Adjacent Azure units keep the keywords and double the stats gained during combat.",
    "keywords": []
@@ -2032,7 +2034,7 @@
   },
   {
    "id": "corrivath_harp",
-   "name": "Cori Harp",
+   "name": "Sunken King",
    "tribe": "azure",
    "tier": 4,
    "atk": 6,
