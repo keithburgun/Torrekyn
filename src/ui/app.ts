@@ -859,7 +859,7 @@ export class App {
   }
 
   heroSelectHtml() {
-    const offer = this.me.heroOffer ?? HEROES.slice(0, 4).map((h) => h.id);
+    const offer = this.me.heroOffer ?? HEROES.slice(0, 3).map((h) => h.id);
     // the factions in two rows (narrower)
     const names = this.g!.tribes.map((t) => TRIBE_NAMES[t]);
     const half = Math.ceil(names.length / 2);

@@ -20,7 +20,7 @@ export const CONFIG = {
   maxGold: 10,
   /** ceiling for maximum Gold including Investor / Horn of Horn bonuses (they used to grow without limit) */
   maxGoldCap: 20,
-  heroChoices: 4,
+  heroChoices: 3,
 };
 /** how many cards this player's hand holds (Daily Challenge, Hand of 1: just one) */
 export const handLimit = (p: Pick<Player, 'dailyRule'>) => (p.dailyRule === 'hand_1' ? 1 : CONFIG.handSize);

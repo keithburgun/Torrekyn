@@ -39,7 +39,7 @@ describe('new-player unlocks', () => {
   });
 
   it('at every step: only unlocked factions and heroes, the right number of choices, and what is new turns up', () => {
-    const choices = [1, 2, 2, 3, 3, 3, 4, 4, 4, 4];
+    const choices = [1, 2, 2, 3, 3, 3, 3, 3, 3, 3];
     for (let n = 0; n < O.ONBOARD_MATCHES; n++) for (let s = 1; s <= 25; s++) {
       at(n);
       const lim = O.matchLimits()!, g = game(s * 77 + n), offer = g.players[0].heroOffer!;

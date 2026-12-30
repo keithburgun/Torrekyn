@@ -47,7 +47,7 @@ const POWER_RANK = ['may_danaris', 'trevor_l', 'clover', 'andromeda_robin', 'rob
 const prof = (p: Player): BotProfile => p.bot ?? EXPERT;
 const on = (p: Player, k: Feature) => prof(p).f?.[k] ?? EXPERT.f![k] ?? false;
 /** tuning numbers, with the Expert's values as defaults */
-export const KNOBS: Record<string, number> = { valueK: 2.4, tierW: 3.5, atkW: 0.9, hpW: 0.7, lvl3: 5, lvl4: 6, lvl5: 8, lvl6: 13, cheap: 1, lowHp: 0, spare: 1, econK: 1.2, simOpps: 3, simN: 3, simShuffles: 2, rerollGold: 1, rerollBar: 1.15, simBuyK: 40, simBuyTop: 3, trip2: 60, trip1: 10, tribeW: 3, tribeTierW: 1, lazy: 0, idle: 0, keep: 0, growthK: 0.45, growthTurns: 5, engK: 0.5, engTurns: 5, engSeeds: 2, engTop: 4, planPiece: 30, planTier: 2, planFuel: 8, planCommit: 2, planHunt: 3, spellK: 1, spellMin: 7, gemKeyed: 0, learnK: 70, learnStage: 1, learnSpellK: 0, learnTrink: 1, learnPower: 1, judgeK: 25, judgeSellK: 0, learnHero: 0, planN: 0, planTop: 4, planTurns: 2, planWin: 0.7, planEnd: 2.5, planJudge: 1, planEdge: 0.03, planZ: 1, altLearn: 0, altJudge: 0, sellBuy: 6, trinkRand: 0, trinkM: 1, buyRand: 0 }; // (learnHero: hero power x faction values, measured no help: -1 Elo) // (judgeSellK: the judge choosing what to sell, measured no help: -7 Elo at 25, +1 at 50) // Measured by tests/knobs.test.ts (0.16.446, thousands of games, +/-5 Elo): trinkM +39, spare (Gold left for a buy after leveling) +8 to +24, sellBuy +8 to +13, learnK 35 to 70 +13. No help: positioning by more practice battles, at the very end of the turn or by hill-climbing; the judge picking Discovers; Refreshing with 3 Gold left (-12); freezing Shops with a good unit in them (-16)
+export const KNOBS: Record<string, number> = { valueK: 2.4, tierW: 3.5, atkW: 0.9, hpW: 0.7, lvl2: 2, lvl3: 5, lvl4: 6, lvl5: 8, lvl6: 13, cheap: 1, lowHp: 0, spare: 1, econK: 1.2, simOpps: 3, simN: 3, simShuffles: 2, rerollGold: 1, rerollBar: 1.15, simBuyK: 40, simBuyTop: 3, trip2: 60, trip1: 10, tribeW: 3, tribeTierW: 1, lazy: 0, idle: 0, keep: 0, growthK: 0.45, growthTurns: 5, engK: 0.5, engTurns: 5, engSeeds: 2, engTop: 4, planPiece: 30, planTier: 2, planFuel: 8, planCommit: 2, planHunt: 3, spellK: 1, spellMin: 7, gemKeyed: 0, learnK: 70, learnStage: 1, learnSpellK: 0, learnTrink: 1, learnPower: 1, judgeK: 25, judgeSellK: 0, learnHero: 0, planN: 0, planFrom: 2, planCurve: 0, planTop: 4, planTurns: 2, planWin: 0.7, planEnd: 2.5, planJudge: 1, planEdge: 0.03, planZ: 1, altLearn: 0, altJudge: 0, sellBuy: 6, trinkRand: 0, trinkM: 1, buyRand: 0 }; // (learnHero: hero power x faction values, measured no help: -1 Elo) // (judgeSellK: the judge choosing what to sell, measured no help: -7 Elo at 25, +1 at 50) // Measured by tests/knobs.test.ts (0.16.446, thousands of games, +/-5 Elo): trinkM +39, spare (Gold left for a buy after leveling) +8 to +24, sellBuy +8 to +13, learnK 35 to 70 +13. No help: positioning by more practice battles, at the very end of the turn or by hill-climbing; the judge picking Discovers; Refreshing with 3 Gold left (-12); freezing Shops with a good unit in them (-16)
 const knob = (p: Player, k: string) => prof(p).x?.[k] ?? EXPERT.x?.[k] ?? KNOBS[k];
 /** evaluation noise for this bot (uniform, symmetric) */
 const jitter = (g: GameState, p: Player, scale = 10) => ((prof(p).noise ?? 0) ? (rand(g) * 2 - 1) * (prof(p).noise ?? 0) * scale : 0);
@@ -166,7 +166,7 @@ function wantsLevel(g: GameState, p: Player): boolean {
   if (!canUpgrade(p) || p.tier >= maxTierOf(p) || p.gold < p.upgradeCost) return false;
   if (!on(p, 'level')) return p.tier < targetTier(g.round) || p.upgradeCost <= 1;
   // a curve (round to reach each tier), level when it's cheap, and hold off when low on Health with a thin army
-  const curve = [0, 1, 2, knob(p, 'lvl3'), knob(p, 'lvl4'), knob(p, 'lvl5'), knob(p, 'lvl6')];
+  const curve = [0, 1, knob(p, 'lvl2'), knob(p, 'lvl3'), knob(p, 'lvl4'), knob(p, 'lvl5'), knob(p, 'lvl6')];
   const behind = g.round >= curve[p.tier + 1];
   // Zara gets 2 Gold back for every upgrade: what it really costs
   const net = Math.max(0, p.upgradeCost - (on(p, 'hero') && powersOf(p).some((h) => h.id === 'zara') ? 2 : 0));
@@ -633,7 +633,7 @@ function takeStep(g: GameState, p: Player, st: Step): boolean {
 }
 function planStep(g: GameState, p: Player): Step | undefined {
   const n = knob(p, 'planN');
-  if (!n || !PLAN_ON || PLANNING || !judgeReady() || g.round < 2) return undefined;
+  if (!n || !PLAN_ON || PLANNING || !judgeReady() || g.round < knob(p, 'planFrom')) return undefined;
   const steps: Step[] = [];
   if (canUpgrade(p) && p.tier < maxTierOf(p) && p.gold >= p.upgradeCost) steps.push({ kind: 'level' });
   if (p.hand.length < handLimit(p)) {
@@ -738,6 +738,7 @@ export function aiTakeTurn(g: GameState, p: Player) {
   const planned = () => {
     for (let k = 0; k < 20; k++) {
       playHand(g, p);
+      if (g.round <= knob(p, 'planCurve') && wantsLevel(g, p)) upgrade(g, p);
       const st = planStep(g, p);
       if (!st || !takeStep(g, p, st)) return;
       while (p.discovers.length) chooseDiscover(g, p, aiChooseDiscover(g, p, p.discovers[0]));

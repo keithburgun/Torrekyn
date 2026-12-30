@@ -2,6 +2,9 @@
 
 Newest first. The version shows on the title screen.
 
+## 0.16.476 — 2026-12-30
+- Choose Your Hero offers 3 heroes (was 4). New players still work up to it: 1, then 2, then 3.
+
 ## 0.16.475 — 2026-12-30
 - Phones: the box with your Hero Power's name under your hero is gone. Your hero lights up green when its power is ready; tap it to read or use the power. Your hero and trinkets now sit in the middle of their row.
 - Phones: a hero's counter ("Turn 1/4") no longer covers your trinkets.

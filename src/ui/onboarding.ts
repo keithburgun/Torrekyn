@@ -30,7 +30,7 @@ const TRACK: Unlock[][] = [
   /* 3 */ [{ kind: 'faction', tribe: 'dragons' }, { kind: 'choices', n: 3 }, { kind: 'heroes', ids: ['clover', 'omar_evans'] }],
   /* 4 */ [{ kind: 'greater' }, { kind: 'heroes', ids: ['chant', 'croh_vosh'] }],
   /* 5 */ [{ kind: 'faction', tribe: 'monsters' }, { kind: 'heroes', ids: ['bunny_wizard', 'venice_gorn'] }],
-  /* 6 */ [{ kind: 'choices', n: 4 }, { kind: 'heroes', ids: ['vesper', 'derby_pocket'] }],
+  /* 6 */ [{ kind: 'heroes', ids: ['vesper', 'derby_pocket'] }],
   /* 7 */ [{ kind: 'faction', tribe: 'alcove' }, { kind: 'heroes', ids: ['may_danaris', 'locas_clare'] }],
   /* 8 */ [{ kind: 'faction', tribe: 'demons' }, { kind: 'heroes', ids: ['bill_milton', 'eve_williams'] }],
   /* 9 */ [{ kind: 'heroes', ids: ['marn_torf', 'mazrael_bettencourt'] }],
