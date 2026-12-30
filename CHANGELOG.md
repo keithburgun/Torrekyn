@@ -2,6 +2,9 @@
 
 Newest first. The version shows on the title screen.
 
+## 0.16.485 — 2026-12-30
+- Fixed: brackets around the numbers when pointing at It is Officially Gem Time once your Gems were improved. Improved numbers are green there, as on the cards.
+
 ## 0.16.484 — 2026-12-30
 - The Trinket Monster Magic is now called Stalagmite.
 

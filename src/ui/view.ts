@@ -231,7 +231,7 @@ export const statOf = (el: Element) => Number((el as HTMLElement).dataset.v ?? e
 export function formatText(text: string): string {
   let t = esc(text);
   // a number that's no longer its printed value (an improved Gem, Privateer's buff): green, like a buffed stat
-  t = t.replace(/\u2045([^\u2046]*)\u2046/g, '<span class="mod-num">$1</span>');
+  t = showMods(t);
   // (a plural is marked whole, its ending too: "Arrives", "Deathrattles", "Rallies")
   t = t.replace(/(Arrives?|Spells?\b|Deathrattles?|Rall(?:y|ies)|Avenge ?\(\d+\)|Start of (Combat|Turn)|End of Turn|Bubbles?|Taunt|Reborn|Doomstrikes?|Discovers?|Quests?|Missions?|Flurry|Resilient|Mergeable|Merge)/g, '<b>$1</b>');
   return t.replace(/\n/g, '<br>');
@@ -412,6 +412,9 @@ function spellGives(p: Player, cardId: string): [number, number] | undefined {
 const gemStr = ([a, h]: [number, number], words: boolean) => a && h ? `+${a}/+${h}` : a ? `+${a} ${words ? 'Attack' : 'Atk'}` : `+${h} Health`;
 /** marks a changed number in card text: formatText shows it green */
 const mod = (s: string) => `\u2045${s}\u2046`;
+function showMods(html: string) { return html.replace(/\u2045([^\u2046]*)\u2046/g, '<span class="mod-num">$1</span>'); }
+/** one explaining panel: a title and its text (changed numbers in green) */
+export const infoPanelHtml = (title: string, text: string) => `<div class="kw-panel"><b>${esc(title)}</b><span>${showMods(esc(text))}</span></div>`;
 
 export function gemText(p: Player, cardId: string, golden: boolean, text: string): string {
   // other stat Spells (Sword, Shield, Blessin', Crystal Egg) say what they give now: the Spell bonus (Ghostmage, Academic, Seance)

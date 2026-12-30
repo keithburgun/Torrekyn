@@ -21,7 +21,7 @@ import {
 import { HEROES, buyCost, canUseHeroPower, heroDef, heroHealth, mainActive, pickTrinket, powerCost, powersOf, trinketDef, usedNote, useHeroPower, type HeroDef } from '../engine/heroes';
 import type { CombatResult, GameState, Player, TripleEvent, Unit } from '../engine/types';
 import { CombatPlayer, SPEEDS, speedSetting } from './combatView';
-import { art, bigCardHtml, cardArt, cardHtml, offeredUnit, setStat, statOf, esc, getArtStyle, heroArt, relatedCards, relatedCardHtml, textInfo, setArtStyle, trinketInfo, unitView, KEYWORD_HELP, KW_ICON, keywordPanelsHtml, enchRows, enchPanelHtml, type ArtStyle } from './view';
+import { art, infoPanelHtml, bigCardHtml, cardArt, cardHtml, offeredUnit, setStat, statOf, esc, getArtStyle, heroArt, relatedCards, relatedCardHtml, textInfo, setArtStyle, trinketInfo, unitView, KEYWORD_HELP, KW_ICON, keywordPanelsHtml, enchRows, enchPanelHtml, type ArtStyle } from './view';
 import { clearSave, loadSave, save } from './save';
 import { debugOn, setDebug } from './debug';
 import { handCursor, setHandCursor } from './cursor';
@@ -891,7 +891,7 @@ export class App {
   private infoHtml(info: { kws: string[]; cards: string[]; notes?: [string, string][] }, side: 'left' | 'right') {
     const { kws, cards, notes = [] } = info;
     if (!kws.length && !cards.length && !notes.length) return '';
-    const panels = [...notes, ...kws.map((k) => [k, KEYWORD_HELP[k]] as const)].map(([t, x]) => `<div class="kw-panel"><b>${esc(t)}</b><span>${esc(x)}</span></div>`);
+    const panels = [...notes, ...kws.map((k) => [k, KEYWORD_HELP[k]] as const)].map(([t, x]) => infoPanelHtml(t, x));
     const shown = cards.map((id) => `<div class="pop-card rel">${relatedCardHtml(id, this.me)}</div>`).join('');
     // (a Trinket's stand side by side: the panels, in two columns when there are many, then the cards)
     const body = !info.notes ? panels.join('') + shown
