@@ -2,6 +2,9 @@
 
 Newest first. The version shows on the title screen.
 
+## 0.16.468 — 2026-12-29
+- The whole Shop glows only when you play or use something that changes it from then on (a Potato Gem, Root, Platinum...), no longer when Root's bonus lands after a Refresh.
+
 ## 0.16.467 — 2026-12-29
 - Foxglove: "Deathrattle: Gain a Potato Gem." (Golden: 2; was an Avenge.)
 

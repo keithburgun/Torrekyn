@@ -57,3 +57,12 @@ test('Hideout: a dot hops to the other Brambor unit, and only then its Attack go
   expect((await seen(page))[0]).not.toContain('14');
   await expect(page.locator('.card .stat.atk').filter({ hasText: '14' })).toHaveCount(1, { timeout: 5000 });
 });
+
+test('a Refresh with Root out: only the unit it picks shows it, the Shop does not glow', async ({ page }) => {
+  await start(page, ['root'], []);
+  await page.evaluate(() => { const a = (window as any).torrekin; a.g.players[0].rootRefresh = 1; a.g.players[0].gold = 5; a.commit(); });
+  await page.locator('[data-act="reroll"]').click();
+  await expect.poll(() => page.evaluate(() => (window as any).torrekin.g.players[0].shop.some((u: any) => u.ench?.length))).toBe(true);
+  await page.waitForTimeout(2000);
+  expect(await seen(page)).not.toContain('shop');
+});

@@ -2404,9 +2404,8 @@ export class App {
    *  it, the whole Shop glows white, or words float up from the card. How long it takes, in ms. */
   private showBoons(e: FxEvent, src: { x: number; y: number; h: number }): number {
     const quick = this.fxHurry;
-    // (Root choosing its unit after a Refresh: the Shop glows, then that unit grows)
     const boons = e.boons ?? [];
-    if (!boons.length && !(e.name === 'Root' && e.label === 'Refresh')) return 0;
+    if (!boons.length) return 0;
     const white = (el: HTMLElement) => {
       const w = document.createElement('div');
       w.className = 'fx-white';
@@ -2423,8 +2422,10 @@ export class App {
       return { x: (r.left + r.width / 2 - s.left) / k, y: (r.bottom - s.top) / k + 40 };
     };
     const units = [...this.stage.querySelectorAll<HTMLElement>('.card[data-zone="shop"]:not(.ghost)')];
-    const glow = () => { units.forEach(white); if (units.length) sfx.shopGlow(); };
-    if (!boons.length || boons.some((b) => b.at === 'shop')) glow();
+    // the whole Shop glows only for something you did yourself (played a Potato Gem or Root, used Platinum) that changes the
+    // Shop from now on; not for what goes off by itself (a Refresh, End of Turn...): that only shows its words
+    const yours = /^(Arrive|Spell|Again!|Activate|Rally \(Slinger\)|Hero Power)/.test(e.label ?? '');
+    if (yours && units.length && boons.some((b) => b.at === 'shop')) { units.forEach(white); sfx.shopGlow(); }
     if (boons.some((b) => b.at === 'refresh' || b.at === 'upgrade')) sfx.gust();
     for (const b of boons) {
       const p = b.at === 'refresh' ? button('reroll') : b.at === 'upgrade' ? button('upgrade')
