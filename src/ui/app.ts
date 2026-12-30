@@ -38,7 +38,7 @@ import type { FxEvent } from '../engine/fx';
 import { battleIntro, recruitWipe, fadeOut, fadeClear, fadeIn } from './transitions';
 import { getRating, isProvisional, rateGame, seatRating, setRatingDebug } from './rating';
 import { LADDER_HIGH, PERSONAS, personaById, personaElo } from '../engine/personas';
-import { bump, dailyTriesOn, dailyWonOn, evaluate, newGameStarted, noteGame, onUnlock, recordCombat, recordDaily, recordGameEnd, type AchievementDef } from './achievements';
+import { bump, dailyTriesOn, dailyWonOn, evaluate, onUnlock, recordCombat, recordDaily, recordGameEnd, type AchievementDef } from './achievements';
 import { dailyRuleName, dailyRuleText, dailySetup, todayStr, type DailySetup } from '../engine/daily';
 import { currentLayout, getMode, keepIn, LANDSCAPE, setMode, type Layout, type LayoutMode } from './layout';
 import { ALL_TRIBES } from '../engine/core';
@@ -741,7 +741,6 @@ export class App {
     this.sel = null;
     this.targeting = null;
     this.seenBoards.clear();
-    newGameStarted();
     selectHero(this.g, d.hero);
     this.screen = 'shop';
     this.commit();
@@ -1827,9 +1826,9 @@ export class App {
   gameEnded(g: GameState) {
     if (g.players[0].placement === 1) unitSfx.fanfare(); // (first place!)
     recordDaily(g);
-    recordGameEnd(g);
     // (a Daily Challenge is unrated)
     const c = g.daily ? null : rateGame(g);
+    recordGameEnd(g);
     if (c) { this.lastRating = c; onboardMatch(); save(g); }
     void recordEnd(g, c ?? this.lastRating).then(() => { if (this.screen === 'over') this.render(); });
   }
@@ -2001,7 +2000,6 @@ export class App {
     const triples = events.filter((e) => !e.slime).length;
     if (triples) {
       bump('triples', triples);
-      noteGame('triple', this.g);
     }
     if (fx.length || events.length) {
       // shop effects don't lock the shop (keep buying while they play); triples still do
@@ -2022,7 +2020,7 @@ export class App {
         if (events.length) await this.celebrate(events, where);
       })();
     }
-    evaluate(this.g);
+    evaluate();
   }
 
   /** Freezing the shop: frost sweeps over every shop card and snowflakes drift down off them */
@@ -2667,7 +2665,7 @@ export class App {
     holder.style.maxWidth = `${Math.max(200, r.width - (L.portrait ? 120 : 24) * scale)}px`;
     const t = document.createElement('div');
     t.className = 'ach-toast';
-    t.innerHTML = `<div class="ach-icon">${PIX.trophy}</div><div><div class="at-label">Achievement unlocked${this.achQueue.length ? ` · ${this.achQueue.length} more` : ''}</div><div class="at-name">${esc(a.name)}</div><div class="at-desc">${esc(a.desc)}</div></div>`;
+    t.innerHTML = `<div class="ach-icon">${PIX.trophy}</div><div><div class="at-label">Achievement unlocked${this.achQueue.length ? ` · ${this.achQueue.length} more` : ''}</div><div class="at-name">${esc(a.name)}</div></div>`;
     t.addEventListener('click', () => t.classList.add('out'));
     holder.appendChild(t);
     const life = this.achQueue.length ? 2200 : 3400;
@@ -2694,7 +2692,6 @@ export class App {
     this.sel = null;
     this.targeting = null;
     this.seenBoards.clear();
-    newGameStarted();
     if (tutorial) return;
     this.screen = 'tribes';
     this.tribesAt = Date.now(); // (before the first draw: the reveal plays)
@@ -2944,11 +2941,7 @@ export class App {
       this.battle = null;
       this.lbFrozen = null; // back in the shop: now the list catches up with every battle of the round
       const last = mine.frames[mine.frames.length - 1];
-      recordCombat(g, {
-        won: mine.winner === meSide, lost: mine.winner === 1 - meSide, tie: mine.winner === -1, damage: mine.damage,
-        myUnits: mine.frames[0]?.sides[meSide].length ?? 0, oppUnits: mine.frames[0]?.sides[1 - meSide].length ?? 0,
-        survivors: last?.sides[meSide].length ?? 0, ghost: mine.b === -1,
-      });
+      recordCombat({ won: mine.winner === meSide, lost: mine.winner === 1 - meSide, damage: mine.damage });
       if (g.phase === 'over') {
         // fades back in on the results screen
         void fadeOut(this.stage).then(() => { this.screen = 'over'; this.gameEnded(g); this.commit(); });
@@ -3187,7 +3180,7 @@ export class App {
         this.result(r);
         this.commit();
       } break;
-      case 'discover': { const d0 = p!.discovers[0]; const pickedSpell = !d0?.powers && isSpell(d0?.options[Number(el.dataset.idx)] ?? ''); chooseDiscover(g!, p!, Number(el.dataset.idx)); unitSfx.discover(); if (pickedSpell) unitSfx.spell(); } bump('discovers'); noteGame('discover'); this.commit(); break;
+      case 'discover': { const d0 = p!.discovers[0]; const pickedSpell = !d0?.powers && isSpell(d0?.options[Number(el.dataset.idx)] ?? ''); chooseDiscover(g!, p!, Number(el.dataset.idx)); unitSfx.discover(); if (pickedSpell) unitSfx.spell(); } bump('discovers'); this.commit(); break;
       case 'trinket': if (!pickTrinket(g!, p!, el.dataset.id!)) this.toast('Not enough gold'); else { sfx.upgrade(); bump('trinkets'); } this.commit(); break;
       case 'trinket-skip': pickTrinket(g!, p!, null); this.commit(); break;
       case 'hero-info': this.sel = null; this.sheet = { kind: 'hero' }; sfx.click(); this.render(); break;
@@ -3216,7 +3209,7 @@ export class App {
           // D6 Potion: the die rolls across the screen; the Gold counter catches up when it lands
           const before = p!.gold, fx0 = p!.fx?.length ?? 0;
           if (!useHeroPower(g!, p!, undefined, h.id)) { this.commit(); break; }
-          unitSfx.heroPower(h.id); bump('heroPowers'); noteGame('heroPower');
+          unitSfx.heroPower(h.id); bump('heroPowers');
           p!.fx?.splice(fx0); // (the die shows it instead of the usual hero-power effect)
           const roll = p!.heroMem.potionWait ?? p!.gold - before;
           this.commit();
@@ -3229,7 +3222,7 @@ export class App {
             if (t) t.textContent = String(p!.gold);
             g2?.classList.remove('count-pop'); void g2?.offsetWidth; g2?.classList.add('count-pop');
           });
-        } else { if (useHeroPower(g!, p!, undefined, h.id)) { unitSfx.heroPower(h.id); bump('heroPowers'); noteGame('heroPower'); } this.commit(); }
+        } else { if (useHeroPower(g!, p!, undefined, h.id)) { unitSfx.heroPower(h.id); bump('heroPowers'); } this.commit(); }
         break;
       }
       case 'no-target': if (this.targeting?.kind === 'play') {
@@ -3602,7 +3595,7 @@ export class App {
       const u = el.dataset.zone === 'shop' ? p.shop[idx] : el.dataset.zone === 'board' ? p.board[idx] : undefined;
       if (!u || (t.shop ? el.dataset.zone !== 'shop' : el.dataset.zone !== 'board')) return;
       this.targeting = null;
-      if (useHeroPower(g, p, u, t.id)) { unitSfx.heroPower(t.id); bump('heroPowers'); noteGame('heroPower'); }
+      if (useHeroPower(g, p, u, t.id)) { unitSfx.heroPower(t.id); bump('heroPowers'); }
       this.commit();
       return;
     }
@@ -3624,7 +3617,7 @@ export class App {
         if (press.zone !== 'shop') return;
         const t = this.targeting;
         this.targeting = null;
-        if (useHeroPower(g, p, p.shop[press.idx], t.id)) { unitSfx.heroPower(t.id); bump('heroPowers'); noteGame('heroPower'); }
+        if (useHeroPower(g, p, p.shop[press.idx], t.id)) { unitSfx.heroPower(t.id); bump('heroPowers'); }
         this.commit();
         return;
       }
@@ -3661,7 +3654,7 @@ export class App {
           this.result(activate(g, p, src, u.uid), sfx.power, 'activated');
         } else {
           this.targeting = null;
-          if (useHeroPower(g, p, u, t.id)) { unitSfx.heroPower(t.id); bump('heroPowers'); noteGame('heroPower'); }
+          if (useHeroPower(g, p, u, t.id)) { unitSfx.heroPower(t.id); bump('heroPowers'); }
         }
         this.commit();
         return;

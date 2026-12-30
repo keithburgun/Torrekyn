@@ -72,9 +72,9 @@ export const LANDSCAPE: Layout = {
   heroY: 668, handY: 730, handWidth: 1040, // (hand high enough that its faction plates and a margin fit above the bottom edge)
   shopDrop: 372, boardTop: 372, boardBottom: 625,
   leader: { x: 14, y: 14, w: 228, h: 800, horizontal: false },
-  endTurn: { x: 1410, y: 374 }, gold: { x: 1400, y: 640 }, gear: { x: 1494, y: 12, size: 44 }, mute: { x: 1546, y: 12, size: 44 },
+  endTurn: { x: 1406, y: 374 }, gold: { x: 1400, y: 640 }, gear: { x: 1490, y: 14, size: 44 }, mute: { x: 1542, y: 14, size: 44 },
   tribes: { x: 14, y: 826, w: 228 },
-  cardsBtn: { x: 1436, y: 470 },
+  cardsBtn: { x: 1431, y: 470 },
   targetBar: { x: 250, y: 640, w: 440 },
   popover: 'beside',
   combat: { enemyY: 168, myY: 452, enemyHero: { x: 800, y: 62 }, myHero: { x: 800, y: 742 }, banner: 411, step: 154 },

@@ -658,7 +658,6 @@ b { font-weight: 800; }
 .ach-icon { font-size: 28px; line-height: 1; filter: grayscale(1) opacity(0.6); }
 .ach.done .ach-icon { filter: none; }
 .ach-name { font-family: var(--display); font-weight: 600; font-size: 17px; }
-.ach-desc { font-size: 14px; color: var(--ink-soft); line-height: 1.25; }
 .ach-bar { margin-top: 6px; height: 7px; border-radius: 4px; background: #3a3446; overflow: hidden; }
 .ach-bar div { height: 100%; background: linear-gradient(90deg, var(--lilac), var(--pink)); }
 .ach-num { font-size: 12px; color: var(--ink-soft); margin-top: 2px; font-variant-numeric: tabular-nums; }
@@ -672,7 +671,6 @@ b { font-weight: 800; }
 .ach-toast .ach-icon { filter: none; font-size: 30px; }
 .at-label { font-size: 11px; font-weight: 800; letter-spacing: 0.12em; text-transform: uppercase; color: #ffcf4a; }
 .at-name { font-family: var(--display); font-weight: 700; font-size: 18px; }
-.at-desc { font-size: 13px; color: var(--ink-soft); }
 @keyframes toast-in { from { opacity: 0; transform: translateX(60px) scale(0.9); } }
 
 /* ---------------- triple ceremony ---------------- */
@@ -928,7 +926,6 @@ button.trinket-orb { appearance: none; border: 0; padding: 0; cursor: pointer; }
 #stage.portrait .ach-icon { font-size: 50px; }
 #stage.portrait .ach-group { font-size: 38px; }
 #stage.portrait .ach-name { font-size: 32px; }
-#stage.portrait .ach-desc { font-size: 27px; }
 #stage.portrait .ach-num { font-size: 24px; }
 #stage.portrait .ach-bar { height: 12px; }
 
@@ -1668,14 +1665,16 @@ svg.aim-arrow.locked .aim-ring { opacity: 0.9; animation: aim-ring 0.9s ease-in-
 #stage.portrait .save-peek { left: 50%; top: auto; bottom: calc(100% + 12px); transform: translateX(-50%); width: 560px; }
 /* "abandon your match?" */
 .confirm-veil { position: absolute; inset: 0; z-index: 200; background: rgba(0, 0, 0, 0.6); display: flex; align-items: center; justify-content: center; }
-.confirm-box { padding: 24px 30px; max-width: 520px; text-align: center; font-size: 20px; color: var(--body); }
+.confirm-box { padding: 30px 48px 34px; width: max-content; max-width: 720px; text-align: center; font-size: 20px; color: var(--body); }
+.confirm-box p { max-width: 520px; margin-left: auto; margin-right: auto; }
 .confirm-box .row { display: flex; gap: 14px; justify-content: center; margin-top: 18px; }
 /* the rating badge: beside New Game in landscape; in portrait it sits above the top button (Continue when there's one) */
 .rb-portrait { display: none; }
 #stage.portrait .continue-row .rb-portrait { display: contents; }
 #stage.portrait .menu:has(.continue-row) .new-row .rating-badge { display: none; }
 .confirm-box .row .btn { flex: 1; white-space: nowrap; }
-#stage.portrait .confirm-box { max-width: 640px; font-size: 26px; }
+#stage.portrait .confirm-box p { max-width: none; }
+#stage.portrait .confirm-box { max-width: 700px; font-size: 26px; }
 #stage.portrait .confirm-box .row { flex-direction: column; }
 
 /* game over: a unit's lifetime stats on hover */

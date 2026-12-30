@@ -2,6 +2,12 @@
 
 Newest first. The version shows on the title screen.
 
+## 0.16.477 — 2026-12-30
+- New achievements, replacing all the old ones: 1st place with each hero, with mostly each faction (4 or more units), with all heroes, with all factions, and a win (top 3) at 1000, 1200, 1400, 1600, 1800 and 2000 Elo. 1st places you already had with a hero or faction still count.
+- "Have you played Torrekin before?" and the game's other questions: the buttons fit inside the box, with wider margins.
+- PC: Begin Battle, the battle controls, Options and Mute keep the same distance from the right edge as the players' list does from the left.
+- Windows: the window no longer opens larger than the screen.
+
 ## 0.16.476 — 2026-12-30
 - Choose Your Hero offers 3 heroes (was 4). New players still work up to it: 1, then 2, then 3.
 
