@@ -198,13 +198,12 @@ describe('every ability changes something', () => {
     if (cb) expect(cb.atk).toBeGreaterThan(0);
   });
 
-  it('Warlock grows when a Rally happens; Ocean Sky when a Bubble breaks; Biker when hit', () => {
+  it('Warlock grows when a Rally happens; Biker when hit', () => {
     const { g, p, o } = setup(6);
-    const warlock = U(g, 'warlock', 0, 100), ocean = U(g, 'ocean_sky', 0, 100);
-    p.board = [U(g, 'cursed_vines', 1, 100), U(g, 'shield_azure', 1, 100), warlock, ocean];
+    const warlock = U(g, 'warlock', 0, 100);
+    p.board = [U(g, 'cursed_vines', 1, 100), U(g, 'shield_azure', 1, 100), warlock];
     fightOf(g, p, o, p.board, [U(g, 'skel', 1, 30)]).run();
     expect(warlock.hp).toBeGreaterThan(100);
-    expect(p.board[1].atk).toBeGreaterThan(1); // the Azure Shield got +3/+3 for good
     // Biker: Taunt; whenever it takes damage, another friendly unit gets +2/+3 (not itself)
     expect(U(g, 'biker').kw).toContain('taunt');
     const c = fightOf(g, p, o, [U(g, 'biker', 1, 30), U(g, 'skel', 0, 50)], [U(g, 'skel', 1, 30)]);

@@ -801,9 +801,10 @@ export const EFFECTS: Record<string, Effect> = {
     rally: (c, t) => { c.self.atk += Math.max(0, t.atk) * c.m; },
   },
   ocean_sky: {
-    onShieldLost: (c, u) => {
-      if (u === c.self || u.side !== c.self.side) return;
-      c.c.perm(u, (x) => buff(x, 3 * c.m, 3 * c.m), 3 * c.m, 3 * c.m);
+    // Wizard Tower: +2/+2 to your Azure units at Start of Combat, +1/+1 more for every Spell you've cast since (Golden doubles; counted in castSpell, game.ts)
+    soc: (c) => {
+      const n = (2 + (c.self.mem.imp ?? 0)) * c.m;
+      for (const u of c.side.units) if (u.hp > 0 && isTribe(u, 'azure')) buff(u, n, n);
     },
   },
   commitment: {

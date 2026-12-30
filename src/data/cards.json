@@ -382,13 +382,13 @@
   },
   {
    "id": "ocean_sky",
-   "name": "Ocean Sky",
+   "name": "Wizard Tower",
    "tribe": "azure",
    "tier": 6,
-   "atk": 10,
-   "hp": 25,
-   "text": "Whenever another unit loses Bubble, it gains +3/+3 permanently.",
-   "goldenText": "Whenever another unit loses Bubble, it gains +6/+6 permanently.",
+   "atk": 8,
+   "hp": 6,
+   "text": "Start of Combat: Give your Azure units +2/+2. Improves after you cast a Spell.",
+   "goldenText": "Start of Combat: Give your Azure units +4/+4. Improves after you cast a Spell.",
    "keywords": []
   },
   {

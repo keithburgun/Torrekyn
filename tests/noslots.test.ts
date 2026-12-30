@@ -105,6 +105,23 @@ describe('cards rewritten without slots', () => {
     expect(at(c, afterSoc(c), 'skel')!.atk).toBe(1 + 3); // +1, +1 per Spell cast (2)
   });
 
+  it('Wizard Tower (8/6): Start of Combat +2/+2 to your Azure units only, +1/+1 more for each Spell you cast (Golden: double)', () => {
+    expect([def('ocean_sky').name, def('ocean_sky').atk, def('ocean_sky').hp]).toEqual(['Wizard Tower', 8, 6]);
+    for (const golden of [false, true]) {
+      const { g, p, o } = setup();
+      const wt = U(g, 'ocean_sky', 8, 60, golden);
+      p.board = [wt, U(g, 'knight', 1, 60), U(g, 'skel', 1, 60)];
+      p.gold = 20;
+      p.hand = [U(g, 'coin'), U(g, 'coin')];
+      play(g, p, 0, 0); play(g, p, 0, 0); // two Spells
+      const c = fight(g, p, o, p.board, [U(g, 'skel', 1, 99)]);
+      c.run();
+      const n = (2 + 2) * (golden ? 2 : 1), now = afterSoc(c);
+      expect([at(c, now, 'ocean_sky')!.atk, at(c, now, 'knight')!.atk, at(c, now, 'skel')!.atk]).toEqual([8 + n, 1 + n, 1]);
+      expect(wt.atk).toBe(8); // (for the battle only)
+    }
+  });
+
   it('Gelf Lanz (card): Rally gains the Attack of the unit it attacks, for the battle', () => {
     const { g, p, o } = setup();
     const gl = U(g, 'gelf_lanz', 5, 100);

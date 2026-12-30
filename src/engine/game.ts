@@ -901,8 +901,8 @@ export function castSpell(g: GameState, p: Player, handIdx: number, targetUid?: 
   (p.castLog ??= []).push(u.cardId); // (the Spells you've cast, in order: bot learning, tests/learn.test.ts)
   heroHooks.onCast(g, p); // (Monster Magic)
   if (target && p.board.includes(target)) withFx(g, p, { unit: target }, 'Ability', () => spellOnUnit(g, p, target)); // (Planner's Mission)
-  // Vivi: each Spell you cast improves it
-  for (const b of p.board) if (b.cardId === 'commitment') b.mem.imp = (b.mem.imp ?? 0) + 1;
+  // Vivi, Wizard Tower: each Spell you cast improves it
+  for (const b of p.board) if (b.cardId === 'commitment' || b.cardId === 'ocean_sky') b.mem.imp = (b.mem.imp ?? 0) + 1;
   // Shotgun: whenever you play a Spell, your other units get +2 Attack (Golden +4)
   for (const b of [...p.board]) {
     if (b.cardId !== 'shotgun') continue;

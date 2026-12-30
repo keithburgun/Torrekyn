@@ -2,6 +2,9 @@
 
 Newest first. The version shows on the title screen.
 
+## 0.16.473 — 2026-12-29
+- Ocean Sky is now Wizard Tower, 8/6: "Start of Combat: Give your Azure units +2/+2. Improves after you cast a Spell." (+1/+1 more for each Spell; Golden: double.)
+
 ## 0.16.472 — 2026-12-29
 - Omni-Gem says "All Gems improved!" once, instead of naming every Gem in turn.
 
