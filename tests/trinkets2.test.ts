@@ -48,7 +48,7 @@ describe('new Trinkets', () => {
       endTurnEffects(g, p);
       expect(am.atk - a0).toBe(7 * ea);
     }
-    // White Gem: Amalgam beside a Monster gets +4/+4 once (the Monster gets its own)
+    // White Gem: Amalgam beside a Monster gets +6/+6 once (the Monster gets its own)
     {
       const { g, p } = setup('eggstravaganza');
       const am = makeUnit(g, 'amalgam');
@@ -57,7 +57,7 @@ describe('new Trinkets', () => {
       p.hand = [makeUnit(g, 'white_gem')];
       const [a0, m0] = [am.atk, mo.atk];
       play(g, p, 0, 0);
-      expect([am.atk - a0, mo.atk - m0]).toEqual([4, 4]);
+      expect([am.atk - a0, mo.atk - m0]).toEqual([6, 6]);
     }
     // one unit per faction: units of the faction first, All Types ones only for factions nothing else covers, once each
     {

@@ -325,7 +325,7 @@ describe('Gems', () => {
     expect(gemLevel(p, 'green_gem')).toBe(2);
   });
 
-  it('Purple Gem: +1/+1 for good, Reborn until your next turn', async () => {
+  it('Purple Gem: +2/+2 for good, Reborn until your next turn', async () => {
     const { play, startRound } = await import('../src/engine/game');
     const g = newGame(22); const p = g.players[0];
     p.discovers = []; p.trinketOffer = null;
@@ -334,10 +334,10 @@ describe('Gems', () => {
     p.board = [t];
     p.hand = [makeUnit(g, 'purple_gem')];
     play(g, p, 0, 1, t.uid);
-    expect([t.atk, t.hp]).toEqual([base[0] + 1, base[1] + 1]);
+    expect([t.atk, t.hp]).toEqual([base[0] + 2, base[1] + 2]);
     expect(t.kw).toContain('reborn');
     startRound(g);
-    expect([t.atk, t.hp]).toEqual([base[0] + 1, base[1] + 1]);
+    expect([t.atk, t.hp]).toEqual([base[0] + 2, base[1] + 2]);
     expect(t.kw).not.toContain('reborn');
   });
 });

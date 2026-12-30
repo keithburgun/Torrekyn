@@ -721,12 +721,12 @@ export const EFFECTS: Record<string, Effect> = {
     },
   },
   purple_gem: {
-    // +1/+1 for good (+1/+1 per improvement), and Reborn until your next turn
+    // +2/+2 for good (+1/+1 per improvement), and Reborn until your next turn
     target: 'friendly',
     battlecry: (c) => {
       const t = gemTarget(c);
       if (!t) return;
-      const n = (1 + gemLevel(c.p, 'purple_gem')) * c.m;
+      const n = (2 + gemLevel(c.p, 'purple_gem')) * c.m;
       buff(t, n, n);
       addTempKw(t, 'reborn', !!c.combat);
     },
@@ -1580,9 +1580,9 @@ export const EFFECTS: Record<string, Effect> = {
     },
   },
   white_gem: {
-    // +4/+4 (+1/+1 per improvement; Golden doubles) to one unit of each faction, never the same unit twice
+    // +6/+6 (+1/+1 per improvement; Golden doubles) to one unit of each faction, never the same unit twice
     battlecry: (c) => {
-      const n = (4 + gemLevel(c.p, 'white_gem')) * c.m;
+      const n = (6 + gemLevel(c.p, 'white_gem')) * c.m;
       for (const u of onePerFaction(c.g, c.board)) buff(u, n, n);
     },
   },

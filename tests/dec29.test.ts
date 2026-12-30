@@ -50,7 +50,7 @@ describe('Jim: after the Shop is refreshed, its right-most unit gets +2 Attack a
     const j = makeUnit(g, 'jim');
     p.board = [j]; p.hand = [makeUnit(g, 'purple_gem')];
     play(g, p, 0, 0, j.uid);
-    expect([j.atk, j.hp]).toEqual([def('jim').atk + 1, def('jim').hp + 1]);
+    expect([j.atk, j.hp]).toEqual([def('jim').atk + 2, def('jim').hp + 2]);
   });
 });
 

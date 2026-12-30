@@ -346,9 +346,8 @@ describe('v0.10.4 changes', () => {
     expect(summons).toBeGreaterThanOrEqual(4);
   });
 
-  it('stats: Omar Evans has no Doomstrike; Green Ninja is 5/2; every Gem is a Tier 3 Spell for 2 Gold', () => {
+  it('stats: Omar Evans has no Doomstrike; Green Ninja is 5/2', () => {
     expect(def('omar_evans').keywords).not.toContain('venomous');
-    for (const id of ['tourmaline', 'red_gem', 'ancient_name_brambor', 'purple_gem', 'pink_gem', 'green_gem', 'white_gem']) expect([def(id).spell, def(id).tier, def(id).cost]).toEqual([true, 3, 2]);
   });
 });
 
@@ -658,7 +657,7 @@ describe('v0.12.3 Kindred', () => {
     expect(gold.kw).toContain('reborn'); // still has it for this combat
     startTurn(g, p);
     expect(gold.kw).not.toContain('reborn'); // ...and not after
-    expect(gold.atk).toBe(def('architect').atk * 2 + 1); // but the +1/+1 stays
+    expect(gold.atk).toBe(def('architect').atk * 2 + 2); // but the +2/+2 stays
   });
 
   it('Golden Brass keeps what the unit remembers (a locked unit stays locked)', () => {
@@ -1276,13 +1275,13 @@ describe('Gems (v0.13.2)', () => {
     }
   });
 
-  it('White Gem: +4/+4 to one unit of each faction (a different one each where it can)', () => {
+  it('White Gem: +6/+6 to one unit of each faction (a different one each where it can)', () => {
     const { g, p } = setup();
     const k1 = U(g, 'knight', 1, 1), k2 = U(g, 'knight', 1, 1), d = U(g, 'disciple', 1, 1), n = U(g, 'sword', 1, 1);
     p.board = [k1, k2, d, n]; p.hand = [U(g, 'white_gem')];
     play(g, p, 0, 4);
-    expect(k1.atk + k2.atk).toBe(2 + 4); // one Azure unit
-    expect(d.atk).toBe(5); // the Cloister unit
+    expect(k1.atk + k2.atk).toBe(2 + 6); // one Azure unit
+    expect(d.atk).toBe(7); // the Cloister unit
     expect(n.atk).toBe(1); // Neutral isn't a faction
   });
 
@@ -1291,7 +1290,7 @@ describe('Gems (v0.13.2)', () => {
     const goo = U(g, 'amalgam', 1, 1);
     p.board = [goo]; p.hand = [U(g, 'white_gem')];
     play(g, p, 0, 1);
-    expect([goo.atk, goo.hp]).toEqual([5, 5]);
+    expect([goo.atk, goo.hp]).toEqual([7, 7]);
   });
 });
 

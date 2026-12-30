@@ -390,8 +390,8 @@ function gemGives(p: Player, cardId: string, golden: boolean): [number, number] 
   const l = gemLevel(p, cardId);
   const m = golden ? 2 : 1;
   const base: Record<string, [number, number]> = {
-    purple_gem: [(1 + l) * m, (1 + l) * m], tourmaline: [(1 + l) * m, (1 + l) * m], pink_gem: [0, (3 + 2 * l) * m],
-    green_gem: [(3 + l) * m, 0], white_gem: [(4 + l) * m, (4 + l) * m], red_gem: [(1 + l) * m, 0],
+    purple_gem: [(2 + l) * m, (2 + l) * m], tourmaline: [(1 + l) * m, (1 + l) * m], pink_gem: [0, (3 + 2 * l) * m],
+    green_gem: [(3 + l) * m, 0], white_gem: [(6 + l) * m, (6 + l) * m], red_gem: [(1 + l) * m, 0],
     ancient_name_brambor: [0, (2 + l) * m],
   };
   const b = base[cardId];

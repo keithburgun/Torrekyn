@@ -237,9 +237,9 @@ describe('Helliga', () => {
       c.damage(units[0], 99); c.resolveDeaths();
       const up = units.slice(1).map((x, i) => [x.atk - was[i + 1][0], x.hp - was[i + 1][1]]);
       for (const [a, h] of up) { expect(a).toBeGreaterThanOrEqual(4); expect(h).toBe(a); } // +2/+2 twice
-      expect(up.reduce((n, [a]) => n + a, 0)).toBe(4 * 5 + 2); // and the Gems' own +1/+1 each
+      expect(up.reduce((n, [a]) => n + a, 0)).toBe(4 * 5 + 4); // and the Gems' own +2/+2 each
       expect(c.frames.filter((f) => f.note?.startsWith('Helliga')).length).toBe(2);
-      if (up.some(([a]) => a === 6)) same++;
+      if (up.some(([a]) => a === 8)) same++;
     }
     expect(same).toBeGreaterThan(0); expect(same).toBeLessThan(30); // (1 in 5 by chance)
   });
