@@ -2,6 +2,13 @@
 
 Newest first. The version shows on the title screen.
 
+## 0.16.480 — 2026-12-30
+- Stronger bots:
+  - The better rivals (BOGMAN_ and up) now know everything the best one does: which Trinkets are worth taking, when to Refresh and when a Spell beats a unit. What sets them apart is how often they slip. Against their old selves they gained 47 to 187 Elo.
+  - They no longer Refresh past a clearly better unit when their army is full, and go to Tier 5 and 6 a little sooner when they can afford it.
+  - They choose their hero from three, as you do.
+- Rival ratings re-measured.
+
 ## 0.16.479 — 2026-12-30
 - Achievements: locked ones are darker. Point at "1st place with all heroes" or "1st place with all factions" (phones: tap it) to see which ones remain.
 

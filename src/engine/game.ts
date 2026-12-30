@@ -5,7 +5,7 @@ import { Combat, runCombat, triggerDeathrattleInShop } from './combat';
 import { aiTakeTurn, aiChooseDiscover, endTurnSort, finalSort } from './ai';
 import { setFxPhase, withFx, heroPing, unitPing, peebSync, lakeCheck } from './fx';
 import { ANOMALIES, anom, canReroll, onlyFaction, spellsFor } from './anomalies';
-import { PERSONAS, matchPersonas, personaProfile } from './personas';
+import { PERSONAS, matchPersonas, personaProfile, pickHero, picksHero } from './personas';
 import { TRINKETS, HEROES, freshPowers, heroHealth, buyCost, gainPower, heroDef, heroEndTurn, heroHooks, hasTrinket, trinketCount, offerTrinkets, shopBonus, GREATER_TRINKET_TURN, LESSER_TRINKET_TURN } from './heroes';
 import type { DailySetup } from './daily';
 import type { Discover, GameState, Keyword, Player, Tribe, Unit } from './types';
@@ -94,9 +94,13 @@ export function newGame(seed: number, humanName = 'You', tribes?: Tribe[], opts:
   const rivals = opts.rating !== undefined ? matchPersonas(opts.rating, g.players.length - 1, () => rand(g)) : sample(g, PERSONAS, g.players.length - 1);
   for (let i = 1; i < g.players.length; i++) {
     const p = g.players[i];
-    p.hero = rest.length ? rest.shift()! : pick(g, heroIds)!;
-    p.avatar = heroDef(p.hero)!.avatar;
     const per = rivals[i - 1];
+    if (per && picksHero(per) && rest.length >= CONFIG.heroChoices) {
+      const offer = rest.splice(0, CONFIG.heroChoices);
+      p.hero = pickHero(offer, () => rand(g));
+      rest.push(...offer.filter((h) => h !== p.hero)); // (the others can still come up for someone else)
+    } else p.hero = rest.length ? rest.shift()! : pick(g, heroIds)!;
+    p.avatar = heroDef(p.hero)!.avatar;
     p.persona = per?.id;
     p.bot = per ? personaProfile(per) : undefined;
     p.name = per?.name ?? heroDef(p.hero)!.name;

@@ -9,7 +9,7 @@ ap = argparse.ArgumentParser(); ap.add_argument('files', nargs='+'); ap.add_argu
 ap.add_argument('--trust', type=float, default=0.12, help='how far off a learned value may be, in places (bigger = random buys count more)')
 a = ap.parse_args()
 here = os.path.dirname(os.path.abspath(__file__)); main = os.path.join(here, '..', 'src/data/aiLearned.json')
-N = [r for f in a.files for r in json.load(open(f))]
+N = [r for f in a.files for r in json.load(open(f)) if r[2] < 7]  # (with a full army most random buys never get played)
 cards = {c['id']: c for c in json.load(open(os.path.join(here, '..', 'src/data/cards.json')))['cards']}
 D = json.load(open(main))
 ids = sorted({t for r in N for t in r[4]}); ix = {t: i for i, t in enumerate(ids)}; P = len(ids)

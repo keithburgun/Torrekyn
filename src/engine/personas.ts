@@ -3,6 +3,7 @@
  * quirk, and an Elo rating measured by having them play each other (tests/calibrate.test.ts writes
  * src/data/personaElo.json). See DESIGN_NOTES "Bots and Elo".
  */
+import learned from '../data/aiLearned.json';
 import type { BotProfile, Tribe } from './types';
 import { FEATURES, type Feature } from './ai';
 import eloData from '../data/personaElo.json';
@@ -13,9 +14,12 @@ import eloData from '../data/personaElo.json';
  * blunders grow, and the weakest also level their Tavern late.
  */
 const UNLOCK: Record<Feature, number> = {
-  triples: 0.2, hero: 0.25, discover: 0.3, tribe: 0.35, value: 0.4, freeze: 0.5, econ: 0.55, spend: 0.6, reroll: 0.65, arrange: 2,
-  growth: 0.45, hold: 0.5, smartsell: 0.6, place: 0.7, hand: 0.3,
-  level: 0, simbuy: 2, powerFirst: 2, engine: 2, plans: 2, trinkets: 0.45, spells: 0.65, // spells: buying Spells that beat the best unit, measured +49 Elo (0.16.410); level: everyone uses the leveling curve now; simbuy/powerFirst/engine/plans/arrange never (measured not to help); trinkets: measured +100 Elo
+  // (0.16.480: the lessons used to come one by one up to skill 0.7, so all but the very best rivals lacked half of them,
+  // Trinkets, Refreshing and Spells among them, each worth 20 to 50 Elo. Now every rival from 0.39 up has them all; what
+  // sets them apart is how often they slip: noise and blunders below)
+  triples: 0.2, hero: 0.25, discover: 0.29, hand: 0.29, tribe: 0.3, value: 0.31, trinkets: 0.32, growth: 0.32, place: 0.32, hold: 0.34,
+  freeze: 0.39, econ: 0.39, spend: 0.39, reroll: 0.39, smartsell: 0.39, spells: 0.39,
+  level: 0, arrange: 2, simbuy: 2, powerFirst: 2, engine: 2, plans: 2, // level: everyone uses the leveling curve; the others measured no help (DESIGN_NOTES)
 };
 
 export function profileForSkill(skill: number): BotProfile {
@@ -27,7 +31,7 @@ export function profileForSkill(skill: number): BotProfile {
     // beginners level late and never on a whim
     f.level = true;
     const late = Math.round((0.45 - s) * 11);
-    x.lvl3 = 4 + late; x.lvl4 = 6 + late; x.lvl5 = 8 + late; x.cheap = 0;
+    if (late) { x.lvl3 = 4 + late; x.lvl4 = 6 + late; x.lvl5 = 8 + late; x.cheap = 0; }
   }
   // beginners also wander off with gold unspent and hang on to weak units
   if (s < 0.5) { x.lazy = +Math.min(0.9, (0.5 - s) * 1.2).toFixed(2); x.keep = +((0.5 - s) * 40).toFixed(1); }
@@ -65,12 +69,12 @@ export interface Persona {
 export const PERSONAS: Persona[] = [
   // best first
   { id: 'norikajims', name: 'norikajims', skill: 1, raw: true, bonus: 20.8, style: 'Plays like the house always wins. Because it does.', favs: ['dragons', 'demons', 'cloister'], tech: 0.8 },
-  { id: 'sturmjurglers', name: 'sturmJurglers', skill: 0.65, raw: true, bonus: 16, style: 'Will sell their grandmother for a triple.', quirk: { x: { trip2: 80, trip1: 16 } }, favs: ['monsters', 'alcove', 'azure'], tech: 0.65 },
+  { id: 'sturmjurglers', name: 'sturmJurglers', skill: 0.65, raw: true, bonus: 16, style: 'Will sell their grandmother for a triple.', quirk: { x: { trip2: 80, trip1: 10 } }, favs: ['monsters', 'alcove', 'azure'], tech: 0.65 },
   { id: 'mint', name: 'mint', skill: 0.5, raw: true, bonus: 12, style: 'Thinks about positioning more than is healthy.', favs: ['cloister', 'azure', 'kindred'], tech: 0.75 },
-  { id: 'robodavids', name: 'robodavids_', skill: 0.43, raw: true, bonus: 7.6, style: 'Never met a Refresh button they didn\'t like.', quirk: { x: { rerollBar: 1.5 } }, favs: ['demons', 'alcove', 'dragons'], tech: 0.55 },
+  { id: 'robodavids', name: 'robodavids_', skill: 0.43, raw: true, bonus: 7.6, style: 'Never met a Refresh button they didn\'t like.', quirk: { x: { rrFull: 45, rrOpen: 14 } }, favs: ['demons', 'alcove', 'dragons'], tech: 0.55 },
   { id: 'urchidscrawley', name: 'UrchidScrawley', skill: 0.55, raw: true, bonus: 14.4, style: 'Steady, sensible, a little smug about it.', favs: ['kindred', 'azure', 'brambor'], tech: 0.7 },
-  { id: 'jjessicasax', name: 'jjessica_sax', skill: 0.44, raw: true, bonus: 10.8, quirk: { f: { trinkets: true } }, style: 'Reads every card. Twice.', favs: ['azure', 'neverending', 'cloister'], tech: 0.7 },
-  { id: 'dbrenners', name: 'D.brenners', skill: 0.4, raw: true, bonus: 9.6, quirk: { f: { trinkets: true } }, style: 'Never first, never last, always fine.', favs: ['brambor', 'kindred', 'demons'], tech: 0.65 },
+  { id: 'jjessicasax', name: 'jjessica_sax', skill: 0.44, raw: true, bonus: 10.8, style: 'Reads every card. Twice.', favs: ['azure', 'neverending', 'cloister'], tech: 0.7 },
+  { id: 'dbrenners', name: 'D.brenners', skill: 0.4, raw: true, bonus: 9.6, style: 'Never first, never last, always fine.', favs: ['brambor', 'kindred', 'demons'], tech: 0.65 },
   { id: 'rothazar08', name: 'Rothazar08', skill: 0.44, raw: true, bonus: 6.4, style: 'Plays Neverending whenever it shows up.', quirk: { tribe: 'neverending' }, favs: ['neverending', 'monsters', 'dragons'], tech: 0.6 },
   { id: 'bogman', name: 'BOGMAN_', skill: 0.39, raw: true, bonus: 6, style: 'Brambor or bust. Usually bust.', quirk: { tribe: 'brambor' }, favs: ['brambor', 'monsters', 'alcove'], tech: 0.55 },
   { id: 'dirchgavels', name: 'dirch-gavels-dds', skill: 0.32, raw: true, bonus: 3.6, style: 'Levels up fast and asks questions later.', quirk: { x: { lvl3: 4, lvl4: 6, lvl5: 8 } }, favs: ['dragons', 'azure', 'demons'], tech: 0.95 },
@@ -94,6 +98,17 @@ export const PERSONAS: Persona[] = [
   { id: 'yokokanno', name: 'yokokanno', skill: -1.4, raw: true, style: 'Improvising. Loudly.', favs: ['demons', 'alcove', 'azure'], tech: 0.75 },
   { id: 'soyooka', name: 'SOYO_OKA!', skill: -1.5, raw: true, style: 'Every game is a first game!', favs: ['kindred', 'dragons', 'cloister'], tech: 0.6 },
 ];
+
+/** The better rivals choose their hero as you do, from three: the one that has worked out best for bots, give or take
+ *  (so it isn't always the same few). The others play whichever they're dealt. */
+export const picksHero = (per: Persona) => per.skill >= 0.35;
+export function pickHero(offer: string[], rnd: () => number): string {
+  const worth = (learned as { powers?: Record<string, number> }).powers ?? {};
+  const w = offer.map((h) => Math.exp(-(worth[h] ?? 0) / 0.15));
+  let r = rnd() * w.reduce((a, b) => a + b, 0);
+  for (let i = 0; i < offer.length; i++) if ((r -= w[i]) <= 0) return offer[i];
+  return offer[offer.length - 1];
+}
 
 export function personaById(id: string | undefined): Persona | undefined {
   return PERSONAS.find((p) => p.id === id);
