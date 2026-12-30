@@ -1,0 +1,17 @@
+/** Compares amounts of training (esK) head to head: every seat a random one.  node es_test.cjs out.json seconds seed '[0,0.5,1,2]' ['{"knob":value}'] */
+import { writeFileSync } from 'fs';
+import { newGame, selectHero, endTurn } from '../src/engine/game';
+import { EXPERT } from '../src/engine/ai';
+const [out, secs, seed, vals, x] = process.argv.slice(2);
+const V = JSON.parse(vals) as (number | Record<string, number>)[], extra = x ? JSON.parse(x) : {};
+const sum = V.map(() => 0), n = V.map(() => 0); let games = 0; const t0 = Date.now();
+while (Date.now() - t0 < Number(secs) * 1000) {
+  const g = newGame(Number(seed) + games); g.simulateAll = true;
+  selectHero(g, g.players[0].heroOffer![Math.floor(Math.random() * 3)]);
+  const w = g.players.map(() => Math.floor(Math.random() * V.length));
+  g.players.forEach((p, i) => { const v = V[w[i]]; p.bot = { ...EXPERT, x: { ...EXPERT.x, ...extra, ...(typeof v === 'number' ? { esK: v } : v) } }; });
+  for (let k = 0; g.phase !== 'over' && k < 80; k++) endTurn(g);
+  g.players.forEach((p, i) => { sum[w[i]] += p.placement || 1; n[w[i]]++; });
+  games++;
+}
+writeFileSync(out, JSON.stringify({ V, sum, n, games }));

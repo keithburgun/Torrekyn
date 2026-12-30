@@ -7,7 +7,7 @@
  * m = 1 for normal, 2 for golden.
  */
 import type { Body, Keyword, Player, Tribe, Unit, GameState } from './types';
-import { ALL_TRIBES, TRIBE_NAMES, addEnch, addKw, addTempKw, TMP_KW, addShopBuff, noteHave, CARDS, cloneUnit, def, effStats, handUnits, has, isSpell, isTribe, log, makeUnit, mult, pick, rand, removeKw, sample, tribeOf, CONFIG, onePerFaction } from './core';
+import { ALL_TRIBES, TRIBE_NAMES, allTypes, addEnch, addKw, addTempKw, TMP_KW, addShopBuff, noteHave, CARDS, cloneUnit, def, effStats, handUnits, has, isSpell, isTribe, log, makeUnit, mult, pick, rand, removeKw, sample, tribeOf, CONFIG, onePerFaction } from './core';
 import type { CUnit, Combat, Side } from './combat';
 import { shopHooks } from './hooks';
 import { anom, spellsFor } from './anomalies';
@@ -74,6 +74,8 @@ export interface Effect {
   onFriendlyMonsterDealt?(c: CCtx, u: CUnit): void;
   onShieldLost?(c: CCtx, u: CUnit): void;
   onRallyFriendly?(c: CCtx, u: CUnit): void;
+  /** a friendly unit (this one too) attacks: before the blow */
+  onFriendlyAttack?(c: CCtx, u: CUnit): void;
   /** this attacked and killed `dead` (its Attack and max Health just before the hit) */
   onAttackKill?(c: CCtx, dead: CUnit, atk: number, maxHp: number): void;
   /** this unit killed a unit (any way) */
@@ -157,7 +159,6 @@ function playGemOn(c: Ctx, gemId: string, target: Body | undefined) {
       c.combat.snap('trigger', { source: source?.id, note: `${source ? def(source.cardId).name + ': ' : ''}${def(gemId).name}` });
     }
   }
-  spellInCombat(c, 1); // (Helliga)
   snailsCount(c.g, c.p, c.board, 1, c.combat);
 }
 
@@ -257,7 +258,7 @@ function missionStep(u: Unit, n: number, need: number): boolean {
   u.mem.mDone = 1;
   return true;
 }
-export const MISSION_NEED: Record<string, number> = { crypt_drake: 18, planner: 8, devilsaur: 60, corn_snail: 3 };
+export const MISSION_NEED: Record<string, number> = { crypt_drake: 18, planner: 8, devilsaur: 60, corn_snail: 3, white_worm: 40 };
 
 /** Corn Snail's Mission: `n` Spells were played (cast by you, or Gems and Crystal Eggs your units play, in the Shop or in a
  *  battle) while it's alive in your army. +6/+6 for good, once (a copy that's only in this battle: for the battle) */
@@ -304,16 +305,15 @@ export function spellOnUnit(g: GameState, p: Player, target: Body | undefined, c
   }
 }
 
-/** `n` Spells (Gems or Crystal Eggs) were played in a battle. Helliga: your units +2/+2 for the battle for each (Golden:
- *  +4/+4), shown as her own step after the Spell's (quiet: the caller shows it with its own) */
-function spellInCombat(c: Ctx, n: number, quiet = false) {
-  if (!c.combat || n <= 0) return;
-  for (const h of c.board) {
-    if (h.cardId !== 'helliga' || h.hp <= 0) continue;
-    const by = 2 * mult(h) * n;
-    for (const u of c.board) if (u.hp > 0) buff(u, by, by);
-    if (!quiet) c.combat.snap('trigger', { source: (h as CUnit).id, note: `Helliga: +${by}/+${by}` });
+/** a Spell cast by a unit in a battle (Helliga's This Glow): its effect with your Spell bonuses, for the battle; it counts as a
+ *  Spell played, as the Gems and Crystal Eggs units play do (Corn Snail) */
+function castInBattle(c: CCtx, id: string, times: number) {
+  const x = cctx(c), spell: Body = { cardId: id, golden: false, atk: 0, hp: 0, kw: [], mem: {} } as unknown as Body;
+  for (let i = 0; i < times; i++) {
+    withSpellBonus(c.p, [...x.board], () => EFFECTS[id]?.spell?.({ ...x, self: spell as Unit, m: 1 }));
+    c.c.snap('trigger', { source: c.self.id, note: `${def(c.self.cardId).name}: ${def(id).name}` });
   }
+  snailsCount(c.g, c.p, x.board, times, c.c);
 }
 
 /** the stats Crystal Eggs have given this unit (Creature of Egg) */
@@ -360,7 +360,6 @@ export function playEggs(c: Ctx, target: Body | undefined, n: number, forGood = 
   // (quiet: the caller shows several at once, as one step)
   if (c.combat && n > 0 && !quiet) c.combat.snap('trigger', { source: source?.id, note: `${source ? def(source.cardId).name + ': ' : ''}${n > 1 ? `${n} Crystal Eggs` : 'Crystal Egg'}` });
   if (eggBatch) return; // (playEggsOnAll does these for the lot)
-  spellInCombat(c, n, quiet); // (Helliga)
   snailsCount(c.g, c.p, c.board, n, c.combat);
 }
 
@@ -375,7 +374,6 @@ function playEggsOnAll(c: Ctx, targets: Body[], n: number, note: string) {
   try { for (const u of targets) playEggs(c, u, n, false, true); } finally { eggBatch = null; }
   if (c.combat) c.combat.snap('trigger', { source: (c.self as CUnit).id, note });
   else fxTogether();
-  spellInCombat(c, n * targets.length); // (Helliga)
   snailsCount(c.g, c.p, c.board, n * targets.length, c.combat);
   for (const f of after) f();
 }
@@ -886,9 +884,15 @@ export const EFFECTS: Record<string, Effect> = {
   },
   '1000_miles': {
     // Discover a unit of a faction you have no unit of (Golden: twice)
+    // (a unit that's All Types, by itself or made so by Orange Cab, isn't counted as having them all)
     battlecry: (c) => {
-      const have = new Set(ALL_TRIBES.filter((t) => c.board.some((u) => u !== c.self && !def(u.cardId).allTribes && isTribe(u, t))));
-      discover(c, (id) => { const d = def(id); return d.tier <= c.p.tier && d.tribe !== 'neutral' && !d.allTribes && !have.has(d.tribe as Tribe); }, 'Discover a unit of a faction you have none of', c.m);
+      const n = new Map(ALL_TRIBES.map((t) => [t, c.board.filter((u) => u !== c.self && !allTypes(u) && isTribe(u, t)).length]));
+      const ok = (id: string) => { const d = def(id); return d.tier <= c.p.tier && d.tribe !== 'neutral' && !d.allTribes; };
+      const can = (id: string, max: number) => ok(id) && n.get(def(id).tribe as Tribe)! <= max;
+      // one of each already: the factions you have fewest of, rather than nothing
+      const left = Object.keys(c.g.pool).filter((id) => c.g.pool[id] > 0 && ok(id));
+      const fewest = Math.min(99, ...left.map((id) => n.get(def(id).tribe as Tribe)!));
+      discover(c, (id) => can(id, fewest), fewest ? 'Discover a unit of a faction you have the fewest of' : 'Discover a unit of a faction you have none of', c.m);
     },
   },
   barton: {
@@ -935,9 +939,8 @@ export const EFFECTS: Record<string, Effect> = {
     soc: (c) => { for (let i = 0; i < c.m; i++) playGemOn(cctx(c), 'ancient_name_brambor', c.self); },
   },
   helliga: {
-    // Avenge (2): 2 Potato Gems (Golden: 4); each Spell played in a battle also gives your units +2/+2: spellInCombat
-    avenge: [2, 2],
-    avengeFn: (c) => { for (let i = 0; i < 2 * c.m; i++) playGemOn(cctx(c), 'ancient_name_brambor', c.self); },
+    // whenever a friendly unit attacks (herself too), she casts This Glow (Golden: twice)
+    onFriendlyAttack: (c) => castInBattle(c, 'this_glow', c.m),
   },
   honeysuckle_brambor: {
     // Foxglove. Deathrattle: a Potato Gem to your hand (Golden: 2)
@@ -1655,6 +1658,7 @@ export const EFFECTS: Record<string, Effect> = {
       for (const u of c.board) if (u === t || tribes.some((x) => isTribe(u, x))) buff(u, 2, 2);
     },
   },
+  this_glow: { spell: (c) => { for (const u of c.board) buff(u, 1, 1); } }, // your units +1/+1
   heal_up: { spell: (c) => { c.p.health = Math.max(c.p.health, Math.min(20, c.p.health + 10)); } }, // (never lowers it)
   devour: {
     target: 'unlocked',

@@ -200,48 +200,31 @@ describe('Helliga', () => {
     const foe = { ...g.players[1], board: foes, powers: [], trinkets: [] } as typeof p;
     return new Combat(g, { p, board: mine, tier: p.tier, persistent: true }, { p: foe, board: foes, tier: 1, persistent: false });
   };
-  const run = (golden: boolean, potatoes: number, buff: number) => {
+  for (const golden of [false, true]) it(`whenever a friendly unit attacks she casts This Glow${golden ? ' twice (Golden)' : ''}: your units +1/+1 for the battle`, () => {
     const { g, p } = setup();
     const h = U(g, 'helliga'); h.golden = golden;
-    // two units die at once: Avenge (2) once
-    const c = fight(g, [U(g, 'skel', 1, 1), U(g, 'skel', 1, 1), h, U(g, 'splashmaster', 5, 500)], [U(g, 'splashmaster', 1, 9999)]);
-    const [a, b, hel, other] = c.sides[0].units;
+    const c = fight(g, [h, U(g, 'splashmaster', 5, 500)], [U(g, 'splashmaster', 0, 9999)]);
+    const [hel, other] = c.sides[0].units, foe = c.sides[1].units[0], n = golden ? 2 : 1;
     const was = [hel.atk, hel.hp, other.atk, other.hp];
-    c.damage(a, 99); c.damage(b, 99); c.resolveDeaths();
-    const by = potatoes * buff;
-    expect([hel.atk, hel.hp, other.atk, other.hp]).toEqual(was.map((x) => x + by));
-    expect((p.shopBuff ?? []).filter((x) => x.key === 'all').map((x) => x.h)).toEqual([2 * potatoes]); // the Potato Gems count for good
-    expect([p.board[2].atk, p.board[3].atk]).toEqual([h.atk, 5]); // the +2/+2s are for the battle
-  };
-  it('Avenge (2): 2 Potato Gems, and each gives your units +2/+2 (Golden: 4 Gems, +4/+4)', () => { run(false, 2, 2); run(true, 4, 4); });
-
-  it('Crystal Eggs played in combat count; Spells cast in the Shop do not', () => {
-    const { g, p } = setup();
-    const c = fight(g, [U(g, 'helliga'), U(g, 'splashmaster', 5, 5)], [U(g, 'splashmaster', 1, 9999)]);
-    const [hel, o] = c.sides[0].units;
-    playEggs({ g, p, self: hel, m: 1, board: c.sides[0].units, combat: c, side: c.sides[0] }, hel, 3);
-    expect([o.atk, o.hp]).toEqual([5 + 6, 5 + 6]);
-    p.board = [U(g, 'helliga'), U(g, 'splashmaster', 5, 5)];
-    p.hand = [U(g, 'ancient_name_brambor')];
-    play(g, p, 0, 0);
-    expect([p.board[1].atk, p.board[1].hp]).toEqual([5, 5]);
+    c.attackNow(other);
+    expect([hel.atk, hel.hp, other.atk, other.hp]).toEqual(was.map((x) => x + n));
+    expect(foe.hp).toBe(9999 - 5 - n); // (before the blow lands)
+    c.attackNow(hel); // (her own attacks too)
+    expect(other.atk).toBe(5 + 2 * n);
+    c.attackNow(foe); // (not the enemy's)
+    expect(other.atk).toBe(5 + 2 * n);
+    expect(c.frames.filter((f) => f.note === 'Helliga: This Glow').length).toBe(2 * n);
+    expect([p.board[1].atk, p.board[1].hp]).toEqual([5, 500]);
   });
 
-  it("Golden Lich's two Purple Gems each set her off, each shown as her own step; the Gems pick their units separately", () => {
-    let same = 0;
-    for (let seed = 1; seed <= 60; seed++) {
-      const { g } = setup(seed);
-      const lich = makeUnit(g, 'lich', true); lich.hp = 1;
-      const c = fight(g, [lich, U(g, 'helliga'), ...[1, 2, 3, 4].map(() => U(g, 'splashmaster', 5, 500))], [U(g, 'splashmaster', 0, 9999)]);
-      const units = [...c.sides[0].units], was = units.map((x) => [x.atk, x.hp]);
-      c.damage(units[0], 99); c.resolveDeaths();
-      const up = units.slice(1).map((x, i) => [x.atk - was[i + 1][0], x.hp - was[i + 1][1]]);
-      for (const [a, h] of up) { expect(a).toBeGreaterThanOrEqual(4); expect(h).toBe(a); } // +2/+2 twice
-      expect(up.reduce((n, [a]) => n + a, 0)).toBe(4 * 5 + 4); // and the Gems' own +2/+2 each
-      expect(c.frames.filter((f) => f.note?.startsWith('Helliga')).length).toBe(2);
-      if (up.some(([a]) => a === 8)) same++;
-    }
-    expect(same).toBeGreaterThan(0); expect(same).toBeLessThan(30); // (1 in 5 by chance)
+  it('This Glow gets your Spell bonuses, and counts as a Spell played (Corn Snail)', () => {
+    const { g, p } = setup();
+    p.spellAtk = 2; p.spellHp = 1;
+    const c = fight(g, [U(g, 'helliga'), U(g, 'splashmaster', 5, 500), U(g, 'corn_snail', 1, 50)], [U(g, 'splashmaster', 0, 9999)]);
+    const [, o] = c.sides[0].units, foe = c.sides[1].units[0];
+    c.attackNow(o);
+    expect([o.atk, o.hp]).toEqual([5 + 3, 500 + 2]);
+    expect(p.board[2].mem.mission).toBe(1);
   });
 });
 

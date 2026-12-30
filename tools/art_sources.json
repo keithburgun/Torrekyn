@@ -2279,6 +2279,18 @@
    },
    "clear": true,
    "_note": "x_Images/Images/Units/Skelly/guitar.png, first frame, blacks lightened"
+  },
+  "this_glow": {
+   "src": "L/this_glow.png",
+   "px": true,
+   "center": true,
+   "tribe": "spell",
+   "retro": {
+    "src": "L/this_glow.png",
+    "px": true,
+    "K": 6
+   },
+   "_note": "x_Images/Images/Skills/chillstep.png"
   }
  }
 }

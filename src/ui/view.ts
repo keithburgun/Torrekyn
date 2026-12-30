@@ -399,7 +399,7 @@ function gemGives(p: Player, cardId: string, golden: boolean): [number, number] 
   return [b[0] + (p.spellAtk ?? 0), b[1] + (p.spellHp ?? 0)];
 }
 /** the stat Spells that aren't Gems: what each gives before bonuses */
-const SPELL_BASE: Record<string, [number, number]> = { sword: [4, 0], shield_neutral: [0, 3], blessin: [2, 2], favor: [3, 3] };
+const SPELL_BASE: Record<string, [number, number]> = { sword: [4, 0], shield_neutral: [0, 3], blessin: [2, 2], this_glow: [1, 1], favor: [3, 3] };
 /** what one of those (or a Crystal Egg) gives now, when that's more than its card says; undefined otherwise. Every unit a
  *  Spell gives stats to gets the whole Spell bonus (withSpellBonus), so a Sword with an Academic out gives Health too. */
 function spellGives(p: Player, cardId: string): [number, number] | undefined {

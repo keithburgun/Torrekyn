@@ -203,6 +203,13 @@ export function allTypes(b: Body): boolean {
   return !!def(b.cardId).allTribes || !!(b as { mem?: Record<string, number> }).mem?.allTypes;
 }
 
+/** the faction more than half of an army belongs to (All Types units count for any); undefined: a mix, or no army yet */
+export function mainFaction(board: Body[]): Tribe | undefined {
+  let best: Tribe | undefined, n = 0;
+  for (const t of ALL_TRIBES) { if (!board.some((u) => def(u.cardId).tribe === t)) continue; const k = board.filter((u) => isTribe(u, t)).length; if (k > n) { best = t; n = k; } }
+  return n * 2 > board.length ? best : undefined;
+}
+
 /** "One unit of each faction": a different unit for each faction you have. A unit of just that faction is picked
  *  where there is one; an All Types unit (it counts as every faction) only stands in for a faction nothing else
  *  covers, and is picked once at most, so it never gets the same thing over and over. */

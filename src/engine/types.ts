@@ -81,6 +81,8 @@ export interface BotProfile {
   f?: Record<string, boolean>;
   /** tuning numbers (see ai.ts `knob`) */
   x?: Record<string, number>;
+  /** points added to what it thinks each card is worth (training: tools/es_train.ts) */
+  d?: Record<string, number>;
   /** a tribe this bot always goes for when it's in the game (persona quirk) */
   tribe?: Tribe;
   /** favourite factions, most liked first: a slight lean towards their units when buying */

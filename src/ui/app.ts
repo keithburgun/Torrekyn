@@ -3,7 +3,7 @@ import { botsAhead, botsBusy, botsTake, botsWait } from './botAhead';
 import { applyBotTurns } from '../engine/botTurns';
 import { ACTIONS, startInput, onAction, captureNext, capturing, candidates, moveFocus, focusedEl, clearFocus, restoreFocus, kbBind, padBind, keyName, padName, setBind, resetBinds, type Action } from './input';
 import { pixSvg, PIX } from './pixicons';
-import { CARDS, CONFIG, def, displayName, has, isMergeable, isSpell, isTribe, TRIBE_NAMES } from '../engine/core';
+import { CARDS, CONFIG, def, displayName, has, mainFaction, isMergeable, isSpell, isTribe, TRIBE_NAMES } from '../engine/core';
 import { SHARE_URL } from '../config';
 import { store } from '../save/store';
 import { provider as cloudProvider, state as cloudState, statusText as cloudStatus, sync, syncNow, takeCombined } from '../save/sync';
@@ -42,6 +42,7 @@ import { bump, dailyTriesOn, dailyWonOn, evaluate, onUnlock, recordCombat, recor
 import { dailyRuleName, dailyRuleText, dailySetup, todayStr, type DailySetup } from '../engine/daily';
 import { currentLayout, getMode, keepIn, LANDSCAPE, setMode, type Layout, type LayoutMode } from './layout';
 import { ALL_TRIBES } from '../engine/core';
+import { FACTION } from './chrome';
 import { anomalyDef } from '../engine/anomalies';
 /** Quick Casting (Options, on by default): a targeted Spell dropped right on a unit it can take is cast on it at once */
 const quickCastOn = () => store.get('torrekin-quickcast') !== 'off';
@@ -898,6 +899,13 @@ export class App {
     return `<button class="btn hero-more" data-act="hero-more">More info</button><div class="hero-info ${side}" data-act="hero-more">${body}</div>`;
   }
 
+  /** what a player's army is mostly made of, always known: a square in that faction's colour, or an empty one with a "?" */
+  private playing(p: Player): { square: string; text: string } {
+    const army = p.board.length ? p.board : p.ghost?.board ?? [], t = mainFaction(army);
+    const text = t ? `Playing: ${TRIBE_NAMES[t]}` : army.length ? 'Playing: Mixed Units' : 'No units yet';
+    return { text, square: `<span class="fac ${t ? '' : 'mixed'}" ${t ? `style="--fac:${FACTION[t]}"` : ''} role="img" aria-label="${text}">${t ? '' : '<svg viewBox="0 0 3 5" shape-rendering="crispEdges"><path d="M0 0h3v3h-1v-2h-2zM1 2h1v1h-1zM1 4h1v1h-1z"/></svg>'}<span class="tip">${text}</span></span>` };
+  }
+
   /**
    * The player list as it stood when you pressed Begin Battle. Every battle of the round is already decided
    * by then, but the list keeps showing the old standings until yours has played out and you're back in the shop.
@@ -922,7 +930,7 @@ export class App {
         const next = this.me.nextOpponent === p.id;
         const pct = Math.max(0, Math.min(100, (p.health / most) * 100));
         return `<button class="pchip ${p.human ? 'me' : ''} ${next ? 'next' : ''} ${p.alive ? '' : 'dead'}" data-act="inspect" data-id="${p.id}" aria-label="${esc(p.name)}, ${p.health} Health">
-          <div class="avatar" style="background-image:url('${heroArt(p.hero)}')">${next ? '<span class="tag">NEXT</span>' : ''}${p.human ? '<span class="tag you">YOU</span>' : ''}${!p.alive ? `<span class="place">${ordinal(p.placement)}</span>` : ''}</div>
+          <div class="avatar" style="background-image:url('${heroArt(p.hero)}')">${next ? '<span class="tag">NEXT</span>' : ''}${p.human ? '<span class="tag you">YOU</span>' : ''}${!p.alive ? `<span class="place">${ordinal(p.placement)}</span>` : ''}${this.playing(p).square}</div>
           <div class="hpbar"><div style="width:${pct}%"></div></div>
           <div class="hpn">${Math.max(0, p.health)}</div>
         </button>`;
@@ -944,6 +952,7 @@ export class App {
         </div>
         <div class="nums"><span class="lhp"><i class="hp-dot"></i>${Math.max(0, p.health)}</span><span class="ltier"><i class="pip"></i>${p.tier}</span>${p.alive && (p.streak ?? 0) >= 2 ? `<span class="streak" title="${p.streak} wins in a row"><i class="flame"></i>${p.streak}</span>` : ''}</div>
         ${next ? '<div class="tag">NEXT</div>' : ''}${p.human ? '<div class="tag you">YOU</div>' : ''}
+        ${this.playing(p).square}
         <div class="lb-hist">${this.historyHtml(p)}</div>
         ${!p.alive ? `<div class="place">${ordinal(p.placement)}</div>` : ''}
       </div>`;
@@ -1780,17 +1789,10 @@ export class App {
 
   /** a player's last 3 battles: round, opponent, result and damage */
   /** an opponent's army at a glance: the faction more than half of their units belong to, or "Mixed Units" */
-  factionLine(p: Player) {
-    if (p.human) return '';
-    const units = p.board;
-    if (!units.length) return '<div class="lh-fac">No units yet</div>';
-    const t = ALL_TRIBES.find((x) => units.filter((u) => isTribe(u, x)).length * 2 > units.length);
-    return `<div class="lh-fac">${t ? `<b style="color:var(--t-${t})">${esc(TRIBE_NAMES[t])}</b>` : 'Mixed Units'}</div>`;
-  }
 
   historyHtml(p: Player) {
     const recent = (p.history ?? []).slice(-3).reverse();
-    if (!recent.length) return `${this.factionLine(p)}<div class="lh-title">No battles yet</div>`;
+    if (!recent.length) return `<div class="lh-title">No battles yet</div>`;
     const g = this.g!;
     const rows = recent.map((h) => {
       const o = g.players[h.vs];
@@ -1799,7 +1801,7 @@ export class App {
       const dmg = h.result === 'win' ? ` · dealt ${h.dmg}` : h.result === 'loss' || h.dmg ? ` · took ${h.dmg}` : '';
       return `<div class="lh-row"><span class="lh-r">R${h.round}</span>${res}<span class="lh-d">${dmg}</span></div>`;
     }).join('');
-    return `${this.factionLine(p)}<div class="lh-title">Last ${recent.length === 1 ? 'battle' : `${recent.length} battles`}</div>${rows}`;
+    return `<div class="lh-title">Last ${recent.length === 1 ? 'battle' : `${recent.length} battles`}</div>${rows}`;
   }
 
   inspectHtml() {
@@ -1817,6 +1819,7 @@ export class App {
           <div><div class="ip-name" style="font-family:var(--display);font-size:26px">${esc(p.name)}${per ? ` <span class="ip-rating">${seatRating(this.g!, p.id)}</span>` : ''}</div>
           <div class="hint" style="padding:0;text-align:left">Playing <b>${esc(h?.name ?? '')}</b>, ${esc(h?.title ?? '')}<br>${powersOf(p).map((x) => `${esc(x.power)}${x.text ? `: ${esc(x.text)}` : ''}`).join('<br>')}<br>Shop Tier ${p.tier}${p.trinkets.length ? ' · Trinkets: ' + p.trinkets.map((t) => trinketDef(t).name).join(', ') : ''}</div></div>
         </div>
+        <div class="ip-fac">${this.playing(p).square}<span>${this.playing(p).text}</span></div>
         <div class="ip-hist">${this.historyHtml(p)}</div>
         ${p.human ? '' : `<div class="hint">Army when you last fought:</div>
         <div class="ip-army" style="display:flex;gap:10px;flex-wrap:wrap;justify-content:center">${cards}</div>`}

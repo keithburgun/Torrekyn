@@ -6,7 +6,7 @@
  *  - Flurry attacks twice; deaths resolve left-to-right, attacking side first.
  */
 import { CARDS, addEnch, addKw, addTempKw, cloneUnit, def, effStats, has, isTribe, makeUnit, mult, ownerBonus, pick, rand, removeKw, sample, tribeOf, CONFIG, TMP_KW } from './core';
-import { handDeaths, EFFECTS, balloonRally, hasBattlecry, battlecryTimes, type CCtx } from './effects';
+import { handDeaths, EFFECTS, MISSION_NEED, balloonRally, hasBattlecry, battlecryTimes, type CCtx } from './effects';
 import { gainNew, returnToPool, combatDamage, drawFromPool, baseDamage, DAMAGE_PER_UNIT, onBattlecryTriggered } from './game';
 import { heroHooks, heroSoc, powersOf, trinketCount, VESPER_TURN } from './heroes';
 import { fxLit, withFx } from './fx';
@@ -721,6 +721,8 @@ export class Combat {
       this.inExchange = false;
       for (const w of [...side.units]) if (w.hp > 0) this.watch(w, () => EFFECTS[w.cardId]?.onRallyFriendly?.(this.ctx(w), a));
     }
+    // Helliga: whenever a friendly unit attacks
+    for (const w of [...side.units]) if (w.hp > 0 && EFFECTS[w.cardId]?.onFriendlyAttack) this.watch(w, () => EFFECTS[w.cardId]!.onFriendlyAttack!(this.ctx(w), a));
     // Rally
     if (e?.rally && !splash) {
       e.rally(this.ctx(a), t);
@@ -913,10 +915,10 @@ export function runCombat(g: GameState, a: Player, b: Player, bIsGhost: boolean)
     for (const u of i === 0 ? a.board : b.board) {
       u.mem.ltBattles = (u.mem.ltBattles ?? 0) + 1;
       for (const [k, n] of Object.entries(c.life.get(u.uid) ?? {})) u.mem[k] = (u.mem[k] ?? 0) + n;
-      // White Worm's Mission: once it has dealt 50 damage, 3 White Gems (Golden: 6)
+      // White Worm's Mission: once it has dealt 40 damage, 3 White Gems (Golden: 6)
       if (u.cardId === 'white_worm' && !u.mem.mDone) {
-        u.mem.mission = Math.min(50, u.mem.ltDealt ?? 0);
-        if (u.mem.mission >= 50) {
+        u.mem.mission = Math.min(MISSION_NEED.white_worm, u.mem.ltDealt ?? 0);
+        if (u.mem.mission >= MISSION_NEED.white_worm) {
           u.mem.mDone = 1;
           withFx(g, s.owner, { unit: u }, 'Mission done!', () => { for (let k = 0; k < 3 * mult(u); k++) gainNew(g, s.owner, 'white_gem'); });
         }

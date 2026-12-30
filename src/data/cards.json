@@ -2375,8 +2375,8 @@
    "tier": 6,
    "atk": 18,
    "hp": 20,
-   "text": "When you play a Spell during combat, give your units +2/+2. Avenge (2): Play 2 Potato Gems.",
-   "goldenText": "When you play a Spell during combat, give your units +4/+4. Avenge (2): Play 4 Potato Gems.",
+   "text": "Whenever a friendly unit attacks, cast This Glow.",
+   "goldenText": "Whenever a friendly unit attacks, cast This Glow twice.",
    "keywords": []
   },
   {
@@ -2579,6 +2579,19 @@
    "cost": 3
   },
   {
+   "id": "this_glow",
+   "name": "This Glow",
+   "tribe": "neutral",
+   "tier": 3,
+   "atk": 0,
+   "hp": 0,
+   "text": "Give your units +1/+1.",
+   "goldenText": "Give your units +1/+1.",
+   "keywords": [],
+   "spell": true,
+   "cost": 2
+  },
+  {
    "id": "blessin",
    "name": "Blessin'",
    "tribe": "neutral",
@@ -2740,7 +2753,7 @@
    "name": "Big Pepper",
    "tribe": "dragons",
    "tier": 1,
-   "atk": 1,
+   "atk": 2,
    "hp": 1,
    "text": "Arrive: Summon a 1/1 Little Pepper.",
    "goldenText": "Arrive: Summon a 2/2 Little Pepper.",
@@ -3190,8 +3203,8 @@
    "tier": 3,
    "atk": 3,
    "hp": 7,
-   "text": "Mission: Once this deals 50 damage, get 3 White Gems.",
-   "goldenText": "Mission: Once this deals 50 damage, get 6 White Gems.",
+   "text": "Mission: Once this deals 40 damage, get 3 White Gems.",
+   "goldenText": "Mission: Once this deals 40 damage, get 6 White Gems.",
    "keywords": []
   },
   {

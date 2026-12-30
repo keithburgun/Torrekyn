@@ -564,7 +564,7 @@ const ABILITY: Record<string, SampleName> = {
   howler: 'abomination', librarian: 'learn_spell', teacher: 'learn_spell', academic: 'learn_spell', orbo_pet: 'orb', bonker: 'bomb_lay',
   crystal_egg: 'bomb_lay', ash: 'blazing', vampire: 'bat', owl_summoner: 'bat', thicket: 'crush', haste: 'rush', royal_guard: 'guardian',
   roll_guard: 'guardian', hug: 'kiss', romance: 'kiss', aerial_drone: 'rocket', chosen_name: 'rune', ancient_name_neverending: 'rune',
-  blessin: 'rune', cursed_vines: 'curse', vulnerability: 'curse', buzz_boink: 'current', archnode: 'current',
+  blessin: 'rune', this_glow: 'rune', cursed_vines: 'curse', vulnerability: 'curse', buzz_boink: 'current', archnode: 'current',
 };
 /** a hero's own power sound (otherwise the usual) */
 const HERO_POWER: Record<string, SampleName> = { locas_clare: 'laugh' };

@@ -146,7 +146,7 @@ const GLYPH_OF = {
   golden_light: 'sun', drill_sgt: 'star', shopkeep: 'coin', intern: 'briefcase', pyro: 'flame', jeweler: 'gem', treasure: 'chest',
   biker: 'wheel', investor: 'chart', red_gem: 'gem', purveyor: 'coin', gargoil: 'wings', miner: 'pickaxe', bill_milton: 'tophat',
   gem_wizard: 'hat', exploit: 'claw', sword: 'sword', shield_neutral: 'shield', pickaxe: 'pickaxe', scout: 'compass',
-  silver_banner: 'banner', gold_banner: 'banner', poison: 'flask', vampire: 'fang', locas: 'eye', spoonful: 'spoon', grief: 'droplet',
+  this_glow: 'gem', silver_banner: 'banner', gold_banner: 'banner', poison: 'flask', vampire: 'fang', locas: 'eye', spoonful: 'spoon', grief: 'droplet',
   sarinee: 'moon', broken_land: 'mountains', tom_judith: 'bell', omni_gem: 'gem', skel: 'skull', rootling: 'roots', phoenix: 'bird',
   pumpkin: 'pumpkin', dragon: 'dragon',
 };

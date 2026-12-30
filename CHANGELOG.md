@@ -2,6 +2,14 @@
 
 Newest first. The version shows on the title screen.
 
+## 0.16.481 — 2026-12-30
+- The player list shows what everyone is playing, whether you've fought them or not: a square in the colour of the faction more than half their army belongs to, or a "?" for a mix. Point at it for "Playing: Business Demons"; the large view says it too.
+- New Tier 3 Spell: **This Glow** (2 Gold): Give your units +1/+1.
+- Helliga: "Whenever a friendly unit attacks, cast This Glow." (Golden: twice.)
+- White Worm's Mission: 40 damage (was 50).
+- Big Pepper: 2/1 (was 1/1).
+- Fixed: Game Designer did nothing with an Amp Cabinet made All Types by Orange Cab in your army, or with a unit of every faction. With one of each, it now offers units of the factions you have fewest of.
+
 ## 0.16.480 — 2026-12-30
 - Stronger bots:
   - The better rivals (BOGMAN_ and up) now know everything the best one does: which Trinkets are worth taking, when to Refresh and when a Spell beats a unit. What sets them apart is how often they slip. Against their old selves they gained 47 to 187 Elo.

@@ -28,7 +28,8 @@ const pct = (n: number) => `${((n / 66) * 100).toFixed(4)}%`;
 const WIN = { x: 3, y: 1, w: 48, h: 10 };
 const WASH = 'rgba(110, 215, 255, 0.12)';
 
-const FACTION: Record<string, string> = {
+/** each faction's colour (its card plate's) */
+export const FACTION: Record<string, string> = {
   neverending: '#8a4fd6', azure: '#2c4fb8', kindred: '#f07cc4', brambor: '#8b5a2b', cloister: '#2f7d4a', alcove: '#f4f1e8', demons: '#e0441c', dragons: '#f47c1c', monsters: '#1b1a1f',
   neutral: '#6b625a', spell: '#c4c6cf',
 };
