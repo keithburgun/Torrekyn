@@ -35,6 +35,12 @@ describe('beats', () => {
     expect(got.map((b) => b.at)).toEqual(['shop', 'shop', 'shop']);
     expect(got[1].text).toBe('Shop units: +2 Health');
   });
+  it('Omni-Gem: "All Gems improved!" once, not each Gem in turn', () => {
+    const { g, p } = setup();
+    p.hand = [makeUnit(g, 'omni_gem')];
+    play(g, p, 0, 0);
+    expect(boons(p.fx)).toEqual([{ at: 'src', text: 'All Gems improved!' }]);
+  });
   it('in battle: Enchantress improving your Potato Gems, Sapling\'s Gold, once each', () => {
     const { g, p } = setup();
     const e = makeUnit(g, 'andromeda_robin'); e.atk = 0; e.hp = 999; e.kw = [];

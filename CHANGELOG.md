@@ -2,6 +2,9 @@
 
 Newest first. The version shows on the title screen.
 
+## 0.16.472 — 2026-12-29
+- Omni-Gem says "All Gems improved!" once, instead of naming every Gem in turn.
+
 ## 0.16.471 — 2026-12-29
 - Agneth Sparrow is "The wise sorcerer".
 

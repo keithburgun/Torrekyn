@@ -5,6 +5,7 @@
  */
 import type { Player, Tribe } from './types';
 import { TRIBE_NAMES, def } from './core';
+import { GEMS } from './effects';
 
 /** at: where it shows (the Refresh or Upgrade button, the whole Shop, or the card that did it) */
 export interface Boon { text: string; at: 'refresh' | 'upgrade' | 'shop' | 'src' }
@@ -41,6 +42,10 @@ export function boonSnap(p: Player): Snap {
 /** what got better from one moment to the next, in words (a cost: when it went down) */
 export function boonDiff(a: Snap, b: Snap): Boon[] {
   const out: Boon[] = [];
+  // every Gem at once (Omni-Gem): one line, not seven
+  const gems = GEMS.map((id) => (b.get(`gem:${id}`)?.[0] ?? 0) - (a.get(`gem:${id}`)?.[0] ?? 0));
+  const least = Math.min(...gems), all = least > 0 && gems.every((n) => n === least);
+  if (all) out.push({ at: 'src', text: `All Gems improved${least > 1 ? ` x${least}` : ''}!` });
   for (const [k, now] of b) {
     const was = a.get(k) ?? [0, 0], x = now[0] - was[0], y = now[1] - was[1];
     const [kind, id] = k.split(':');
@@ -57,7 +62,7 @@ export function boonDiff(a: Snap, b: Snap): Boon[] {
     else if (kind === 'shop') out.push({ at: 'shop', text: `${id === 'all' ? 'Shop units' : `${fac(id)} units in the Shop`}: ${stats(x, y)}` });
     else if (kind === 'root') out.push({ at: 'shop', text: `Each Refresh: ${stats(6 * x, 6 * x)}` });
     else if (kind === 'discount') out.push({ at: 'shop', text: `Shop cards cost ${x} less` });
-    else if (kind === 'gem') out.push({ at: 'src', text: `${def(id).name} improved${x > 1 ? ` x${x}` : ''}` });
+    else if (kind === 'gem' && !all) out.push({ at: 'src', text: `${def(id).name} improved${x > 1 ? ` x${x}` : ''}` });
   }
   // (an upgrade that became free leaves the list: its cost was put as 0)
   for (const [k, was] of a) if (k.startsWith('upgrade:') && !b.has(k) && ![...b.keys()].some((x) => x.startsWith('upgrade:'))) out.push({ at: 'upgrade', text: `Upgrade costs ${was[0]} less` });
