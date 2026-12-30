@@ -32,7 +32,10 @@ const FACTION: Record<string, string> = {
   neverending: '#8a4fd6', azure: '#2c4fb8', kindred: '#f07cc4', brambor: '#8b5a2b', cloister: '#2f7d4a', alcove: '#f4f1e8', demons: '#e0441c', dragons: '#f47c1c', monsters: '#1b1a1f',
   neutral: '#6b625a', spell: '#c4c6cf',
 };
-const RAINBOW = ['neverending', 'azure', 'kindred', 'brambor', 'cloister', 'alcove', 'demons', 'dragons', 'monsters'];
+/** All Types: every faction's colour once, in diagonal bands (ordered so neighbours differ; the cream one at the end and the pink one between the
+ *  words, clear of the white letters). Each band is BAND art px wide and steps one art px sideways per row, so it's on the plate's own pixel grid. */
+const BANDS = ['alcove', 'azure', 'dragons', 'kindred', 'cloister', 'neverending', 'monsters', 'demons', 'brambor'];
+const BAND = 6;
 
 function load(src: string) {
   return new Promise<HTMLImageElement>((ok, no) => { const i = new Image(); i.onload = () => ok(i); i.onerror = no; i.src = src; });
@@ -67,11 +70,14 @@ function ring(img: HTMLImageElement, plain66 = false) {
 function plate(x: CanvasRenderingContext2D, ox: number, oy: number, tribe: string, plateImg: HTMLImageElement) {
   const wx = (ox + WIN.x) * S, wy = (oy + WIN.y) * S, ww = WIN.w * S, wh = WIN.h * S;
   if (tribe === 'all') {
-    const g = x.createLinearGradient(wx, 0, wx + ww, 0);
-    RAINBOW.forEach((t, i) => g.addColorStop(i / (RAINBOW.length - 1), FACTION[t]));
-    x.fillStyle = g;
-  } else x.fillStyle = FACTION[tribe] ?? FACTION.neutral;
-  x.fillRect(wx, wy, ww, wh);
+    for (let py = 0; py < WIN.h; py++) for (let px = 0; px < WIN.w; px++) {
+      x.fillStyle = FACTION[BANDS[Math.floor((px + py) / BAND) % BANDS.length]];
+      x.fillRect(wx + px * S, wy + py * S, S, S);
+    }
+  } else {
+    x.fillStyle = FACTION[tribe] ?? FACTION.neutral;
+    x.fillRect(wx, wy, ww, wh);
+  }
   x.drawImage(plateImg, ox * S, oy * S, PW * S, PH * S);
 }
 

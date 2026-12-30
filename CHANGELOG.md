@@ -2,6 +2,9 @@
 
 Newest first. The version shows on the title screen.
 
+## 0.16.470 — 2026-12-29
+- The All Types plate is diagonal bands of the nine faction colours, on the plate's own pixels, instead of a smooth rainbow.
+
 ## 0.16.469 — 2026-12-29
 - Life of Egg: "End of Turn: Play one Crystal Egg on one unit of each faction." (It played 7 on each of them.)
 

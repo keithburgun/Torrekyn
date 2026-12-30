@@ -543,7 +543,6 @@ html, body { background: #202125; }
 /* the same banner at the bottom of the big card */
 #stage .bigcard .tribe { padding-bottom: calc(3 * var(--u)); }
 #stage .bigcard .tribe span { display: inline-block; background: var(--tc); color: #fff6e6; padding: var(--u) calc(4 * var(--u)) 0; line-height: calc(11 * var(--u)); box-shadow: 0 0 0 var(--u) var(--ink-dark); }
-#stage .bigcard.t-all .tribe span, #stage .card.t-all .tribe-plate { background: linear-gradient(90deg, var(--t-neverending), var(--t-azure), var(--t-kindred), var(--t-brambor), var(--t-cloister), var(--t-alcove), var(--t-demons), var(--t-dragons), var(--t-monsters)); }
 /* keyword marks: a row between the two numbers */
 #stage .card .kws { top: auto; right: auto; bottom: calc(2 * var(--u)); left: 50%; transform: translateX(-50%); flex-direction: row; gap: 0; }
 #stage .card.kw-divineShield::after { bottom: calc(-13 * var(--u)); }
@@ -863,7 +862,7 @@ html.bg-sad #stage.game-bg, #stage.game-bg.bg-night { background-image: url('../
 #stage .card.t-neutral .tribe-plate, #stage .bigcard.t-neutral .tribe span { --pc: #6b625a; }
 #stage .card.t-all .tribe-plate, #stage .bigcard.t-all .tribe span {
   background: url('../assets/ui/tribe_plate.png') 0 0 / 100% 100% no-repeat,
-    linear-gradient(90deg, var(--t-neverending), var(--t-azure), var(--t-kindred), var(--t-brambor), var(--t-cloister), var(--t-alcove), var(--t-demons), var(--t-dragons), var(--t-monsters)) 50% 33.333% / 88.889% 76.923% no-repeat !important; }
+    linear-gradient(135deg, var(--t-alcove) 0.0% 11.1%, var(--t-azure) 11.1% 22.2%, var(--t-dragons) 22.2% 33.3%, var(--t-kindred) 33.3% 44.4%, var(--t-cloister) 44.4% 55.6%, var(--t-neverending) 55.6% 66.7%, var(--t-monsters) 66.7% 77.8%, var(--t-demons) 77.8% 88.9%, var(--t-brambor) 88.9% 100.0%) 50% 33.333% / 88.889% 76.923% no-repeat !important; }
 /* small cards: a stat of 100 or more (3+ digits, shown as 123 or 1.2k) switches to the body font, TinyComfortable */
 #stage .card .stat[data-big] {
   font-family: var(--text); font-size: var(--fs-text) !important; letter-spacing: 0 !important; }
