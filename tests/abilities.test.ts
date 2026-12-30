@@ -121,10 +121,10 @@ describe('every ability changes something', () => {
   it('bots line up big, Rally and Flurry units on the left, Avenge units on the right', () => {
     const { g, p } = setup(32);
     const green = makeUnit(g, 'amalgam'); green.kw.push('windfury');
-    p.board = [makeUnit(g, 'honeysuckle_brambor'), makeUnit(g, 'amalgam'), makeUnit(g, 'doctor'), green, makeUnit(g, 'splashmaster')];
+    p.board = [makeUnit(g, 'desert_peeper'), makeUnit(g, 'amalgam'), makeUnit(g, 'doctor'), green, makeUnit(g, 'splashmaster')];
     arrange(p);
     const ids = p.board.map((u) => (u === green ? 'double' : u.cardId));
-    expect(ids[ids.length - 1]).toBe('honeysuckle_brambor'); // Avenge waits on the right
+    expect(ids[ids.length - 1]).toBe('desert_peeper'); // Avenge waits on the right
     expect(ids.slice(0, 3).sort()).toEqual(['doctor', 'double', 'splashmaster'].sort()); // the big one, Rally and Flurry lead
   });
 
@@ -137,7 +137,7 @@ describe('every ability changes something', () => {
     bot.bot!.bonus = 1000; // (so much that every unit is sure to get something)
     const big = makeUnit(g, 'amalgam'); big.atk = 5000;
     const bub = makeUnit(g, 'amalgam'); bub.kw = ['divineShield'];
-    const av = makeUnit(g, 'honeysuckle_brambor');
+    const av = makeUnit(g, 'desert_peeper');
     const small = makeUnit(g, 'amalgam');
     bot.board = [av, small, bub, big];
     const before = [av, small, bub, big].map((u) => u.atk);

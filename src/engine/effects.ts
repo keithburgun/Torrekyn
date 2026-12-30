@@ -939,9 +939,8 @@ export const EFFECTS: Record<string, Effect> = {
     avengeFn: (c) => { for (let i = 0; i < 2 * c.m; i++) playGemOn(cctx(c), 'ancient_name_brambor', c.self); },
   },
   honeysuckle_brambor: {
-    // a Potato Gem and a random Brambor unit (Golden: 2 of each)
-    avenge: [3, 3],
-    avengeFn: (c) => { for (let i = 0; i < c.m; i++) { gain(c, 'ancient_name_brambor'); gain(c, randomTribeUpTo(c, 'brambor')); } },
+    // Foxglove. Deathrattle: a Potato Gem to your hand (Golden: 2)
+    deathrattle: (c) => { if (c.side.persistent) for (let i = 0; i < c.m; i++) gain(c, 'ancient_name_brambor'); },
   },
   root: {
     // Arrive: for the rest of the game, each Refresh gives a random Tavern unit +6/+6 (see reroll; Golden: twice)

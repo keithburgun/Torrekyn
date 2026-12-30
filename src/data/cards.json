@@ -677,8 +677,8 @@
    "tier": 2,
    "atk": 1,
    "hp": 6,
-   "text": "Avenge (3): Gain a Potato Gem and a random Brambor unit.",
-   "goldenText": "Avenge (3): Gain 2 Potato Gems and 2 random Brambor units.",
+   "text": "Deathrattle: Gain a Potato Gem.",
+   "goldenText": "Deathrattle: Gain 2 Potato Gems.",
    "keywords": []
   },
   {

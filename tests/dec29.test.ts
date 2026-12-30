@@ -175,3 +175,24 @@ describe('Ice Golem', () => {
     }
   });
 });
+
+describe('Foxglove', () => {
+  it('Deathrattle: a Potato Gem (Golden: 2), in battle and in the Shop; none from a practice battle', async () => {
+    const { Combat } = await import('../src/engine/combat');
+    const { destroyUnit } = await import('../src/engine/game');
+    for (const golden of [false, true]) {
+      const gems = Array(golden ? 2 : 1).fill('ancient_name_brambor');
+      const { g, p } = setup();
+      p.hand = []; p.board = [makeUnit(g, 'honeysuckle_brambor', golden)];
+      const foe = () => { const u = makeUnit(g, 'skel'); u.atk = 99; u.hp = 99; return u; };
+      const fight = (persistent: boolean) => new Combat(g, { p, board: p.board, tier: 1, persistent }, { p: g.players[1], board: [foe()], tier: 1, persistent: false }).run();
+      fight(false);
+      expect(p.hand).toEqual([]);
+      fight(true);
+      expect(p.hand.map((u) => u.cardId)).toEqual(gems);
+      p.hand = [];
+      destroyUnit(g, p, p.board[0], true);
+      expect(p.hand.map((u) => u.cardId)).toEqual(gems);
+    }
+  });
+});

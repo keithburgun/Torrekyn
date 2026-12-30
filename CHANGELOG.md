@@ -2,6 +2,9 @@
 
 Newest first. The version shows on the title screen.
 
+## 0.16.467 — 2026-12-29
+- Foxglove: "Deathrattle: Gain a Potato Gem." (Golden: 2; was an Avenge.)
+
 ## 0.16.466 — 2026-12-29
 - Purple Gem is Tier 4 and gives +2/+2 (was Tier 3, +1/+1). White Gem is Tier 5 and gives +6/+6 (was Tier 3, +4/+4). Green Gem and Potato Gem are Tier 2 (were Tier 3).
 
