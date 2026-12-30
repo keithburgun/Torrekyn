@@ -903,7 +903,7 @@ export function castSpell(g: GameState, p: Player, handIdx: number, targetUid?: 
   }
   p.spellsCast = (p.spellsCast ?? 0) + 1;
   (p.castLog ??= []).push(u.cardId); // (the Spells you've cast, in order: bot learning, tests/learn.test.ts)
-  heroHooks.onCast(g, p); // (Monster Magic)
+  heroHooks.onCast(g, p); // (Stalagmite)
   if (target && p.board.includes(target)) withFx(g, p, { unit: target }, 'Ability', () => spellOnUnit(g, p, target)); // (Planner's Mission)
   // Vivi, Wizard Tower: each Spell you cast improves it
   for (const b of p.board) if (b.cardId === 'commitment' || b.cardId === 'ocean_sky') b.mem.imp = (b.mem.imp ?? 0) + 1;

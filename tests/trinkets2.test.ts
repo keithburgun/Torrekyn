@@ -89,7 +89,7 @@ describe('new Trinkets', () => {
     expect(p.hand.map((u) => u.cardId)).toEqual(['pumpkin']);
   });
 
-  it('Monster Magic: each Spell cast gives Monsters +1 Attack, wherever they are', () => {
+  it('Stalagmite: each Spell cast gives Monsters +1 Attack, wherever they are', () => {
     const { g, p } = setup('monster_magic');
     p.hand = [makeUnit(g, 'coin'), makeUnit(g, 'coin')];
     const m = makeUnit(g, 'beetle');

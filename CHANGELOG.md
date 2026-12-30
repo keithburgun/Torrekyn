@@ -2,6 +2,9 @@
 
 Newest first. The version shows on the title screen.
 
+## 0.16.484 — 2026-12-30
+- The Trinket Monster Magic is now called Stalagmite.
+
 ## 0.16.483 — 2026-12-30
 - Victory / Defeat: your rating change is written in green or red, with no box behind it.
 
