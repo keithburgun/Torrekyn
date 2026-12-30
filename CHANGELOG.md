@@ -2,6 +2,10 @@
 
 Newest first. The version shows on the title screen.
 
+## 0.16.474 — 2026-12-29
+- New lock art, everywhere the game shows a lock: cards summoned from your hand, units waiting for a Shop Tier, locked units, hero powers, achievements and options.
+- Victory / Defeat: your placement ("Third place") stands right under it in large letters.
+
 ## 0.16.473 — 2026-12-29
 - Ocean Sky is now Wizard Tower, 8/6: "Start of Combat: Give your Azure units +2/+2. Improves after you cast a Spell." (+1/+1 more for each Spell; Golden: double.)
 

@@ -195,7 +195,7 @@ b { font-weight: 800; }
 .card.selected .face { box-shadow: 0 0 0 4px #fff, 0 0 0 8px var(--pink), 0 0 30px 8px rgba(255, 127, 191, 0.55) !important; }
 .card.targetable { cursor: crosshair; }
 .card.targetable .face { animation: pulse 0.9s ease-in-out infinite; }
-.card.locked .art::before { content: '🔒'; position: absolute; left: 6px; top: 6px; font-size: 16px; }
+.card.locked .art::before { content: ''; position: absolute; left: 6px; top: 6px; width: 34px; height: 36px; background: url('../assets/ui/lock.png') 0 0 / 100% 100% no-repeat; image-rendering: pixelated; }
 .card.dragging { opacity: 0.25; }
 .card[data-zone="combat"] { transition: transform 0.15s, opacity 0.25s; } /* combat slides are animated in combatView.ts */
 .card.ghost { pointer-events: none; z-index: 100; transform: rotate(-5deg) scale(1.1); transition: none; opacity: 0.96; }
@@ -1233,13 +1233,15 @@ svg.aim-arrow.locked .aim-ring { opacity: 0.9; animation: aim-ring 0.9s ease-in-
 #stage.portrait .result-banner p.rb-lead { font-size: 44px; }
 
 /* a card waiting in hand until your Tavern reaches its tier (Mazrael) */
-.card.hand-locked { filter: grayscale(0.55) brightness(0.8); }
+.card.hand-locked > * { filter: grayscale(0.55) brightness(0.8); }
 .card.hand-locked::before { position: absolute; left: 50%; top: 38%; transform: translate(-50%, -50%); z-index: 6; white-space: nowrap;
   padding: 4px 10px; border-radius: 999px; background: rgba(30, 22, 48, 0.88); color: #ffe7a0; font: 700 15px/1.2 var(--display); box-shadow: 0 2px 8px rgba(0,0,0,.4); }
-.card.hand-locked.unlock-3::before { content: '🔒 Tier 3'; }
-.card.hand-locked.unlock-4::before { content: '🔒 Tier 4'; }
-.card.hand-locked.unlock-5::before { content: '🔒 Tier 5'; }
-.card.hand-locked.unlock-6::before { content: '🔒 Tier 6'; }
+.card.hand-locked.unlock-3::before { content: 'Tier 3'; }
+.card.hand-locked.unlock-4::before { content: 'Tier 4'; }
+.card.hand-locked.unlock-5::before { content: 'Tier 5'; }
+.card.hand-locked.unlock-6::before { content: 'Tier 6'; }
+/* (the lock stands before the words, in its own pixels) */
+#stage .card.hand-locked::before { background: url('../assets/ui/lock.png') 8px center / 34px 36px no-repeat rgba(30, 22, 48, 0.88); image-rendering: pixelated; padding: 0 10px 0 50px; line-height: 46px; border-radius: 0; box-shadow: none; }
 #stage.portrait .card.hand-locked::before { font-size: 24px; }
 
 /* hot streak on the leaderboard */

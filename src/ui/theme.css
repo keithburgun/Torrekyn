@@ -720,7 +720,7 @@ html, body { background: #202125; }
 /* a card in hand already summoned into this battle: dark, with a lock (its stats keep updating: it can still be buffed) */
 #stage .card.hand-used > :not(.hand-lock):not(.stat) { filter: grayscale(1) brightness(0.55); }
 #stage .card .hand-lock { position: absolute; left: 0; right: 0; top: 36%; display: flex; justify-content: center; color: var(--body); z-index: 6; pointer-events: none; }
-#stage .card .hand-lock svg.pix-ico { width: calc(18 * var(--u)); height: calc(20 * var(--u)); max-height: none; filter: drop-shadow(0 calc(2 * var(--u)) 0 var(--ink-dark)); }
+#stage .card .hand-lock svg.pix-ico { width: calc(17 * var(--u)); height: calc(18 * var(--u)); max-height: none; filter: drop-shadow(0 calc(2 * var(--u)) 0 var(--ink-dark)); }
 /* replay: turn, previous / next turn and Exit, top centre; the other players' panel stays on the left */
 #stage .replay-bar { transform: translate(-50%, -50%); display: flex; align-items: center; gap: calc(3 * var(--u)); z-index: 60; }
 #stage .replay-bar .rb-turn { font-family: var(--display); font-size: var(--fs-head); color: var(--gold-c); padding: 0 calc(3 * var(--u)); white-space: nowrap; }
@@ -988,7 +988,7 @@ html.bg-sad #stage .cv-full { background-image: url('../assets/ui/game_bg.png');
 #stage .bigcard .art-wrap { top: calc(32 * var(--u)) !important; }
 #stage .bigcard .text { top: calc(99 * var(--u)); height: calc(48 * var(--u)); }
 #stage .bigcard .text.xdense { line-height: calc(8.5 * var(--u)); top: calc(95 * var(--u)); height: calc(53 * var(--u)); }
-/* a card waiting in hand for your Tier (Mazrael): its "🔒 Tier N" badge centred on the card */
+/* a card waiting in hand for your Tier (Mazrael): its lock and "Tier N" badge centred on the card */
 #stage .card.hand-locked::before { top: 44%; }
 #stage .float-num.heal { color: #8dff9a; white-space: nowrap; }
 /* Choose your Hero: a dark red title; the factions in two rows; hero names 2 px lower */
@@ -1035,8 +1035,8 @@ html.bg-sad #stage .cv-full { background-image: url('../assets/ui/game_bg.png');
 #stage .btn.rel-count { pointer-events: none; padding: 4px 14px 6px !important; min-height: 0; min-width: 0; height: auto; width: auto; line-height: 1.1; font-size: 18px; top: -40px; }
 /* a hero power still to be switched on (Derby's Coffee Run): a lock over the portrait, no glow once it's on */
 #stage .my-hero .hero-lock { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; z-index: 2; pointer-events: none;
-  font-size: 34px; line-height: 1; background: rgba(20, 16, 26, 0.45); }
-#stage.portrait .my-hero .hero-lock { font-size: 60px; }
+  font-size: 36px; line-height: 1; background: rgba(20, 16, 26, 0.45); }
+#stage.portrait .my-hero .hero-lock { font-size: 72px; }
 #stage .my-hero.powered .hero-portrait { box-shadow: none; animation: none; }
 /* the battle result ("You dealt 10 damage"): its box, unchanged, inside a holder framed with Keith's broken-corner box art */
 #stage .result-holder { position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%); z-index: 60;
@@ -1414,7 +1414,7 @@ html.bg-sad #stage .hero-modal .hero-anomaly b { color: var(--title); }
 #stage .ach-icon svg.pix-ico { height: 1em; color: #ffcf4a; }
 #stage .ach:not(.done) .ach-icon svg.pix-ico { color: #8a8494; }
 #stage .ach-icon { filter: none !important; }
-#stage .hero-lock svg.pix-ico { height: 1em; color: var(--body); filter: drop-shadow(0 3px 0 var(--ink-dark)); }
+#stage .hero-lock svg.pix-ico { height: 1em; max-height: none; color: var(--body); filter: drop-shadow(0 3px 0 var(--ink-dark)); }
 #stage .snowflake { text-shadow: none !important; color: #d8f8ff; }
 #stage .snowflake svg.pix-ico { height: 14px; }
 /* the cards' own flashes: brighter, no soft glow */
@@ -1564,3 +1564,12 @@ html.bg-sad #stage .hero-modal .hero-anomaly b { color: var(--title); }
 /* phones: the factions strip is thin (just the colours); the area that takes a tap is taller than it looks */
 #stage.portrait .tribes-chip:not(.anomaly-chip) { padding: 0 calc(4 * var(--u)); }
 #stage.portrait .tribes-chip:not(.anomaly-chip) .tdots::after { content: ''; position: absolute; inset: -23px 0; }
+
+/* the lock is a sprite (17x18): whole-number sizes, so its pixels stay square and even */
+#stage .daily-btn.locked svg.pix-lock, #stage .ach-icon svg.pix-lock { width: 34px; height: 36px; max-height: none; }
+#stage .opt-locked svg.pix-lock { width: 17px; height: 18px; max-height: none; }
+#stage.portrait .opt-locked svg.pix-lock { width: 34px; height: 36px; }
+
+/* Victory / Defeat: your placement right under it, as large as "Your final army" */
+#stage .over-res { display: flex; flex-direction: column; align-items: center; gap: calc(2 * var(--u)); }
+#stage .over-place { color: #fff; line-height: 1; }

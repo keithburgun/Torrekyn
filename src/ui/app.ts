@@ -1841,6 +1841,7 @@ export class App {
   }
 
   overHtml() {
+    const PLACES = ['First', 'Second', 'Third', 'Fourth', 'Fifth', 'Sixth', 'Seventh', 'Eighth'];
     const p = this.me;
     const place = p.placement || 1;
     const c = this.lastRating;
@@ -1863,8 +1864,8 @@ export class App {
     };
     const army = p.board.map((u, i) => `<div class="over-card">${bigCardHtml(unitView(p, u, 'board', i), '', p)}${lt(u)}</div>`).join('');
     const dailyLine = daily ? `<div class="dc-over">Daily Challenge · ${esc(dailyRuleName(daily))}${won ? '' : ' · finish 1st to win'}</div>` : '';
-    return `<div class="modal over-modal"><div class="over-head${won ? ' won' : ''}"><div class="over-hero" style="background-image:url('${heroArt(p.hero)}')"></div><h2 class="${won ? 'over-win' : 'over-lose'}">${daily ? (won ? 'Challenge Won!' : 'Challenge Failed') : won ? 'Victory!' : 'Defeat'}</h2></div>
-      <div class="hint lead" style="font-size:26px">You finished ${ordinal(place)}</div>
+    return `<div class="modal over-modal"><div class="over-head${won ? ' won' : ''}"><div class="over-hero" style="background-image:url('${heroArt(p.hero)}')"></div><div class="over-res"><h2 class="${won ? 'over-win' : 'over-lose'}">${daily ? (won ? 'Challenge Won!' : 'Challenge Failed') : won ? 'Victory!' : 'Defeat'}</h2>
+        <div class="over-label over-place">${PLACES[place - 1] ?? ordinal(place)} place</div></div></div>
       ${dailyLine}${rating}
       <div class="over-stats">${stat(this.g!.round, this.g!.round === 1 ? 'Turn played' : 'Turns played')}${stat(r.w, r.w === 1 ? 'Battle won' : 'Battles won', 'w')}${stat(r.l, r.l === 1 ? 'Battle lost' : 'Battles lost', 'l')}${r.d ? stat(r.d, r.d === 1 ? 'Tie' : 'Ties') : ''}</div>
       <div class="over-army-wrap"><div class="over-label">Your final army</div>
