@@ -369,7 +369,7 @@ export const HEROES: HeroDef[] = [
     progress: (g) => (g.round < CHANT_TURN ? `Turn ${CHANT_TURN}` : null),
   },
   {
-    id: 'agneth_sparrow', name: 'Agneth Sparrow', title: 'The horned sorcerer', power: 'Pocket Magic', avatar: 25, health: 60, cost: 1,
+    id: 'agneth_sparrow', name: 'Agneth Sparrow', title: 'The wise sorcerer', power: 'Pocket Magic', avatar: 25, health: 60, cost: 1,
     text: 'Get a random Spell.',
     // any Spell the Shop could offer now: up to your Shop's Tier, and from the factions in this game
     use: (g, p) => {

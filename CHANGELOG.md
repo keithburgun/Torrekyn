@@ -2,6 +2,9 @@
 
 Newest first. The version shows on the title screen.
 
+## 0.16.471 — 2026-12-29
+- Agneth Sparrow is "The wise sorcerer".
+
 ## 0.16.470 — 2026-12-29
 - The All Types plate is diagonal bands of the nine faction colours, on the plate's own pixels, instead of a smooth rainbow.
 
