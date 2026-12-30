@@ -2,6 +2,10 @@
 
 Newest first. The version shows on the title screen.
 
+## 0.16.464 — 2026-12-29
+- Trinkets explain themselves: hover one on the Trinket screen (phones: More info) to see the cards it names (Orange Cab: Amp Cabinet), its keywords, what the text leaves out (each Gem, for It is Officially Gem Time), and which units in your army it works with. Hovering a Trinket you own shows the cards it names too.
+- Orange Cab now says "Your Amp Cabinets are every faction this game."
+
 ## 0.16.463 — 2026-12-29
 - Effects show what they do, one beat at a time:
   - In battle, a white dot hops from the unit (or hero) giving stats or a keyword to each unit that gets it, with a sound, and the numbers go up as it lands. Start of Combat abilities (Hideout...) take a moment longer. In the Shop the same white dot replaces the gold orb.

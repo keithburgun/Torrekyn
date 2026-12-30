@@ -1,11 +1,11 @@
-import { usedNote } from '../engine/heroes';
+import { trinketDef, usedNote } from '../engine/heroes';
 import artManifest from '../data/art.json';
 import { store } from '../save/store';
 import artV2 from '../data/artV2.json';
 import artRetro from '../data/artRetro.json';
-import { CARDS, def, effStats, isSpell, ownerBonusParts, tavernAura, TRIBE_NAMES } from '../engine/core';
+import { CARDS, def, effStats, isSpell, isTribe, ownerBonusParts, tavernAura, TRIBE_NAMES } from '../engine/core';
 import { EFFECTS, GEMS, gemLevel, scoutTier, eggGives, privateerN } from '../engine/effects';
-import type { Keyword, Player, Unit, CombatFrameUnit } from '../engine/types';
+import type { Keyword, Player, Tribe, Unit, CombatFrameUnit } from '../engine/types';
 import { unitCounter } from '../engine/fx';
 
 export const BASE = import.meta.env.BASE_URL;
@@ -269,17 +269,47 @@ export function textInfo(text: string): { kws: string[]; cards: string[] } {
   relatedCards('skel'); // (builds the name list)
   const cards: string[] = [];
   for (const m of text.replace(/Bubble/gi, '').matchAll(NAME_RE!)) {
+    if (m[1][0] !== m[1][0].toUpperCase()) continue; // ("a plain copy" isn't a card's name)
     const id = NAME_ID.get(m[1].toLowerCase());
     if (id && !cards.includes(id)) cards.push(id);
   }
   const found: [number, string][] = [];
   for (const k of Object.keys(KEYWORD_HELP)) {
-    const m = new RegExp(`\\b${k}\\b`).exec(text);
+    // ("Your Deathrattles", "friendly Rallies" too)
+    const m = new RegExp(`\\b(${k}s?|${k.replace(/y$/, 'ies')})\\b`).exec(text);
     if (m) found.push([m.index, k]);
   }
   const kws = found.sort((a, b) => a[0] - b[0]).map(([, k]) => k);
   for (const id of cards) for (const k of cardKeywords({ cardId: id, golden: false, kw: [...def(id).keywords] })) if (!kws.includes(k)) kws.push(k);
   return { kws, cards: cards.slice(0, 2) };
+}
+
+/**
+ * What a Trinket needs explained, beyond textInfo: what the text leaves out (what the Gems are, what "improve" means), and
+ * which units in your army it works with right now.
+ */
+export function trinketInfo(id: string, p: Player): { kws: string[]; cards: string[]; notes: [string, string][] } {
+  const t = trinketDef(id);
+  const info = textInfo(t.text);
+  const notes: [string, string][] = [];
+  if (/random Gems/.test(t.text)) for (const g of GEMS) notes.push([def(g).name, gemText(p, g, false, def(g).text).replace(/<[^>]*>/g, '')]);
+  if (id === 'monster_kibble') notes.push(['Improve', `It gives +1 more Attack after each attack, for the rest of the game. (Now: ${t.progress!(p)}.)`]);
+  if (/\bGolden\b/.test(t.text)) notes.push(['Golden', 'Double the base stats, and a stronger ability.']);
+  // who in your army it works with
+  const own = (what: string, ok: (u: Unit) => unknown) => {
+    const n = new Map<string, number>();
+    for (const u of p.board) if (ok(u)) n.set(def(u.cardId).name, (n.get(def(u.cardId).name) ?? 0) + 1);
+    notes.push([`Your ${what}`, n.size ? `${[...n].map(([name, k]) => (k > 1 ? `${name} x${k}` : name)).join(', ')}.` : 'None in your army right now.']);
+  };
+  if (/Your Deathrattles/.test(t.text)) own('Deathrattle units', (u) => EFFECTS[u.cardId]?.deathrattle);
+  if (/Your Arrive|unit's Arrive/.test(t.text)) own('Arrive units', (u) => EFFECTS[u.cardId]?.battlecry);
+  if (/friendly Rallies/.test(t.text)) own('Rally units', (u) => EFFECTS[u.cardId]?.rally);
+  for (const tribe of Object.keys(TRIBE_NAMES)) {
+    const name = tribe[0].toUpperCase() + tribe.slice(1); // (as the texts say it: "Neverending units", "a friendly Dragon")
+    if (new RegExp(`\\b(your|friendly) (left-most and right-most )?${name.replace(/s$/, '')}(s| units?)?\\b`, 'i').test(t.text)) own(`${name}${/s$/.test(name) ? '' : ' units'}`, (u) => isTribe(u, tribe as Tribe));
+  }
+  // (a card it names being a Spell can be seen on the card)
+  return { kws: info.kws.filter((k) => k !== 'Spell' || /\bSpell/.test(t.text)), cards: info.cards, notes };
 }
 
 /** a related card, as shown beside a zoomed one (its base stats) */

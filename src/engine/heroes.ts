@@ -489,7 +489,7 @@ export const TRINKETS: TrinketDef[] = [
       const n = 1 + p.board.filter((x) => x.golden).length;
       u.atk += 4 * n; u.hp += 3 * n; addEnch(u, 'Offering', 4 * n, 3 * n);
     } },
-  { id: 'orange_cab', name: 'Orange Cab', cost: 4, text: 'Get an Amp Cabinet. Your Amp Cabinets have ALL minion types this game.',
+  { id: 'orange_cab', name: 'Orange Cab', cost: 4, text: 'Get an Amp Cabinet. Your Amp Cabinets are every faction this game.',
     onGain: (g, p) => { gainNew(g, p, 'tom_judith'); cabAllTypes(p); },
     onPlay: (g, p) => cabAllTypes(p), startTurn: (g, p) => cabAllTypes(p), endTurn: (g, p) => cabAllTypes(p) },
   { id: 'pumpkin_kind', name: 'Pumpkin', cost: 0, suits: 'brambor', text: 'Get a 1/1 Brambor Pumpkin that gains the Deathrattle of any other friendly unit that dies in combat.',
