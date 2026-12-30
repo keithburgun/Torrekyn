@@ -1406,7 +1406,6 @@ html.bg-sad #stage .hero-modal .hero-anomaly b { color: var(--title); }
 #stage *:not([class*="d6-"]):not(.pip), #stage *::before, #stage *::after { border-radius: 0 !important; }
 #stage .logo img { filter: drop-shadow(0 10px 0 rgba(0, 0, 0, 0.5)); }
 #stage .gear, #stage #mute-btn { box-shadow: none !important; }
-#stage .rating-change .rc-delta { padding: 0 10px; }
 #stage svg.pix-ico { display: inline-block; flex: none; align-self: center; width: auto; height: 0.7em; max-height: 0.7em; vertical-align: 0.05em; overflow: visible; }
 #stage .rc-arrow svg.pix-ico { height: 0.6em; }
 #stage .ach-icon svg.pix-ico { height: 1em; color: #ffcf4a; }

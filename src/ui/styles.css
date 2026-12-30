@@ -1049,9 +1049,9 @@ button.trinket-orb { appearance: none; border: 0; padding: 0; cursor: pointer; }
 .rating-change .rc-from { font-size: 26px; color: var(--ink-soft); }
 .rating-change .rc-arrow { font-size: 22px; color: var(--ink-soft); }
 .rating-change .rc-to { font-size: 40px; }
-.rating-change .rc-delta { font-size: 30px; padding: 0 12px; border-radius: 999px; }
-.rating-change.up { border-color: #7ee2b8; } .rating-change.up .rc-delta { color: #0f3a28; background: #7ee2b8; }
-.rating-change.down { border-color: var(--pink); } .rating-change.down .rc-delta { color: #fff; background: #c23a5c; }
+.rating-change .rc-delta { font-size: 30px; }
+.rating-change.up { border-color: #7ee2b8; } .rating-change.up .rc-delta { color: var(--good-c, #8fd16a); }
+.rating-change.down { border-color: var(--pink); } .rating-change.down .rc-delta { color: var(--hp-num, #e65a6a); }
 #stage.portrait .rating-change { padding: 16px 32px; gap: 16px; }
 #stage.portrait .rating-change .rc-label { font-size: 24px; }
 #stage.portrait .rating-change .rc-from { font-size: 40px; }
