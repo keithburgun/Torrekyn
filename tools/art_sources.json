@@ -2263,6 +2263,14 @@
    },
    "clear": true
   },
+  "contractor": {
+   "src": "L/contractor.png",
+   "px": true,
+   "retro": {
+    "copy": "L/contractor.png"
+   },
+   "clear": true
+  },
   "helliga": {
    "src": "L/helliga.png",
    "px": true,

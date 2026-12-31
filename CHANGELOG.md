@@ -2,6 +2,10 @@
 
 Newest first. The version shows on the title screen.
 
+## 0.16.493 — 2026-12-31
+
+- Contractor has its own art.
+
 ## 0.16.492 — 2026-12-31
 
 - Helliga has her own art.
