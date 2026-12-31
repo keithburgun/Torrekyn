@@ -1071,39 +1071,49 @@ html.bg-sad #stage .cv-full { background-image: url('../assets/ui/game_bg.png');
 #stage .confetti i { position: absolute; display: block; image-rendering: pixelated; }
 
 /* Choose Your Hero and Trinkets: what a hero's power or a trinket needs explained (keywords, the cards it names), beside the card on hover; phones use "More info" */
-#stage :is(.herocard, .trinketcard) { position: relative; }
-#stage :is(.herocard, .trinketcard) .hero-info { display: none; position: absolute; top: 0; z-index: 60; flex-direction: column; gap: 10px; width: 270px; cursor: default; }
-#stage :is(.herocard, .trinketcard) .hero-info.right { left: calc(100% + 14px); }
-#stage :is(.herocard, .trinketcard) .hero-info.left { right: calc(100% + 14px); align-items: flex-end; }
-#stage :is(.herocard, .trinketcard) .hero-info .kw-panel { width: 270px; box-sizing: border-box; }
+#stage :is(.herocard, .trinketcard, .disccard) { position: relative; }
+#stage :is(.herocard, .trinketcard, .disccard) .hero-info { display: none; position: absolute; top: 0; z-index: 60; flex-direction: column; gap: 10px; width: 270px; cursor: default; }
+#stage :is(.herocard, .trinketcard, .disccard) .hero-info.right { left: calc(100% + 14px); }
+#stage :is(.herocard, .trinketcard, .disccard) .hero-info.left { right: calc(100% + 14px); align-items: flex-end; }
+#stage :is(.herocard, .trinketcard, .disccard) .hero-info .kw-panel { width: 270px; box-sizing: border-box; }
 /* (the card inside is drawn 1.48 times its box: room for all of it, or it covers the hero's own text) */
-#stage :is(.herocard, .trinketcard) .hero-info .pop-card { width: 349px; height: 444px; flex: none; }
+#stage :is(.herocard, .trinketcard, .disccard) .hero-info .pop-card { width: 349px; height: 444px; flex: none; }
 /* it lies over the next hero: the mouse goes through it, so that one can still be hovered */
-#stage:not(.portrait) :is(.herocard, .trinketcard) .hero-info { pointer-events: none; }
-#stage:not(.portrait) :is(.herocard, .trinketcard):hover { z-index: 70; }
-#stage:not(.portrait) :is(.herocard, .trinketcard):hover .hero-info { display: flex; }
-#stage :is(.herocard, .trinketcard) .hero-more { display: none; }
-#stage.portrait :is(.herocard, .trinketcard) .hero-more { display: block; margin-top: auto; }
-#stage.portrait :is(.herocard, .trinketcard).info-open .hero-info { display: flex; position: static; width: 100%; align-items: center; }
-#stage.portrait :is(.herocard, .trinketcard).info-open .hero-info .kw-panel { width: 100%; }
+#stage:not(.portrait) :is(.herocard, .trinketcard, .disccard) .hero-info { pointer-events: none; }
+#stage:not(.portrait) :is(.herocard, .trinketcard, .disccard):hover { z-index: 70; }
+#stage:not(.portrait) :is(.herocard, .trinketcard, .disccard):hover .hero-info { display: flex; }
+#stage :is(.herocard, .trinketcard, .disccard) .hero-more { display: none; }
+#stage.portrait :is(.herocard, .trinketcard, .disccard) .hero-more { display: block; margin-top: auto; }
+#stage.portrait :is(.herocard, .trinketcard, .disccard).info-open .hero-info { display: flex; position: static; width: 100%; align-items: center; }
+#stage.portrait :is(.herocard, .trinketcard, .disccard).info-open .hero-info .kw-panel { width: 100%; }
 /* in a match: the cards your Hero Power names, beside its tooltip */
 #stage :is(.my-hero, .trinket-orb) .tip-cards { display: none; position: absolute; bottom: calc(100% + 14px); left: calc(50% + 139px); z-index: 60; gap: 12px; pointer-events: none; }
 #stage :is(.my-hero, .trinket-orb):hover .tip-cards { display: flex; }
 #stage :is(.my-hero, .trinket-orb) .tip-cards .pop-card { width: 349px; height: 444px; flex: none; }
-#stage :is(.herocard, .trinketcard) .hero-info .kw-panel, #stage :is(.herocard, .trinketcard) .hero-info .pop-card { animation: related-in 0.2s ease-out 0.15s both; }
-#stage.portrait :is(.herocard, .trinketcard).info-open .hero-info .pop-card { zoom: 0.72; }
+#stage :is(.herocard, .trinketcard, .disccard) .hero-info .kw-panel, #stage :is(.herocard, .trinketcard, .disccard) .hero-info .pop-card { animation: related-in 0.2s ease-out 0.15s both; }
+#stage.portrait :is(.herocard, .trinketcard, .disccard).info-open .hero-info .pop-card { zoom: 0.72; }
 /* a trinket's cards and panels stand side by side, centred on it (they're taller than it is), the cards nearest */
-#stage:not(.portrait) .trinketcard .hero-info { top: 50%; transform: translateY(-50%); text-align: left; width: max-content; align-items: center; }
-#stage:not(.portrait) .trinketcard .hero-info.right { flex-direction: row; }
-#stage:not(.portrait) .trinketcard .hero-info.left { flex-direction: row-reverse; }
-#stage .trinketcard .ti-kws, #stage .trinketcard .ti-cards { display: flex; flex-direction: column; gap: 10px; align-items: center; }
-#stage:not(.portrait) .trinketcard .ti-kws.many { display: grid; grid-template-columns: 270px 270px; align-items: start; }
-#stage:not(.portrait) .trinketcard .ti-cards.two .pop-card { zoom: 0.8; }
-#stage.portrait .trinketcard .ti-kws { width: 100%; }
-#stage.portrait .choices:has(.trinketcard.info-open) { align-items: flex-start; }
-#stage.portrait .modal:has(.trinketcard.info-open) { justify-content: safe center; overflow-y: auto; padding: 90px 0 24px; }
-#stage.portrait .modal:has(.trinketcard.info-open) > * { flex: none; }
-#stage .trinketcard .hero-more { margin-top: 0; }
+#stage:not(.portrait) :is(.trinketcard, .disccard) .hero-info { top: 50%; transform: translateY(-50%); text-align: left; width: max-content; align-items: center; }
+#stage:not(.portrait) :is(.trinketcard, .disccard) .hero-info.right { flex-direction: row; }
+#stage:not(.portrait) :is(.trinketcard, .disccard) .hero-info.left { flex-direction: row-reverse; }
+#stage :is(.trinketcard, .disccard) .ti-kws, #stage :is(.trinketcard, .disccard) .ti-cards { display: flex; flex-direction: column; gap: 10px; align-items: center; }
+#stage:not(.portrait) :is(.trinketcard, .disccard) .ti-kws.many { display: grid; grid-template-columns: 270px 270px; align-items: start; }
+#stage:not(.portrait) :is(.trinketcard, .disccard) .ti-cards.two .pop-card { zoom: 0.8; }
+#stage.portrait :is(.trinketcard, .disccard) .ti-kws { width: 100%; }
+/* a Discover choice (the triple reward and the rest): the cards its text names, a little smaller than the choices so they read as notes, with what its keywords mean under them */
+#stage:not(.portrait) .disccard .hero-info:is(.left, .right) { flex-direction: column; }
+#stage:not(.portrait) .disccard .ti-cards { flex-direction: row; flex-wrap: wrap; justify-content: center; max-width: 480px; }
+#stage:not(.portrait) .disccard .ti-cards .pop-card { zoom: 0.8; }
+#stage:not(.portrait) .disccard .ti-cards.three .pop-card { zoom: 0.6; }
+#stage.portrait .disccard { display: flex; flex-direction: column; align-items: center; }
+#stage.portrait .disccard .hero-more { margin: 8px auto 0; }
+#stage.portrait .disccard.info-open { width: 100%; }
+#stage.portrait .choices:has(:is(.trinketcard, .disccard).info-open) { align-items: flex-start; }
+#stage.portrait .modal:has(:is(.trinketcard, .disccard).info-open) { justify-content: safe center; overflow-y: auto; padding: 90px 0 24px; }
+#stage.portrait .modal:has(:is(.trinketcard, .disccard).info-open) > * { flex: none; }
+/* (its title runs to two lines: clear of the Look at army button) */
+#stage.portrait .modal:has(.disccard.info-open) { padding-top: 124px; }
+#stage :is(.trinketcard, .disccard) .hero-more { margin-top: 0; }
 /* phones: a trinket's sheet shows the cards it names */
 #stage .sheet .tip-cards { display: flex; justify-content: center; gap: 12px; }
 #stage .sheet .tip-cards .pop-card { width: 349px; height: 444px; flex: none; }

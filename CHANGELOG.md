@@ -2,6 +2,10 @@
 
 Newest first. The version shows on the title screen.
 
+## 0.16.495 — 2026-12-31
+
+- Discover choices (the triple reward and every other Discover of cards): hover over a choice to see the cards its text names and what its keywords mean, as in the Shop. On phones, each choice has a More info button.
+
 ## 0.16.494 — 2026-12-31
 
 - The best four rivals have a new way of choosing: a "turn judge", a network that looks at everything a player has (army, hand, Shop, Gold, Tier, Health, hero, Trinkets, how the others are doing) and predicts where they'll finish. It learned from 150,000 bot games. On each move the rival compares its usual choice with the alternatives, and takes another one only when the judge expects a clearly better finish.

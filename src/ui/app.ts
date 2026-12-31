@@ -21,7 +21,7 @@ import {
 import { HEROES, buyCost, canUseHeroPower, heroDef, heroHealth, mainActive, pickTrinket, powerCost, powersOf, trinketDef, usedNote, useHeroPower, type HeroDef } from '../engine/heroes';
 import type { CombatResult, GameState, Player, TripleEvent, Unit } from '../engine/types';
 import { CombatPlayer, SPEEDS, speedSetting } from './combatView';
-import { art, infoPanelHtml, bigCardHtml, cardArt, cardHtml, offeredUnit, setStat, statOf, esc, getArtStyle, heroArt, relatedCards, relatedCardHtml, textInfo, setArtStyle, trinketInfo, unitView, KEYWORD_HELP, KW_ICON, keywordPanelsHtml, enchRows, enchPanelHtml, type ArtStyle } from './view';
+import { art, cardKeywords, infoPanelHtml, bigCardHtml, cardArt, cardHtml, offeredUnit, setStat, statOf, esc, getArtStyle, heroArt, relatedCards, relatedCardHtml, textInfo, setArtStyle, trinketInfo, unitView, KEYWORD_HELP, KW_ICON, keywordPanelsHtml, enchRows, enchPanelHtml, type ArtStyle } from './view';
 import { clearSave, loadSave, save } from './save';
 import { debugOn, setDebug } from './debug';
 import { handCursor, setHandCursor } from './cursor';
@@ -888,14 +888,14 @@ export class App {
   heroInfoHtml(text: string, side: 'left' | 'right') { return this.infoHtml(textInfo(text), side); }
 
   /** the same for a Trinket: also what its text leaves out, and which of your units it works with */
-  private infoHtml(info: { kws: string[]; cards: string[]; notes?: [string, string][] }, side: 'left' | 'right') {
+  private infoHtml(info: { kws: string[]; cards: string[]; notes?: [string, string][] }, side: 'left' | 'right', from?: { cardId: string; golden: boolean }) {
     const { kws, cards, notes = [] } = info;
     if (!kws.length && !cards.length && !notes.length) return '';
     const panels = [...notes, ...kws.map((k) => [k, KEYWORD_HELP[k]] as const)].map(([t, x]) => infoPanelHtml(t, x));
-    const shown = cards.map((id) => `<div class="pop-card rel">${relatedCardHtml(id, this.me)}</div>`).join('');
+    const shown = cards.map((id) => `<div class="pop-card rel">${relatedCardHtml(id, this.me, from)}</div>`).join('');
     // (a Trinket's stand side by side: the panels, in two columns when there are many, then the cards)
     const body = !info.notes ? panels.join('') + shown
-      : (shown ? `<div class="ti-cards ${cards.length > 1 ? 'two' : ''}">${shown}</div>` : '') + (panels.length ? `<div class="ti-kws ${panels.length > 5 ? 'many' : ''}">${panels.join('')}</div>` : '');
+      : (shown ? `<div class="ti-cards ${cards.length > 1 ? 'two' : ''} ${cards.length > 2 ? 'three' : ''}">${shown}</div>` : '') + (panels.length ? `<div class="ti-kws ${panels.length > 5 ? 'many' : ''}">${panels.join('')}</div>` : '');
     return `<button class="btn hero-more" data-act="hero-more">More info</button><div class="hero-info ${side}" data-act="hero-more">${body}</div>`;
   }
 
@@ -1766,7 +1766,9 @@ export class App {
     return `<div class="modal"><button class="btn modal-hide" data-act="modal-hide" title="Look at your army, then come back">Look at army ${PIX.down}</button><h2 class="disc-title">${esc(d.reason)}</h2><div class="choices">${d.options.map((id, i) => {
       // with the stats it will have once it's yours (War Mech's Deathrattles and so on), not its base stats
       const u = d.units?.[i] ?? offeredUnit(id, !!d.golden, this.me);
-      return `<div class="choice" data-act="discover" data-idx="${i}">${bigCardHtml(u, '', this.me)}</div>`;
+      // what its keywords mean and the cards its text names, beside it on hover (phones: "More info"), as in the Shop
+      const info = this.infoHtml({ kws: cardKeywords(u), cards: relatedCards(id), notes: [] }, i >= d.options.length / 2 ? 'left' : 'right', { cardId: id, golden: u.golden });
+      return `<div class="choice disccard" data-act="discover" data-idx="${i}">${bigCardHtml(u, '', this.me)}${info}</div>`;
     }).join('')}</div></div>`;
   }
 
@@ -3160,9 +3162,9 @@ export class App {
       case 'check-update': e.preventDefault(); checkForUpdates(true); break;
       case 'hero-pick': selectHero(g!, el.dataset.id!); this.screen = 'shop'; this.commit(); break;
       case 'hero-more': { // (phones) show this hero's explanations; tap again to hide them
-        const card = el.closest('.herocard, .trinketcard');
+        const card = el.closest('.herocard, .trinketcard, .disccard');
         const was = card?.classList.contains('info-open');
-        for (const c of this.stage.querySelectorAll('.herocard.info-open, .trinketcard.info-open')) c.classList.remove('info-open');
+        for (const c of this.stage.querySelectorAll('.herocard.info-open, .trinketcard.info-open, .disccard.info-open')) c.classList.remove('info-open');
         if (!was) card?.classList.add('info-open');
         break;
       }
