@@ -2263,6 +2263,14 @@
    },
    "clear": true
   },
+  "helliga": {
+   "src": "L/helliga.png",
+   "px": true,
+   "retro": {
+    "copy": "L/helliga.png"
+   },
+   "clear": true
+  },
   "esperanta": {
    "src": "L/esperanta.png",
    "px": true,

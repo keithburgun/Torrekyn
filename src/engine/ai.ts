@@ -1178,14 +1178,15 @@ function useHeroPowers(g: GameState, p: Player) {
 export function aiChooseDiscover(g: GameState, p: Player, d: Discover): number {
   const usual = usualDiscover(g, p, d);
   // vDisc: the turn judge tries each choice on a copy, and overrules the usual one on a clear difference (vEdgeDisc)
-  if (!knob(p, 'vDisc') || !valueReady() || !valueKnows(d.options[usual]) || PLANNING || p.human || d.powers || d.options.length < 2 || p.discovers[0] !== d || g.round < knob(p, 'vFrom')) return usual;
+  if (!knob(p, 'vDisc') || !valueReady() || !valueKnows(d.options[usual]) || PLANNING || p.human || d.powers || d.options.length < 2 || g.round < knob(p, 'vFrom')) return usual;
   PLANNING = true;
   const phase = getFxPhase();
   try {
     const vals = d.options.map((_, i) => {
       const sb = sandbox(g, p, (g.rng ^ 0x5bd1e995) | 0);
       G = sb.g;
-      if (!sb.p.discovers.length) return Infinity;
+      // (a bot's Discover is settled the moment it comes up, in the middle of whatever brought it: the copy takes it from there)
+      if (sb.p.discovers[0]?.options.join() !== d.options.join()) sb.p.discovers.unshift(d);
       chooseDiscover(sb.g, sb.p, i);
       playHand(sb.g, sb.p);
       while (sb.p.discovers.length) chooseDiscover(sb.g, sb.p, 0);

@@ -2,6 +2,10 @@
 
 Newest first. The version shows on the title screen.
 
+## 0.16.492 — 2026-12-31
+
+- Helliga has her own art.
+
 ## 0.16.491 — 2026-12-31
 
 - Flaming Yardstick has its own art.
