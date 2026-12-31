@@ -2,6 +2,12 @@
 
 Newest first. The version shows on the title screen.
 
+## 0.16.494 — 2026-12-31
+
+- The best four rivals have a new way of choosing: a "turn judge", a network that looks at everything a player has (army, hand, Shop, Gold, Tier, Health, hero, Trinkets, how the others are doing) and predicts where they'll finish. It learned from 150,000 bot games. On each move the rival compares its usual choice with the alternatives, and takes another one only when the judge expects a clearly better finish.
+- norikajims is about 60 Elo stronger for it (5,093 bot games); it trusts the judge most. sturmJurglers, UrchidScrawley and mint use it more cautiously. Every rival's rating was measured again, and chocadillydoo plays a little better, to fill a thin spot in the ladder.
+- Their turns stay quick (about a hundredth of a second each). The game's download is about 240 KB bigger.
+
 ## 0.16.493 — 2026-12-31
 
 - Contractor has its own art.

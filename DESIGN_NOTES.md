@@ -143,6 +143,27 @@ All together: Expert +78 Elo against the previous one (800 games, equal stats); 
 
 **0.16.490, whole-turn planning removed**: Expert with `planN` 8 against Expert without, mixed in the same games: -16 Elo (+/-12, 970 games, two runs: -14 and -18). It changed the move in about 1 in 5 of the choices it looked at. No persona has `planN` now; the code stays for tests. (An earlier test of `planN` with tools/es_test.ts had planning switched off and showed nothing: it needs `PLAN=1`.)
 
+### Turn judge (0.16.494)
+
+`src/engine/value.ts`: a network (1,296 inputs -> 192 -> 64 -> 1) that predicts a player's finishing place from everything they have at any moment of a turn: scalars (turn, Tier, Health, Gold, level cost, army size and stats on a log scale, pairs, hand, the others' Health/power/Tier, the "for the rest of the game" bonuses), keyword and faction counts, and one slot per card for each of army (count), army (stats), hand and Shop, plus hero and Trinkets. The army judge (`judge.ts`) sees the army only.
+
+**How it's used** (`ai.ts valueStep`, knobs `vOn`, `vHyb` 2, `vEdge`): at each step of a judged bot's turn, the usual bot's own next move is made on a copy of the game, and so is every other move (each affordable buy, each sell, level, Refresh averaged over `vRR` 3 copies; stopping is judged as the turn being over). Another move is taken only when the judge puts it ahead of the usual one by `vEdge` places. The best persona has `vEdge` 0.12; the others with skill >= 0.5 need more (`0.12 + (1 - skill) * 0.6`), which keeps them apart. A buy of a card the judge was never trained on stands (it can't weigh it); new cards, heroes and Trinkets don't invalidate the file, a new faction or scalar does (tests/turn_judge.test.ts says so).
+
+**What was measured** (norikajims against itself without the judge, mixed in the same games):
+- The judge choosing every move outright: -248 Elo. Its estimates are right in broad strokes but not to the 0.03 places that separate close moves, and with 15 moves to pick from it picks its own errors (it sold units for nothing).
+- Overruling "carrying on as usual" (the value of the position before the move, `vHyb` 1) by a margin: -131 at 0, -97 at 0.05, -35 at 0.15, +10 at 0.3.
+- Overruling the usual bot's actual move (`vHyb` 2), first judge (64,500 games, taught from the final place and from its own estimates of the moments that follow, `--td --lam 0.7`): -18 at 0.08, +30 and +39 at 0.16 (two tests), +35 at 0.24, +26 at 0.34.
+- Second judge (149,600 games): +30 over the first at 0.16, the same at 0.10, with the unjudged bot 30 below the first (5,093 games, +/-8). So about +60, and more games are what made it better.
+- The judge choosing Discovers (`vDisc`): +6 (+/-12), not used.
+
+**Training it again** (after many card changes; about 4 hours on 2 cores):
+1. `bash vg.sh` style: bundle `tools/v_gen.ts` with esbuild and run `node g.cjs out 6600 seed '{"vRand":0.1}'` on each core. Every seat is the Expert with 1 move in 10 made at random (and a wanted level sometimes put off): without that the judge only ever sees the usual choices. About 8 games a second a core, 37 KB a game.
+2. `python3 tools/v_train.py m_a.json out0 out1 ...` (final places), then `python3 tools/v_train.py m_b.json out0 out1 ... --td m_a.json --lam 0.7`. Nothing else should be running: it takes several times longer when the cores are shared.
+3. Test with `ALTV=m_b.json` and `tools/es_test.ts` against `{}`: `'[{},{"vOn":1,"altValue":1,"vHyb":2,"vEdge":0.12}]'`. `tools/v_look.ts` prints what the judge makes of every move of one seat.
+4. `python3 tools/v_train.py --ship m_b.json` writes `src/data/aiValue.json` (8 bits a weight, a scale per row: 0.008 places of error). Then the ratings: `CALIBRATE=1 GAMES=5000 npx vitest run tests/calibrate.test.ts` (23 minutes with judged rivals).
+
+Ratings after (measured ones, before the stretch to 500-2000): norikajims 1967 (+59), sturmJurglers 1862, UrchidScrawley 1809, mint 1776, jjessica_sax 1643; no gap above 140. With the best further ahead, the shown ladder had only one rival within 100 of 1250: chocadillydoo was moved up into that hole (skill 0.31, bonus 3: 1118 to 1191).
+
 Tried and dropped (no gain): more practice battles for positioning, the judge picking Discovers, Refreshing with the last 3 Gold (−12), freezing any good Shop (−16), leveling on a whim (−4 to −13), learned Spell values (−6). Also slower leveling curves, simulation-tested buying (−10 and 5× slower), using Hero Powers before shopping, deeper positioning search.
 
 **Result: the Expert bot finishes above the original bot 77% of the time (+210 Elo) and wins 27% of mixed lobbies against its 6%.**

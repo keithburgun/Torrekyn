@@ -3,6 +3,7 @@
  * quirk, and an Elo rating measured by having them play each other (tests/calibrate.test.ts writes
  * src/data/personaElo.json). See DESIGN_NOTES "Bots and Elo".
  */
+import './valueModel';
 import learned from '../data/aiLearned.json';
 import type { BotProfile, Tribe } from './types';
 import { FEATURES, type Feature } from './ai';
@@ -36,6 +37,9 @@ export function profileForSkill(skill: number): BotProfile {
   // beginners also wander off with gold unspent and hang on to weak units
   if (s < 0.5) { x.lazy = +Math.min(0.9, (0.5 - s) * 1.2).toFixed(2); x.keep = +((0.5 - s) * 40).toFixed(1); }
   // (nobody plans whole turns, ai.ts planStep: measured 16 Elo weaker than the usual choices, 0.16.490)
+  // the best few have the turn judge (value.ts): it overrules their usual move when another leads somewhere clearly
+  // better. The best is the readiest to trust it; the others need a bigger difference (which keeps them apart)
+  if (s >= 0.5) { x.vOn = 1; x.vHyb = 2; x.vEdge = +(0.12 + (1 - s) * 0.6).toFixed(3); }
   // only the better bots have the later lessons (0.16.446): measured Trinkets, keeping Gold for a buy after leveling,
   // selling first to afford something better, trusting the learned values more
   if (s < 0.38) x = { spare: 0, sellBuy: 0, trinkM: 0, learnK: 35, lvl3: 4, lvl6: 11, spellMin: 4, econK: 1.6, growthK: 0.6, ...x };
@@ -78,8 +82,8 @@ export const PERSONAS: Persona[] = [
   { id: 'bogman', name: 'BOGMAN_', skill: 0.39, raw: true, bonus: 6, style: 'Brambor or bust. Usually bust.', quirk: { tribe: 'brambor' }, favs: ['brambor', 'monsters', 'alcove'], tech: 0.55 },
   { id: 'dirchgavels', name: 'dirch-gavels-dds', skill: 0.32, raw: true, bonus: 3.6, style: 'Levels up fast and asks questions later.', quirk: { x: { lvl3: 4, lvl4: 6, lvl5: 8 } }, favs: ['dragons', 'azure', 'demons'], tech: 0.95 },
   { id: 'fhowitt', name: 's.suugyomatsu', skill: 0.34, raw: true, bonus: 4.8, style: 'Confident. Unclear why.', favs: ['demons', 'dragons', 'cloister'], tech: 0.85 },
-  { id: 'orbath', name: 'orbath', skill: 0.3, raw: true, bonus: 2.8, style: 'Kindred forever.', quirk: { tribe: 'kindred' }, favs: ['kindred', 'brambor', 'azure'], tech: 0.6 },
-  { id: 'chocadillydoo', name: 'chocadillydoo', skill: 0.293, raw: true, bonus: 2.24, style: 'Clicks fast. Thinks later.', favs: ['alcove', 'monsters', 'neverending'], tech: 0.8 },
+  { id: 'orbath', name: 'orbath', skill: 0.3, raw: true, bonus: 3.1, style: 'Kindred forever.', quirk: { tribe: 'kindred' }, favs: ['kindred', 'brambor', 'azure'], tech: 0.6 },
+  { id: 'chocadillydoo', name: 'chocadillydoo', skill: 0.31, raw: true, bonus: 3, style: 'Clicks fast. Thinks later.', favs: ['alcove', 'monsters', 'neverending'], tech: 0.8 },
   { id: 'vivi001', name: 'vivi_001', skill: 0.03, raw: true, style: 'Sure this strategy will work eventually.', favs: ['cloister', 'kindred', 'dragons'], tech: 0.5 },
   { id: 'mintyclyve', name: 'mintyclyve', skill: 0.26, raw: true, bonus: 1.28, style: 'Here for the art.', favs: ['azure', 'cloister', 'alcove'], tech: 0.55 },
   { id: 'bunnihooligan', name: 'bunnihooligan', skill: 0.17, raw: true, bonus: 0.8, style: 'Just happy to be here.', favs: ['kindred', 'brambor', 'monsters'], tech: 0.6 },
