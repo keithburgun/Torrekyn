@@ -236,12 +236,12 @@ export const HEROES: HeroDef[] = [
   },
   {
     id: 'mazrael_bettencourt', name: 'Mazrael', title: 'Vampire of the Secret Arts', power: '1000 Years Old', avatar: 14, passive: true, startOnly: true,
-    text: 'Skip your first turn. Discover a Tier 2, 4, and 6 unit. They unlock when you reach those tiers.',
+    text: 'Skip your first turn. Discover a Tier 6, 4, and 2 unit. They unlock when you reach those tiers.',
     startTurn: (g, p) => {
       if (g.round !== 1 || p.heroMem.longGame) return;
       p.heroMem.longGame = 1;
       p.heroMem.skipRound = g.round; // game.ts startTurn empties the shop and the gold
-      for (const t of [2, 4, 6]) {
+      for (const t of [6, 4, 2]) {
         queueDiscover(g, p, discoverOptions(g, (id) => def(id).tier === t), `1000 Years Old: Discover a Tier ${t} unit (unlocks at Shop Tier ${t})`, false, t);
       }
     },

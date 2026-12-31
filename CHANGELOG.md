@@ -2,6 +2,10 @@
 
 Newest first. The version shows on the title screen.
 
+## 0.16.496 — 2026-12-31
+
+- Mazrael Discovers her Tier 6 unit first, then Tier 4, then Tier 2. Her power's text lists them in that order.
+
 ## 0.16.495 — 2026-12-31
 
 - Discover choices (the triple reward and every other Discover of cards): hover over a choice to see the cards its text names and what its keywords mean, as in the Shop. On phones, each choice has a More info button.
