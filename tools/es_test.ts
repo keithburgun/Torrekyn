@@ -1,9 +1,11 @@
 /** Compares amounts of training (esK) head to head: every seat a random one.  node es_test.cjs out.json seconds seed '[0,0.5,1,2]' ['{"knob":value}'] */
-import { writeFileSync } from 'fs';
+import { readFileSync, writeFileSync } from 'fs';
 import { newGame, selectHero, endTurn } from '../src/engine/game';
-import { EXPERT } from '../src/engine/ai';
+import { EXPERT, setAltLearned } from '../src/engine/ai';
 const [out, secs, seed, vals, x] = process.argv.slice(2);
 const V = JSON.parse(vals) as (number | Record<string, number>)[], extra = x ? JSON.parse(x) : {};
+// (ALT=a.json,b.json: other learned values, for {"altLearn":1}, {"altLearn":2}...)
+if (process.env.ALT) setAltLearned(process.env.ALT.split(',').map((f) => JSON.parse(readFileSync(f, 'utf8'))));
 const sum = V.map(() => 0), n = V.map(() => 0); let games = 0; const t0 = Date.now();
 while (Date.now() - t0 < Number(secs) * 1000) {
   const g = newGame(Number(seed) + games); g.simulateAll = true;

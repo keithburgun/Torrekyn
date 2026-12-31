@@ -2,6 +2,10 @@
 
 Newest first. The version shows on the title screen.
 
+## 0.16.487 — 2026-12-30
+- norikajims, the best rival, trained by playing 134,000 games against itself: every unit, Spell and Trinket got a better value. About 46 Elo stronger than before (9,300 games), and it completes triples more eagerly.
+- The other good rivals learn from it too; the beginners don't. All ratings re-measured.
+
 ## 0.16.486 — 2026-12-30
 - New symbols for Flurry, Reborn and Doomstrike.
 

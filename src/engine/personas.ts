@@ -69,7 +69,7 @@ export interface Persona {
 export const PERSONAS: Persona[] = [
   // best first
   { id: 'norikajims', name: 'norikajims', skill: 1, raw: true, bonus: 20.8, style: 'Plays like the house always wins. Because it does.', favs: ['dragons', 'demons', 'cloister'], tech: 0.8 },
-  { id: 'sturmjurglers', name: 'sturmJurglers', skill: 0.65, raw: true, bonus: 16, style: 'Will sell their grandmother for a triple.', quirk: { x: { trip2: 80, trip1: 10 } }, favs: ['monsters', 'alcove', 'azure'], tech: 0.65 },
+  { id: 'sturmjurglers', name: 'sturmJurglers', skill: 0.65, raw: true, bonus: 16, style: 'Will sell their grandmother for a triple.', quirk: { x: { trip2: 110, trip1: 12 } }, favs: ['monsters', 'alcove', 'azure'], tech: 0.65 },
   { id: 'mint', name: 'mint', skill: 0.5, raw: true, bonus: 12, style: 'Thinks about positioning more than is healthy.', favs: ['cloister', 'azure', 'kindred'], tech: 0.75 },
   { id: 'robodavids', name: 'robodavids_', skill: 0.43, raw: true, bonus: 7.6, style: 'Never met a Refresh button they didn\'t like.', quirk: { x: { rrFull: 45, rrOpen: 14 } }, favs: ['demons', 'alcove', 'dragons'], tech: 0.55 },
   { id: 'urchidscrawley', name: 'UrchidScrawley', skill: 0.55, raw: true, bonus: 14.4, style: 'Steady, sensible, a little smug about it.', favs: ['kindred', 'azure', 'brambor'], tech: 0.7 },

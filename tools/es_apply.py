@@ -13,7 +13,9 @@ sh = g * tau2 / (tau2 + se ** 2)
 m = np.clip(a.step * D * sh / max(1e-9, tau2 ** .5), -2.5 * D, 2.5 * D)
 L = json.load(open(a.base or os.path.join(here, '..', 'src/data/aiLearned.json')))
 es = L.get('es', {})
-for i, x in zip(ids, m): es[i] = round(es.get(i, 0) + float(x), 1)
+for i, x in zip(ids, m):
+  if not i.startswith('knob:'): es[i] = round(es.get(i, 0) + float(x), 1)
 L['es'] = {k: v for k, v in sorted(es.items()) if v}
 json.dump(L, open(a.out, 'w'), indent=1)
-o = np.argsort(g); print('up:', ', '.join(f'{ids[i]} {g[i]:+.1f}' for i in o[::-1][:14])); print('down:', ', '.join(f'{ids[i]} {g[i]:+.1f}' for i in o[:14]))
+o = np.argsort(g); print('settings:', ', '.join(f'{i[5:]} {v:+.1f}' for i, v in zip(ids, g) if i.startswith('knob:')))
+print('up:', ', '.join(f'{ids[i]} {g[i]:+.1f}' for i in o[::-1][:14])); print('down:', ', '.join(f'{ids[i]} {g[i]:+.1f}' for i in o[:14]))

@@ -47,8 +47,9 @@ const POWER_RANK = ['may_danaris', 'trevor_l', 'clover', 'andromeda_robin', 'rob
 const prof = (p: Player): BotProfile => p.bot ?? EXPERT;
 const on = (p: Player, k: Feature) => prof(p).f?.[k] ?? EXPERT.f![k] ?? false;
 /** tuning numbers, with the Expert's values as defaults */
-export const KNOBS: Record<string, number> = { valueK: 2.4, tierW: 3.5, atkW: 0.9, hpW: 0.7, lvl2: 2, tier2: 0, lvl3: 5, lvl4: 6, lvl5: 8, lvl6: 13, cheap: 1, lowHp: 0, spare: 1, econK: 0.6, simOpps: 3, simN: 3, simShuffles: 2, rerollGold: 1, rerollBar: 1.15, simBuyK: 40, simBuyTop: 3, trip2: 60, trip1: 5, tribeW: 3, tribeTierW: 1, lazy: 0, idle: 0, keep: 0, growthK: 0.45, growthTurns: 5, engK: 0.5, engTurns: 5, engSeeds: 2, engTop: 4, planPiece: 30, planTier: 2, planFuel: 8, planCommit: 2, planHunt: 3, spellK: 1, spellMin: 7, gemKeyed: 0, learnK: 100, learnStage: 1, learnSyn: 0, lvlWeak: 0, lvlStrong: 99, rerollAdd: 0, choiceRand: 0, esK: 1, rrFull: 30, rrOpen: 6, spare4: 2, rich6: 8, buyRandFull: 0, learnSpellK: 0, learnTrink: 1, learnPower: 1, judgeK: 25, judgeSellK: 0, learnHero: 0, planN: 0, planDisc: 0, planDiscZ: 1, planField: 0, planFrom: 2, planCurve: 2, planTop: 4, planTurns: 2, planWin: 0.7, planEnd: 2.5, planJudge: 1, planEdge: 0.03, planZ: 1, altLearn: 0, altJudge: 0, sellBuy: 6, trinkRand: 0, trinkM: 1, buyRand: 0 }; // (learnHero: hero power x faction values, measured no help: -1 Elo) // (judgeSellK: the judge choosing what to sell, measured no help: -7 Elo at 25, +1 at 50) // Measured by tests/knobs.test.ts (0.16.446, thousands of games, +/-5 Elo): trinkM +39, spare (Gold left for a buy after leveling) +8 to +24, sellBuy +8 to +13, learnK 35 to 70 +13. No help: positioning by more practice battles, at the very end of the turn or by hill-climbing; the judge picking Discovers; Refreshing with 3 Gold left (-12); freezing Shops with a good unit in them (-16)
+export const KNOBS: Record<string, number> = { valueK: 2.4, tierW: 4.5, atkW: 1, hpW: 0.78, lvl2: 2, tier2: 0, lvl3: 5, lvl4: 6, lvl5: 8, lvl6: 13, cheap: 1, lowHp: 0, spare: 1, econK: 0.6, simOpps: 3, simN: 3, simShuffles: 2, rerollGold: 1, rerollBar: 1.15, simBuyK: 40, simBuyTop: 3, trip2: 85, trip1: 5, tribeW: 3, tribeTierW: 1, lazy: 0, idle: 0, keep: 0, growthK: 0.45, growthTurns: 5, engK: 0.5, engTurns: 5, engSeeds: 2, engTop: 4, planPiece: 30, planTier: 2, planFuel: 8, planCommit: 2, planHunt: 3, spellK: 1, spellMin: 7, gemKeyed: 0, learnK: 100, learnStage: 1, learnSyn: 0, lvlWeak: 0, lvlStrong: 99, rerollAdd: 0, choiceRand: 0, esK: 1, rrFull: 35, rrOpen: 6, spare4: 2, rich6: 8, buyRandFull: 0, learnSpellK: 0, learnTrink: 1, learnPower: 1, judgeK: 0, judgeSellK: 0, learnHero: 0, planN: 0, planDisc: 0, planDiscZ: 1, planField: 0, planFrom: 2, planCurve: 2, planTop: 4, planTurns: 2, planWin: 0.7, planEnd: 2.5, planJudge: 1, planEdge: 0.03, planZ: 1, altLearn: 0, altJudge: 0, sellBuy: 6, trinkRand: 0, trinkM: 1, buyRand: 0 }; // (learnHero: hero power x faction values, measured no help: -1 Elo) // (judgeSellK: the judge choosing what to sell, measured no help: -7 Elo at 25, +1 at 50) // Measured by tests/knobs.test.ts (0.16.446, thousands of games, +/-5 Elo): trinkM +39, spare (Gold left for a buy after leveling) +8 to +24, sellBuy +8 to +13, learnK 35 to 70 +13. No help: positioning by more practice battles, at the very end of the turn or by hill-climbing; the judge picking Discovers; Refreshing with 3 Gold left (-12); freezing Shops with a good unit in them (-16)
 const knob = (p: Player, k: string) => prof(p).x?.[k] ?? EXPERT.x?.[k] ?? KNOBS[k];
+export const TRINKETS_VALUED = Object.keys(LEARNED_JSON.trinketGain);
 /** evaluation noise for this bot (uniform, symmetric) */
 const jitter = (g: GameState, p: Player, scale = 10) => ((prof(p).noise ?? 0) ? (rand(g) * 2 - 1) * (prof(p).noise ?? 0) * scale : 0);
 
@@ -90,7 +91,7 @@ let G: GameState | undefined;
 /** points trained by self-play (tools/es_train.ts): every card's worth nudged up or down for thousands of bots at once, and moved the way
  *  that finished higher. `id@0..2`: only in turns 1-5, 6-9, 10+ */
 const tuned = (p: Player, id: string): number => {
-  const k = knob(p, 'esK'), e = LEARNED.es, d = prof(p).d;
+  const k = on(p, 'value') ? knob(p, 'esK') : 0, e = LEARNED.es, d = prof(p).d; // (beginners don't know any of it)
   if (!d && (!e || !k)) return 0;
   if (!e && d && !d['@']) return d[id] ?? 0;
   const st = `${id}@${(G?.round ?? 6) <= 5 ? 0 : (G?.round ?? 6) <= 9 ? 1 : 2}`;
@@ -121,6 +122,8 @@ export function unitScore(p: Player, u: Unit, zone: 'board' | 'hand' | 'shop' = 
     }
   }
   s += tuned(p, u.cardId);
+  // (with an army of its faction round it: `id#`)
+  if (d.tribe !== 'neutral' && (LEARNED.es || prof(p).d) && p.board.filter((b) => b !== u && isTribe(b, d.tribe as Tribe)).length >= 3) s += tuned(p, `${u.cardId}#`);
   if (on(p, 'econ')) {
     let e = (u.mem.done || u.mem.mDone ? 0 : ECON[u.cardId] ?? 0) * knob(p, 'econK') * (u.golden ? 1.8 : 1);
     if (u.cardId === 'grief' && p.tier >= CONFIG.maxTier) e = 0;
@@ -1346,7 +1349,7 @@ function trinketGain(p: Player, id: string): number {
     const avg = LEARNED.trinketArmy ?? {};
     const count = (k: string) => k === 'dr' ? p.board.filter((u) => EFFECTS[u.cardId]?.deathrattle).length
       : k === 'arr' ? [...p.board, ...p.hand].filter((u) => EFFECTS[u.cardId]?.battlecry).length : p.board.filter((u) => isTribe(u, k as Tribe)).length;
-    return m[0] + Object.entries(m[1]).reduce((t, [k, v]) => t + v * (count(k) - (avg[k] ?? 0)), 0);
+    return m[0] + tuned(p, `trinket:${id}`) / 100 + Object.entries(m[1]).reduce((t, [k, v]) => t + v * (count(k) - (avg[k] ?? 0)), 0);
   }
   let v = TRINKET_GAIN[id] ?? (knob(p, 'learnTrink') && LEARNED.trinkets?.[id] !== undefined ? -knob(p, 'learnTrink') * LEARNED.trinkets[id] : 0.1);
   const t = TRINKET_TRIBE[id];
