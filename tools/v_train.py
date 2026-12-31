@@ -18,6 +18,8 @@ ap.add_argument('--l2', type=float, default=2e-6)
 ap.add_argument('--batch', type=int, default=2048)
 ap.add_argument('--chunk', type=int, default=1_500_000)
 ap.add_argument('--init')
+ap.add_argument('--td', help='a trained judge: each moment is taught from what that judge says of the moments after it, blended with the final place (--lam: how much of the later ones)')
+ap.add_argument('--lam', type=float, default=0.7)
 ap.add_argument('--ship', action='store_true')
 ap.add_argument('--seed', type=int, default=1)
 a = ap.parse_args()
@@ -65,7 +67,27 @@ def load(ch):
     X = sp.csr_matrix((np.asarray(s['val'][p0:p1], np.float32) / 2048, np.asarray(s['idx'][p0:p1], np.int32), (s['ptr'][lo:hi + 1] - p0).astype(np.int64)), shape=(hi - lo, D))
     r = s['rows'][lo:hi]
     held = ((r['game'].astype(np.int64) * 2654435761 + s['fi'] * 97) % 25) == 0
-    return X, ((r['place'].astype(np.float32) - yMean) / yStd), held, r['done'].astype(bool)
+    y = (r['place'].astype(np.float32) - yMean) / yStd
+    if TD is not None:
+        key = (s['fi'], lo)
+        if key not in TDC:
+            v = (td_forward(X) * TD[2] + TD[3] - yMean) / yStd
+            # a player's moments are in a row, in order; the last is taught the final place
+            last = np.ones(len(r), bool); last[:-1] = (r['game'][1:] != r['game'][:-1]) | (r['place'][1:] != r['place'][:-1])
+            G = y.astype(np.float64).copy(); vl = v.tolist(); ll = last.tolist(); nxt = 0.0
+            for i in range(len(r) - 1, -1, -1):
+                if ll[i]: nxt = G[i]
+                else: nxt = G[i] = (1 - a.lam) * vl[i + 1] + a.lam * nxt
+            TDC[key] = G.astype(np.float32)
+        return X, TDC[key], held, r['done'].astype(bool), y
+    return X, y, held, r['done'].astype(bool), y
+TD = None; TDC = {}
+if a.td:
+    mt = json.load(open(a.td)); assert mt['shape'] == shape
+    TW = [np.asarray(l['w'], np.float32).reshape(l['rows'], l['cols']) for l in mt['layers']]; TB = [np.asarray(l['b'], np.float32) for l in mt['layers']]
+    TD = (TW, TB, mt['yStd'], mt['yMean'])
+    def td_forward(X):
+        return (np.maximum(np.maximum(X @ TW[0] + TB[0], 0) @ TW[1] + TB[1], 0) @ TW[2] + TB[2])[:, 0]
 
 H = [int(x) for x in a.hidden.split(',')]
 sizes = [D] + H + [1]
@@ -83,7 +105,7 @@ def forward(X):
 def check():
     se = np.zeros(2); cnt = np.zeros(2)
     for ch in chunks:
-        X, y, held, done = load(ch)
+        X, _, held, done, y = load(ch)
         if not held.any(): continue
         e = (forward(X[held])[2] - y[held]) ** 2
         for d in (0, 1): se[d] += e[done[held] == bool(d)].sum(); cnt[d] += (done[held] == bool(d)).sum()
@@ -93,7 +115,7 @@ ep = 0
 while step < total:
     order = rng.permutation(len(chunks))
     for ci in order:
-        X, y, held, done = load(chunks[ci])
+        X, y, held, done, _ = load(chunks[ci])
         keep = np.flatnonzero(~held); rng.shuffle(keep)
         X = X[keep]; y = y[keep]
         for b in range(0, len(keep) - a.batch + 1, a.batch):
