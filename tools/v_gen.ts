@@ -8,9 +8,10 @@
 import { appendFileSync, readFileSync, writeFileSync } from 'fs';
 import { newGame, selectHero, endTurn } from '../src/engine/game';
 import { EXPERT, setValueSink } from '../src/engine/ai';
-import { setAltValue, V_DIM, V_LAYOUT } from '../src/engine/value';
+import { setAltValue, vInit, V_DIM, V_LAYOUT } from '../src/engine/value';
 const [out, secs, seed, x] = process.argv.slice(2);
 const extra = x ? JSON.parse(x) : {};
+vInit();
 if (process.env.ALTV) setAltValue(process.env.ALTV.split(',').map((f) => JSON.parse(readFileSync(f, 'utf8'))));
 for (const e of ['idx', 'val', 'row']) writeFileSync(`${out}.${e}`, '');
 let idx = new Uint16Array(1 << 22), val = new Int16Array(1 << 22), n = 0;

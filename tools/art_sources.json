@@ -2263,6 +2263,14 @@
    },
    "clear": true
   },
+  "esperanta": {
+   "src": "L/esperanta.png",
+   "px": true,
+   "retro": {
+    "copy": "L/esperanta.png"
+   },
+   "clear": true
+  },
   "song_of_birds": {
    "src": "L/song_of_birds.png",
    "px": true,

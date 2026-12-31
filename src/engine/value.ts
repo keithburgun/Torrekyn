@@ -11,26 +11,31 @@ import { HEROES, TRINKETS } from './heroes';
 import type { GameState, Keyword, Player } from './types';
 
 const KW: Keyword[] = ['taunt', 'divineShield', 'reborn', 'venomous', 'windfury', 'resilient'];
-export const V_CARDS: string[] = CARDS.map((d) => d.id).sort();
-export const V_HEROES: string[] = HEROES.map((h) => h.id).sort();
-export const V_TRINKETS: string[] = TRINKETS.map((t) => t.id).sort();
 const N_BASE = 44;
 /** scalars, then: army (count), army (stats), hand, Shop: one slot per card each; then hero, Trinkets */
 export const V_SCALAR = N_BASE + KW.length + ALL_TRIBES.length;
-const nC = V_CARDS.length;
-export const V_DIM = V_SCALAR + 4 * nC + V_HEROES.length + V_TRINKETS.length;
-const CARD_I = new Map(V_CARDS.map((id, i) => [id, i]));
-const HERO_I = new Map(V_HEROES.map((id, i) => [id, i]));
-const TRINKET_I = new Map(V_TRINKETS.map((id, i) => [id, i]));
+export let V_CARDS: string[] = [], V_HEROES: string[] = [], V_TRINKETS: string[] = [];
+export let V_DIM = 0;
 /** the layout a model is trained on: one trained before cards, heroes or Trinkets were added still works (it knows nothing of the new ones) */
-export const V_LAYOUT = { scalar: V_SCALAR, cards: V_CARDS, heroes: V_HEROES, trinkets: V_TRINKETS };
+export let V_LAYOUT = { scalar: V_SCALAR, cards: V_CARDS, heroes: V_HEROES, trinkets: V_TRINKETS };
+let nC = 0, CARD_I = new Map<string, number>(), HERO_I = new Map<string, number>(), TRINKET_I = new Map<string, number>();
+let ACC = new Float64Array(0), TOUCHED = new Int32Array(0);
+/** set up on first use, not when the file loads: heroes.ts and the bots load each other, so the hero list isn't there yet */
+export function vInit() {
+  if (V_DIM) return;
+  V_CARDS = CARDS.map((d) => d.id).sort(); V_HEROES = HEROES.map((h) => h.id).sort(); V_TRINKETS = TRINKETS.map((t) => t.id).sort();
+  nC = V_CARDS.length;
+  V_DIM = V_SCALAR + 4 * nC + V_HEROES.length + V_TRINKETS.length;
+  CARD_I = new Map(V_CARDS.map((id, k) => [id, k])); HERO_I = new Map(V_HEROES.map((id, k) => [id, k])); TRINKET_I = new Map(V_TRINKETS.map((id, k) => [id, k]));
+  V_LAYOUT = { scalar: V_SCALAR, cards: V_CARDS, heroes: V_HEROES, trinkets: V_TRINKETS };
+  ACC = new Float64Array(V_DIM); TOUCHED = new Int32Array(V_DIM);
+}
 
 /** stats grow into the thousands: on a log scale */
 const L = (x: number) => (x > 0 ? Math.log1p(x) / 7 : 0);
 
 // (reused between calls: features() is called thousands of times a turn)
 const IDX = new Int32Array(512), VAL = new Float64Array(512);
-const ACC = new Float64Array(V_DIM), TOUCHED = new Int32Array(V_DIM);
 let N = 0;
 export const featIdx = () => IDX.subarray(0, N), featVal = () => VAL.subarray(0, N);
 
@@ -39,6 +44,7 @@ export const featIdx = () => IDX.subarray(0, N), featVal = () => VAL.subarray(0,
  * and the Shop too unless it's frozen).
  */
 export function valueFeatures(g: GameState, p: Player, done: boolean): number {
+  vInit();
   let nt = 0;
   const add = (i: number, v: number) => { if (!v) return; if (ACC[i] === 0) TOUCHED[nt++] = i; ACC[i] += v; };
   const B = p.board, n = B.length;
@@ -107,6 +113,7 @@ type Raw = { scalar?: number; cards?: string[]; heroes?: string[]; trinkets?: st
  * shipped file). The first layer's rows are put where this version's features are: a card the model never saw gets none.
  */
 function load(raw: Raw): Model | undefined {
+  vInit();
   if (!raw?.layers?.length || raw.scalar !== V_SCALAR || !raw.cards || !raw.heroes || !raw.trinkets) return undefined;
   const layers = raw.layers.map((l) => {
     const w = new Float32Array(l.rows * l.cols);

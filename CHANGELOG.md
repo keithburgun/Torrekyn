@@ -2,6 +2,10 @@
 
 Newest first. The version shows on the title screen.
 
+## 0.16.491 — 2026-12-31
+
+- Flaming Yardstick has its own art.
+
 ## 0.16.490 — 2026-12-31
 
 - The four best rivals no longer plan whole turns ahead in the background. Over 970 bot games, norikajims finished about 16 Elo worse with it than with its usual choices. Without it the four also take their turns much faster.
