@@ -1,14 +1,8 @@
-/**
- * Where installed copies of the game (Windows app, phones) look for new versions.
- * The release workflow publishes version.json here together with the web build and the Windows installer.
- * If you host the game somewhere else, change this URL.
- */
 /** a link added to shared Daily Challenge results (where people can play); empty: no link */
 export const SHARE_URL = '';
 
-export const UPDATE_BASE_URL = 'https://keithburgun.github.io/Torrekyn/';
-
 /**
+ * (The Windows app updates from the "windows-latest" release: src-tauri/src/lib.rs.)
  * The Android app updates from the repo's "android-latest" release: CI (.github/workflows/android.yml)
  * replaces Torrekin.apk + version.json there on every push to main.
  */

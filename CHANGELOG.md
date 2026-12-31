@@ -2,6 +2,11 @@
 
 Newest first. The version shows on the title screen.
 
+## 0.16.497 — 2026-12-31
+
+- PC version: checking for updates works. It was looking on a site that was never set up. "Install update" now downloads the new version, swaps it in and restarts the game, keeping your progress. (Versions before this one can't update themselves: get this one by hand, once.)
+- Update messages with nothing to put off ("You have the latest version", "Could not reach the update server") have just an OK button.
+
 ## 0.16.496 — 2026-12-31
 
 - Mazrael Discovers her Tier 6 unit first, then Tier 4, then Tier 2. Her power's text lists them in that order.

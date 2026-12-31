@@ -67,10 +67,9 @@ This bumps the version, tags `v0.2.0` and pushes. GitHub Actions then:
 
 ### Self-update
 - **Web / phones:** the game is cached for offline play. When a new version is deployed, players get a "new version — Reload" banner.
-- **Windows:** the app checks `version.json` on the update site. When a newer version is out it offers "Install update", which downloads and runs the new installer.
-- The update site is set in `src/config.ts` (default `https://keithburgun.github.io/Torrekyn/`).
+- **Windows:** every push to `main` puts the newest `Torrekin.exe` and `version.json` on the **windows-latest** release (`.github/workflows/itch.yml`). The app reads it at launch and from "Check for updates"; "Install update" downloads the new exe, swaps it in and restarts (`src-tauri/src/lib.rs`, `update.rs`).
 
-### Turning on the web version and updates (one-time)
+### Turning on the web version (one-time)
 The repo is private, so nothing is public yet. To publish:
 1. GitHub → Settings → Pages → Source: **GitHub Actions**. Pages on a private repo needs a paid GitHub plan; otherwise make the repo public.
 2. GitHub → Settings → Secrets and variables → Actions → Variables → add `DEPLOY_PAGES` = `true`.

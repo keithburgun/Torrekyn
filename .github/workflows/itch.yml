@@ -1,5 +1,6 @@
 # Uploads Torrekin to itch.io on every push to main: the browser version (channel html5) and the Windows app
-# (channel windows). The Android APK is uploaded by android.yml (channel android) once it's built.
+# (channel windows). The Windows app also goes on the "windows-latest" release with version.json: that's where
+# installed copies look for updates (src-tauri/src/lib.rs). The Android APK is uploaded by android.yml (channel android) once it's built.
 # Setup (once): itch.io API key as the repo secret BUTLER_API_KEY, and the repo variable ITCH_GAME = "user/game".
 # Until then the uploads are skipped (the builds still run). See docs/itch.md.
 name: itch.io
@@ -40,6 +41,9 @@ jobs:
       - uses: actions/setup-node@v4
         with: { node-version: 22, cache: npm }
       - uses: dtolnay/rust-toolchain@stable
+      - name: Test swapping in an update
+        shell: bash
+        run: rustc --edition 2021 --test src-tauri/src/update.rs -o update-test.exe && ./update-test.exe
       - uses: swatinem/rust-cache@v2
         with: { workspaces: src-tauri }
       - run: npm ci
@@ -68,3 +72,27 @@ jobs:
         run: |
           VERSION="$(node -p "require('./package.json').version")-build.${{ github.run_number }}"
           .github/scripts/itch_push.sh win windows "$VERSION"
+
+  windows-release:
+    needs: windows
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    env:
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with: { name: torrekin-windows, path: win }
+      - name: Put it on the "windows-latest" release
+        run: |
+          node -e "
+            const fs = require('fs');
+            fs.writeFileSync('win/version.json', JSON.stringify({ version: require('./package.json').version, date: new Date().toISOString(), size: fs.statSync('win/Torrekin.exe').size }, null, 1));
+          "
+          cat win/version.json
+          gh release view windows-latest >/dev/null 2>&1 || gh release create windows-latest --prerelease --target "$GITHUB_SHA" \
+            --title "Windows, newest version" --notes "The newest Windows version. The game updates itself from here (Check for updates on the title screen)."
+          # (the game first, then the file that says it's there)
+          gh release upload windows-latest win/Torrekin.exe --clobber
+          gh release upload windows-latest win/version.json --clobber
