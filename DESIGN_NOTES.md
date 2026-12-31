@@ -139,6 +139,8 @@ All together: Expert +78 Elo against the previous one (800 games, equal stats); 
 
 **0.16.487: training by self-play.** `tools/es_train.ts` (evolution strategies): every seat plays the Expert with every card's worth nudged up or down at random, all at once; where the two halves finished is each card's gradient, and `tools/es_apply.py` moves the values (`es` in aiLearned.json). `tools/es_test.ts` compares versions head to head. Ten rounds, 134,000 games: +46 (rounds 1-2 +33, 3-5 +8, 6-8 +5), then Trinkets and in-faction worth (`id#`) +4 and triples (`trip2` 85) +7. The judge no longer adds anything to shopping (`judgeK` 0).
 
+0.16.489: norikajims' second self-play run (7 rounds): +4.7 and +8.7 Elo in two tests (9,068 and 10,253 games, +/-6). Under the same tests: rerollGold -1 -20, rerollGold 2 -12, esK 1.3 -4, tierW 6 with rrFull 40 and learnK 120 +1 (all against the new values).
+
 Tried and dropped (no gain): more practice battles for positioning, the judge picking Discovers, Refreshing with the last 3 Gold (−12), freezing any good Shop (−16), leveling on a whim (−4 to −13), learned Spell values (−6). Also slower leveling curves, simulation-tested buying (−10 and 5× slower), using Hero Powers before shopping, deeper positioning search.
 
 **Result: the Expert bot finishes above the original bot 77% of the time (+210 Elo) and wins 27% of mixed lobbies against its 6%.**

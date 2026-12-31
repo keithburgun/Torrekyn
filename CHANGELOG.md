@@ -2,6 +2,10 @@
 
 Newest first. The version shows on the title screen.
 
+## 0.16.489 — 2026-12-30
+
+- norikajims trained further (about 7 Elo stronger). Every rival's rating was measured again.
+
 ## 0.16.488 — 2026-12-30
 
 - Fixed: Merging now passes on everything the unit has: its full current stats (Scientist's Attack and other "your units have" bonuses included), its keywords, and its Deathrattle or End of Turn. Before, only its own stats and keywords went over. The card's text and Enchantments show what it got.
