@@ -9,7 +9,6 @@
 import { ALL_TRIBES, CARDS, CONFIG, effStats, isSpell, isTribe } from './core';
 import { HEROES, TRINKETS } from './heroes';
 import type { GameState, Keyword, Player } from './types';
-import MODEL_JSON from '../data/aiValue.json';
 
 const KW: Keyword[] = ['taunt', 'divineShield', 'reborn', 'venomous', 'windfury', 'resilient'];
 export const V_CARDS: string[] = CARDS.map((d) => d.id).sort();
@@ -23,9 +22,8 @@ export const V_DIM = V_SCALAR + 4 * nC + V_HEROES.length + V_TRINKETS.length;
 const CARD_I = new Map(V_CARDS.map((id, i) => [id, i]));
 const HERO_I = new Map(V_HEROES.map((id, i) => [id, i]));
 const TRINKET_I = new Map(V_TRINKETS.map((id, i) => [id, i]));
-/** what the features are made of: a model trained on other cards, heroes or Trinkets isn't used */
-export const V_SHAPE = `${V_SCALAR}|${V_CARDS.join(',')}|${V_HEROES.join(',')}|${V_TRINKETS.join(',')}`;
-export function shapeHash(s = V_SHAPE): number { let h = 2166136261; for (let i = 0; i < s.length; i++) h = Math.imul(h ^ s.charCodeAt(i), 16777619); return h >>> 0; }
+/** the layout a model is trained on: one trained before cards, heroes or Trinkets were added still works (it knows nothing of the new ones) */
+export const V_LAYOUT = { scalar: V_SCALAR, cards: V_CARDS, heroes: V_HEROES, trinkets: V_TRINKETS };
 
 /** stats grow into the thousands: on a log scale */
 const L = (x: number) => (x > 0 ? Math.log1p(x) / 7 : 0);
@@ -101,29 +99,51 @@ export function valueFeatures(g: GameState, p: Player, done: boolean): number {
 }
 
 type Layer = { w: Float32Array; b: Float32Array; rows: number; cols: number };
-type Model = { layers: Layer[]; yMean: number; yStd: number };
-type RawLayer = { rows: number; cols: number; b: number[]; w?: number[]; q?: string; scale?: number };
-type Raw = { shape?: number; yMean?: number; yStd?: number; layers?: RawLayer[] };
-/** weights: plain numbers (training files), or 16-bit integers in base64 with a scale per layer (the shipped file) */
+type Model = { layers: Layer[]; yMean: number; yStd: number; cards: Set<string> };
+type RawLayer = { rows: number; cols: number; b: number[]; w?: number[]; q?: string; scale?: number | number[]; bits?: number };
+type Raw = { scalar?: number; cards?: string[]; heroes?: string[]; trinkets?: string[]; yMean?: number; yStd?: number; layers?: RawLayer[] };
+/**
+ * weights: plain numbers (training files), or integers in base64 (8 or 16 bits) with a scale per layer or per row (the
+ * shipped file). The first layer's rows are put where this version's features are: a card the model never saw gets none.
+ */
 function load(raw: Raw): Model | undefined {
-  if (!raw?.layers?.length || raw.shape !== shapeHash()) return undefined;
-  return {
-    yMean: raw.yMean ?? 0, yStd: raw.yStd ?? 1,
-    layers: raw.layers.map((l) => {
-      const w = new Float32Array(l.rows * l.cols);
-      if (l.w) w.set(l.w);
-      else if (l.q) { const bin = atob(l.q); for (let i = 0; i < w.length; i++) { const v = bin.charCodeAt(2 * i) | (bin.charCodeAt(2 * i + 1) << 8); w[i] = (v > 32767 ? v - 65536 : v) * (l.scale ?? 1); } }
-      return { w, b: Float32Array.from(l.b), rows: l.rows, cols: l.cols };
-    }),
-  };
+  if (!raw?.layers?.length || raw.scalar !== V_SCALAR || !raw.cards || !raw.heroes || !raw.trinkets) return undefined;
+  const layers = raw.layers.map((l) => {
+    const w = new Float32Array(l.rows * l.cols);
+    if (l.w) w.set(l.w);
+    else if (l.q) {
+      const bin = atob(l.q), wide = l.bits === 16;
+      for (let i = 0; i < w.length; i++) {
+        const v = wide ? bin.charCodeAt(2 * i) | (bin.charCodeAt(2 * i + 1) << 8) : bin.charCodeAt(i);
+        const sc = Array.isArray(l.scale) ? l.scale[Math.floor(i / l.cols)] : l.scale ?? 1;
+        w[i] = (wide ? (v > 32767 ? v - 65536 : v) : (v > 127 ? v - 256 : v)) * sc;
+      }
+    }
+    return { w, b: Float32Array.from(l.b), rows: l.rows, cols: l.cols };
+  });
+  const l0 = layers[0], c = l0.cols, mc = raw.cards.length;
+  if (l0.rows !== raw.scalar + 4 * mc + raw.heroes.length + raw.trinkets.length) return undefined;
+  const w = new Float32Array(V_DIM * c);
+  const put = (to: number, from: number) => { if (from >= 0) w.set(l0.w.subarray(from * c, from * c + c), to * c); };
+  for (let i = 0; i < V_SCALAR; i++) put(i, i);
+  const at = new Map(raw.cards.map((id, i) => [id, i]));
+  V_CARDS.forEach((id, i) => { const k = at.get(id); if (k !== undefined) for (let b = 0; b < 4; b++) put(V_SCALAR + b * nC + i, V_SCALAR + b * mc + k); });
+  V_HEROES.forEach((id, i) => put(V_SCALAR + 4 * nC + i, V_SCALAR + 4 * mc + raw.heroes!.indexOf(id)));
+  V_TRINKETS.forEach((id, i) => { const k = raw.trinkets!.indexOf(id); put(V_SCALAR + 4 * nC + V_HEROES.length + i, k < 0 ? -1 : V_SCALAR + 4 * mc + raw.heroes!.length + k); });
+  layers[0] = { w, b: l0.b, rows: V_DIM, cols: c };
+  return { yMean: raw.yMean ?? 0, yStd: raw.yStd ?? 1, layers, cards: new Set(raw.cards) };
 }
-const MAIN = load(MODEL_JSON as unknown as Raw);
-let MODEL = MAIN;
+let MAIN: Model | undefined;
+let MODEL: Model | undefined;
+/** the trained judge (src/data/aiValue.json): set by whoever wants bots to use it (the app, tests), so it's only loaded where it's used */
+export const setValueModel = (raw: unknown) => { MAIN = load(raw as Raw); MODEL = MAIN; };
 /** (bot tests) other networks, for bots with the altValue knob (1 = the first) */
 let ALT: (Model | undefined)[] = [];
 export const setAltValue = (raws: unknown[]) => { ALT = raws.map((r) => load(r as Raw)); };
 export const useAltValue = (k: number) => { MODEL = k ? ALT[k - 1] ?? MAIN : MAIN; };
 export const valueReady = () => !!MODEL;
+/** false for a card added since the judge was trained: it can't say anything about it */
+export const valueKnows = (cardId: string) => !!MODEL?.cards.has(cardId);
 
 let H1 = new Float32Array(0), H2 = new Float32Array(0);
 /** the predicted finishing place (1 = first) from the features last computed */

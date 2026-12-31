@@ -8,7 +8,7 @@
 import { appendFileSync, readFileSync, writeFileSync } from 'fs';
 import { newGame, selectHero, endTurn } from '../src/engine/game';
 import { EXPERT, setValueSink } from '../src/engine/ai';
-import { setAltValue, shapeHash, V_DIM, V_SCALAR } from '../src/engine/value';
+import { setAltValue, V_DIM, V_LAYOUT } from '../src/engine/value';
 const [out, secs, seed, x] = process.argv.slice(2);
 const extra = x ? JSON.parse(x) : {};
 if (process.env.ALTV) setAltValue(process.env.ALTV.split(',').map((f) => JSON.parse(readFileSync(f, 'utf8'))));
@@ -44,5 +44,5 @@ while (Date.now() - t0 < Number(secs) * 1000) {
   appendFileSync(`${out}.val`, Buffer.from(Int16Array.from(ov).buffer));
   games++;
 }
-writeFileSync(`${out}.json`, JSON.stringify({ games, moments, dim: V_DIM, scalar: V_SCALAR, shape: shapeHash(), extra }));
+writeFileSync(`${out}.json`, JSON.stringify({ games, moments, dim: V_DIM, layout: V_LAYOUT, extra }));
 console.log(`${games} games, ${moments} moments`);

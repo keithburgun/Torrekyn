@@ -8,7 +8,7 @@
  */
 import { ALL_TRIBES, CONFIG, def, effStats, handUnits, isMergeable, isSpell, isTribe, rand, shuffle, tribeOf, handLimit } from './core';
 import { fieldOf, judge, judgeReady, useAltJudge } from './judge';
-import { featIdx, featVal, useAltValue, valueFeatures, valueOf, valueReady } from './value';
+import { featIdx, featVal, useAltValue, valueFeatures, valueKnows, valueOf, valueReady } from './value';
 import LEARNED_JSON from '../data/aiLearned.json';
 type Learned = { es?: Record<string, number>; units: Record<string, number>; syn?: Record<string, number>; stage: Record<string, number[]>; trinkets: Record<string, number>; powers: Record<string, number>; spells: Record<string, number>; heroTribe?: Record<string, Record<string, number>>; trinketGain?: Record<string, [number, Record<string, number>]>; trinketArmy?: Record<string, number> };
 let LEARNED = LEARNED_JSON as unknown as Learned;
@@ -49,7 +49,7 @@ const POWER_RANK = ['may_danaris', 'trevor_l', 'clover', 'andromeda_robin', 'rob
 const prof = (p: Player): BotProfile => p.bot ?? EXPERT;
 const on = (p: Player, k: Feature) => prof(p).f?.[k] ?? EXPERT.f![k] ?? false;
 /** tuning numbers, with the Expert's values as defaults */
-export const KNOBS: Record<string, number> = { valueK: 2.4, tierW: 4.5, atkW: 1, hpW: 0.78, lvl2: 2, tier2: 0, lvl3: 5, lvl4: 6, lvl5: 8, lvl6: 13, cheap: 1, lowHp: 0, spare: 1, econK: 0.6, simOpps: 3, simN: 3, simShuffles: 2, rerollGold: 1, rerollBar: 1.15, simBuyK: 40, simBuyTop: 3, trip2: 85, trip1: 5, tribeW: 3, tribeTierW: 1, lazy: 0, idle: 0, keep: 0, growthK: 0.45, growthTurns: 5, engK: 0.5, engTurns: 5, engSeeds: 2, engTop: 4, planPiece: 30, planTier: 2, planFuel: 8, planCommit: 2, planHunt: 3, spellK: 1, spellMin: 7, gemKeyed: 0, learnK: 100, learnStage: 1, learnSyn: 0, lvlWeak: 0, lvlStrong: 99, rerollAdd: 0, choiceRand: 0, esK: 1, rrFull: 35, rrOpen: 6, spare4: 2, rich6: 8, buyRandFull: 0, learnSpellK: 0, learnTrink: 1, learnPower: 1, judgeK: 0, judgeSellK: 0, learnHero: 0, planN: 0, planDisc: 0, planDiscZ: 1, planField: 0, planFrom: 2, planCurve: 2, planTop: 4, planTurns: 2, planWin: 0.7, planEnd: 2.5, planJudge: 1, planEdge: 0.03, planZ: 1, altLearn: 0, altJudge: 0, altValue: 0, vOn: 0, vFrom: 2, vRand: 0, vRec: 0.3, vRR: 3, vEdge: 0, vSell: 1, vHyb: 0, vEdgeSell: 0, vEdgeStop: 0, sellBuy: 6, trinkRand: 0, trinkM: 1, buyRand: 0 }; // (learnHero: hero power x faction values, measured no help: -1 Elo) // (judgeSellK: the judge choosing what to sell, measured no help: -7 Elo at 25, +1 at 50) // Measured by tests/knobs.test.ts (0.16.446, thousands of games, +/-5 Elo): trinkM +39, spare (Gold left for a buy after leveling) +8 to +24, sellBuy +8 to +13, learnK 35 to 70 +13. No help: positioning by more practice battles, at the very end of the turn or by hill-climbing; the judge picking Discovers; Refreshing with 3 Gold left (-12); freezing Shops with a good unit in them (-16)
+export const KNOBS: Record<string, number> = { valueK: 2.4, tierW: 4.5, atkW: 1, hpW: 0.78, lvl2: 2, tier2: 0, lvl3: 5, lvl4: 6, lvl5: 8, lvl6: 13, cheap: 1, lowHp: 0, spare: 1, econK: 0.6, simOpps: 3, simN: 3, simShuffles: 2, rerollGold: 1, rerollBar: 1.15, simBuyK: 40, simBuyTop: 3, trip2: 85, trip1: 5, tribeW: 3, tribeTierW: 1, lazy: 0, idle: 0, keep: 0, growthK: 0.45, growthTurns: 5, engK: 0.5, engTurns: 5, engSeeds: 2, engTop: 4, planPiece: 30, planTier: 2, planFuel: 8, planCommit: 2, planHunt: 3, spellK: 1, spellMin: 7, gemKeyed: 0, learnK: 100, learnStage: 1, learnSyn: 0, lvlWeak: 0, lvlStrong: 99, rerollAdd: 0, choiceRand: 0, esK: 1, rrFull: 35, rrOpen: 6, spare4: 2, rich6: 8, buyRandFull: 0, learnSpellK: 0, learnTrink: 1, learnPower: 1, judgeK: 0, judgeSellK: 0, learnHero: 0, planN: 0, planDisc: 0, planDiscZ: 1, planField: 0, planFrom: 2, planCurve: 2, planTop: 4, planTurns: 2, planWin: 0.7, planEnd: 2.5, planJudge: 1, planEdge: 0.03, planZ: 1, altLearn: 0, altJudge: 0, altValue: 0, vOn: 0, vFrom: 2, vRand: 0, vRec: 0.3, vRR: 3, vEdge: 0, vSell: 1, vHyb: 0, vEdgeSell: 0, vEdgeStop: 0, vDisc: 0, vEdgeDisc: 0.1, sellBuy: 6, trinkRand: 0, trinkM: 1, buyRand: 0 }; // (learnHero: hero power x faction values, measured no help: -1 Elo) // (judgeSellK: the judge choosing what to sell, measured no help: -7 Elo at 25, +1 at 50) // Measured by tests/knobs.test.ts (0.16.446, thousands of games, +/-5 Elo): trinkM +39, spare (Gold left for a buy after leveling) +8 to +24, sellBuy +8 to +13, learnK 35 to 70 +13. No help: positioning by more practice battles, at the very end of the turn or by hill-climbing; the judge picking Discovers; Refreshing with 3 Gold left (-12); freezing Shops with a good unit in them (-16)
 const knob = (p: Player, k: string) => prof(p).x?.[k] ?? EXPERT.x?.[k] ?? KNOBS[k];
 export const TRINKETS_VALUED = Object.keys(LEARNED_JSON.trinketGain);
 /** evaluation noise for this bot (uniform, symmetric) */
@@ -874,6 +874,8 @@ function valueStep(g: GameState, p: Player): VMove | undefined {
         if (usual!.kind !== 'reroll') break;
       }
       usualV = t / nn; bestV = Infinity; best = undefined;
+      // (a card added since the judge was trained: it can't weigh it, so the usual move stands)
+      if (usual!.kind === 'buy' && !valueKnows(p.shop.find((u) => u.uid === usual!.uid)?.cardId ?? '')) return undefined;
       if (tr) tr.push(`usual: ${usual!.kind} ${usualV.toFixed(3)}`);
       if (usual!.kind !== 'stop' && stopV < usualV - knob(p, 'vEdge') - knob(p, 'vEdgeStop')) { bestV = stopV; best = { kind: 'stop' }; }
     }
@@ -1174,6 +1176,28 @@ function useHeroPowers(g: GameState, p: Player) {
 }
 
 export function aiChooseDiscover(g: GameState, p: Player, d: Discover): number {
+  const usual = usualDiscover(g, p, d);
+  // vDisc: the turn judge tries each choice on a copy, and overrules the usual one on a clear difference (vEdgeDisc)
+  if (!knob(p, 'vDisc') || !valueReady() || !valueKnows(d.options[usual]) || PLANNING || p.human || d.powers || d.options.length < 2 || p.discovers[0] !== d || g.round < knob(p, 'vFrom')) return usual;
+  PLANNING = true;
+  const phase = getFxPhase();
+  try {
+    const vals = d.options.map((_, i) => {
+      const sb = sandbox(g, p, (g.rng ^ 0x5bd1e995) | 0);
+      G = sb.g;
+      if (!sb.p.discovers.length) return Infinity;
+      chooseDiscover(sb.g, sb.p, i);
+      playHand(sb.g, sb.p);
+      while (sb.p.discovers.length) chooseDiscover(sb.g, sb.p, 0);
+      return valueOf(sb.g, sb.p, false);
+    });
+    const best = vals.reduce((b, v, i) => (v < vals[b] ? i : b), 0);
+    const pick = vals[best] < vals[usual] - knob(p, 'vEdgeDisc') ? best : usual;
+    valueStats.moves[pick === usual ? 'discover usual' : 'discover'] = (valueStats.moves[pick === usual ? 'discover usual' : 'discover'] ?? 0) + 1;
+    return pick;
+  } finally { PLANNING = false; G = g; setFxPhase(phase); }
+}
+function usualDiscover(g: GameState, p: Player, d: Discover): number {
   G = g;
   useData(p);
   if (d.powers) {

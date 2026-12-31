@@ -28,11 +28,13 @@ if a.ship:
     m = json.load(open(a.out))
     layers = []
     for l in m['layers']:
-        w = np.asarray(l['w'], np.float64); scale = float(np.abs(w).max()) / 32767 or 1.0
-        q = np.round(w / scale).astype('<i2')
-        layers.append({'rows': l['rows'], 'cols': l['cols'], 'b': [round(float(x), 5) for x in l['b']], 'scale': scale, 'q': base64.b64encode(q.tobytes()).decode()})
+        w = np.asarray(l['w'], np.float64).reshape(l['rows'], l['cols'])
+        # 8 bits a weight, with a scale of its own for every row
+        scale = np.maximum(np.abs(w).max(1), 1e-9) / 127
+        q = np.round(w / scale[:, None]).astype('i1')
+        layers.append({'rows': l['rows'], 'cols': l['cols'], 'b': [round(float(x), 5) for x in l['b']], 'scale': [float(f'{x:.6g}') for x in scale], 'q': base64.b64encode(q.tobytes()).decode()})
     dst = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', 'src/data/aiValue.json')
-    json.dump({'shape': m['shape'], 'yMean': m['yMean'], 'yStd': m['yStd'], 'layers': layers}, open(dst, 'w'))
+    json.dump({k: m[k] for k in ('scalar', 'cards', 'heroes', 'trinkets', 'yMean', 'yStd')} | {'layers': layers}, open(dst, 'w'))
     print('wrote', dst, os.path.getsize(dst), 'bytes'); sys.exit()
 
 ROW = np.dtype([('game', '<u4'), ('k', '<u2'), ('place', 'u1'), ('done', 'u1')])
@@ -43,8 +45,8 @@ for fi, f in enumerate(a.files):
     rows = np.fromfile(f + '.row', ROW)
     ptr = np.zeros(len(rows) + 1, np.int64); np.cumsum(rows['k'], out=ptr[1:])
     sets.append({'meta': meta, 'rows': rows, 'ptr': ptr, 'idx': np.memmap(f + '.idx', '<u2', 'r'), 'val': np.memmap(f + '.val', '<i2', 'r'), 'fi': fi})
-D, shape = sets[0]['meta']['dim'], sets[0]['meta']['shape']
-assert all(s['meta']['dim'] == D and s['meta']['shape'] == shape for s in sets), 'files with different features'
+D, shape = sets[0]['meta']['dim'], sets[0]['meta']['layout']
+assert all(s['meta']['dim'] == D and s['meta']['layout'] == shape for s in sets), 'files with different features'
 n = sum(len(s['rows']) for s in sets)
 allp = np.concatenate([s['rows']['place'] for s in sets]).astype(np.float64)
 yMean, yStd = float(allp.mean()), float(allp.std())
@@ -83,7 +85,7 @@ def load(ch):
     return X, y, held, r['done'].astype(bool), y
 TD = None; TDC = {}
 if a.td:
-    mt = json.load(open(a.td)); assert mt['shape'] == shape
+    mt = json.load(open(a.td)); assert mt['cards'] == shape['cards'] and mt['scalar'] == shape['scalar']
     TW = [np.asarray(l['w'], np.float32).reshape(l['rows'], l['cols']) for l in mt['layers']]; TB = [np.asarray(l['b'], np.float32) for l in mt['layers']]
     TD = (TW, TB, mt['yStd'], mt['yMean'])
     def td_forward(X):
@@ -92,7 +94,7 @@ if a.td:
 H = [int(x) for x in a.hidden.split(',')]
 sizes = [D] + H + [1]
 if a.init:
-    m0 = json.load(open(a.init)); assert m0['shape'] == shape
+    m0 = json.load(open(a.init)); assert m0['cards'] == shape['cards'] and m0['scalar'] == shape['scalar']
     W = [np.asarray(l['w'], np.float32).reshape(l['rows'], l['cols']) for l in m0['layers']]; B = [np.asarray(l['b'], np.float32) for l in m0['layers']]
 else:
     W = [(rng.standard_normal((sizes[i], sizes[i + 1])) * np.sqrt(2.0 / (sizes[i] if i else 40))).astype(np.float32) for i in range(len(sizes) - 1)]
@@ -136,5 +138,5 @@ while step < total:
     ep += 1
     al, mid, dn = check()
     print(f'pass {ep}: step {step}/{total}, held-back error {al:.4f} (explains {100 * (1 - al):.2f}%; mid-turn {mid:.4f}, turn over {dn:.4f}), {time.time() - t0:.0f}s', flush=True)
-json.dump({'shape': shape, 'yMean': yMean, 'yStd': yStd, 'layers': [{'rows': int(w.shape[0]), 'cols': int(w.shape[1]), 'b': [round(float(x), 5) for x in b], 'w': [round(float(x), 5) for x in w.reshape(-1)]} for w, b in zip(W, B)]}, open(a.out, 'w'))
+json.dump({**shape, 'yMean': yMean, 'yStd': yStd, 'layers': [{'rows': int(w.shape[0]), 'cols': int(w.shape[1]), 'b': [round(float(x), 5) for x in b], 'w': [round(float(x), 5) for x in w.reshape(-1)]} for w, b in zip(W, B)]}, open(a.out, 'w'))
 print('wrote', a.out)
