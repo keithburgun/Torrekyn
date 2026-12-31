@@ -8,6 +8,7 @@
  */
 import { ALL_TRIBES, CARDS, CONFIG, effStats, isSpell, isTribe } from './core';
 import { HEROES, TRINKETS } from './heroes';
+import { valueStore } from './valueStore';
 import type { GameState, Keyword, Player } from './types';
 
 const KW: Keyword[] = ['taunt', 'divineShield', 'reborn', 'venomous', 'windfury', 'resilient'];
@@ -143,10 +144,9 @@ function load(raw: Raw): Model | undefined {
 let MAIN: Model | undefined;
 let MODEL: Model | undefined;
 /** the trained judge (src/data/aiValue.json): set by whoever wants bots to use it (the app, tests), so it's only loaded where it's used */
-export const setValueModel = (raw: unknown) => { PENDING = raw; MAIN = undefined; MODEL = undefined; };
+export const setValueModel = (raw: unknown) => { valueStore.raw = raw; MAIN = undefined; MODEL = undefined; };
 /** (unpacked on first use, not when it's set: see vInit) */
-let PENDING: unknown;
-const ensure = () => { if (PENDING !== undefined) { MAIN = load(PENDING as Raw); MODEL = MAIN; PENDING = undefined; } };
+const ensure = () => { if (valueStore.raw !== undefined) { MAIN = load(valueStore.raw as Raw); MODEL = MAIN; valueStore.raw = undefined; } };
 /** (bot tests) other networks, for bots with the altValue knob (1 = the first) */
 let ALT: (Model | undefined)[] = [];
 export const setAltValue = (raws: unknown[]) => { ALT = raws.map((r) => load(r as Raw)); };
