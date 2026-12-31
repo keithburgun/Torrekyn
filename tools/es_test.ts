@@ -1,11 +1,14 @@
 /** Compares amounts of training (esK) head to head: every seat a random one.  node es_test.cjs out.json seconds seed '[0,0.5,1,2]' ['{"knob":value}'] */
 import { readFileSync, writeFileSync } from 'fs';
 import { newGame, selectHero, endTurn } from '../src/engine/game';
-import { EXPERT, setAltLearned } from '../src/engine/ai';
+import { EXPERT, planStats, setAltLearned, setPlanning } from '../src/engine/ai';
 const [out, secs, seed, vals, x] = process.argv.slice(2);
 const V = JSON.parse(vals) as (number | Record<string, number>)[], extra = x ? JSON.parse(x) : {};
 // (ALT=a.json,b.json: other learned values, for {"altLearn":1}, {"altLearn":2}...)
 if (process.env.ALT) setAltLearned(process.env.ALT.split(',').map((f) => JSON.parse(readFileSync(f, 'utf8'))));
+// PLAN=1: bots with planN plan their turns (much slower). Without it planN does nothing
+if (process.env.PLAN) setPlanning(true);
+else if (/planN|planDisc/.test(vals + (x ?? ''))) throw new Error('planN needs PLAN=1');
 const sum = V.map(() => 0), n = V.map(() => 0); let games = 0; const t0 = Date.now();
 while (Date.now() - t0 < Number(secs) * 1000) {
   const g = newGame(Number(seed) + games); g.simulateAll = true;
@@ -17,3 +20,4 @@ while (Date.now() - t0 < Number(secs) * 1000) {
   games++;
 }
 writeFileSync(out, JSON.stringify({ V, sum, n, games }));
+if (process.env.PLAN) console.log(`${games} games; plans asked ${planStats.asked}, changed the move ${planStats.changed}`);
