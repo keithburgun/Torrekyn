@@ -141,6 +141,8 @@ All together: Expert +78 Elo against the previous one (800 games, equal stats); 
 
 0.16.489: norikajims' second self-play run (7 rounds): +4.7 and +8.7 Elo in two tests (9,068 and 10,253 games, +/-6). Under the same tests: rerollGold -1 -20, rerollGold 2 -12, esK 1.3 -4, tierW 6 with rrFull 40 and learnK 120 +1 (all against the new values).
 
+**0.16.490, whole-turn planning removed**: Expert with `planN` 8 against Expert without, mixed in the same games: -16 Elo (+/-12, 970 games, two runs: -14 and -18). It changed the move in about 1 in 5 of the choices it looked at. No persona has `planN` now; the code stays for tests. (An earlier test of `planN` with tools/es_test.ts had planning switched off and showed nothing: it needs `PLAN=1`.)
+
 Tried and dropped (no gain): more practice battles for positioning, the judge picking Discovers, Refreshing with the last 3 Gold (−12), freezing any good Shop (−16), leveling on a whim (−4 to −13), learned Spell values (−6). Also slower leveling curves, simulation-tested buying (−10 and 5× slower), using Hero Powers before shopping, deeper positioning search.
 
 **Result: the Expert bot finishes above the original bot 77% of the time (+210 Elo) and wins 27% of mixed lobbies against its 6%.**

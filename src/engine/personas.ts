@@ -35,8 +35,7 @@ export function profileForSkill(skill: number): BotProfile {
   }
   // beginners also wander off with gold unspent and hang on to weak units
   if (s < 0.5) { x.lazy = +Math.min(0.9, (0.5 - s) * 1.2).toFixed(2); x.keep = +((0.5 - s) * 40).toFixed(1); }
-  // the best few plan their whole turn, in the background while you play yours (ai.ts planStep, botTurns.ts)
-  if (s >= 0.5) x.planN = 8;
+  // (nobody plans whole turns, ai.ts planStep: measured 16 Elo weaker than the usual choices, 0.16.490)
   // only the better bots have the later lessons (0.16.446): measured Trinkets, keeping Gold for a buy after leveling,
   // selling first to afford something better, trusting the learned values more
   if (s < 0.38) x = { spare: 0, sellBuy: 0, trinkM: 0, learnK: 35, lvl3: 4, lvl6: 11, spellMin: 4, econK: 1.6, growthK: 0.6, ...x };
