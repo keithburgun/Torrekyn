@@ -8,6 +8,7 @@
  */
 import { ALL_TRIBES, CONFIG, def, effStats, handUnits, isMergeable, isSpell, isTribe, rand, shuffle, tribeOf, handLimit } from './core';
 import { fieldOf, judge, judgeReady, useAltJudge } from './judge';
+import { featIdx, featVal, useAltValue, valueFeatures, valueOf, valueReady } from './value';
 import LEARNED_JSON from '../data/aiLearned.json';
 type Learned = { es?: Record<string, number>; units: Record<string, number>; syn?: Record<string, number>; stage: Record<string, number[]>; trinkets: Record<string, number>; powers: Record<string, number>; spells: Record<string, number>; heroTribe?: Record<string, Record<string, number>>; trinketGain?: Record<string, [number, Record<string, number>]>; trinketArmy?: Record<string, number> };
 let LEARNED = LEARNED_JSON as unknown as Learned;
@@ -18,6 +19,7 @@ export const setAltLearned = (raws: unknown[]) => { LEARNED_ALT = raws as Learne
 const useData = (p: Player) => {
   if (LEARNED_ALT.length) LEARNED = LEARNED_ALT[knob(p, 'altLearn') - 1] ?? LEARNED_MAIN;
   useAltJudge(knob(p, 'altJudge'));
+  useAltValue(knob(p, 'altValue'));
 };
 import { Combat } from './combat';
 import { EFFECTS, GEMS, gemLevel, hasBattlecry, scoutTier, eggGives } from './effects';
@@ -47,7 +49,7 @@ const POWER_RANK = ['may_danaris', 'trevor_l', 'clover', 'andromeda_robin', 'rob
 const prof = (p: Player): BotProfile => p.bot ?? EXPERT;
 const on = (p: Player, k: Feature) => prof(p).f?.[k] ?? EXPERT.f![k] ?? false;
 /** tuning numbers, with the Expert's values as defaults */
-export const KNOBS: Record<string, number> = { valueK: 2.4, tierW: 4.5, atkW: 1, hpW: 0.78, lvl2: 2, tier2: 0, lvl3: 5, lvl4: 6, lvl5: 8, lvl6: 13, cheap: 1, lowHp: 0, spare: 1, econK: 0.6, simOpps: 3, simN: 3, simShuffles: 2, rerollGold: 1, rerollBar: 1.15, simBuyK: 40, simBuyTop: 3, trip2: 85, trip1: 5, tribeW: 3, tribeTierW: 1, lazy: 0, idle: 0, keep: 0, growthK: 0.45, growthTurns: 5, engK: 0.5, engTurns: 5, engSeeds: 2, engTop: 4, planPiece: 30, planTier: 2, planFuel: 8, planCommit: 2, planHunt: 3, spellK: 1, spellMin: 7, gemKeyed: 0, learnK: 100, learnStage: 1, learnSyn: 0, lvlWeak: 0, lvlStrong: 99, rerollAdd: 0, choiceRand: 0, esK: 1, rrFull: 35, rrOpen: 6, spare4: 2, rich6: 8, buyRandFull: 0, learnSpellK: 0, learnTrink: 1, learnPower: 1, judgeK: 0, judgeSellK: 0, learnHero: 0, planN: 0, planDisc: 0, planDiscZ: 1, planField: 0, planFrom: 2, planCurve: 2, planTop: 4, planTurns: 2, planWin: 0.7, planEnd: 2.5, planJudge: 1, planEdge: 0.03, planZ: 1, altLearn: 0, altJudge: 0, sellBuy: 6, trinkRand: 0, trinkM: 1, buyRand: 0 }; // (learnHero: hero power x faction values, measured no help: -1 Elo) // (judgeSellK: the judge choosing what to sell, measured no help: -7 Elo at 25, +1 at 50) // Measured by tests/knobs.test.ts (0.16.446, thousands of games, +/-5 Elo): trinkM +39, spare (Gold left for a buy after leveling) +8 to +24, sellBuy +8 to +13, learnK 35 to 70 +13. No help: positioning by more practice battles, at the very end of the turn or by hill-climbing; the judge picking Discovers; Refreshing with 3 Gold left (-12); freezing Shops with a good unit in them (-16)
+export const KNOBS: Record<string, number> = { valueK: 2.4, tierW: 4.5, atkW: 1, hpW: 0.78, lvl2: 2, tier2: 0, lvl3: 5, lvl4: 6, lvl5: 8, lvl6: 13, cheap: 1, lowHp: 0, spare: 1, econK: 0.6, simOpps: 3, simN: 3, simShuffles: 2, rerollGold: 1, rerollBar: 1.15, simBuyK: 40, simBuyTop: 3, trip2: 85, trip1: 5, tribeW: 3, tribeTierW: 1, lazy: 0, idle: 0, keep: 0, growthK: 0.45, growthTurns: 5, engK: 0.5, engTurns: 5, engSeeds: 2, engTop: 4, planPiece: 30, planTier: 2, planFuel: 8, planCommit: 2, planHunt: 3, spellK: 1, spellMin: 7, gemKeyed: 0, learnK: 100, learnStage: 1, learnSyn: 0, lvlWeak: 0, lvlStrong: 99, rerollAdd: 0, choiceRand: 0, esK: 1, rrFull: 35, rrOpen: 6, spare4: 2, rich6: 8, buyRandFull: 0, learnSpellK: 0, learnTrink: 1, learnPower: 1, judgeK: 0, judgeSellK: 0, learnHero: 0, planN: 0, planDisc: 0, planDiscZ: 1, planField: 0, planFrom: 2, planCurve: 2, planTop: 4, planTurns: 2, planWin: 0.7, planEnd: 2.5, planJudge: 1, planEdge: 0.03, planZ: 1, altLearn: 0, altJudge: 0, altValue: 0, vOn: 0, vFrom: 2, vRand: 0, vRec: 0.3, vRR: 3, vEdge: 0, vSell: 1, vHyb: 0, sellBuy: 6, trinkRand: 0, trinkM: 1, buyRand: 0 }; // (learnHero: hero power x faction values, measured no help: -1 Elo) // (judgeSellK: the judge choosing what to sell, measured no help: -7 Elo at 25, +1 at 50) // Measured by tests/knobs.test.ts (0.16.446, thousands of games, +/-5 Elo): trinkM +39, spare (Gold left for a buy after leveling) +8 to +24, sellBuy +8 to +13, learnK 35 to 70 +13. No help: positioning by more practice battles, at the very end of the turn or by hill-climbing; the judge picking Discovers; Refreshing with 3 Gold left (-12); freezing Shops with a good unit in them (-16)
 const knob = (p: Player, k: string) => prof(p).x?.[k] ?? EXPERT.x?.[k] ?? KNOBS[k];
 export const TRINKETS_VALUED = Object.keys(LEARNED_JSON.trinketGain);
 /** evaluation noise for this bot (uniform, symmetric) */
@@ -785,6 +787,82 @@ function noteChoice(g: GameState, p: Player, kind: ChoiceNote['kind'], would: bo
   return took;
 }
 
+// ---------- the turn judge (value.ts): moves chosen by the place they lead to ----------
+
+/** (bot tests) with a sink here, what a bot has at moments of its turn is written to it (tools/v_gen.ts): `done` = the turn is over */
+let valueSink: ((id: number, idx: Int32Array, val: Float64Array, done: boolean) => void) | undefined;
+export const setValueSink = (f: typeof valueSink) => { valueSink = f; };
+function noteValue(g: GameState, p: Player, done: boolean, always: boolean) {
+  if (!valueSink || PLANNING || p.human) return;
+  if (!always && Math.random() >= knob(p, 'vRec')) return;
+  valueFeatures(g, p, done);
+  valueSink(p.id, featIdx(), featVal(), done);
+}
+type VMove = { kind: 'buy' | 'sell' | 'level' | 'reroll' | 'stop'; uid?: number };
+function valueMoves(g: GameState, p: Player): VMove[] {
+  const out: VMove[] = [];
+  if (p.hand.length < handLimit(p)) for (const u of p.shop) if (p.gold >= buyCost(p, u.cardId)) out.push({ kind: 'buy', uid: u.uid });
+  if (p.board.length > 1 && knob(p, 'vSell')) for (const u of p.board) if (!u.mem.locked) out.push({ kind: 'sell', uid: u.uid });
+  if (canUpgrade(p) && p.tier < maxTierOf(p) && p.gold >= p.upgradeCost) out.push({ kind: 'level' });
+  if (canReroll(p) && (p.freeRerolls || p.gold >= CONFIG.rerollCost)) out.push({ kind: 'reroll' });
+  return out;
+}
+function takeMove(g: GameState, p: Player, m: VMove, pick: (d: Discover) => number): boolean {
+  let ok = false;
+  if (m.kind === 'buy') { const i = p.shop.findIndex((u) => u.uid === m.uid); ok = i >= 0 && buy(g, p, i).ok; }
+  else if (m.kind === 'sell') { const i = p.board.findIndex((u) => u.uid === m.uid); ok = i >= 0 && sell(g, p, i).ok; }
+  else if (m.kind === 'level') { const t = p.tier; upgrade(g, p); ok = p.tier > t; }
+  else if (m.kind === 'reroll') ok = reroll(g, p).ok;
+  while (p.discovers.length) chooseDiscover(g, p, pick(p.discovers[0]));
+  return ok;
+}
+/** a move made at random (how the turn judge gets to see what the usual choices never show it); 'none': nothing to do */
+function randomMove(g: GameState, p: Player): VMove | undefined {
+  const all = valueMoves(g, p);
+  const kinds = [...new Set(all.map((m) => m.kind)), 'stop' as const];
+  const kind = kinds[Math.floor(rand(g) * kinds.length)];
+  if (kind === 'stop') return { kind };
+  const of = all.filter((m) => m.kind === kind);
+  return of[Math.floor(rand(g) * of.length)];
+}
+const wantsFreeze = (p: Player) => on(p, 'freeze') && !p.frozen && p.shop.some((u) => {
+  const copies = [...p.board, ...p.hand].filter((x) => x.cardId === u.cardId && !x.golden).length;
+  return copies >= 2 || (copies === 1 && def(u.cardId).tier >= 3) || (on(p, 'plans') && missingPieces(p).includes(u.cardId));
+});
+export const valueStats = { asked: 0, moves: {} as Record<string, number> };
+/** the move the turn judge likes best from here: each is tried on a copy of the game (Refreshes a few times over) */
+function valueStep(g: GameState, p: Player): VMove | undefined {
+  const moves = valueMoves(g, p);
+  // vHyb: the usual choices stand unless a move leads somewhere better than carrying on as usual does (by vEdge)
+  const hyb = !!knob(p, 'vHyb');
+  let best: VMove | undefined = hyb ? undefined : { kind: 'stop' };
+  PLANNING = true;
+  const phase = getFxPhase();
+  try {
+    const frozen = p.frozen;
+    if (wantsFreeze(p)) p.frozen = true;
+    const stopV = valueOf(g, p, true);
+    p.frozen = frozen;
+    let bestV = stopV;
+    if (hyb) { bestV = valueOf(g, p, false) - knob(p, 'vEdge'); if (stopV < bestV) { bestV = stopV; best = { kind: 'stop' }; } }
+    for (const m of moves) {
+      const k = m.kind === 'reroll' ? Math.max(1, knob(p, 'vRR')) : 1;
+      let t = 0, ok = true;
+      for (let j = 0; j < k && ok; j++) {
+        const sb = sandbox(g, p, (g.rng ^ Math.imul(j + 1, 0x9e3779b1)) | 0);
+        G = sb.g;
+        if (!takeMove(sb.g, sb.p, m, () => 0)) { ok = false; break; }
+        playHand(sb.g, sb.p);
+        while (sb.p.discovers.length) chooseDiscover(sb.g, sb.p, 0);
+        t += valueOf(sb.g, sb.p, false);
+      }
+      if (ok && t / k < bestV) { bestV = t / k; best = m; }
+    }
+  } finally { PLANNING = false; G = g; setFxPhase(phase); }
+  valueStats.asked++; valueStats.moves[best?.kind ?? 'usual'] = (valueStats.moves[best?.kind ?? 'usual'] ?? 0) + 1;
+  return best;
+}
+
 export function aiTakeTurn(g: GameState, p: Player) {
   G = g;
   useData(p);
@@ -822,8 +900,12 @@ export function aiTakeTurn(g: GameState, p: Player) {
     }
   };
   if (PLAN_ON && !PLANNING && !blunder && knob(p, 'planN')) planned();
-  let level = wantsLevel(g, p);
+  // (with the turn judge, leveling is one of the moves it weighs)
+  const byValue = !!knob(p, 'vOn') && valueReady() && !PLANNING && !blunder && g.round >= knob(p, 'vFrom');
+  let level = (!byValue || !!knob(p, 'vHyb')) && wantsLevel(g, p);
   if (choiceNotes && canUpgrade(p) && p.tier < maxTierOf(p) && p.gold >= p.upgradeCost && (p.board.length || g.round > 1)) level = noteChoice(g, p, 'level', level);
+  // (games for the turn judge: sometimes the level it wants is put off, so the judge sees both)
+  if (level && !PLANNING && knob(p, 'vRand') && rand(g) < 2 * knob(p, 'vRand')) level = false;
   if (level && !(blunder && rand(g) < 0.5)) upgrade(g, p);
   // Hero Powers that pay off over time go first, as long as a buy is still affordable afterwards
   if (on(p, 'powerFirst') && !blunder) {
@@ -835,12 +917,27 @@ export function aiTakeTurn(g: GameState, p: Player) {
     }
   }
 
-  let hunts = 0;
-  for (let guard = 0; guard < 30; guard++) {
+  let hunts = 0, explored = false;
+  for (let guard = 0; guard < (byValue ? 45 : 30); guard++) {
     chooseFavorite(g, p);
     if (on(p, 'plans')) updatePlan(p);
     playHand(g, p);
     if (guard && PLAN_ON && !PLANNING && !blunder && knob(p, 'planN')) planned();
+    const opening = g.round <= 1 || (!p.board.length && !p.hand.some((u) => !isSpell(u)));
+    noteValue(g, p, false, explored);
+    explored = false;
+    if (!opening && !PLANNING && knob(p, 'vRand') && rand(g) < knob(p, 'vRand')) {
+      const m = randomMove(g, p);
+      if (m?.kind === 'stop') break;
+      if (m && takeMove(g, p, m, (d) => aiChooseDiscover(g, p, d))) { explored = true; continue; }
+    }
+    if (byValue && !opening) {
+      const m = valueStep(g, p);
+      if (m) {
+        if (m.kind === 'stop' || !takeMove(g, p, m, (d) => aiChooseDiscover(g, p, d))) break;
+        continue;
+      }
+    }
     // beginners sometimes just stop shopping; the very weakest sometimes don't shop at all that turn
     if (guard > 0 && rand(g) < knob(p, 'lazy')) break;
     // (never on turn 1, or with no army at all: everyone buys a unit to start with)
@@ -991,10 +1088,8 @@ export function aiTakeTurn(g: GameState, p: Player) {
   if (!blunder && !(on(p, 'arrange') && arrangeBySim(g, p))) arrange(p);
   if (on(p, 'plans')) carryLeft(p);
   // keep a shop worth coming back to
-  if (on(p, 'freeze') && !p.frozen && p.shop.some((u) => {
-    const copies = [...p.board, ...p.hand].filter((x) => x.cardId === u.cardId && !x.golden).length;
-    return copies >= 2 || (copies === 1 && def(u.cardId).tier >= 3) || (on(p, 'plans') && missingPieces(p).includes(u.cardId));
-  })) toggleFreeze(p);
+  if (wantsFreeze(p)) toggleFreeze(p);
+  noteValue(g, p, true, true);
 }
 
 /** Activate units: use each one the bot can afford, on the unit it helps most (or not at all when it wouldn't help) */
