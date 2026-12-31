@@ -52,7 +52,8 @@ When the card text was ambiguous, Hearthstone: Battlegrounds conventions were us
 | Tinker / Scientist | Last until you upgrade your Tavern. Tinker's bonus sticks to Alcove units you buy. |
 | Chaos | "Each Arrive you played this turn" = last turn's count, since it fires at the start of the turn. |
 | Computer | Tech up = free Tavern upgrade after combat. |
-| Virus | Bots discard Viruses they receive. |
+| Virus | A Tier 5 Alcove Spell. It goes off after hero powers and Trinkets, before units' Start of Combat; several pick different units. |
+| Merge | The target gets the unit's stats as shown ("your Alcove units have +N" included, so it counts for both), keywords, Deathrattle, End of Turn, and anything already Merged into it. |
 | Golden Light | "Deathrattle. You take 1 damage." = when it dies, you lose 1 Health. |
 | Pickaxe | A passive end-of-turn effect: +1 gold next turn, every turn. |
 | Scout | Discover tier = 1 + turns it has been in your army (max 5). |

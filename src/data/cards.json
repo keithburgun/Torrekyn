@@ -1112,12 +1112,14 @@
    "id": "virus",
    "name": "Virus",
    "tribe": "alcove",
-   "tier": 3,
-   "atk": 1,
-   "hp": 1,
-   "text": "Start of Combat: Set a random enemy unit's Health to 1.",
-   "goldenText": "Start of Combat: Set 2 random enemy units' Health to 1.",
-   "keywords": []
+   "tier": 5,
+   "atk": 0,
+   "hp": 0,
+   "text": "Next combat, set a random enemy unit's Health to 1.",
+   "goldenText": "Next combat, set a random enemy unit's Health to 1.",
+   "keywords": [],
+   "spell": true,
+   "cost": 2
   },
   {
    "id": "robot_boy",
@@ -1519,8 +1521,8 @@
    "tier": 3,
    "atk": 12,
    "hp": 1,
-   "text": "Whenever another friendly Deathrattle unit dies, this gains +1 Health permanently.",
-   "goldenText": "Whenever another friendly Deathrattle unit dies, this gains +2 Health permanently.",
+   "text": "Whenever another friendly unit dies, this gains +2 Health permanently.",
+   "goldenText": "Whenever another friendly unit dies, this gains +4 Health permanently.",
    "keywords": []
   },
   {

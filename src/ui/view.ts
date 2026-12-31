@@ -4,7 +4,7 @@ import { store } from '../save/store';
 import artV2 from '../data/artV2.json';
 import artRetro from '../data/artRetro.json';
 import { CARDS, def, effStats, isSpell, isTribe, ownerBonusParts, tavernAura, TRIBE_NAMES } from '../engine/core';
-import { EFFECTS, GEMS, gemLevel, scoutTier, eggGives, privateerN } from '../engine/effects';
+import { EFFECTS, GEMS, mergedIn, gemLevel, scoutTier, eggGives, privateerN } from '../engine/effects';
 import type { Keyword, Player, Tribe, Unit, CombatFrameUnit } from '../engine/types';
 import { unitCounter } from '../engine/fx';
 
@@ -60,8 +60,8 @@ export const KEYWORD_HELP: Record<string, string> = {
   Avenge: 'Happens after the given number of friendly units die.',
   'Start of Combat': 'Happens before the first attack.',
   Discover: 'Choose one of three cards.',
-  Merge: 'Drop it into the gap on the left of an Alcove unit (even with a full army): that unit gets its stats and keywords.',
-  Mergeable: 'Can Merge with an Alcove unit: drop it into the gap on the left of one (even with a full army), and that unit gets its stats and keywords.',
+  Merge: 'Drop it into the gap on the left of an Alcove unit (even with a full army): that unit gets its stats, keywords and abilities.',
+  Mergeable: 'Can Merge with an Alcove unit: drop it into the gap on the left of one (even with a full army), and that unit gets its stats, keywords and abilities.',
   'End of Turn': 'Happens when you end your turn in the Shop.',
   'Start of Turn': 'Happens when your turn in the Shop begins.',
   Quest: 'Do what it asks, and get the reward when you finish.',
@@ -180,7 +180,7 @@ export function cardHtml(u: { cardId: string; golden: boolean; atk: number; hp: 
   const baseHp = d.hp * (u.golden ? 2 : 1);
   const icons = kw.filter((k) => k !== 'taunt' && k !== 'divineShield' && k !== 'resilient' && KW_ICON[k]).map((k) => `<span class="kw-ico kw-${k}" title="${KW_ICON[k][1]}"></span>`).join(''); // (an unknown keyword, e.g. a retired one in an old save, is skipped)
   // Golden cards say so (a gold chip beside the first ability tag)
-  const tags = (u.golden ? '<i class="gold">Golden</i>' : '') + abilityTags(u.cardId).slice(0, u.golden ? 1 : 2).map((t) => `<i>${t}</i>`).join('');
+  const tags = (u.golden ? '<i class="gold">Golden</i>' : '') + [...new Set([...abilityTags(u.cardId), ...mergedIn(u).flatMap((x) => abilityTags(x.id)).filter((t) => t === 'Deathrattle' || t === 'End')])].slice(0, u.golden ? 1 : 2).map((t) => `<i>${t}</i>`).join('');
   return `<div class="${cls}" data-zone="${o.zone}" data-idx="${o.idx}" ${o.id !== undefined ? `data-id="${o.id}"` : ''} style="left:${o.x}px;top:${o.y}px">
   <div class="face"></div>
   <div class="art" style="background-image:url('${cardArt(u.cardId)}')"></div>
@@ -353,6 +353,8 @@ export function bigCardHtml(u: { cardId: string; golden: boolean; atk: number; h
   // the Pumpkin lists the Deathrattles it has collected
   const gained = Object.entries(u.mem ?? {}).filter(([k]) => k.startsWith('dr_')).map(([k, n]) => `${def(k.slice(3)).name}${n > 1 ? ` x${n}` : ''}`);
   if (gained.length) text += ` Deathrattles: ${gained.join(', ')}.`;
+  // abilities it got from units Merged into it
+  for (const x of mergedIn(u)) text += ` ${(x.m > 1 ? def(x.id).goldenText : def(x.id).text).replace(/^.*?Mergeable\.\s*/, '')}${x.n > 1 ? ` (x${x.n})` : ''}`;
   if (u.cardId === 'scout' && (u.mem?.age ?? 0) > 0) text = text.replace(/Tier 1 unit/, `Tier ${scoutTier(u)} unit`);
   if (u.cardId === 'larva' && u.mem?.done) text += ' (Done!)';
   if (u.cardId === 'lake' && u.mem?.lakeBubbled) text += ' (Done!)';

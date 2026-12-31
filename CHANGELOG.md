@@ -2,6 +2,13 @@
 
 Newest first. The version shows on the title screen.
 
+## 0.16.488 — 2026-12-30
+
+- Fixed: Merging now passes on everything the unit has: its full current stats (Scientist's Attack and other "your units have" bonuses included), its keywords, and its Deathrattle or End of Turn. Before, only its own stats and keywords went over. The card's text and Enchantments show what it got.
+- Vampire: gains +2 Health permanently (Golden +4) whenever another friendly unit dies, not only Deathrattle ones.
+- Virus is now a Tier 5 Spell that costs 2: "Next combat, set a random enemy unit's Health to 1."
+- Fixed: a Deathrattle set off in the Shop no longer uses up a waiting Beetle Basket.
+
 ## 0.16.487 — 2026-12-30
 - norikajims, the best rival, trained by playing 134,000 games against itself: every unit, Spell and Trinket got a better value. About 46 Elo stronger than before (9,300 games), and it completes triples more eagerly.
 - The other good rivals learn from it too; the beginners don't. All ratings re-measured.

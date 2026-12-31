@@ -1177,11 +1177,7 @@ export const EFFECTS: Record<string, Effect> = {
     // Mergeable. Deathrattle: summon a random Twinbot (Golden: 2)
     deathrattle: (c) => { for (let i = 0; i < c.m; i++) c.c.spawn(c.side, pick(c.g, ['left_twinbot', 'right_twinbot'])!, false, c.pos + i); },
   },
-  virus: {
-    soc: (c) => {
-      for (const t of sample(c.g, c.c.enemy(c.side).units.filter((u) => u.hp > 0), c.m)) t.hp = 1;
-    },
-  },
+  virus: { spell: (c) => { c.p.virus = (c.p.virus ?? 0) + 1; } }, // goes off in the next battle (combat.ts run)
   robot_boy: {
     endTurn: (c) => {
       for (let i = 0; i < c.m; i++) gain(c, drawFromPool(c.g, (id) => def(id).tribe === 'neutral' && def(id).tier <= c.p.tier)); // up to your Tier
@@ -1408,8 +1404,8 @@ export const EFFECTS: Record<string, Effect> = {
   },
   vampire: {
     onDeathAny: (c, dead) => {
-      if (dead.side !== c.self.side || dead === c.self || !hasDeathrattle(dead.cardId)) return;
-      c.c.perm(c.self, (u) => { u.hp += c.m; }, 0, c.m);
+      if (dead.side !== c.self.side || dead === c.self) return;
+      c.c.perm(c.self, (u) => { u.hp += 2 * c.m; }, 0, 2 * c.m);
     },
   },
   locas: {
@@ -1933,7 +1929,7 @@ export const EFFECTS: Record<string, Effect> = {
   },
   frost_beast: {
     soc: (c) => {
-      for (let k = 0; k < c.m; k++) for (const u of c.side.units.filter((x) => x.hp > 0 && EFFECTS[x.cardId]?.deathrattle).slice(0, 2)) c.c.fireDeathrattle(u);
+      for (let k = 0; k < c.m; k++) for (const u of c.side.units.filter((x) => x.hp > 0 && deathrattleOf(x)).slice(0, 2)) c.c.fireDeathrattle(u);
     },
   },
   rust_angel: {}, // its Bubble takes 3 hits (combat.ts damage)
@@ -1961,8 +1957,34 @@ export function hasBattlecry(id: string) {
   return !!EFFECTS[id]?.battlecry;
 }
 
-export function hasDeathrattle(id: string) {
-  return !!EFFECTS[id]?.deathrattle;
+/** units Merged into this one (game.ts mergeInto): their abilities live on in it. mem.mg1_<cardId>: how many normal ones,
+ *  mem.mg2_<cardId>: how many Golden ones */
+export function mergedIn(u: { mem?: Record<string, number> }): { id: string; m: number; n: number }[] {
+  const out: { id: string; m: number; n: number }[] = [];
+  for (const [k, n] of Object.entries(u.mem ?? {})) if (n > 0 && /^mg[12]_/.test(k)) out.push({ id: k.slice(4), m: Number(k[2]), n });
+  return out;
+}
+
+/** a unit's Deathrattle: its own, then those Merged into it (undefined: it has none) */
+export function deathrattleOf(u: { cardId: string; mem?: Record<string, number> }): Effect['deathrattle'] {
+  const own = EFFECTS[u.cardId]?.deathrattle;
+  const more = mergedIn(u).filter((x) => EFFECTS[x.id]?.deathrattle);
+  if (!more.length) return own;
+  return (c) => {
+    own?.(c);
+    for (const x of more) for (let i = 0; i < x.n; i++) EFFECTS[x.id].deathrattle!({ ...c, m: x.m });
+  };
+}
+
+/** a unit's End of Turn: its own, then those Merged into it */
+export function endTurnOf(u: { cardId: string; mem?: Record<string, number> }): Effect['endTurn'] {
+  const own = EFFECTS[u.cardId]?.endTurn;
+  const more = mergedIn(u).filter((x) => EFFECTS[x.id]?.endTurn);
+  if (!more.length) return own;
+  return (c) => {
+    own?.(c);
+    for (const x of more) for (let i = 0; i < x.n; i++) EFFECTS[x.id].endTurn!({ ...c, m: x.m });
+  };
 }
 
 /**

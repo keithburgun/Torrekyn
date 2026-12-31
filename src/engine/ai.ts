@@ -71,7 +71,7 @@ const ECON: Record<string, number> = {
  */
 const GROWTH: Record<string, [number, number]> = {
   architect: [0, 2], chaos: [4, 4], aerial_drone: [3, 6], igloo_tank: [3, 0],
-  patchwork: [1, 4], warlock: [0, 4], funeral: [0, 2], vampire: [0, 2], locas: [2, 1], commitment: [3, 3],
+  patchwork: [1, 4], warlock: [0, 4], funeral: [0, 2], vampire: [0, 6], locas: [2, 1], commitment: [3, 3],
   henrietta: [3, 6], ocean_sky: [2, 2], medic: [0, 4], intern: [0, 0], builder: [0, 4], peebnup_bubber: [0, 3], elemental: [2, 2],
 };
 
@@ -321,6 +321,7 @@ export function spellScore(g: GameState | undefined, p: Player, id: string): num
       v = all.some((u) => all.filter((x) => x.cardId === u.cardId).length >= 2) ? 20 + 6 * p.tier : -Infinity; break;
     }
     case 'beetle_basket': v = n <= CONFIG.boardSize - 2 ? W(4, 4) + 4 : 2; break; // (two 2/2 Taunt Beetles in the next battle, if there's room)
+    case 'virus': v = 12; break; // (the unit it hits all but gone from the next battle)
     default: v = 3;
   }
   // learned from self-play: how much better bots casting it did (placements; negative = better)

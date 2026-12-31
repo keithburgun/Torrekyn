@@ -18,6 +18,8 @@ export function loadSave(): GameState | null {
     if (u.mem.spells) { u.mem.mission ??= u.mem.spells; delete u.mem.spells; }
     if (u.mem.done) { u.mem.mDone = 1; delete u.mem.done; }
   }
+  // a match from before Virus became a Spell (0.16.488): the ones in an army can't fight, so they go off next battle
+  for (const pl of g.players) { const n = pl.board.filter((u) => u.cardId === 'virus').length; if (n) { pl.board = pl.board.filter((u) => u.cardId !== 'virus'); pl.virus = (pl.virus ?? 0) + n; } }
   return g;
 }
 

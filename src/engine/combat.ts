@@ -6,7 +6,7 @@
  *  - Flurry attacks twice; deaths resolve left-to-right, attacking side first.
  */
 import { CARDS, addEnch, addKw, addTempKw, cloneUnit, def, effStats, has, isTribe, makeUnit, mult, ownerBonus, pick, rand, removeKw, sample, tribeOf, CONFIG, TMP_KW } from './core';
-import { handDeaths, EFFECTS, MISSION_NEED, balloonRally, hasBattlecry, battlecryTimes, type CCtx } from './effects';
+import { deathrattleOf, mergedIn, handDeaths, EFFECTS, MISSION_NEED, balloonRally, hasBattlecry, battlecryTimes, type CCtx } from './effects';
 import { gainNew, returnToPool, combatDamage, drawFromPool, baseDamage, DAMAGE_PER_UNIT, onBattlecryTriggered } from './game';
 import { heroHooks, heroSoc, powersOf, trinketCount, VESPER_TURN } from './heroes';
 import { fxLit, withFx } from './fx';
@@ -49,6 +49,8 @@ export interface Side {
   vesperOut?: number;
   /** Beetle Basket: Taunt Beetles still waiting for room in this battle (taken from the player when the battle starts) */
   basket?: number;
+  /** Virus: enemy units whose Health becomes 1 at the start of this battle */
+  virus?: number;
 }
 
 const MAX_STEPS = 400;
@@ -75,19 +77,22 @@ export class Combat {
     this.life.set(u.src, r);
   }
 
-  constructor(g: GameState, a: { p: Player; board: Unit[]; tier: number; persistent: boolean },
-    b: { p: Player; board: Unit[]; tier: number; persistent: boolean }) {
+  constructor(g: GameState, a: { p: Player; board: Unit[]; tier: number; persistent: boolean; shop?: boolean },
+    b: { p: Player; board: Unit[]; tier: number; persistent: boolean; shop?: boolean }) {
     this.g = g;
     this.sides = [this.makeSide(0, a), this.makeSide(1, b)];
   }
 
-  private makeSide(idx: 0 | 1, s: { p: Player; board: Unit[]; tier: number; persistent: boolean }): Side {
+  private makeSide(idx: 0 | 1, s: { p: Player; board: Unit[]; tier: number; persistent: boolean; shop?: boolean }): Side {
     const side: Side = {
       idx, units: [], owner: s.p, persistent: s.persistent, tier: s.tier,
       died: [], secrets: [], ptr: 0, afterFns: [], heroAvenge: {},
     };
-    // Beetle Basket: its Beetles are for the next battle only, so the real battle takes them (a practice battle just looks)
-    if (s.p.beetleBasket) { side.basket = s.p.beetleBasket; if (s.persistent) s.p.beetleBasket = 0; }
+    // Beetle Basket, Virus: for the next battle only, so this one uses them up (not something set off in the Shop, which only borrows a battle)
+    if (!s.shop) {
+      if (s.p.beetleBasket) { side.basket = s.p.beetleBasket; if (s.persistent) s.p.beetleBasket = 0; }
+      if (s.p.virus) { side.virus = s.p.virus; if (s.persistent) s.p.virus = 0; }
+    }
     s.board.forEach((u, i) => {
       const st = effStats(s.p, u, 'board', i);
       side.units.push(this.makeCU(idx, u.cardId, u.golden, st.atk, st.hp, st.kw, u.uid, { ...u.mem }));
@@ -187,7 +192,7 @@ export class Combat {
     }
     const f = (s: Side): CombatFrameUnit[] =>
       s.units.filter((u) => !u.processed).map((u) => ({
-        id: u.id, cardId: u.cardId, golden: u.golden, atk: u.atk, hp: Math.max(0, u.hp), kw: [...u.kw], ...(EFFECTS[u.cardId]?.avenge ? { avenge: u.avenge } : {}), ...(u.mem.rattle ? { rattle: 1 } : {}), ...(u.cardId === 'pumpkin' ? { drs: Object.fromEntries(Object.entries(u.mem).filter(([k]) => k.startsWith('dr_'))) } : {}), ...(u.mem.sellBonus ? { sellBonus: u.mem.sellBonus } : {}), ...(u.hp <= 0 ? { dead: true, ...(u.hp < 0 ? { over: -u.hp } : {}) } : {}),
+        id: u.id, cardId: u.cardId, golden: u.golden, atk: u.atk, hp: Math.max(0, u.hp), kw: [...u.kw], ...(EFFECTS[u.cardId]?.avenge ? { avenge: u.avenge } : {}), ...(u.mem.rattle ? { rattle: 1 } : {}), ...(u.cardId === 'pumpkin' || mergedIn(u).length ? { drs: Object.fromEntries(Object.entries(u.mem).filter(([k]) => /^(dr|mg[12])_/.test(k))) } : {}), ...(u.mem.sellBonus ? { sellBonus: u.mem.sellBonus } : {}), ...(u.hp <= 0 ? { dead: true, ...(u.hp < 0 ? { over: -u.hp } : {}) } : {}),
       }));
     const frame: CombatFrame = { kind, sides: [f(this.sides[0]), f(this.sides[1])], ...extra };
     // a note made while a hero power / trinket of one side runs belongs at that side's hero
@@ -507,17 +512,18 @@ export class Combat {
         }
         // Pumpkins (Andromeda Robin) take the Deathrattle of any other friendly unit that dies (not the enemy's), for
         // this battle only; the same one again stacks (a Golden one counts as two)
-        if (u.cardId !== 'pumpkin' && EFFECTS[u.cardId]?.deathrattle) {
-          const key = `dr_${u.cardId}`;
+        for (const got of [...(u.cardId !== 'pumpkin' ? [{ id: u.cardId, stacks: mult(u) }] : []), ...mergedIn(u).map((x) => ({ id: x.id, stacks: x.m * x.n }))]) {
+          if (!EFFECTS[got.id]?.deathrattle) continue;
+          const key = `dr_${got.id}`;
           for (const pk of s.units) {
             if (pk.cardId !== 'pumpkin' || pk.hp <= 0) continue;
-            pk.mem[key] = (pk.mem[key] ?? 0) + mult(u);
-            this.snap('trigger', { source: pk.id, note: `Pumpkin gained ${def(u.cardId).name}'s Deathrattle${pk.mem[key] > 1 ? ` (x${pk.mem[key]})` : ''}` });
+            pk.mem[key] = (pk.mem[key] ?? 0) + got.stacks;
+            this.snap('trigger', { source: pk.id, note: `Pumpkin gained ${def(got.id).name}'s Deathrattle${pk.mem[key] > 1 ? ` (x${pk.mem[key]})` : ''}` });
           }
         }
         // deathrattles (Amp Cabinet)
-        const dr = EFFECTS[u.cardId]?.deathrattle;
-        const pumpkinEmpty = u.cardId === 'pumpkin' && !Object.keys(u.mem).some((k) => k.startsWith('dr_'));
+        const dr = deathrattleOf(u);
+        const pumpkinEmpty = u.cardId === 'pumpkin' && !Object.keys(u.mem).some((k) => /^(dr|mg[12])_/.test(k));
         let times = 1;
         for (const f of s.units) if ((f.cardId === 'tom_judith' || f.cardId === 'sea_queen') && f.hp > 0) times = Math.max(times, f.golden ? 3 : 2);
         times += trinketCount(s.owner, 'gravebell');
@@ -637,7 +643,7 @@ export class Combat {
   private rattling: CUnit | null = null;
   /** a living unit's Deathrattle, triggered without it dying (Frost Beast) */
   fireDeathrattle(u: CUnit) {
-    const dr = EFFECTS[u.cardId]?.deathrattle;
+    const dr = deathrattleOf(u);
     const s = this.sides[u.side];
     if (!dr || u.hp <= 0) return;
     this.drDepth++;
@@ -812,6 +818,15 @@ export class Combat {
     }
     this.snap('trigger', { note: 'Start of Combat' });
     this.resolveDeaths();
+    // Virus: a random enemy unit's Health becomes 1 (each one picks a unit that isn't at 1 already, if there is one)
+    for (const s of [this.sides[this.attacking], this.sides[1 - this.attacking]]) for (let i = 0; i < (s.virus ?? 0); i++) {
+      const foes = this.enemy(s).units.filter((u) => u.hp > 0), big = foes.filter((u) => u.hp > 1);
+      const t = pick(this.g, big.length ? big : foes);
+      if (!t) break;
+      t.hp = 1;
+      this.light(t);
+      this.snap('trigger', { note: `Virus: ${def(t.cardId).name}'s Health is 1`, noteSide: s.idx });
+    }
     // Green Ninja: a copy of the one in your hand joins the battle if there's room; the card itself stays free to be summoned
     for (const s of [this.sides[this.attacking], this.sides[1 - this.attacking]]) {
       if (!s.persistent) continue;
@@ -965,7 +980,7 @@ export { tribeOf, hasBattlecry, addKw };
  * turn's battle, cards gained go to your hand. Amp Cabinet and Gravebell make it trigger more times, as in battle.
  */
 export function triggerDeathrattleInShop(g: GameState, p: Player, u: Unit) {
-  const dr = EFFECTS[u.cardId]?.deathrattle;
+  const dr = deathrattleOf(u);
   if (!dr || !p.board.includes(u)) return;
   runInShop(g, p, u, (c, s, cu) => {
     let times = 1;
@@ -997,7 +1012,7 @@ shopHooks.rallyInShop = triggerRallyInShop; // (effects.ts can't import this fil
 function runInShop(g: GameState, p: Player, u: Unit, run: (c: Combat, s: Side, cu: CUnit) => void) {
   const before = new Map(p.board.map((x) => [x.uid, { atk: x.atk, hp: x.hp, kw: [...x.kw] }]));
   const nobody = { ...p, board: [], hand: [], human: false } as Player;
-  const c = new Combat(g, { p, board: p.board, tier: p.tier, persistent: true }, { p: nobody, board: [], tier: p.tier, persistent: false });
+  const c = new Combat(g, { p, board: p.board, tier: p.tier, persistent: true, shop: true }, { p: nobody, board: [], tier: p.tier, persistent: false });
   c.tavern = true;
   const s = c.sides[0];
   const cu = s.units.find((x) => x.src === u.uid);

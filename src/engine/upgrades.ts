@@ -28,6 +28,7 @@ export function upgradeLines(p: Player): string[] {
   if (p.redGemBonus) gems.red_gem = (gems.red_gem ?? 0) + p.redGemBonus;
   for (const [id, n] of Object.entries(gems)) if (n) out.push(`${def(id).name} improved ${n} time${n === 1 ? '' : 's'}`);
   if (p.freeRerolls) out.push(`${p.freeRerolls} free Refresh${p.freeRerolls === 1 ? '' : 'es'}`);
+  if (p.virus) out.push(`Next combat: ${p.virus === 1 ? "a random enemy unit's Health becomes 1" : `${p.virus} random enemy units' Health becomes 1`} (Virus)`);
   for (const q of p.quests ?? []) if (q.have < q.need) out.push(`Quest: buy ${q.need} ${q.kind === 'bill' ? 'Demons' : 'Kindred'} units (${q.have}/${q.need})`);
   return out;
 }

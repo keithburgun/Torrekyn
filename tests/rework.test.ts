@@ -28,9 +28,9 @@ describe('rework', () => {
   it('Virus: sets a random enemy to 1 Health at the start of battle', () => {
     const { g, p, o } = setup();
     const foe = u(g, 'skel', 1, 50);
-    const c = fight(g, p, o, [u(g, 'virus', 0, 100)], [foe]);
+    p.virus = 1;
+    const c = fight(g, p, o, [u(g, 'skel', 0, 100)], [foe]);
     c.run();
-    // the foe was set to 1 then hit by the 0-attack virus? no: virus has 0 attack here, so it ends at 1
     expect(c.sides[1].units[0].hp).toBe(1);
   });
 

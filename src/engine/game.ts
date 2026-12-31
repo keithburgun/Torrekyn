@@ -1,6 +1,6 @@
 import { say, logName, logList, isMergeable,
   ALL_TRIBES, CARDS, CONFIG, TMP_KW, addEnch, addKw, addTempKw, has, applyShopBuffs, tavernAura, cloneUnit, ownerBonus, def, displayName, effStats, handUnits, isSpell, isTribe, log, makeUnit, mult, pick, rand, randInt, sample, shuffle, handLimit } from './core';
-import { EFFECTS, GEMS, battlecryTimes, gemTimes, hasBattlecry, withSpellBonus, spendGold, spellOnUnit, snailsCount, handDeaths, flushDice } from './effects';
+import { deathrattleOf, endTurnOf, EFFECTS, GEMS, battlecryTimes, gemTimes, hasBattlecry, withSpellBonus, spendGold, spellOnUnit, snailsCount, handDeaths, flushDice } from './effects';
 import { Combat, runCombat, triggerDeathrattleInShop } from './combat';
 import { aiTakeTurn, aiChooseDiscover, endTurnSort, finalSort } from './ai';
 import { setFxPhase, withFx, heroPing, unitPing, peebSync, lakeCheck } from './fx';
@@ -498,7 +498,7 @@ export function drainOverflow(g: GameState, p: Player) {
 }
 
 /** abilities a copy picked up (Deathrattles, Rallies, Leapfrog, Recurring Nightmare, Pumpkin's collection, Crystal Egg stats): added up */
-const TRIPLE_SUM = /^(rattle|nightmare|leap|balloon\d+|dr_.+|eggA|eggH)$/;
+const TRIPLE_SUM = /^(rattle|nightmare|leap|balloon\d+|dr_.+|mg[12]_.+|eggA|eggH)$/;
 /** progress toward a goal: the Golden copy starts as far along as the furthest of the three (never set back by tripling) */
 const TRIPLE_PROGRESS: Record<string, string> = { mission: 'mDone', spent: '', spent8: '', turns: '' };
 /** marks that stay if any copy had them */
@@ -764,11 +764,11 @@ export function destroyUnit(g: GameState, p: Player, u: Unit, dies = false) {
  * in your hand are already real.
  */
 export function tavernDeathrattle(g: GameState, p: Player, dead: Unit, at: number) {
-  const dr = EFFECTS[dead.cardId]?.deathrattle;
+  const dr = deathrattleOf(dead);
   if (!dr) return;
   const nobody = g.players.find((x) => x !== p) ?? p;
   const board = [...p.board.slice(0, at), dead, ...p.board.slice(at)];
-  const c = new Combat(g, { p, board, tier: p.tier, persistent: true }, { p: nobody, board: [], tier: 1, persistent: false });
+  const c = new Combat(g, { p, board, tier: p.tier, persistent: true, shop: true }, { p: nobody, board: [], tier: 1, persistent: false });
   c.tavern = true;
   const s = c.sides[0];
   const cu = s.units[at];
@@ -919,14 +919,22 @@ export function castSpell(g: GameState, p: Player, handIdx: number, targetUid?: 
 
 /**
  * Merge (like Magnetic in Hearthstone Battlegrounds): the played unit leaves the army and the chosen unit gains
- * its stats and keywords. Merge-o is the only card that does this so far.
+ * everything it has: its stats as they are now ("your Alcove units have +N" included), its keywords, its Deathrattle
+ * and End of Turn (effects.ts mergedIn), and whatever it had picked up itself (units already Merged into it).
  */
 function mergeInto(g: GameState, p: Player, u: Unit, target: Unit) {
   withFx(g, p, { unit: target }, 'Merged!', () => {
     p.board = p.board.filter((b) => b !== u);
-    target.atk += u.atk;
-    target.hp += u.hp;
-    for (const k of u.kw) addKw(target, k);
+    const st = effStats(p, u, 'board');
+    target.atk += st.atk;
+    target.hp += st.hp;
+    addEnch(target, def(u.cardId).name, st.atk, st.hp);
+    // (the part that only lasts until next turn still does)
+    for (const k of ['tmpAtk', 'tmpHp']) if (u.mem[k]) target.mem[k] = (target.mem[k] ?? 0) + u.mem[k];
+    for (const k of u.kw) { if (TMP_KW[k] && u.mem[TMP_KW[k]!]) addTempKw(target, k); else addKw(target, k); }
+    for (const [k, n] of Object.entries(u.mem)) if (TRIPLE_SUM.test(k)) target.mem[k] = (target.mem[k] ?? 0) + n;
+    const e = EFFECTS[u.cardId];
+    if (e?.deathrattle || e?.endTurn) { const k = `mg${mult(u)}_${u.cardId}`; target.mem[k] = (target.mem[k] ?? 0) + 1; }
   });
   log(p, `Merged ${def(u.cardId).name} into ${def(target.cardId).name}.`);
 }
@@ -1113,7 +1121,7 @@ export function endTurnEffects(g: GameState, p: Player) {
   setFxPhase('end');
   p.vacuum = { got: [], n: {} };
   for (const u of [...p.board]) {
-    const e = EFFECTS[u.cardId]?.endTurn;
+    const e = endTurnOf(u);
     if (!e) continue;
     for (let i = 0; i < times; i++) {
       if (!p.board.includes(u)) break;

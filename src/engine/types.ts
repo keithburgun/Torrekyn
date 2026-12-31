@@ -181,6 +181,8 @@ export interface Player {
   vacuum?: { got: { uid: number; atk: number; hp: number }[]; n: Record<number, number> };
   /** Beetle Basket: Taunt Beetles still waiting for room in your army */
   beetleBasket?: number;
+  /** Virus: how many go off at the start of your next battle */
+  virus?: number;
   battlecriesThisTurn: number;
   /** Arrive units played this turn (Chaos) */
   battlecryUnitsThisTurn?: number;
