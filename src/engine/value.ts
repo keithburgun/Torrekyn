@@ -143,12 +143,15 @@ function load(raw: Raw): Model | undefined {
 let MAIN: Model | undefined;
 let MODEL: Model | undefined;
 /** the trained judge (src/data/aiValue.json): set by whoever wants bots to use it (the app, tests), so it's only loaded where it's used */
-export const setValueModel = (raw: unknown) => { MAIN = load(raw as Raw); MODEL = MAIN; };
+export const setValueModel = (raw: unknown) => { PENDING = raw; MAIN = undefined; MODEL = undefined; };
+/** (unpacked on first use, not when it's set: see vInit) */
+let PENDING: unknown;
+const ensure = () => { if (PENDING !== undefined) { MAIN = load(PENDING as Raw); MODEL = MAIN; PENDING = undefined; } };
 /** (bot tests) other networks, for bots with the altValue knob (1 = the first) */
 let ALT: (Model | undefined)[] = [];
 export const setAltValue = (raws: unknown[]) => { ALT = raws.map((r) => load(r as Raw)); };
-export const useAltValue = (k: number) => { MODEL = k ? ALT[k - 1] ?? MAIN : MAIN; };
-export const valueReady = () => !!MODEL;
+export const useAltValue = (k: number) => { ensure(); MODEL = k ? ALT[k - 1] ?? MAIN : MAIN; };
+export const valueReady = () => { ensure(); return !!MODEL; };
 /** false for a card added since the judge was trained: it can't say anything about it */
 export const valueKnows = (cardId: string) => !!MODEL?.cards.has(cardId);
 
