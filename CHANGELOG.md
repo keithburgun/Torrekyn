@@ -2,6 +2,11 @@
 
 Newest first. The version shows on the title screen.
 
+## 0.16.500 — 2026-12-31
+
+- Fixed: a message from the last battle of your previous game ("Shop units: +3 Health") could pop up on turn 1 of a new game. It was only the message: your Shop never got the bonus.
+- Fixed: pressing Continue twice after a match's last battle could count the end of the match twice.
+
 ## 0.16.499 — 2026-12-31
 
 - Fixed: units could lose their turn to attack. If a unit attacked and later died (or one was summoned to its left), the next unit in line could be skipped, or one could attack twice. Attacks now always carry on from left to right.

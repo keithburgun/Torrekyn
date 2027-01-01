@@ -734,6 +734,7 @@ export class App {
 
   /** start the Daily Challenge: its factions and hero, no Anomaly, unrated; straight to the Shop */
   startDaily() {
+    this.dropPlayback();
     const d = this.dailyNext ?? dailySetup();
     this.toBattle = false;
     this.tut = null;
@@ -1424,7 +1425,7 @@ export class App {
     this.options = false;
     this.g = null;
     this.tut = null;
-    this.battle = null;
+    this.dropPlayback();
     this.lastRating = null;
     this.history = null;
     this.sel = null;
@@ -2687,7 +2688,17 @@ export class App {
     if (!r.ok && r.reason) { unitSfx.fail(); this.toast(r.reason); }
   }
 
+  /** Starting or loading a game: nothing of the one before may still play (the last battle's "Shop units: +3 Health" used to
+   *  pop up on turn 1 of the next game) */
+  private dropPlayback() {
+    this.combat?.stop();
+    this.combat = null;
+    this.battle = null;
+    this.pendingFx = [];
+  }
+
   newGame(tutorial = false) {
+    this.dropPlayback();
     onboardStart();
     this.toBattle = false;
     this.tut = null;
@@ -2732,6 +2743,7 @@ export class App {
 
   /** Pick up a game handed over by a live page update (Claude artifact). */
   resume(g: GameState) {
+    this.dropPlayback();
     this.toBattle = false;
     this.tut = null;
     this.tidySave(g);
@@ -2746,6 +2758,7 @@ export class App {
   continueGame() {
     const g = loadSave();
     if (!g) return this.newGame();
+    this.dropPlayback();
     this.tidySave(g);
     this.g = g;
     this.lbFrozen = null;

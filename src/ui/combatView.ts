@@ -1026,6 +1026,6 @@ export class CombatPlayer {
     holder.className = 'result-holder';
     holder.appendChild(b);
     this.stage.appendChild(holder);
-    b.querySelector('button')!.addEventListener('click', () => this.done());
+    b.querySelector('button')!.addEventListener('click', () => this.done(), { once: true }); // (a double press mustn't end the battle, or the match, twice)
   }
 }
