@@ -37,6 +37,7 @@ export interface Side {
   tier: number;
   died: CUnit[];
   secrets: boolean[];
+  /** where in the line the next attacker stands (at the end: back to the first one) */
   ptr: number;
   afterFns: (() => void)[];
   /** Avenge counters for hero powers (Clover, Trevor L) */
@@ -305,10 +306,17 @@ export class Combat {
     // a fresh unit gets the same "all your X units have…" bonuses as the ones you brought in
     const bonus = ownerBonus(s.owner, { cardId, golden } as Body);
     const cu = this.makeCU(s.idx, cardId, golden, d.atk * m + bonus.atk, d.hp * m + bonus.hp, d.keywords, null);
-    s.units.splice(Math.max(0, Math.min(pos, s.units.length)), 0, cu);
+    this.join(s, cu, pos);
     this.addFx({ k: 'summon', to: cu.id });
     this.onSummoned(s, cu);
     return cu;
+  }
+
+  /** Put a unit into the line. One that lands left of whoever attacks next moves that turn marker along with the line. */
+  private join(s: Side, cu: CUnit, pos: number) {
+    const at = Math.max(0, Math.min(pos, s.units.length));
+    s.units.splice(at, 0, cu);
+    if (at < s.ptr) s.ptr++;
   }
 
   /** Summon several copies one at a time: each gets its own frame, so they appear one after another. */
@@ -322,7 +330,7 @@ export class Combat {
   spawnCopy(s: Side, d: CUnit, pos: number): CUnit | null {
     if (s.units.length >= CONFIG.boardSize) return this.noRoom(s, d.cardId);
     const cu = this.makeCU(s.idx, d.cardId, d.golden, d.startAtk, d.startHp, d.startKw, null, { ...d.mem });
-    s.units.splice(Math.max(0, Math.min(pos, s.units.length)), 0, cu);
+    this.join(s, cu, pos);
     this.addFx({ k: 'summon', to: cu.id });
     this.onSummoned(s, cu);
     this.snap('trigger', { note: `Summon ${def(d.cardId).name}` });
@@ -345,7 +353,7 @@ export class Combat {
     if (!copy) this.usedFromHand.add(u.uid);
     const st = effStats(s.owner, u, 'hand');
     const cu = this.makeCU(s.idx, u.cardId, u.golden, st.atk * scale, st.hp * scale, st.kw, null, { ...u.mem, fromHand: 1 });
-    s.units.splice(Math.max(0, Math.min(pos, s.units.length)), 0, cu);
+    this.join(s, cu, pos);
     this.addFx({ k: 'summon', to: cu.id });
     this.onSummoned(s, cu);
     this.snap('trigger', { note: `Summon ${def(u.cardId).name}` });
@@ -484,6 +492,7 @@ export class Combat {
           u.processed = true;
           const pos = s.units.indexOf(u);
           s.units.splice(pos, 1);
+          if (pos < s.ptr) s.ptr--; // the line closed up: whoever was next still is
           batch.push({ u, s, pos });
         }
       }
@@ -592,7 +601,7 @@ export class Combat {
             const full = u.cardId === 'horseman';
             const r = this.makeCU(s.idx, u.cardId, u.golden, full ? u.startAtk * m : d.atk * m + ownerBonus(s.owner, u).atk, full ? u.startHp * m : 1,
               d.keywords.filter((k) => k !== 'reborn'), u.src, { ...u.mem, rattle: 0, wasReborn: 1 });
-            s.units.splice(Math.min(pos, s.units.length), 0, r);
+            this.join(s, r, pos);
             this.addFx({ k: 'reborn', to: r.id });
             for (const side of this.sides) for (const w of [...side.units]) {
               if (w.hp > 0) this.watch(w, () => EFFECTS[w.cardId]?.onRebornAny?.(this.ctx(w), r));
@@ -871,14 +880,13 @@ export class Combat {
         }
       }
       if (!attacker) break;
-      const startIdx = s.units.indexOf(attacker);
+      // the next turn is whoever stands right of this one; deaths and summons keep the marker in place (resolveDeaths, join)
+      s.ptr = s.units.indexOf(attacker) + 1;
       const swings = has(attacker, 'windfury') ? 2 : 1;
       for (let i = 0; i < swings && attacker.hp > 0; i++) {
         if (!live(this.enemy(s)).length) break;
         this.attackOnce(attacker);
       }
-      s.ptr = attacker.hp > 0 ? s.units.indexOf(attacker) + 1 : startIdx;
-      if (s.ptr >= s.units.length) s.ptr = 0;
       this.attacking = (1 - this.attacking) as 0 | 1;
     }
     const aLive = A.units.filter((u) => u.hp > 0).length;

@@ -2,6 +2,10 @@
 
 Newest first. The version shows on the title screen.
 
+## 0.16.499 — 2026-12-31
+
+- Fixed: units could lose their turn to attack. If a unit attacked and later died (or one was summoned to its left), the next unit in line could be skipped, or one could attack twice. Attacks now always carry on from left to right.
+
 ## 0.16.498 — 2026-12-31
 
 - The best four rivals' turn judge has learned from 262,000 bot games instead of 150,000: norikajims is about 17 Elo stronger than with the last one (4,634 bot games). Every rival's rating was measured again.
