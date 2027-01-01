@@ -1613,3 +1613,6 @@ html.bg-sad #stage .hero-modal .hero-anomaly b { color: var(--title); }
 #stage .ip-fac .tip { display: none !important; }
 #stage.portrait .fac { font-size: 24px; }
 #stage.portrait .ip-fac { font-size: 34px; }
+
+/* phones: clear of the sound button in the corner */
+#stage.portrait .modal .modal-hide { right: 124px !important; }

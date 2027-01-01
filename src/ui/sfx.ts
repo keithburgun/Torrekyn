@@ -430,6 +430,11 @@ const synth = {
     noise({ d: 0.5, v: 0.05, lp: 9000, hp: 3000 });
   },
   /** free Refreshes: a gust of air */
+  /** something big and soft arriving (each Trinket offered): a low, quiet rush that sinks; `n`: a little higher each time */
+  shoom(n = 0) {
+    noise({ d: 0.3, v: 0.13, lp: 1500 + n * 250, hp: 60 });
+    tone({ f: 190 + n * 22, f2: 62, d: 0.28, type: 'sine', v: 0.16, a: 0.05 });
+  },
   gust() {
     noise({ d: 0.55, v: 0.32, lp: 7000, hp: 500 });
     noise({ t: 0.12, d: 0.4, v: 0.18, lp: 3000, hp: 250 });

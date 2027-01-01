@@ -21,7 +21,7 @@ test('trinkets show the cards they name and what they need explained', async ({ 
   ] as const) {
     await page.evaluate((o) => { const a = (window as any).torrekin, me = a.g.players[0]; me.discovers = []; me.board = []; me.trinketOffer = [...o]; me.gold = 10; a.render(); }, offer);
     for (const [i, id] of offer.entries()) {
-      const card = page.locator(`[data-act="trinket"][data-id="${id}"]`), box = card.locator('.hero-info');
+      const card = page.locator(`.trinketcard[data-id="${id}"]`), box = card.locator('.hero-info');
       if (info.project.name !== 'phone') { await page.mouse.move(2, 2); await card.locator('.tn').hover(); } else await card.locator('.hero-more').click();
       await expect(box).toBeVisible();
       await expect(box).toContainText(texts[i]);

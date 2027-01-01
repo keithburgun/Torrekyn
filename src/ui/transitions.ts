@@ -81,11 +81,11 @@ export async function recruitWipe(stage: HTMLElement, round: number, swap: () =>
 // ---------- title <-> match: dealt cards ----------
 const BACK_W = 140, BACK_H = 178; // Keith's card backs, shown at a whole-number scale
 const backs = [back1, back2].map((src) => { const i = new Image(); i.src = src; return i; }); // (loaded before they're needed)
-/** Do the big scenes play: the dealt cards, the title's entrance, the start of a match? (not with reduced motion: that keeps
- *  the quick fades; nor in the screen tests that are about something else, playwright.config.ts) */
+/** Do the big scenes play: the dealt cards, the title's entrance, the start of a match? Options > Transitions, on unless
+ *  turned off there. (Not the system's "reduce motion": many PCs have it on just to feel quicker, and then none of this was
+ *  ever seen. The screen tests that are about something else turn it off: playwright.config.ts) */
 export const canDeal = () => {
-  try { if (localStorage.getItem('torrekin-scenes') === 'off') return false; } catch { /* no storage: they play */ }
-  return !reduced();
+  try { return localStorage.getItem('torrekin-scenes') !== 'off'; } catch { return true; /* no storage: they play */ }
 };
 /**
  * Card backs, the two kinds in a checkerboard, are dealt over the whole window in a wave; `swap` runs once they cover

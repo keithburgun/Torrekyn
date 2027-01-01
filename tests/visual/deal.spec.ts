@@ -49,9 +49,18 @@ test('This Match to Choose Your Hero; out to the title, even if the screen chang
   expect((await screen(page)).logo).toBe(true);
 });
 
-test('reduced motion: no cards', async ({ page }) => {
+test('they play whatever the system says about motion; Options > Transitions turns them off', async ({ page }) => {
   await page.emulateMedia({ reducedMotion: 'reduce' });
   await title(page);
+  expect(await page.locator('.title-wrap.boot').count()).toBe(1);
+  await page.evaluate(() => { const a = (window as any).torrekin; a.options = true; a.render(); });
+  const off = page.locator('[data-act="scenes"][data-mode="off"]');
+  expect(await page.locator('[data-act="scenes"].on').getAttribute('data-mode')).toBe('on');
+  await off.evaluate((e) => (e as HTMLElement).click());
+  expect(await page.locator('[data-act="scenes"].on').getAttribute('data-mode')).toBe('off');
+  await page.evaluate(() => { const a = (window as any).torrekin; a.options = false; a.render(); });
   await go(page);
   expect(await screen(page)).toMatchObject({ announce: true, cards: 0, busy: false });
+  await page.evaluate(() => { const a = (window as any).torrekin; localStorage.setItem('torrekin-scenes', 'on'); a.screen = 'title'; a.render(); });
+  expect((await screen(page)).cards).toBeGreaterThan(3);
 });

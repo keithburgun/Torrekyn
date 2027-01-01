@@ -1428,7 +1428,7 @@
    "name": "Wanderer",
    "tribe": "demons",
    "tier": 2,
-   "atk": 3,
+   "atk": 5,
    "hp": 1,
    "text": "When this kills a unit, gain a free Refresh.",
    "goldenText": "When this kills a unit, gain 2 free Refreshes.",

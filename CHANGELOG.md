@@ -2,6 +2,14 @@
 
 Newest first. The version shows on the title screen.
 
+## 0.16.515 — 2027-01-01
+
+- Fixed: the new screen transitions never played on computers and phones with "reduce motion" (Windows: animation effects off) set. They now always play, unless you turn them off in Options > Transitions.
+- Wanderer is now 5/1.
+- The Trinket screen now comes in step by step: the dark fades in, then the title, then each Trinket with a soft "shoom".
+- Each Trinket has its own Select button under it; the panel itself is no longer a button.
+- On phones, the sound button no longer covers "Look at army".
+
 ## 0.16.514 — 2027-01-01
 
 - The title screen now starts black: the logo fades in, then the buttons one by one.

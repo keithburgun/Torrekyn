@@ -1472,6 +1472,7 @@ export class App {
           ${row('Battle speed', seg('speed', SPEEDS.map((s) => [String(s.v), s.label]), String(speed), 'v'))}
         </div>
         <div class="opt-col">
+          ${row('Transitions', seg('scenes', [['on', 'On'], ['off', 'Off']], canDeal() ? 'on' : 'off'), 'Cards dealt between screens, and the start of a match.')}
           ${row('Quick Casting', seg('quickcast', [['on', 'On'], ['off', 'Off']], quickCastOn() ? 'on' : 'off'), 'Drop a Spell on a unit to cast it there.')}
           ${row('Anomalies', anomaliesUnlocked() ? seg('anomalies', [['on', 'On'], ['off', 'Off']], anomaliesOn() ? 'on' : 'off') : `<span class="opt-locked">${PIX.lock} After ${ONBOARD_MATCHES} matches</span>`, 'On: every new match has an Anomaly, a rule that changes the whole match.')}
           ${row('Cursor', seg('cursor', [['hand', 'Hand'], ['normal', 'Normal']], handCursor() ? 'hand' : 'normal'))}
@@ -1565,7 +1566,8 @@ export class App {
     const find = (sel: string) => cs().find((el) => el.matches(sel)) ?? null;
     const primary = () => {
       for (const sel of ['[data-act="continue"]', '[data-act="to-hero"]', '[data-act="controls-close"]', '[data-act="close-options"]', '[data-act="tut-next"]',
-        '[data-act="daily-go"]', '[data-act="end-turn"]', '.btn.primary', '.btn.big']) { const el = find(sel); if (el) return el; }
+        '[data-act="daily-go"]', '[data-act="end-turn"]', '.btn.primary:not(.tk-select)', '.btn.big:not(.tk-select)']) { // (Space never buys a Trinket)
+        const el = find(sel); if (el) return el; }
       return null;
     };
     const press = (el: HTMLElement | null) => { if (el) this.pressEl(el); return !!el; };
@@ -1869,19 +1871,29 @@ export class App {
     }).join('')}</div></div>`;
   }
 
+  /** the Trinkets on offer whose screen has been opened, and when: it comes in step by step once (a redraw meanwhile carries on from there) */
+  private tkOpen: { key: string; at: number } | null = null;
   trinketHtml() {
     const p = this.me;
     const offer = p.trinketOffer!;
+    const key = `${this.g!.seed}:${this.g!.round}:${offer.join()}`;
+    if (this.tkOpen?.key !== key) {
+      this.tkOpen = { key, at: performance.now() };
+      // (the same times as styles.css .tk-modal.coming)
+      offer.forEach((_, i) => setTimeout(() => { if (this.tkOpen?.key === key && !this.modalHidden && this.stage.querySelector('.tk-modal')) sfx.shoom(i); }, 650 + i * 150));
+    }
+    const since = performance.now() - this.tkOpen.at;
     const greater = trinketDef(offer[0]).greater;
-    return `<div class="modal"><button class="btn modal-hide" data-act="modal-hide" title="Look at your army, then come back">Look at army ${PIX.down}</button><h2 class="trinket-title ${greater ? 'greater' : ''}"><i class="tk-ico"></i><span>${greater ? 'Greater' : 'Lesser'} Trinket</span><i class="tk-ico"></i></h2>
+    return `<div class="modal tk-modal ${since < 2000 ? 'coming' : ''}" style="--since:-${Math.round(Math.min(since, 9999))}ms;--count:${offer.length}"><button class="btn modal-hide" data-act="modal-hide" title="Look at your army, then come back">Look at army ${PIX.down}</button><h2 class="trinket-title ${greater ? 'greater' : ''}"><i class="tk-ico"></i><span>${greater ? 'Greater' : 'Lesser'} Trinket</span><i class="tk-ico"></i></h2>
       <div class="hint lead">${p.trinketFree ? 'Traveler: choose one, free.' : `Choose one to buy. You have ${p.gold} gold.`}</div>
       <div class="choices pairs">${offer.map((id, i) => {
         const t = trinketDef(id);
         const cost = p.trinketFree ? 0 : t.cost;
-        return `<div class="choice trinketcard ${t.greater ? 'greater' : ''} ${cost > p.gold ? 'cant' : ''}" data-act="trinket" data-id="${id}">
+        return `<div class="tk-opt ${cost > p.gold ? 'cant' : ''}" style="--i:${i}"><div class="trinketcard ${t.greater ? 'greater' : ''}" data-id="${id}">
           <div class="tn">${esc(t.name)}</div><div class="tt">${esc(t.text)}</div>
           <div class="pc" style="font-family:var(--display);color:#e6a10f;font-size:18px">${p.trinketFree ? 'Free' : `${t.cost} <span class="coin"></span>`}</div>
-          ${this.infoHtml(trinketInfo(id, p), i >= offer.length / 2 ? 'left' : 'right')}</div>`;
+          ${this.infoHtml(trinketInfo(id, p), i >= offer.length / 2 ? 'left' : 'right')}</div>
+          <button class="btn big tk-select ${cost > p.gold ? 'disabled' : 'primary'}" data-act="trinket" data-id="${id}" aria-label="Select ${esc(t.name)}">Select</button></div>`;
       }).join('')}</div>
       <button class="btn skip-btn" data-act="trinket-skip">Skip</button></div>`;
   }
@@ -3240,6 +3252,7 @@ export class App {
       case 'cursor': setHandCursor(el.dataset.mode === 'hand'); this.render(); break;
       case 'backdrop': setSadBg(el.dataset.mode === 'sad'); this.render(); break;
       case 'anomalies': store.set('torrekin-anomalies', el.dataset.mode!); this.render(); break;
+      case 'scenes': store.set('torrekin-scenes', el.dataset.mode!); this.render(); break;
       case 'quickcast': store.set('torrekin-quickcast', el.dataset.mode!); this.render(); break;
       case 'rating-adj': setRatingDebug(getRating().rating + Number(el.dataset.d)); this.render(); break;
       case 'art-style': setArtStyle(el.dataset.mode as ArtStyle); this.render(); break;
