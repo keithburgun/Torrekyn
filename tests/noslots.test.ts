@@ -981,7 +981,7 @@ describe('new trinkets (v0.12.12)', () => {
     p.trinketOffer = ['double_thing']; pickTrinket(g, p, 'double_thing');
     p.trinketOffer = ['bannerlords_standard']; pickTrinket(g, p, 'bannerlords_standard');
     expect(p.trinkets).toEqual(['bannerlords_standard', 'bannerlords_standard']);
-    // Bannerguy's Story: End of Turn +3/+3, twice
+    // Bannerguy Bindle: End of Turn +3/+3, twice
     const s = U(g, 'skel', 1, 1);
     p.board = [s];
     endTurnEffects(g, p);

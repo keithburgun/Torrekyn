@@ -5,7 +5,7 @@
  *  - Bubble absorbs one hit; Doomstrike kills on damage (one use); Reborn returns at 1 Health;
  *  - Flurry attacks twice; deaths resolve left-to-right, attacking side first.
  */
-import { CARDS, addEnch, addKw, addTempKw, cloneUnit, def, effStats, has, isTribe, makeUnit, mult, ownerBonus, pick, rand, removeKw, sample, tempKw, tribeOf, CONFIG, TMP_KW } from './core';
+import { CARDS, addEnch, addKw, addTempKw, cloneUnit, def, effStats, has, isTribe, makeUnit, mult, ownerBonus, pick, rand, removeKw, repeater, sample, tempKw, tribeOf, CONFIG, TMP_KW } from './core';
 import { deathrattleOf, mergedIn, handDeaths, EFFECTS, MISSION_NEED, balloonRally, hasBattlecry, battlecryTimes, type CCtx } from './effects';
 import { gainNew, returnToPool, combatDamage, drawFromPool, baseDamage, DAMAGE_PER_UNIT, onBattlecryTriggered } from './game';
 import { heroHooks, heroSoc, powersOf, trinketCount, VESPER_TURN } from './heroes';
@@ -485,6 +485,8 @@ export class Combat {
     const e = EFFECTS[u.cardId];
     if (!e?.battlecry) return;
     const times = battlecryTimes(s.owner, u) + trinketCount(s.owner, 'crown_of_echoes') + heroHooks.battlecryExtra(s.owner);
+    const again = repeater(s.owner.board.filter((b) => b.uid !== u.src), ['esperanta', 'sea_queen']);
+    if (again) this.tally({ ...u, src: again.uid }, 'ltArrX');
     for (let i = 0; i < times; i++) {
       e.battlecry({ g: this.g, p: s.owner, self: u, m: mult(u), board: s.units.filter((x) => x.hp > 0), combat: this, side: s });
       if (s.persistent) onBattlecryTriggered(this.g, s.owner);
@@ -548,6 +550,7 @@ export class Combat {
         for (const f of s.units) if ((f.cardId === 'tom_judith' || f.cardId === 'sea_queen') && f.hp > 0) times = Math.max(times, f.golden ? 3 : 2);
         times += trinketCount(s.owner, 'gravebell');
         if (anom(s.owner, 'echo')) times++; // (Echoes, an Anomaly)
+        if ((dr && !pumpkinEmpty) || u.mem.rattle || u.mem.leap || u.mem.nightmare) this.tally(repeater(s.units.filter((f) => f.hp > 0), ['tom_judith', 'sea_queen']), 'ltDrX');
         // Rattler (trinket): "Deathrattle: Summon a random Tier 1 unit", given at Start of Combat
         if (u.mem.rattle) {
           let at = Math.min(pos, s.units.length);
@@ -1029,6 +1032,8 @@ export function triggerDeathrattleInShop(g: GameState, p: Player, u: Unit) {
   runInShop(g, p, u, (c, s, cu) => {
     let times = 1;
     for (const f of s.units) if (f.cardId === 'tom_judith' || f.cardId === 'sea_queen') times = Math.max(times, f.golden ? 3 : 2);
+    const amp = repeater(s.units, ['tom_judith', 'sea_queen']), ampUnit = p.board.find((b) => b.uid === amp?.src);
+    if (ampUnit) ampUnit.mem.ltDrX = (ampUnit.mem.ltDrX ?? 0) + 1;
     times += trinketCount(p, 'gravebell');
     if (anom(p, 'echo')) times++;
     for (let i = 0; i < times; i++) {

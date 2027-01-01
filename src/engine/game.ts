@@ -1,4 +1,4 @@
-import { say, logName, logList, isMergeable,
+import { repeater, say, logName, logList, isMergeable,
   ALL_TRIBES, CARDS, CONFIG, TMP_KW, addEnch, addKw, addTempKw, has, applyShopBuffs, tavernAura, cloneUnit, ownerBonus, def, displayName, effStats, handUnits, isSpell, isTribe, log, makeUnit, mult, pick, rand, randInt, sample, shuffle, handLimit } from './core';
 import { deathrattleOf, endTurnOf, EFFECTS, GEMS, battlecryTimes, gemTimes, hasBattlecry, withSpellBonus, spendGold, gainGold, goldGained, cardPlayed, spellOnUnit, snailsCount, handDeaths, flushDice } from './effects';
 import { Combat, runCombat, triggerDeathrattleInShop } from './combat';
@@ -129,9 +129,11 @@ export const human = (g: GameState) => g.players[0];
 export const alivePlayers = (g: GameState) => g.players.filter((p) => p.alive);
 
 // ---------------- pool ----------------
-/** a match saved before a card was taken out of the game (Party Priest): no more of it turn up */
+/** a match saved before a card was taken out of the game (Party Priest) or became a Spell (Virus): no more of it turn up
+ *  among the units, and a Shop that already has one puts it with the Spells */
 export function tidyPool(g: GameState) {
-  for (const id of Object.keys(g.pool)) if (def(id).token) delete g.pool[id];
+  for (const id of Object.keys(g.pool)) if (def(id).token || def(id).spell) delete g.pool[id];
+  for (const p of g.players) p.shop = [...p.shop.filter((u) => !isSpell(u)), ...p.shop.filter((u) => isSpell(u))];
 }
 
 export function inPlay(g: GameState, cardId: string) {
@@ -799,6 +801,8 @@ export function tavernDeathrattle(g: GameState, p: Player, dead: Unit, at: numbe
   s.units.splice(at, 1);
   let times = 1;
   for (const f of s.units) if (f.cardId === 'tom_judith' || f.cardId === 'sea_queen') times = Math.max(times, f.golden ? 3 : 2);
+  const amp = repeater(s.units, ['tom_judith', 'sea_queen']), ampUnit = p.board.find((b) => b.uid === amp?.src);
+  if (ampUnit) ampUnit.mem.ltDrX = (ampUnit.mem.ltDrX ?? 0) + 1;
   times += trinketCount(p, 'gravebell');
   if (anom(p, 'echo')) times++;
   withFx(g, p, { name: def(dead.cardId).name }, 'Deathrattle', () => {
@@ -975,7 +979,8 @@ export function runBattlecry(g: GameState, p: Player, u: Unit, target?: Unit) {
   // repeats happen even if the unit is gone by then (Sword and Shield destroy themselves in their Arrive)
   // Flaming Yardstick / Sea Queen flashes as its extra Arrive starts
   const doubler = isSpell(u.cardId) ? undefined
-    : p.board.filter((b) => (b.cardId === 'esperanta' || b.cardId === 'sea_queen') && b !== u).sort((a, b) => Number(b.golden) - Number(a.golden))[0];
+    : repeater(p.board.filter((b) => b !== u), ['esperanta', 'sea_queen']);
+  if (doubler) doubler.mem.ltArrX = (doubler.mem.ltArrX ?? 0) + 1; // (lifetime stats, on the results)
   let ping: unknown;
   for (let i = 0; i < times; i++) {
     if (i === 1 && doubler) { unitPing(g, p, doubler, 'Arrive again', 'Again!'); ping = p.fx?.[p.fx.length - 1]; }
@@ -1147,6 +1152,8 @@ export function endTurnEffects(g: GameState, p: Player) {
   for (const u of [...p.board]) {
     const e = endTurnOf(u);
     if (!e) continue;
+    const again = repeater(p.board, ['sarinee']);
+    if (again) again.mem.ltEndX = (again.mem.ltEndX ?? 0) + 1;
     for (let i = 0; i < times; i++) {
       if (!p.board.includes(u)) break;
       withFx(g, p, { unit: u }, 'End of turn', () => e({ g, p, self: u, m: mult(u), board: p.board }));

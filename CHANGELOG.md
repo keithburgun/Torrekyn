@@ -2,6 +2,14 @@
 
 Newest first. The version shows on the title screen.
 
+## 0.16.508 — 2027-01-01
+
+- Fixed: you could sell a Gambler (or do anything else) while its dice were still rolling. Now nothing can be done until they've landed. The same goes for the D6 Potion, a card Merging into a unit, and a unit dying and coming back in the Shop.
+- Fixed: in a match started before Virus became a Spell, it still turned up among the Shop's units. It also no longer counts as an Alcove card.
+- The "DEFEATED" banner's text is centered.
+- On the results screen, hovering Flaming Yardstick, Amp Cabinet, Sarinee or Sea Queen shows how many Arrives, Deathrattles or End of Turn effects it doubled (Golden: tripled).
+- The Trinket Bannerguy's Story is now called Bannerguy Bindle.
+
 ## 0.16.507 — 2027-01-01
 
 - Bartender is now 4/1 with "Whenever a card is added to your hand, gain +1 Health until next turn." (Golden: +2). Bought cards count.

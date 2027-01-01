@@ -1109,7 +1109,7 @@
   {
    "id": "virus",
    "name": "Virus",
-   "tribe": "alcove",
+   "tribe": "neutral",
    "tier": 5,
    "atk": 0,
    "hp": 0,

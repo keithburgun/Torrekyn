@@ -55,6 +55,10 @@ declare const __NO_UPDATES__: boolean;
 type Zone = 'shop' | 'hand' | 'board' | 'placing'; // placing: the card being played, while you aim its Arrive
 interface Sel { zone: Zone; idx: number }
 interface Press { zone: Zone; idx: number; x: number; y: number; el: HTMLElement; pointerId: number; aiming?: boolean; /** a Hero Power aimed by dragging from its button */ hero?: string; heroAimed?: boolean }
+/** a die's roll, but never longer than it could take (if the screen stops drawing it, the game still goes on) */
+const dieDone = (roll: Promise<void>) => Promise.race([roll, new Promise<void>((r) => setTimeout(r, 12000))]);
+/** units that make your Arrives / Deathrattles / End of Turn effects go off again: the lifetime counts they show on the results */
+const REPEATS: Record<string, string[]> = { esperanta: ['ltArrX'], tom_judith: ['ltDrX'], sarinee: ['ltEndX'], sea_queen: ['ltArrX', 'ltDrX'] };
 interface Targeting { kind: 'play'; handIdx: number; pos: number; spell?: boolean } // play a card that needs a target (a Spell: aimed from your hand)
 interface HeroTargeting { kind: 'hero'; id: string; shop?: boolean }
 /** aiming an Activate unit's ability at another of your units (`uid`: the unit being activated) */
@@ -156,7 +160,20 @@ export class App {
   /** the replay being looked at; `watching`: a recorded battle playing */
   replayView: { rec: MatchRecord; msg: string } | null = null;
   watching: { prev: App['screen']; stash: { history: App['history']; replayView: App['replayView'] } } | null = null;
-  busy = false; // a ceremony is playing
+  private ceremony = false;
+  /** games with an animation still to finish before you can act (a die rolling, a card sliding into another): one entry each */
+  private held: GameState[] = [];
+  /** a ceremony is playing (or something is held): nothing can be clicked, dragged or pressed */
+  get busy() { return this.ceremony || (!!this.g && this.held.includes(this.g)); }
+  set busy(v: boolean) { this.ceremony = v; }
+  /** nothing can be done in this game until the function this gives back is called */
+  private hold(): () => void {
+    const g = this.g;
+    if (!g) return () => undefined;
+    this.held.push(g);
+    let on = true;
+    return () => { if (on) { on = false; this.held.splice(this.held.indexOf(g), 1); } };
+  }
   lastShopPos: { x: number; y: number } | null = null;
   showTribes = false; // tribes tooltip pinned open (tap on phones)
   /** phones have no hover: tapping your hero or a trinket opens this sheet instead of a tooltip */
@@ -1861,7 +1878,9 @@ export class App {
       const m = u.mem, row = (n: number | undefined, label: string) => `<div><b>${n ?? 0}</b><span>${label}</span></div>`;
       return `<div class="lt-panel"><div class="lt-title">This game</div>
         ${row(m.ltBattles, 'Battles fought')}${row(m.ltAttacks, 'Attacks')}${row(m.ltDealt, 'Damage dealt')}${row(m.ltTaken, 'Damage taken')}
-        ${row(m.ltKills, 'Units killed')}${row(m.ltDeaths, 'Times died')}${m.ltDr ? row(m.ltDr, 'Deathrattles triggered') : ''}</div>`;
+        ${row(m.ltKills, 'Units killed')}${row(m.ltDeaths, 'Times died')}${m.ltDr ? row(m.ltDr, 'Deathrattles triggered') : ''}${
+        // Flaming Yardstick, Amp Cabinet, Sarinee, Sea Queen: how many effects they made go off again
+        ([['ltArrX', 'Arrives'], ['ltDrX', 'Deathrattles'], ['ltEndX', 'End of Turns']] as const).filter(([k]) => REPEATS[u.cardId]?.includes(k)).map(([k, w]) => row(m[k], `${w} ${u.golden ? 'tripled' : 'doubled'}`)).join('')}</div>`;
     };
     const army = p.board.map((u, i) => `<div class="over-card">${bigCardHtml(unitView(p, u, 'board', i), '', p)}${lt(u)}</div>`).join('');
     const dailyLine = daily ? `<div class="dc-over">Daily Challenge · ${esc(dailyRuleName(daily))}${won ? '' : ' · finish 1st to win'}</div>` : '';
@@ -1957,13 +1976,15 @@ export class App {
       const words = ['', 'Nothing!', 'Taunt!', 'A Spell!', 'A unit!', '+3/+3!', 'JACKPOT!'];
       for (const r of fresh) this.diceShown.add(r);
       const g = this.g, me = this.me;
+      const release = fresh.map(() => this.hold()); // (no selling the Gambler mid-roll: you can act again once every die has landed)
       // (after this commit has drawn the screen; one die after another, each after any still rolling)
       window.setTimeout(() => {
-        for (const r of fresh) {
+        for (const [i, r] of fresh.entries()) {
           this.diceChain = this.diceChain
-            .then(() => rollDie(this.stage, r.n, L.W, L.H, () => {}, { bw: true, label: words[r.n], jackpot: r.n === 6 }))
+            .then(() => dieDone(rollDie(this.stage, r.n, L.W, L.H, () => {}, { bw: true, label: words[r.n], jackpot: r.n === 6 })))
             .catch(() => {}) // (a die that fails to draw still lets its roll happen)
-            .then(() => { if (this.g === g && me.pendingDice?.includes(r)) { gamblerRoll(g, me, r); this.commit(); } });
+            .then(() => { if (this.g === g && me.pendingDice?.includes(r)) { gamblerRoll(g, me, r); this.commit(); } })
+            .catch(() => {}).then(release[i]);
         }
       }, beat);
     }
@@ -2017,6 +2038,8 @@ export class App {
         if (el) el.style.visibility = 'hidden';
       }
       const gate = this.fxGate;
+      // (a unit dying and coming back, or a card pulled into another: wait for it too)
+      const release = fx.some((e) => e.raised?.length || e.discards?.length || e.vacuum !== undefined) ? this.hold() : undefined;
       void (async () => {
         try {
           await gate;
@@ -2024,6 +2047,7 @@ export class App {
         } finally {
           // (whatever happened to the effects, the screen goes on to the game as it really is)
           if (staged.length) this.endPreView(staged, where);
+          release?.();
         }
         if (events.length) await this.celebrate(events, where);
       })();
@@ -2779,6 +2803,7 @@ export class App {
     const fly = src.cloneNode(true) as HTMLElement;
     fly.classList.add('ghost', 'merging');
     fly.classList.remove('selected', 'dragging');
+    const release = this.hold();
     const w = src.offsetWidth, h = src.offsetHeight;
     fly.style.left = `${from.x - w / 2}px`;
     fly.style.top = `${from.y - h / 2}px`;
@@ -2797,7 +2822,7 @@ export class App {
       { duration: 420, easing: 'cubic-bezier(.4, 0, .6, 1)', fill: 'forwards' },
     );
     dst.classList.add('merge-pulse');
-    a.finished.catch(() => undefined).then(() => { fly.remove(); finish(); });
+    a.finished.catch(() => undefined).then(() => { fly.remove(); release(); finish(); });
   }
 
   /** can you pay for this Tavern card? (Haste is paid with Health: you need more than it costs) */
@@ -3237,12 +3262,13 @@ export class App {
           const gd = this.stage.querySelector('.gold-display') as HTMLElement | null;
           const num = gd ? [...gd.childNodes].find((x) => x.nodeType === 3) : undefined;
           if (num) num.textContent = String(before);
-          void rollDie(this.stage, roll, L.W, L.H, () => {
+          const release = this.hold();
+          void dieDone(rollDie(this.stage, roll, L.W, L.H, () => {
             const g2 = this.stage.querySelector('.gold-display') as HTMLElement | null;
             const t = g2 ? [...g2.childNodes].find((x) => x.nodeType === 3) : undefined;
             if (t) t.textContent = String(p!.gold);
             g2?.classList.remove('count-pop'); void g2?.offsetWidth; g2?.classList.add('count-pop');
-          });
+          })).catch(() => {}).then(release);
         } else { if (useHeroPower(g!, p!, undefined, h.id)) { unitSfx.heroPower(h.id); bump('heroPowers'); } this.commit(); }
         break;
       }

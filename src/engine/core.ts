@@ -195,10 +195,15 @@ export function tribeOf(b: Body): Tribe {
 /** Is this unit of the tribe? (allTribes cards count as every tribe.) */
 export function isTribe(b: Body | string, t: Tribe): boolean {
   const d = def(typeof b === 'string' ? b : b.cardId);
+  if (d.spell && t !== 'neutral') return false; // (a Spell isn't a unit of any faction)
   // (a unit can be All Types by itself too: Orange Cab's Amp Cabinets, marked mem.allTypes. All Types isn't Neutral)
   const all = !!d.allTribes || (typeof b !== 'string' && !!(b as { mem?: Record<string, number> }).mem?.allTypes);
   if (all) return t !== 'neutral';
   return d.tribe === t;
+}
+/** the unit whose "trigger twice / three times" counts (they don't add up: the biggest, the left-most of those) */
+export function repeater<T extends Body>(units: T[], ids: string[]): T | undefined {
+  return units.filter((u) => ids.includes(u.cardId)).sort((a, b) => Number(b.golden) - Number(a.golden))[0];
 }
 /** is it All Types (every faction), as a card or by itself (Orange Cab)? */
 export function allTypes(b: Body): boolean {

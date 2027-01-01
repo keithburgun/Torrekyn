@@ -1541,7 +1541,7 @@ export const EFFECTS: Record<string, Effect> = {
     avenge: [3, 3],
     // summon a random Brambor unit next to it, and get one in your hand (Golden: 2 of each)
     avengeFn: (c) => {
-      const ids = CARDS.filter((d) => !d.token && !d.hidden && d.tier <= c.p.tier && isTribe(d.id, 'brambor')).map((d) => d.id);
+      const ids = CARDS.filter((d) => !d.token && !d.spell && !d.hidden && d.tier <= c.p.tier && isTribe(d.id, 'brambor')).map((d) => d.id);
       for (let i = 0; i < c.m; i++) {
         const id = pick(c.g, ids);
         if (id) c.c.spawn(c.side, id, false, c.side.units.indexOf(c.self) + 1);

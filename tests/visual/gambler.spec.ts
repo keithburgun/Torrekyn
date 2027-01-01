@@ -27,11 +27,17 @@ test('Golden Gambler: the choice first, then two dice in turn', async ({ page })
   await page.locator('[data-act="discover"]').first().click();
   // never two dice at once; both get rolled
   const lefts = new Set<number>();
+  const before = await page.evaluate(() => { const a = (window as any).torrekin; a.g.players[0].gold = 9; return a.g.players[0].shop.map((u: any) => u.uid).join(); });
   for (let i = 0; i < 100; i++) {
     const d = await dice();
     lefts.add(d.left);
     if (!d.left) break;
+    // nothing can be done while they roll: no Refresh, no selling the Gambler, no ending the turn
+    await page.evaluate(() => { for (const act of ['reroll', 'end-turn']) (document.querySelector(`[data-act="${act}"]`) as HTMLElement | null)?.click(); });
+    const now = await page.evaluate(() => { const a = (window as any).torrekin, me = a.g.players[0]; return { busy: a.busy, gold: me.gold, shop: me.shop.map((u: any) => u.uid).join(), round: a.g.round, here: me.board.some((u: any) => u.uid === 90001) }; });
+    if ((await dice()).left) expect(now).toEqual({ busy: true, gold: 9, shop: before, round: 1, here: true });
     await page.waitForTimeout(100);
   }
   expect([...lefts]).toEqual([2, 1, 0]);
+  await expect.poll(() => page.evaluate(() => (window as any).torrekin.busy)).toBe(false);
 });
