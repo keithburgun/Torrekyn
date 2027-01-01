@@ -186,7 +186,8 @@ html, body { background: #202125; }
 #stage .bigcard .text { position: static; flex: none; display: block; background: none; border-radius: 0; padding: 0 calc(3 * var(--u)); color: var(--body); text-align: center;
   width: 100%; max-height: calc(74 * var(--u)); overflow: hidden; }
 #stage .bigcard .text b { color: var(--hp-num); }
-#stage .bigcard .text .kw-extra { color: #9fe3f0; }
+#stage .bigcard .text .kw-extra { color: var(--body); }
+#stage .bigcard .text .kw-temp { color: #9fe3f0; } /* (wears off: a Gem's) */
 #stage .bigcard .text i { color: #a89878; }
 /* an ability that does nothing right now (Treasure, when you didn't lose) */
 #stage .bigcard .text.off, #stage .bigcard .text.off b { color: #6f6a72; }

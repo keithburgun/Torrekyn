@@ -257,6 +257,8 @@ export interface CombatFrameUnit {
   atk: number;
   hp: number;
   kw: Keyword[];
+  /** the ones of those that wear off after this battle */
+  tmp?: Keyword[];
   /** Avenge progress, for units with Avenge */
   avenge?: number;
   /** Intern: extra Gold it sells for */

@@ -3,7 +3,7 @@ import artManifest from '../data/art.json';
 import { store } from '../save/store';
 import artV2 from '../data/artV2.json';
 import artRetro from '../data/artRetro.json';
-import { CARDS, def, effStats, isSpell, isTribe, ownerBonusParts, tavernAura, TRIBE_NAMES } from '../engine/core';
+import { CARDS, def, effStats, isSpell, isTribe, ownerBonusParts, tavernAura, tempKw, TRIBE_NAMES } from '../engine/core';
 import { EFFECTS, GEMS, mergedIn, gemLevel, scoutTier, eggGives, privateerN } from '../engine/effects';
 import type { Keyword, Player, Tribe, Unit, CombatFrameUnit } from '../engine/types';
 import { unitCounter } from '../engine/fx';
@@ -336,7 +336,7 @@ export function relatedCardHtml(id: string, p?: Player, from?: { cardId: string;
   return bigCardHtml(offeredUnit(id, golden, p), '', p);
 }
 
-export function bigCardHtml(u: { cardId: string; golden: boolean; atk: number; hp: number; kw: Keyword[]; mem?: Record<string, number> }, extra = '', p?: Player): string {
+export function bigCardHtml(u: { cardId: string; golden: boolean; atk: number; hp: number; kw: Keyword[]; tmp?: Keyword[]; mem?: Record<string, number> }, extra = '', p?: Player): string {
   const d = def(u.cardId);
   let text = u.golden ? d.goldenText : d.text;
   if (p) text = gemText(p, u.cardId, u.golden, text);
@@ -365,13 +365,17 @@ export function bigCardHtml(u: { cardId: string; golden: boolean; atk: number; h
   if (u.cardId === 'treasure' && p?.lostLast) text += ' (You lost your last battle.)';
   text += usedNote(p, u.cardId); // Julia, once this turn's first Gem is played
   if (u.cardId === 'intern') text += ` (Sells for ${1 + (u.mem?.sellBonus ?? 0)} Gold)`;
-  const kwExtra = u.kw.filter((k) => !d.keywords.includes(k) && KW_ICON[k]).map((k) => KW_ICON[k][1]);
+  // keywords added to it: the lasting ones in the text's color, then the ones that wear off (a Gem's) in blue
+  const wearsOff = (k: Keyword) => (u.tmp ? u.tmp.includes(k) : tempKw(u, k));
+  const added = u.kw.filter((k) => !d.keywords.includes(k) && KW_ICON[k]);
+  const kwExtra = added.map((k) => KW_ICON[k][1]);
+  const kwLine = [...added.filter((k) => !wearsOff(k)).map((k) => KW_ICON[k][1]), ...added.filter(wearsOff).map((k) => `<span class="kw-temp">${KW_ICON[k][1]}</span>`)].join(', ');
   const bA = d.atk * (u.golden ? 2 : 1), bH = d.hp * (u.golden ? 2 : 1);
   return `<div class="bigcard ${d.spell ? 't-spell spell' : `t-${d.tribe}`} ${d.allTribes ? 't-all' : ''} ${u.golden ? 'golden' : ''} ${extra}">
   ${tierStars(d.tier, true)}
   <div class="name ${d.name.length > 15 ? 'long' : ''}"${d.name.length > 15 ? ` style="--nl:${d.name.length}"` : ''}>${esc(d.name)}</div>
   <div class="art-wrap"><div class="art" style="background-image:url('${cardArt(u.cardId)}')"></div></div>
-  <div class="text ${off ? 'off ' : ''}${((n) => n > 100 ? 'dense xdense' : n > 78 ? 'dense' : '')((text?.length ?? 0) + kwExtra.join(', ').length)}"><div>${text ? formatText(text) : kwExtra.length ? '' : '<i>No ability.</i>'}${kwExtra.length ? `${text ? '<br>' : ''}<i class="kw-extra">${kwExtra.join(', ')}</i>` : ''}</div></div>
+  <div class="text ${off ? 'off ' : ''}${((n) => n > 100 ? 'dense xdense' : n > 78 ? 'dense' : '')((text?.length ?? 0) + kwExtra.join(', ').length)}"><div>${text ? formatText(text) : kwExtra.length ? '' : '<i>No ability.</i>'}${kwExtra.length ? `${text ? '<br>' : ''}<i class="kw-extra">${kwLine}</i>` : ''}</div></div>
   <div class="foot">
   ${d.spell ? spellCost(d) : `<div class="stat atk ${u.atk !== bA ? 'buffed' : ''}" ${statInner(u.atk)}</div>`}
   <div class="tribe">${d.tribe === 'neutral' && !d.allTribes && !d.spell ? '' : `<span>${d.spell ? 'Spell' : d.allTribes ? 'All Types' : esc(TRIBE_SHORT[d.tribe] ?? d.tribe)}</span>`}</div>
@@ -445,7 +449,7 @@ function gemNote(p: Player, u: Unit): string | undefined {
 
 export function frameUnitView(u: CombatFrameUnit) {
   const av = EFFECTS[u.cardId]?.avenge;
-  return { cardId: u.cardId, golden: u.golden, atk: u.atk, hp: u.hp, kw: u.kw, ...(av && u.avenge !== undefined ? { avenge: `${u.avenge}/${av[u.golden ? 1 : 0]}` } : {}), ...(u.rattle ? { note: 'Rattler' } : {}), ...(u.sellBonus || u.drs ? { mem: { ...(u.sellBonus ? { sellBonus: u.sellBonus } : {}), ...(u.drs ?? {}) } } : {}) };
+  return { cardId: u.cardId, golden: u.golden, atk: u.atk, hp: u.hp, kw: u.kw, ...(u.tmp ? { tmp: u.tmp } : {}), ...(av && u.avenge !== undefined ? { avenge: `${u.avenge}/${av[u.golden ? 1 : 0]}` } : {}), ...(u.rattle ? { note: 'Rattler' } : {}), ...(u.sellBonus || u.drs ? { mem: { ...(u.sellBonus ? { sellBonus: u.sellBonus } : {}), ...(u.drs ?? {}) } } : {}) };
 }
 
 /**

@@ -233,7 +233,8 @@ b { font-weight: 800; }
   text-align: center; font-size: 15px; line-height: 1.22; color: var(--plum); background: rgba(255, 255, 255, 0.8); border-radius: 16px; padding: 6px 8px;
 }
 .bigcard .text b { color: var(--pink-deep); }
-.bigcard .text .kw-extra { color: #2f8fe0; font-weight: 700; font-style: italic; }
+.bigcard .text .kw-extra { font-weight: 700; font-style: italic; }
+.bigcard .text .kw-temp { color: #2f8fe0; }
 .bigcard .stat { position: absolute; bottom: -12px; width: 54px; height: 54px; display: flex; align-items: center; justify-content: center; font-family: var(--display); font-weight: 700; font-size: 25px; color: #fff; text-shadow: 0 2px 0 rgba(80, 30, 80, 0.45); }
 .bigcard .stat.atk { left: -12px; border-radius: 50%; background: radial-gradient(circle at 35% 30%, #fff1b8, var(--atk) 60%, #f0a020); box-shadow: 0 0 0 4px #fff; }
 .bigcard .stat.hp { right: -12px; padding-bottom: 5px; background: radial-gradient(circle at 35% 30%, #ffc4da, var(--hp) 60%, #e23a76);

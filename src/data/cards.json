@@ -100,11 +100,11 @@
    "id": "horseman",
    "name": "Minion",
    "tribe": "neverending",
-   "tier": 3,
+   "tier": 5,
    "atk": 5,
    "hp": 5,
-   "text": "Reborn. Comes back with full stats.",
-   "goldenText": "Reborn. Comes back with double its full stats.",
+   "text": "Reborn. This is reborn with full stats and keywords.",
+   "goldenText": "Reborn. This is reborn with double its full stats, and its keywords.",
    "keywords": [
     "reborn"
    ]
@@ -2799,11 +2799,9 @@
    "tier": 2,
    "atk": 2,
    "hp": 3,
-   "text": "Taunt. Arrive: Your Crystal Eggs give an extra +1 Health this game.",
-   "goldenText": "Taunt. Arrive: Your Crystal Eggs give an extra +2 Health this game.",
-   "keywords": [
-    "taunt"
-   ]
+   "text": "Arrive: Your Crystal Eggs give an extra +2 Attack this game.",
+   "goldenText": "Arrive: Your Crystal Eggs give an extra +4 Attack this game.",
+   "keywords": []
   },
   {
    "id": "charza",
@@ -2902,11 +2900,13 @@
    "name": "Sorrow Cave",
    "tribe": "dragons",
    "tier": 5,
-   "atk": 2,
-   "hp": 5,
-   "text": "Whenever you spend 5 Gold, give your Dragons +3/+1.",
-   "goldenText": "Whenever you spend 5 Gold, give your Dragons +6/+2.",
-   "keywords": []
+   "atk": 7,
+   "hp": 10,
+   "text": "Taunt. Whenever you play 5 cards, give your units +2/+2.",
+   "goldenText": "Taunt. Whenever you play 5 cards, give your units +4/+4.",
+   "keywords": [
+    "taunt"
+   ]
   },
   {
    "id": "headhunter",
@@ -2958,11 +2958,11 @@
    "id": "quill",
    "name": "Quill",
    "tribe": "dragons",
-   "tier": 5,
+   "tier": 6,
    "atk": 3,
    "hp": 3,
-   "text": "Deathrattle: This plays 3 Crystal Eggs on each of your Dragons.",
-   "goldenText": "Deathrattle: This plays 6 Crystal Eggs on each of your Dragons.",
+   "text": "Avenge (2): This plays 2 Crystal Eggs on each of your Dragons.",
+   "goldenText": "Avenge (2): This plays 4 Crystal Eggs on each of your Dragons.",
    "keywords": []
   },
   {
@@ -3042,8 +3042,8 @@
    "tier": 4,
    "atk": 3,
    "hp": 8,
-   "text": "End of Turn: A Crystal Egg in your hand hatches into a random Dragon.",
-   "goldenText": "End of Turn: 2 Crystal Eggs in your hand hatch into random Dragons.",
+   "text": "End of Turn: A Crystal Egg in your hand turns into 3 Crystal Eggs.",
+   "goldenText": "End of Turn: 2 Crystal Eggs in your hand each turn into 3 Crystal Eggs.",
    "keywords": []
   },
   {

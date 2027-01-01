@@ -5,7 +5,7 @@
  *  - Bubble absorbs one hit; Doomstrike kills on damage (one use); Reborn returns at 1 Health;
  *  - Flurry attacks twice; deaths resolve left-to-right, attacking side first.
  */
-import { CARDS, addEnch, addKw, addTempKw, cloneUnit, def, effStats, has, isTribe, makeUnit, mult, ownerBonus, pick, rand, removeKw, sample, tribeOf, CONFIG, TMP_KW } from './core';
+import { CARDS, addEnch, addKw, addTempKw, cloneUnit, def, effStats, has, isTribe, makeUnit, mult, ownerBonus, pick, rand, removeKw, sample, tempKw, tribeOf, CONFIG, TMP_KW } from './core';
 import { deathrattleOf, mergedIn, handDeaths, EFFECTS, MISSION_NEED, balloonRally, hasBattlecry, battlecryTimes, type CCtx } from './effects';
 import { gainNew, returnToPool, combatDamage, drawFromPool, baseDamage, DAMAGE_PER_UNIT, onBattlecryTriggered } from './game';
 import { heroHooks, heroSoc, powersOf, trinketCount, VESPER_TURN } from './heroes';
@@ -193,9 +193,17 @@ export class Combat {
       if (this.fx.length) this.fx = [];
       return;
     }
+    // keywords that wear off (a Gem's "until next turn", or gained in this battle and not kept): blue on the zoomed card
+    const tmp = (u: CUnit, s: Side): { tmp?: Keyword[] } => {
+      const own = def(u.cardId).keywords;
+      if (u.kw.every((k) => own.includes(k))) return {};
+      const real = u.src !== null && s.persistent ? s.owner.board.find((x) => x.uid === u.src) : undefined;
+      const out = u.kw.filter((k) => !own.includes(k) && (real ? !real.kw.includes(k) || tempKw(real, k) : tempKw(u, k) || !u.startKw.includes(k)));
+      return out.length ? { tmp: out } : {};
+    };
     const f = (s: Side): CombatFrameUnit[] =>
       s.units.filter((u) => !u.processed).map((u) => ({
-        id: u.id, cardId: u.cardId, golden: u.golden, atk: u.atk, hp: Math.max(0, u.hp), kw: [...u.kw], ...(EFFECTS[u.cardId]?.avenge ? { avenge: u.avenge } : {}), ...(u.mem.rattle ? { rattle: 1 } : {}), ...(u.cardId === 'pumpkin' || mergedIn(u).length ? { drs: Object.fromEntries(Object.entries(u.mem).filter(([k]) => /^(dr|mg[12])_/.test(k))) } : {}), ...(u.mem.sellBonus ? { sellBonus: u.mem.sellBonus } : {}), ...(u.hp <= 0 ? { dead: true, ...(u.hp < 0 ? { over: -u.hp } : {}) } : {}),
+        id: u.id, cardId: u.cardId, golden: u.golden, atk: u.atk, hp: Math.max(0, u.hp), kw: [...u.kw], ...tmp(u, s), ...(EFFECTS[u.cardId]?.avenge ? { avenge: u.avenge } : {}), ...(u.mem.rattle ? { rattle: 1 } : {}), ...(u.cardId === 'pumpkin' || mergedIn(u).length ? { drs: Object.fromEntries(Object.entries(u.mem).filter(([k]) => /^(dr|mg[12])_/.test(k))) } : {}), ...(u.mem.sellBonus ? { sellBonus: u.mem.sellBonus } : {}), ...(u.hp <= 0 ? { dead: true, ...(u.hp < 0 ? { over: -u.hp } : {}) } : {}),
       }));
     const frame: CombatFrame = { kind, sides: [f(this.sides[0]), f(this.sides[1])], ...extra };
     // a note made while a hero power / trinket of one side runs belongs at that side's hero
@@ -331,7 +339,7 @@ export class Combat {
 
   spawnCopy(s: Side, d: CUnit, pos: number): CUnit | null {
     if (s.units.length >= CONFIG.boardSize) return this.noRoom(s, d.cardId);
-    const cu = this.makeCU(s.idx, d.cardId, d.golden, d.startAtk, d.startHp, d.startKw, null, { ...d.mem });
+    const cu = this.makeCU(s.idx, d.cardId, d.golden, d.startAtk, d.startHp, d.startKw, null, { ...d.mem, rustHits: 0 });
     this.join(s, cu, pos);
     this.addFx({ k: 'summon', to: cu.id });
     this.onSummoned(s, cu);
@@ -421,6 +429,7 @@ export class Combat {
       if (t.cardId === 'rust_angel') {
         t.mem.rustHits = (t.mem.rustHits ?? 0) + 1;
         if (t.mem.rustHits < 3 * mult(t)) { this.addFx({ k: 'shield', to: t.id }); return; }
+        t.mem.rustHits = 0; // (another Bubble, from Reborn or given back, takes all its hits again)
       }
       removeKw(t, 'divineShield');
       this.addFx({ k: 'shield', to: t.id });
@@ -598,11 +607,11 @@ export class Combat {
               s.owner.owlsSummoned = (s.owner.owlsSummoned ?? 0) + 1;
               for (const o of s.units) if (o.cardId === 'owl' && o.hp > 0) { o.atk += mult(o); o.hp += 2 * mult(o); }
             }
-            // Minion (horseman) comes back with its full stats (as it started the battle), a Golden one with double those;
+            // Minion (horseman) comes back with its full stats and keywords (as it started the battle), a Golden one with double those;
             // others with 1 Health
             const full = u.cardId === 'horseman';
             const r = this.makeCU(s.idx, u.cardId, u.golden, full ? u.startAtk * m : d.atk * m + ownerBonus(s.owner, u).atk, full ? u.startHp * m : 1,
-              d.keywords.filter((k) => k !== 'reborn'), u.src, { ...u.mem, rattle: 0, wasReborn: 1 });
+              (full ? u.startKw : d.keywords).filter((k) => k !== 'reborn'), u.src, { ...u.mem, rattle: 0, rustHits: 0, wasReborn: 1 });
             this.join(s, r, pos);
             this.addFx({ k: 'reborn', to: r.id });
             for (const side of this.sides) for (const w of [...side.units]) {

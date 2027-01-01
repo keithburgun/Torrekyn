@@ -1,6 +1,6 @@
 import { say, logName, logList, isMergeable,
   ALL_TRIBES, CARDS, CONFIG, TMP_KW, addEnch, addKw, addTempKw, has, applyShopBuffs, tavernAura, cloneUnit, ownerBonus, def, displayName, effStats, handUnits, isSpell, isTribe, log, makeUnit, mult, pick, rand, randInt, sample, shuffle, handLimit } from './core';
-import { deathrattleOf, endTurnOf, EFFECTS, GEMS, battlecryTimes, gemTimes, hasBattlecry, withSpellBonus, spendGold, spellOnUnit, snailsCount, handDeaths, flushDice } from './effects';
+import { deathrattleOf, endTurnOf, EFFECTS, GEMS, battlecryTimes, gemTimes, hasBattlecry, withSpellBonus, spendGold, cardPlayed, spellOnUnit, snailsCount, handDeaths, flushDice } from './effects';
 import { Combat, runCombat, triggerDeathrattleInShop } from './combat';
 import { aiTakeTurn, aiChooseDiscover, endTurnSort, finalSort } from './ai';
 import { setFxPhase, withFx, heroPing, unitPing, peebSync, lakeCheck } from './fx';
@@ -500,7 +500,7 @@ export function drainOverflow(g: GameState, p: Player) {
 /** abilities a copy picked up (Deathrattles, Rallies, Leapfrog, Recurring Nightmare, Pumpkin's collection, Crystal Egg stats): added up */
 const TRIPLE_SUM = /^(rattle|nightmare|leap|balloon\d+|dr_.+|mg[12]_.+|eggA|eggH)$/;
 /** progress toward a goal: the Golden copy starts as far along as the furthest of the three (never set back by tripling) */
-const TRIPLE_PROGRESS: Record<string, string> = { mission: 'mDone', spent: '', spent8: '', turns: 'mDone' };
+const TRIPLE_PROGRESS: Record<string, string> = { mission: 'mDone', cards: '', spent8: '', turns: 'mDone' };
 /** marks that stay if any copy had them */
 const TRIPLE_ANY = ['allTypes', 'starch'];
 
@@ -863,6 +863,7 @@ export function play(g: GameState, p: Player, handIdx: number, pos: number, targ
   // Trapdoor: while in your hand, each Cloister unit you play gives it +6/+6 (Golden +12/+12)
   if (isTribe(u, 'cloister')) for (const t of p.hand) if (t.cardId === 'trapdoor') withFx(g, p, { unit: t }, 'Ability', () => { t.atk += 6 * mult(t); t.hp += 6 * mult(t); });
   heroHooks.onPlay(g, p, u);
+  cardPlayed(g, p, u); // (Sorrow Cave)
   if (isMergeable(u.cardId) && target && target !== u && isTribe(target, 'alcove')) mergeInto(g, p, u, target);
   drainOverflow(g, p); // a card waiting for room takes the freed hand slot
   return OK;
@@ -913,6 +914,7 @@ export function castSpell(g: GameState, p: Player, handIdx: number, targetUid?: 
     withFx(g, p, { unit: b }, 'Ability', () => { for (const o of p.board) if (o !== b) o.atk += 2 * mult(b); });
   }
   snailsCount(g, p, p.board, 1); // (Corn Snail's Mission)
+  cardPlayed(g, p, u); // (Sorrow Cave)
   drainOverflow(g, p);
   return OK;
 }

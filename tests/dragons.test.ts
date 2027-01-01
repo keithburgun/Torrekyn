@@ -25,12 +25,12 @@ describe('Dragons', () => {
     expect(p.hand.filter((u) => u.cardId === 'crystal_egg').length).toBe(7);
     p.hand = [makeUnit(g, 'miniboss')];
     play(g, p, 0, 0);
-    expect(eggGives(p)).toEqual([1, 2]);
+    expect(eggGives(p)).toEqual([3, 1]);
     const t = p.board[1];
     const [a, h] = [t.atk, t.hp];
     p.hand = [makeUnit(g, 'crystal_egg')];
     castSpell(g, p, 0, t.uid);
-    expect([t.atk, t.hp]).toEqual([a + 1, h + 2]);
+    expect([t.atk, t.hp]).toEqual([a + 3, h + 1]);
   });
 
   it('Big Pepper (wyvern) summons a Little Pepper; Resilient halves damage', () => {
@@ -56,16 +56,13 @@ describe('Dragons', () => {
     expect(eggGives(p)).toEqual([3, 4]);
   });
 
-  it('Courier: every 5 Gold spent gives your Dragons +3/+1; Platinum makes the Shop cheaper this turn', () => {
+  it('Platinum makes the Shop cheaper this turn', () => {
     const { g, p } = setup();
-    const cr = makeUnit(g, 'courier');
     const pt = makeUnit(g, 'platinum');
-    p.board = [cr, pt];
+    p.board = [pt];
     p.gold = 20;
     for (let i = 0; i < 4; i++) reroll(g, p);
-    expect(cr.mem.spent).toBe(4);
-    activate(g, p, 1);
-    expect([cr.atk, cr.hp]).toEqual([def('courier').atk + 3, def('courier').hp + 1]);
+    activate(g, p, 0);
     expect(p.shopDiscount).toBe(1);
     const gold = p.gold;
     const i = p.shop.findIndex((u) => !def(u.cardId).spell);
@@ -122,16 +119,18 @@ describe('Egg Full of Eggs', () => {
 });
 
 describe('Incubator', () => {
-  it('hatches a Crystal Egg in hand into a random Dragon at the end of the turn', async () => {
+  it('turns a Crystal Egg in hand into 3 at the end of the turn (Golden: 2 Eggs each do); no Egg, nothing', async () => {
     const { endTurnEffects } = await import('../src/engine/game');
-    const { g, p } = setup();
-    p.board = [makeUnit(g, 'incubator')];
-    p.hand = [makeUnit(g, 'skel'), makeUnit(g, 'crystal_egg'), makeUnit(g, 'crystal_egg')];
-    endTurnEffects(g, p);
-    expect(p.hand[0].cardId).toBe('skel');
-    expect(def(p.hand[1].cardId).tribe).toBe('dragons');
-    expect(def(p.hand[1].cardId).spell).toBeFalsy();
-    expect(p.hand[2].cardId).toBe('crystal_egg');
+    const eggs = (golden: boolean, n: number) => {
+      const { g, p } = setup();
+      p.board = [makeUnit(g, 'incubator', golden)];
+      p.hand = [makeUnit(g, 'skel'), ...Array.from({ length: n }, () => makeUnit(g, 'crystal_egg'))];
+      endTurnEffects(g, p);
+      expect(p.hand[0].cardId).toBe('skel');
+      return p.hand.length - 1;
+    };
+    expect([0, 1, 2].map((n) => eggs(false, n))).toEqual([0, 3, 4]);
+    expect([0, 1, 2].map((n) => eggs(true, n))).toEqual([0, 3, 6]);
   });
 });
 
@@ -178,6 +177,23 @@ describe('Monsters', () => {
     c.damage(cu, 5);
     expect(cu.hp).toBe(hp - 5);
   });
+  it('Rust Angel: a new Bubble takes all its hits again: back from Reborn (wherever the old one was at), or given back in battle', () => {
+    for (const golden of [false, true]) for (const before of ['popped', 'one hit', 'given back']) {
+      const { g, p, o } = setup();
+      const a = makeUnit(g, 'rust_angel', golden); a.kw.push('reborn');
+      const c = fightM(g, p, o, [a], [makeUnit(g, 'skel')]);
+      const need = golden ? 6 : 3;
+      let cu = c.sides[0].units[0];
+      for (let i = 0; i < (before === 'one hit' ? 1 : need); i++) c.damage(cu, 5);
+      if (before === 'given back') cu.kw.push('divineShield');
+      else { c.kill(cu); c.resolveDeaths(); cu = c.sides[0].units[0]; expect(cu.hp).toBe(1); }
+      const hp = cu.hp;
+      for (let i = 1; i < need; i++) c.damage(cu, 1);
+      expect(cu.kw.includes('divineShield')).toBe(true);
+      c.damage(cu, 1);
+      expect([cu.kw.includes('divineShield'), cu.hp]).toEqual([false, hp]);
+    }
+  });
   it('T-Rex grows per Monster summoned; Beetle Basket summons in the next battle only, when there is room', async () => {
     const { ownerBonus } = await import('../src/engine/core');
     const { g, p } = setup();
@@ -209,9 +225,9 @@ describe('Monsters', () => {
 });
 
 describe('Bristleback and Beetle Band', () => {
-  it('Bristleback: every 2 friendly deaths, 2 Crystal Eggs on each Dragon', () => {
+  for (const id of ['bristleback', 'quill']) it(`${id}: every 2 friendly deaths, 2 Crystal Eggs on each Dragon`, () => {
     const { g, p, o } = setup();
-    const c = fight(g, p, o, [makeUnit(g, 'skel'), makeUnit(g, 'skel'), makeUnit(g, 'bristleback'), makeUnit(g, 'pit_dog')], [makeUnit(g, 'skel')]);
+    const c = fight(g, p, o, [makeUnit(g, 'skel'), makeUnit(g, 'skel'), makeUnit(g, id), makeUnit(g, 'pit_dog')], [makeUnit(g, 'skel')]);
     const dog = c.sides[0].units[3]; const [a, h] = [dog.atk, dog.hp];
     for (const u of c.sides[0].units.slice(0, 2)) c.damage(u, 99);
     c.resolveDeaths();
@@ -306,6 +322,29 @@ describe('Bonker', () => {
       expect(notes.filter((x) => x.startsWith('Bonker'))).toHaveLength(1);
       expect(notes.some((x) => x.startsWith('Growl'))).toBe(true);
       expect(notes.some((x) => x.startsWith('Corn Snail: Mission done'))).toBe(true);
+    }
+  });
+});
+
+describe('Sorrow Cave', () => {
+  it('every 5 cards played (units and Spells, not itself) gives all your units +2/+2; Golden +4/+4', () => {
+    for (const golden of [false, true]) {
+      const { g, p } = setup();
+      p.hand = [makeUnit(g, 'courier', golden)];
+      play(g, p, 0, 0);
+      const cave = p.board[0], stats = () => [cave.atk, cave.hp];
+      const start = stats();
+      const other = makeUnit(g, 'skel'); p.board.push(other); // (any faction)
+      const o0 = other.hp;
+      p.hand = [makeUnit(g, 'skel'), makeUnit(g, 'skel'), ...Array.from({ length: 3 }, () => makeUnit(g, 'crystal_egg'))];
+      const target = makeUnit(g, 'skel'); p.board.push(target);
+      play(g, p, 0, 0); play(g, p, 0, 0);
+      castSpell(g, p, 0, target.uid); castSpell(g, p, 0, target.uid);
+      expect(stats()).toEqual(start); // four so far
+      castSpell(g, p, 0, target.uid);
+      const n = golden ? 4 : 2;
+      expect(stats()).toEqual([start[0] + n, start[1] + n]);
+      expect(other.hp).toBe(o0 + n);
     }
   });
 });

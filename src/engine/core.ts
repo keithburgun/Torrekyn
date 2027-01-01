@@ -108,6 +108,8 @@ export function has(b: { kw: Keyword[] }, k: Keyword): boolean {
 export const TMP_KW: Partial<Record<Keyword, string>> = {
   divineShield: 'tmpShield', reborn: 'tmpReborn', windfury: 'tmpTwin', taunt: 'tmpTaunt', venomous: 'tmpVenom',
 };
+/** is this keyword of its one that wears off at your next turn? */
+export const tempKw = (b: { mem?: Record<string, number | undefined> }, k: Keyword) => !!(TMP_KW[k] && b.mem?.[TMP_KW[k]!]);
 export function addKw(b: { kw: Keyword[]; mem?: Record<string, number | undefined> }, k: Keyword) {
   if (!b.kw.includes(k)) b.kw.push(k);
   // a keyword given for good makes a temporary one (a Gem's "until next turn") permanent

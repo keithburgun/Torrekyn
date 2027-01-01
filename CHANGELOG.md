@@ -2,6 +2,16 @@
 
 Newest first. The version shows on the title screen.
 
+## 0.16.504 — 2027-01-01
+
+- Miniboss is now "Arrive: Your Crystal Eggs give an extra +2 Attack this game." (Golden: +4). It no longer has Taunt.
+- Incubator is now "End of Turn: A Crystal Egg in your hand turns into 3 Crystal Eggs." (Golden: 2 Eggs each do).
+- Quill is now Tier 6 with "Avenge (2): This plays 2 Crystal Eggs on each of your Dragons." (Golden: 4).
+- Sorrow Cave is now 7/10 with "Taunt. Whenever you play 5 cards, give your units +2/+2." (Golden: +4/+4). Units and Spells count, Crystal Eggs too.
+- Minion is now Tier 5 with "Reborn. This is reborn with full stats and keywords." (Golden: double its full stats). It comes back with every keyword it started the battle with, except Reborn.
+- Fixed: Rust Angel's Bubble broke in 1 hit after it came back from Reborn. Every new Bubble it gets takes all 3 hits (Golden: 6) again.
+- On a zoomed card, keywords added for good are now in the normal text color. Ones that wear off (from a Gem, or gained in a battle) stay blue.
+
 ## 0.16.503 — 2027-01-01
 
 - Fixed: The Mayor never summoned anything if your army was full at Start of Combat. His Tier 5 units now wait and join as soon as there is room, even if he has died.

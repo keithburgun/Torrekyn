@@ -434,7 +434,18 @@ function resurrect(g: GameState, p: Player, t: Unit, by: Unit) {
   fxRaised(t.uid, copy.uid);
 }
 
-/** Sorrow Cave (id courier): whenever you've spent 5 Gold (counted while it's in your army), your Dragons get +3/+1 (Golden +6/+2). Every Gold you spend goes through here. */
+/** Sorrow Cave (id courier): you played a card (a unit or a Spell, Gems and Crystal Eggs too) while it was in your army: every 5th gives your units +2/+2 (Golden +4/+4) */
+export function cardPlayed(g: GameState, p: Player, card: Unit) {
+  for (const b of [...p.board]) {
+    if (b.cardId !== 'courier' || b === card) continue; // (itself doesn't count)
+    b.mem.cards = (b.mem.cards ?? 0) + 1;
+    if (b.mem.cards < 5) continue;
+    b.mem.cards -= 5;
+    withFx(g, p, { unit: b }, 'Ability', () => { for (const u of p.board) buff(u, 2 * mult(b), 2 * mult(b)); });
+  }
+}
+
+/** Every Gold you spend goes through here (Drill Sgt. counts it) */
 export function spendGold(g: GameState, p: Player, n: number) {
   p.gold -= n;
   if (n <= 0) return;
@@ -448,13 +459,6 @@ export function spendGold(g: GameState, p: Player, n: number) {
         const gems = GEMS.filter((id) => { const t = def(id).tribe; return t === 'neutral' || g.tribes.includes(t); });
         withFx(g, p, { unit: b }, 'Ability', () => { for (let i = 0; i < mult(b); i++) gainNew(g, p, pick(g, gems)); });
       }
-      continue;
-    }
-    if (b.cardId !== 'courier') continue;
-    b.mem.spent = (b.mem.spent ?? 0) + n;
-    while (b.mem.spent >= 5) {
-      b.mem.spent -= 5;
-      withFx(g, p, { unit: b }, 'Ability', () => { for (const u of p.board) if (isTribe(u, 'dragons')) buff(u, 3 * mult(b), mult(b)); });
     }
   }
 }
@@ -498,6 +502,11 @@ const randomTribeUpTo = (c: { g: GameState; p: Player }, tribe: string, not?: st
   drawFromPool(c.g, (id) => id !== not && isTribe(id, tribe as Tribe) && def(id).tier <= c.p.tier); // units of every faction count
 
 // ---------------- the cards ----------------
+/** Bristleback, Quill. Avenge (2): 2 Crystal Eggs on each of your Dragons (Golden: 4) */
+const dragonEggs: Effect = {
+  avenge: [2, 2],
+  avengeFn: (c) => { const cc = cctx(c); for (const u of cc.board.filter((x) => isTribe(x, 'dragons'))) playEggs(cc, u, 2 * c.m); },
+};
 export const EFFECTS: Record<string, Effect> = {
 
   spelltank: {
@@ -1814,26 +1823,18 @@ export const EFFECTS: Record<string, Effect> = {
   wyvern: { battlecry: (c) => summonBeside(c, 'pepper', c.m === 2) },
   dweller: { battlecry: (c) => { for (let i = 0; i < c.m; i++) gain(c, 'crystal_egg'); } },
   growl: {}, // a Crystal Egg played on it plays Crystal Eggs on 3 other friendly units: eggOnUnit
-  bristleback: {
-    // Avenge (2): 2 Crystal Eggs on each of your Dragons (Golden: 4)
-    avenge: [2, 2],
-    avengeFn: (c) => { const cc = cctx(c); for (const u of cc.board.filter((x) => isTribe(x, 'dragons'))) playEggs(cc, u, 2 * c.m); },
-  },
+  bristleback: dragonEggs,
   incubator: {
-    // End of Turn: the first Crystal Egg in your hand becomes a random Dragon, in its place (Golden: 2 Eggs)
+    // End of Turn: a Crystal Egg in your hand becomes 3 (Golden: 2 Eggs each do)
     endTurn: (c) => {
-      for (let k = 0; k < c.m; k++) {
-        const i = c.p.hand.findIndex((u) => u.cardId === 'crystal_egg');
-        const id = i < 0 ? undefined : drawFromPool(c.g, (x) => isTribe(x, 'dragons') && !def(x).spell);
-        if (i < 0 || !id) return;
-        c.p.hand.splice(i, 1, makeUnit(c.g, id));
-      }
+      const eggs = Math.min(c.m, c.p.hand.filter((u) => u.cardId === 'crystal_egg').length);
+      for (let i = 0; i < 2 * eggs; i++) gain(c, 'crystal_egg');
     },
   },
   howler: {
     soc: (c) => { for (const u of c.side.units) if (u.hp > 0 && isTribe(u, 'dragons')) u.atk += c.m; c.c.snap('trigger', { source: c.self.id, note: `Howler: Dragons +${c.m} Attack` }); },
   },
-  miniboss: { battlecry: (c) => improveEggs(c.p, 0, c.m) },
+  miniboss: { battlecry: (c) => improveEggs(c.p, 2 * c.m, 0) },
   charza: {
     rally: (c) => { for (let i = 0; i < c.m; i++) gain(c, 'crystal_egg'); },
     rallyShop: (c) => { for (let i = 0; i < c.m; i++) gain(c, 'crystal_egg'); },
@@ -1873,7 +1874,7 @@ export const EFFECTS: Record<string, Effect> = {
     // a flat 1 Gold off this turn's Shop (Golden 2), however many times it's used
     activate: { cost: 1, run: (c) => { c.p.shopDiscount = Math.max(c.p.shopDiscount ?? 0, c.m); } },
   },
-  courier: {}, // spendGold
+  courier: {}, // cardPlayed
   headhunter: {
     rally: (c) => { for (let i = 0; i < c.m; i++) gain(c, drawFromPool(c.g, (id) => isTribe(id, 'dragons') && !def(id).spell && def(id).tier <= c.p.tier)); }, // up to your Tier
     rallyShop: (c) => { for (let i = 0; i < c.m; i++) gain(c, drawFromPool(c.g, (id) => isTribe(id, 'dragons') && !def(id).spell && def(id).tier <= c.p.tier)); },
@@ -1887,9 +1888,7 @@ export const EFFECTS: Record<string, Effect> = {
     rally: (c) => { if (c.side.persistent) improveEggs(c.p, c.m, c.m); },
     rallyShop: (c) => improveEggs(c.p, c.m, c.m),
   },
-  quill: {
-    deathrattle: (c) => { const cc = cctx(c); for (const u of cc.board.filter((x) => isTribe(x, 'dragons'))) playEggs(cc, u, 3 * c.m); },
-  },
+  quill: dragonEggs, // (the same as Bristleback)
   // ===== Monsters =====
   spider: { deathrattle: (c) => c.c.spawnMany(c.side, 'spiderling', c.m === 2, 2, c.pos) },
   chalk_digger: { deathrattle: (c) => c.c.spawnMany(c.side, 'beetle', false, c.m, c.pos) },

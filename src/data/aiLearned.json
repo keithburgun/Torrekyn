@@ -110,7 +110,6 @@
   "hug": -0.034,
   "hunter": 0.228,
   "igloo_tank": 0.075,
-  "incubator": 0.315,
   "intern": 0.091,
   "investor": -0.112,
   "invisible_hand": -0.033,
@@ -170,7 +169,6 @@
   "pumpkin": 0.285,
   "purveyor": -0.023,
   "pyro": 0.184,
-  "quill": 0.109,
   "quina": -0.17,
   "razorfin": -0.0,
   "recurring_nightmare": -0.033,
@@ -242,7 +240,8 @@
   "witch": 0.003,
   "wizened_bird": 0.134,
   "wyvern": 0.159,
-  "yip_kite": 0.214
+  "yip_kite": 0.214,
+  "quill": 0.081
  },
  "trinkets": {
   "aegis_charm": 0.029,
@@ -892,11 +891,6 @@
    0.1,
    0.081
   ],
-  "incubator": [
-   0.096,
-   0.478,
-   0.021
-  ],
   "intern": [
    0.041,
    0.148,
@@ -1191,11 +1185,6 @@
    0.135,
    0.147,
    0.207
-  ],
-  "quill": [
-   0.112,
-   0.38,
-   0.017
   ],
   "quina": [
    -0.173,
@@ -1556,6 +1545,11 @@
    0.233,
    0.399,
    0.187
+  ],
+  "quill": [
+   0.115,
+   0.16,
+   0.07
   ]
  },
  "heroTribe": {
@@ -2654,11 +2648,6 @@
   "igloo_tank@0": -1.5,
   "igloo_tank@1": -0.9,
   "igloo_tank@2": 2.9,
-  "incubator": 14.2,
-  "incubator#": -4.2,
-  "incubator@0": 5.1,
-  "incubator@1": -6.0,
-  "incubator@2": 3.8,
   "intern": -14.6,
   "intern#": 1.8,
   "intern@0": -2.0,
@@ -2952,11 +2941,6 @@
   "pyro@0": -2.3,
   "pyro@1": 5.1,
   "pyro@2": 0.1,
-  "quill": 12.8,
-  "quill#": -6.6,
-  "quill@0": 1.8,
-  "quill@1": 0.7,
-  "quill@2": -0.4,
   "quina": -1.7,
   "quina#": -10.3,
   "quina@0": -0.3,
@@ -3393,6 +3377,11 @@
   "sapling#": 20.5,
   "sapling@0": 4.0,
   "sapling@1": 0.9,
-  "sapling@2": 4.2
+  "sapling@2": 4.2,
+  "quill": -2.6,
+  "quill#": 3.8,
+  "quill@0": 1.9,
+  "quill@1": -2.1,
+  "quill@2": 2.6
  }
 }

@@ -73,7 +73,7 @@ export function unitCounter(u: Unit): string | null {
   const need = ({ crypt_drake: 18, planner: 8, devilsaur: 60, white_worm: 40, corn_snail: 3 } as Record<string, number>)[u.cardId];
   if (need) return u.mem.mDone ? null : `${Math.min(need, u.mem.mission ?? 0)}/${need}`;
   if (u.cardId === 'egg_of_eggs') { const left = 2 - (u.mem.turns ?? 0); return left <= 0 ? '6 Eggs' : `${left} turn${left === 1 ? '' : 's'} to 6 Eggs`; }
-  if (u.cardId === 'courier') return `${u.mem.spent ?? 0}/5 Gold`;
+  if (u.cardId === 'courier') return `${u.mem.cards ?? 0}/5`;
   if (u.cardId === 'pumpkin') {
     const n = Object.entries(u.mem).filter(([k]) => k.startsWith('dr_')).reduce((s, [, v]) => s + v, 0);
     return n ? `${n} DR` : null;

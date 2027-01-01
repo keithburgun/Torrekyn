@@ -64,7 +64,7 @@ const ECON: Record<string, number> = {
   computer: 8, robot_boy: 10, robot_boy_buddy: 14, shopkeep: 4, intern: 3, purveyor: 10, miner: 6, gem_digger: 6, pickaxe: 6, scout: 4, grief: 8,
   exploit: 8, golden_light: 12, potato_lord: 10, jeweler: 3, distant_land: 8, larva: 12, adder: 6, invisible_hand: 0, builder: 5,
   distributor: 6, life: 14, beast_vine: 16, hug: 6, organizer: 7, corrivath_harp: 10, corn_snail: 6, root: 10, andromeda_robin: 8, hack_factory: 9,
-  helliga: 8, shadow_place: 8, ancient_name_neverending: 6,
+  helliga: 8, incubator: 5, shadow_place: 8, ancient_name_neverending: 6,
 };
 
 /**

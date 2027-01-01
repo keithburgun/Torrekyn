@@ -356,7 +356,7 @@ describe('0.16.391: a triple never sets you back', () => {
   it('progress toward a goal keeps the best of the three (Missions, Corn Snail, Sorrow Cave, Drill Sgt.)', () => {
     expect(triple(3, 'crypt_drake', [{ mission: 7 }, { mission: 2 }, {}]).mem.mission).toBe(7);
     expect(triple(4, 'corn_snail', [{ mission: 2 }, {}, { mission: 1 }]).mem.mission).toBe(2);
-    expect(triple(5, 'courier', [{}, { spent: 4 }, {}]).mem.spent).toBe(4);
+    expect(triple(5, 'courier', [{}, { cards: 4 }, {}]).mem.cards).toBe(4);
     expect(triple(7, 'drill_sgt', [{ spent8: 6 }, {}, {}]).mem.spent8).toBe(6);
   });
   it('abilities a copy picked up carry over, added together (Deathrattles, Rallies, Recurring Nightmare)', () => {
