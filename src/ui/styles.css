@@ -975,11 +975,9 @@ button.trinket-orb { appearance: none; border: 0; padding: 0; cursor: pointer; }
    ====================================================================================== */
 .scene-tx { position: fixed; z-index: 4000; transform-origin: 0 0; overflow: hidden; pointer-events: auto; cursor: pointer; font-family: var(--text); color: var(--ink); }
 .scene-tx * { pointer-events: none; }
-/* dealt cards (title <-> match): over the whole window; the new screen's own animations wait until it can be seen */
-.scene-tx.deal { inset: 0; }
-.scene-tx.deal img { position: absolute; max-width: none; image-rendering: pixelated; will-change: transform; }
+/* dealt cards (title <-> match): over the game; the new screen's own animations wait until it can be seen */
+.scene-tx.deal img { position: absolute; max-width: none; will-change: transform; }
 /* the start of a match (opening.ts) */
-.scene-tx.opening-veil { inset: 0; }
 .scene-tx.opening-veil canvas { position: absolute; left: 0; top: 0; image-rendering: pixelated; }
 .hero-modal.picking > :not(.choices), .hero-modal.picking .herocard:not(.picked), .herocard.picked > :not(.hero-portrait), .herocard.picked .hp { opacity: 0 !important; transition: opacity 0.25s; }
 #stage .hero-modal.picking .herocard.picked { border-image: none !important; background: none !important; box-shadow: none !important; transform: none !important; overflow: visible; z-index: 5; }

@@ -326,7 +326,7 @@ export class App {
     const pick = (was === 'tribes' || was === 'anomaly') && (now === 'hero' || now === 'shop');
     if (!out && !pick && !(menu(was) && !menu(now)) && !(was === 'over' && !menu(now) && now !== 'unlock' && this.shownGame !== g)) return false;
     this.dealing = 'on';
-    void dealCards(!out, () => {
+    void dealCards(this.stage, () => {
       this.dealing = null;
       // (a battle left while it was playing can end meanwhile: still out to the title)
       if (out && this.g === g && !menu(this.screen)) this.screen = now;

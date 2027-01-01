@@ -79,8 +79,31 @@ export async function recruitWipe(stage: HTMLElement, round: number, swap: () =>
 }
 
 // ---------- title <-> match: dealt cards ----------
-const BACK_W = 140, BACK_H = 178; // Keith's card backs, shown at a whole-number scale
-const backs = [back1, back2].map((src) => { const i = new Image(); i.src = src; return i; }); // (loaded before they're needed)
+const BACK_W = 140, BACK_H = 178; // Keith's card backs
+/** They're shown at 7/10 of a whole size, where plain pixel scaling would make some pixels fatter than others: each is
+ *  first blown up with hard pixels, and that is scaled down smoothly */
+const backs = [back1, back2].map((src) => {
+  const big = document.createElement('canvas'), i = new Image();
+  big.width = BACK_W * 4; big.height = BACK_H * 4;
+  i.onload = () => { const c = big.getContext('2d')!; c.imageSmoothingEnabled = false; c.drawImage(i, 0, 0, big.width, big.height); };
+  i.src = src;
+  return big;
+});
+let sized: { w: number; h: number; url: string[] } | null = null;
+function backsAt(w: number, h: number): string[] {
+  const k = Math.min(3, window.devicePixelRatio || 1);
+  if (sized?.w === w * k && sized.h === h * k) return sized.url;
+  const url = backs.map((b) => {
+    const c = document.createElement('canvas');
+    c.width = Math.round(w * k); c.height = Math.round(h * k);
+    const x = c.getContext('2d')!;
+    x.imageSmoothingQuality = 'high';
+    x.drawImage(b, 0, 0, c.width, c.height);
+    return c.toDataURL();
+  });
+  sized = { w: w * k, h: h * k, url };
+  return url;
+}
 /** Do the big scenes play: the dealt cards, the title's entrance, the start of a match? Options > Transitions, on unless
  *  turned off there. (Not the system's "reduce motion": many PCs have it on just to feel quicker, and then none of this was
  *  ever seen. The screen tests that are about something else turn it off: playwright.config.ts) */
@@ -88,43 +111,47 @@ export const canDeal = () => {
   try { return localStorage.getItem('torrekin-scenes') !== 'off'; } catch { return true; /* no storage: they play */ }
 };
 /**
- * Card backs, the two kinds in a checkerboard, are dealt over the whole window in a wave; `swap` runs once they cover
- * it (draw the new screen then); they carry on off the far side, and `seen` runs when enough of the new screen shows
- * for its own animations to start. Into a match they go up, out of one they go down. Tap to hurry.
+ * Card backs, the two kinds in a checkerboard, are dealt over the game (not the space around it) from left to right;
+ * `swap` runs once they cover it (draw the new screen then); they carry on off the right side, and `seen` runs when
+ * enough of the new screen shows for its own animations to start. Tap to hurry.
  */
-export async function dealCards(up: boolean, swap: () => void, seen: () => void) {
-  const vw = window.innerWidth, vh = window.innerHeight;
-  const s = Math.max(1, Math.round(Math.min(vw, vh) / 540));
-  const w = BACK_W * s, h = BACK_H * s, sx = w - 6 * s, sy = h - 6 * s; // (overlapping a little, so their cut corners leave no holes)
-  const cols = Math.ceil((vw + 6 * s) / sx), rows = Math.ceil((vh + 6 * s) / sy);
-  const x0 = Math.round((vw - (cols * sx + 6 * s)) / 2), y0 = Math.round((vh - (rows * sy + 6 * s)) / 2);
+export async function dealCards(stage: HTMLElement, swap: () => void, seen: () => void) {
+  const st = stage.getBoundingClientRect(), vw = st.width, vh = st.height;
+  const s = 0.7 * Math.max(1, Math.round(Math.min(vw, vh) / 540));
+  const w = Math.round(BACK_W * s), h = Math.round(BACK_H * s), lap = Math.ceil(6 * s), sx = w - lap, sy = h - lap; // (overlapping a little, so their cut corners leave no holes)
+  const cols = Math.ceil((vw + lap) / sx), rows = Math.ceil((vh + lap) / sy);
+  const x0 = Math.round((vw - (cols * sx + lap)) / 2), y0 = Math.round((vh - (rows * sy + lap)) / 2);
   const el = document.createElement('div');
   el.className = 'scene-tx deal';
-  const cards: { c: HTMLElement; n: number; y: number }[] = [];
-  for (let r = 0; r < rows; r++) for (let c = 0; c < cols; c++) {
-    const card = backs[(r + c) % 2].cloneNode() as HTMLImageElement;
+  el.style.cssText = `left:${st.left}px;top:${st.top}px;width:${vw}px;height:${vh}px`;
+  const cards: { c: HTMLElement; n: number; x: number }[] = [], url = backsAt(w, h);
+  // (column by column: a card dealt later lies over the ones it passes)
+  for (let c = 0; c < cols; c++) for (let r = 0; r < rows; r++) {
+    const card = new Image(), x = x0 + c * sx;
+    card.src = url[(r + c) % 2];
     card.draggable = false;
-    card.style.cssText = `left:${x0 + c * sx}px;top:${y0 + r * sy}px;width:${w}px;height:${h}px`;
+    card.style.cssText = `left:${x}px;top:${y0 + r * sy}px;width:${w}px;height:${h}px`;
     el.appendChild(card);
-    cards.push({ c: card, n: (c + (up ? rows - 1 - r : r)) / Math.max(1, cols + rows - 2), y: y0 + r * sy });
+    cards.push({ c: card, n: (c + r * 0.6) / Math.max(1, cols - 1 + (rows - 1) * 0.6), x });
   }
+  await Promise.race([Promise.allSettled(cards.slice(0, rows + 1).map((x) => (x.c as HTMLImageElement).decode())), new Promise((r) => setTimeout(r, 200))]);
   document.body.appendChild(el);
-  const wait = waiter(el), SPREAD = 300, FLY = 260;
+  const wait = waiter(el), SPREAD = 330, FLY = 286;
   let moving: Animation[] = [];
   el.addEventListener('pointerdown', () => moving.forEach((a) => a.finish()));
   const fly = (out: boolean) => {
-    moving = cards.map(({ c, n, y }) => {
-      const off = `translateY(${(up !== out ? vh - y + 10 : -(y + h + 10))}px)`; // below the window, or above it
+    moving = cards.map(({ c, n, x }) => {
+      const off = `translateX(${out ? vw - x + 10 : -(x + w + 10)}px)`; // in from the left, out to the right
       return c.animate(out ? [{ transform: 'none' }, { transform: off }] : [{ transform: off }, { transform: 'none' }],
         { duration: FLY, delay: n * SPREAD, easing: out ? 'cubic-bezier(.5, 0, .9, .6)' : 'cubic-bezier(.1, .6, .4, 1)', fill: 'both' });
     });
   };
   fly(false);
-  for (let i = 0; i < 4; i++) setTimeout(() => sfx.deal(), i * 95);
+  for (let i = 0; i < 4; i++) setTimeout(() => sfx.deal(), i * 105);
   // (until the last card has truly landed; a page that isn't being drawn goes on by the clock)
   await Promise.race([Promise.allSettled(moving.map((a) => a.finished)), new Promise((r) => setTimeout(r, SPREAD + FLY + 600))]);
   try { swap(); } finally {
-    await wait(90);
+    await wait(100);
     fly(true);
     sfx.whoosh();
     await wait((SPREAD + FLY) * 0.5);

@@ -30,6 +30,6 @@ test('Bonker: every unit gets its Egg at the same time', async ({ page }) => {
     };
     a.endTurn();
   });
-  await page.waitForFunction(() => (window as any).eggs.length >= 6, undefined, { timeout: 20000 });
-  expect(await page.evaluate(() => (window as any).eggs.slice(0, 6))).toEqual([0, 0, 0, 0, 0, 0]);
+  await page.waitForFunction(() => (window as any).eggs.length >= 5, undefined, { timeout: 20000 });
+  expect(await page.evaluate(() => (window as any).eggs.slice(0, 5))).toEqual([0, 0, 0, 0, 0]);
 });

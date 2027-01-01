@@ -54,7 +54,7 @@ export function valueFeatures(g: GameState, p: Player, done: boolean): number {
   const copies = new Map<string, number>();
   const oC = V_SCALAR, oS = oC + nC, oH = oS + nC, oShop = oH + nC, oHero = oShop + nC, oT = oHero + V_HEROES.length;
   for (let k = 0; k < n; k++) {
-    const u = B[k], s = effStats(p, u, 'board', k);
+    const u = B[k], s = effStats(p, u, 'board');
     atk += s.atk; hp += s.hp; if (s.atk > mA) mA = s.atk; if (s.hp > mH) mH = s.hp;
     if (u.golden) gold++; else copies.set(u.cardId, (copies.get(u.cardId) ?? 0) + 1);
     for (let j = 0; j < KW.length; j++) if (s.kw.includes(KW[j])) kws[j]++;

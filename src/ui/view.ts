@@ -387,7 +387,7 @@ export function bigCardHtml(u: { cardId: string; golden: boolean; atk: number; h
 }
 
 export function unitView(p: Player, u: Unit, zone: 'board' | 'hand' | 'shop', i: number) {
-  const st = effStats(p, u, zone, i);
+  const st = effStats(p, u, zone);
   return { ...u, atk: st.atk, hp: st.hp, kw: st.kw, note: gemNote(p, u) };
 }
 
@@ -451,7 +451,7 @@ function gemNote(p: Player, u: Unit): string | undefined {
 
 export function frameUnitView(u: CombatFrameUnit) {
   const av = EFFECTS[u.cardId]?.avenge;
-  return { cardId: u.cardId, golden: u.golden, atk: u.atk, hp: u.hp, kw: u.kw, ...(u.tmp ? { tmp: u.tmp } : {}), ...(av && u.avenge !== undefined ? { avenge: `${u.avenge}/${av[u.golden ? 1 : 0]}` } : {}), ...(u.rattle ? { note: 'Rattler' } : {}), ...(u.sellBonus || u.drs ? { mem: { ...(u.sellBonus ? { sellBonus: u.sellBonus } : {}), ...(u.drs ?? {}) } } : {}) };
+  return { cardId: u.cardId, golden: u.golden, atk: u.atk, hp: u.hp, kw: u.kw, ...(u.tmp ? { tmp: u.tmp } : {}), ...(av && u.avenge !== undefined ? { avenge: `${u.avenge}/${av[u.golden ? 1 : 0]}` } : {}), ...(u.rattle ? { note: 'Rattler' } : u.note ? { note: u.note } : {}), ...(u.sellBonus || u.drs ? { mem: { ...(u.sellBonus ? { sellBonus: u.sellBonus } : {}), ...(u.drs ?? {}) } } : {}) };
 }
 
 /**

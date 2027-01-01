@@ -285,13 +285,12 @@ export function tavernAura(p: Player, u: Body): number {
   return p.board.reduce((s, b) => s + (b.cardId === 'dwelling' ? 6 * mult(b) : 0), 0);
 }
 /** Stats a unit shows / brings into combat, including auras that are not baked in. */
-export function effStats(p: Player, u: Unit, zone: 'board' | 'hand' | 'shop', index = -1) {
+export function effStats(p: Player, u: Unit, zone: 'board' | 'hand' | 'shop') {
   const bonus = ownerBonus(p, u);
   const aura = zone === 'shop' ? tavernAura(p, u) : 0;
   let atk = u.atk + bonus.atk + aura;
   let hp = u.hp + bonus.hp + aura;
   const kw = [...u.kw];
-  void zone; void index; // (slots used to add their bonuses here; slots no longer have bonuses)
   return { atk: Math.max(0, atk), hp: Math.max(1, hp), kw };
 }
 

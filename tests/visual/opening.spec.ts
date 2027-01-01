@@ -23,7 +23,7 @@ async function pick(page: Page) {
   await boot(page);
   await page.evaluate(() => { const a = (window as any).torrekin; a.newGame(); });
   await page.waitForFunction(() => !document.querySelector('.scene-tx.deal') && document.querySelector('.announce'));
-  await page.evaluate(() => { const a = (window as any).torrekin; a.screen = 'hero'; a.render(); });
+  await page.evaluate(() => { const a = (window as any).torrekin; a.me.heroOffer = ['kerrick', ...a.me.heroOffer.slice(1)]; a.screen = 'hero'; a.render(); }); // (not one that skips the first turn)
   await page.waitForFunction(() => !document.querySelector('.scene-tx.deal') && document.querySelector('[data-act="hero-pick"]'));
   // what shows when: the moment each part is first visible
   await page.evaluate(() => {
@@ -56,5 +56,5 @@ test('a tap hurries it', async ({ page }) => {
   const vp = page.viewportSize()!;
   await page.mouse.click(vp.width / 2, vp.height / 2);
   await page.waitForFunction(() => 'control' in (window as any).first, undefined, { timeout: 1500 });
-  expect(await page.evaluate(() => document.querySelectorAll('#stage .card[data-zone="shop"]').length)).toBeGreaterThan(1);
+  expect(await page.evaluate(() => ({ shop: document.querySelectorAll('#stage .card[data-zone="shop"]').length === (window as any).torrekin.me.shop.length, buttons: getComputedStyle(document.querySelector('#stage .tavern-btn')!).visibility, screen: (window as any).torrekin.screen }))).toEqual({ shop: true, buttons: 'visible', screen: 'shop' });
 });

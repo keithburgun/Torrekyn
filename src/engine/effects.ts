@@ -1876,12 +1876,12 @@ export const EFFECTS: Record<string, Effect> = {
   wizened_bird: { deathrattle: (c) => { if (c.side.persistent) improveEggs(c.p, c.m, 0); } },
   planner: {}, // Mission: counted in spellOnUnit (castSpell, playGemOn, playEggs)
   bonker: {
-    // Crystal Eggs on every friendly unit, all landing at once (one step of the battle, not one per unit)
+    // Crystal Eggs on your other units, all landing at once (one step of the battle, not one per unit)
     rally: (c) => {
       const cc = cctx(c);
-      playEggsOnAll(cc, [...cc.board], c.m, `Bonker: ${c.m > 1 ? `${c.m} Crystal Eggs` : 'a Crystal Egg'} on each friendly unit`);
+      playEggsOnAll(cc, cc.board.filter((u) => u !== c.self), c.m, `Bonker: ${c.m > 1 ? `${c.m} Crystal Eggs` : 'a Crystal Egg'} on each other unit`);
     },
-    rallyShop: (c) => playEggsOnAll(c, [...c.p.board], c.m, 'Bonker'),
+    rallyShop: (c) => playEggsOnAll(c, c.p.board.filter((u) => u !== c.self), c.m, 'Bonker'),
   },
   platinum: {
     // a flat 1 Gold off this turn's Shop (Golden 2), however many times it's used

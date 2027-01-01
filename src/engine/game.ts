@@ -699,6 +699,7 @@ export function buy(g: GameState, p: Player, shopIdx: number): ActionResult {
     p.heroMem.gold_compass--;
     const d = def(u.cardId);
     u.golden = true;
+    u.mem.tripleReward = 1; // (the usual Golden reward when you play it)
     u.atk += d.atk; u.hp += d.hp;
     if (g.pool[u.cardId] !== undefined) g.pool[u.cardId] = Math.max(0, g.pool[u.cardId] - 2);
     log(p, `Gold Compass made ${d.name} Golden!`);

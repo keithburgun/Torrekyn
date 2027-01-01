@@ -97,7 +97,7 @@ export class Combat {
       if (s.p.virus) { side.virus = s.p.virus; if (s.persistent) s.p.virus = 0; }
     }
     s.board.forEach((u, i) => {
-      const st = effStats(s.p, u, 'board', i);
+      const st = effStats(s.p, u, 'board');
       side.units.push(this.makeCU(idx, u.cardId, u.golden, st.atk, st.hp, st.kw, u.uid, { ...u.mem }));
     });
     return side;
@@ -203,7 +203,7 @@ export class Combat {
     };
     const f = (s: Side): CombatFrameUnit[] =>
       s.units.filter((u) => !u.processed).map((u) => ({
-        id: u.id, cardId: u.cardId, golden: u.golden, atk: u.atk, hp: Math.max(0, u.hp), kw: [...u.kw], ...tmp(u, s), ...(EFFECTS[u.cardId]?.avenge ? { avenge: u.avenge } : {}), ...(u.mem.rattle ? { rattle: 1 } : {}), ...(u.cardId === 'pumpkin' || mergedIn(u).length ? { drs: Object.fromEntries(Object.entries(u.mem).filter(([k]) => /^(dr|mg[12])_/.test(k))) } : {}), ...(u.mem.sellBonus ? { sellBonus: u.mem.sellBonus } : {}), ...(u.hp <= 0 ? { dead: true, ...(u.hp < 0 ? { over: -u.hp } : {}) } : {}),
+        id: u.id, cardId: u.cardId, golden: u.golden, atk: u.atk, hp: Math.max(0, u.hp), kw: [...u.kw], ...tmp(u, s), ...(EFFECTS[u.cardId]?.avenge ? { avenge: u.avenge } : {}), ...(u.mem.rattle ? { rattle: 1 } : {}), ...(u.cardId === 'pumpkin' || mergedIn(u).length ? { drs: Object.fromEntries(Object.entries(u.mem).filter(([k]) => /^(dr|mg[12])_/.test(k))) } : {}), ...(u.mem.sellBonus ? { sellBonus: u.mem.sellBonus } : {}), ...(MISSION_NEED[u.cardId] && !u.mem.mDone ? { note: `${Math.min(MISSION_NEED[u.cardId], u.mem.mission ?? 0)}/${MISSION_NEED[u.cardId]}` } : {}), ...(u.hp <= 0 ? { dead: true, ...(u.hp < 0 ? { over: -u.hp } : {}) } : {}),
       }));
     const frame: CombatFrame = { kind, sides: [f(this.sides[0]), f(this.sides[1])], ...extra };
     // a note made while a hero power / trinket of one side runs belongs at that side's hero
@@ -444,6 +444,8 @@ export class Combat {
     t.hp -= amount;
     t.taken = (t.taken ?? 0) + amount;
     this.tally(source, 'ltDealt', amount);
+    // (a damage Mission counts up on the battle copy too, for its card: runCombat does the real one)
+    if (source && DAMAGE_MISSIONS.includes(source.cardId) && !source.mem.mDone) source.mem.mission = Math.min(MISSION_NEED[source.cardId], (source.mem.mission ?? 0) + amount);
     this.tally(t, 'ltTaken', amount);
     // Doomstrike only works while their unit is alive, and never for a Deathrattle's damage (Gargoil's, even set off
     // while it's alive by Frost Beast): that's plain damage. In an attack both hits land together, so a defender killed by the attacker still strikes back with it.
@@ -942,6 +944,9 @@ function ghostPlayer(p: Player): Player {
   return JSON.parse(JSON.stringify({ ...p, ghost: undefined, log: [] }));
 }
 
+/** Missions that count the damage a unit deals */
+const DAMAGE_MISSIONS = ['white_worm', 'devilsaur'];
+
 export function runCombat(g: GameState, a: Player, b: Player, bIsGhost: boolean): CombatResult {
   const bBoard = bIsGhost ? b.ghost!.board : b.board;
   const bTier = bIsGhost ? b.ghost!.tier : b.tier;
@@ -977,21 +982,19 @@ export function runCombat(g: GameState, a: Player, b: Player, bIsGhost: boolean)
     for (const u of i === 0 ? a.board : b.board) {
       u.mem.ltBattles = (u.mem.ltBattles ?? 0) + 1;
       for (const [k, n] of Object.entries(c.life.get(u.uid) ?? {})) u.mem[k] = (u.mem[k] ?? 0) + n;
-      // White Worm's Mission: once it has dealt 40 damage, 3 White Gems (Golden: 6)
-      if (u.cardId === 'white_worm' && !u.mem.mDone) {
-        u.mem.mission = Math.min(MISSION_NEED.white_worm, u.mem.ltDealt ?? 0);
-        if (u.mem.mission >= MISSION_NEED.white_worm) {
+      // White Worm, Devilsaur: what it dealt in this battle goes on top of what its card showed. (It used to be set from the
+      // unit's lifetime damage, which a Golden copy doesn't have from the three it's made of)
+      const need = u.mem.mDone || !DAMAGE_MISSIONS.includes(u.cardId) ? 0 : MISSION_NEED[u.cardId];
+      const dealt = need ? c.life.get(u.uid)?.ltDealt ?? 0 : 0;
+      if (need && dealt) {
+        u.mem.mission = Math.min(need, (u.mem.mission ?? 0) + dealt);
+        if (u.mem.mission >= need) {
           u.mem.mDone = 1;
-          withFx(g, s.owner, { unit: u }, 'Mission done!', () => { for (let k = 0; k < 3 * mult(u); k++) gainNew(g, s.owner, 'white_gem'); });
-        }
-      }
-      // Devilsaur's Mission: once it has dealt 60 damage (over its battles), a random Tier 7 unit (Golden: 2)
-      if (u.cardId === 'devilsaur' && !u.mem.mDone) {
-        u.mem.mission = Math.min(60, u.mem.ltDealt ?? 0);
-        if (u.mem.mission >= 60) {
-          u.mem.mDone = 1;
-          const t6 = CARDS.filter((d) => d.tier === 7 && !d.token && !d.spell).map((d) => d.id); // (the secret Tier)
-          withFx(g, s.owner, { unit: u }, 'Mission done!', () => { for (let k = 0; k < mult(u); k++) gainNew(g, s.owner, pick(g, t6)); });
+          withFx(g, s.owner, { unit: u }, 'Mission done!', () => {
+            // White Worm: 3 White Gems (Golden: 6); Devilsaur: a random Tier 7 unit (Golden: 2)
+            if (u.cardId === 'white_worm') for (let k = 0; k < 3 * mult(u); k++) gainNew(g, s.owner, 'white_gem');
+            else for (let k = 0; k < mult(u); k++) gainNew(g, s.owner, pick(g, CARDS.filter((d) => d.tier === 7 && !d.token && !d.spell).map((d) => d.id)));
+          });
         }
       }
     }

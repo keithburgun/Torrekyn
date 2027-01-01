@@ -291,7 +291,7 @@ describe('"Get a random ..." stays at or below your Tier', () => {
 });
 
 describe('Bonker', () => {
-  it('Rally: its Crystal Eggs land on every friendly unit at once (one step of the battle)', () => {
+  it('Rally: its Crystal Eggs land on your other units at once, not on itself (one step of the battle)', () => {
     const { g, p, o } = setup();
     const b = makeUnit(g, 'bonker'); b.atk = 1; b.hp = 99;
     const mates = [makeUnit(g, 'skel'), makeUnit(g, 'skel'), makeUnit(g, 'skel')];
@@ -301,7 +301,7 @@ describe('Bonker', () => {
     c.attackNow(c.sides[0].units[0]);
     const eggFrames = c.frames.slice(before).filter((f) => (f.fx ?? []).some((x: { k: string }) => x.k === 'gem'));
     expect(eggFrames).toHaveLength(1);
-    expect(eggFrames[0].fx!.filter((x: { k: string }) => x.k === 'gem')).toHaveLength(4);
+    expect(eggFrames[0].fx!.filter((x: { k: string }) => x.k === 'gem')).toHaveLength(3);
   });
   it('all at once even with units that react to Eggs (Growl, Corn Snail): the reactions come after', () => {
     for (const golden of [false, true]) {
@@ -315,9 +315,9 @@ describe('Bonker', () => {
       EFFECTS.bonker.rally!(c.ctx(us[2]), c.sides[1].units[0]);
       const frames = c.frames.slice(before);
       expect(frames[0].note).toMatch(/^Bonker/);
-      expect(frames[0].fx!.filter((x) => x.k === 'gem')).toHaveLength(6 * n);
+      expect(frames[0].fx!.filter((x) => x.k === 'gem')).toHaveLength(5 * n);
       // the first step: each unit has its Eggs and nothing else yet
-      expect(frames[0].sides[0].map((u) => u.atk)).toEqual([1, 1, 1, 1, 1, 1].map((x) => x + n));
+      expect(frames[0].sides[0].map((u) => u.atk)).toEqual([1, 1, 0, 1, 1, 1].map((x) => 1 + x * n));
       const notes = frames.map((f) => f.note!);
       expect(notes.filter((x) => x.startsWith('Bonker'))).toHaveLength(1);
       expect(notes.some((x) => x.startsWith('Growl'))).toBe(true);

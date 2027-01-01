@@ -1719,7 +1719,7 @@
    "name": "Turtlepult",
    "tribe": "kindred",
    "tier": 5,
-   "atk": 8,
+   "atk": 5,
    "hp": 8,
    "text": "Whenever another friendly unit gains stats, this gains +4 Health.",
    "goldenText": "Whenever another friendly unit gains stats, this gains +8 Health.",
@@ -2905,8 +2905,8 @@
    "tier": 4,
    "atk": 2,
    "hp": 7,
-   "text": "Flurry. Rally: This plays a Crystal Egg on each of your units.",
-   "goldenText": "Flurry. Rally: This plays 2 Crystal Eggs on each of your units.",
+   "text": "Flurry. Rally: Play a Crystal Egg on each of your other units.",
+   "goldenText": "Flurry. Rally: Play 2 Crystal Eggs on each of your other units.",
    "keywords": [
     "windfury"
    ]

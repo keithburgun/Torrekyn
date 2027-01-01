@@ -261,6 +261,8 @@ export interface CombatFrameUnit {
   tmp?: Keyword[];
   /** Avenge progress, for units with Avenge */
   avenge?: number;
+  /** a Mission's progress ("40/60") */
+  note?: string;
   /** Intern: extra Gold it sells for */
   sellBonus?: number;
   /** has Rattler's "Deathrattle: Summon a random Tier 1 unit" */

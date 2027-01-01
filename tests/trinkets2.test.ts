@@ -116,6 +116,11 @@ describe('new Trinkets', () => {
     buy(g, p, 0);
     expect(p.hand[1].golden).toBe(true);
     expect(p.hand[1].atk).toBe(def('shield_azure').atk * 2);
+    // (played, it gives a Golden unit's usual reward: a Discover)
+    const gold = structuredClone(g), q = gold.players[g.players.indexOf(p)];
+    q.discovers = []; q.board = [];
+    play(gold, q, 1, 0);
+    expect(q.discovers.length + q.hand.filter((u) => u.cardId.includes('triple')).length).toBeGreaterThan(0);
     buy(g, p, 0);
     expect(p.hand[2].golden).toBe(false);
   });
@@ -185,9 +190,10 @@ describe('new Trinkets', () => {
     const b = makeUnit(g, 'bonker');
     const m = makeUnit(g, 'beetle');
     p.board = [b, m];
-    const before = m.atk;
+    const before = m.atk, own = b.atk;
     endTurnEffects(g, p);
     expect(m.atk).toBeGreaterThan(before);
+    expect(b.atk).toBe(own); // (your other units only)
   });
 
   it('every new Trinket names a real hook', () => {

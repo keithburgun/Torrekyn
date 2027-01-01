@@ -2,6 +2,15 @@
 
 Newest first. The version shows on the title screen.
 
+## 0.16.516 — 2027-01-01
+
+- Turtlepult is 5/8.
+- Bonker's Rally plays its Crystal Eggs on your other units only, not on itself.
+- Fixed: on shorter phones and tablets the Options screen was taller than the screen, and Done could be out of reach.
+- The dealt cards now go from left to right, are 30% smaller and a little slower, and stay inside the game's area (so does the iris on your hero).
+- Fixed: Devilsaur's and White Worm's Missions could lose count, for example after combining into a Golden one. They now always go on from the number on the card, and the card counts up during the battle.
+- Fixed: the unit Gold Compass makes Golden now gives the usual Golden reward when you play it.
+
 ## 0.16.515 — 2027-01-01
 
 - Fixed: the new screen transitions never played on computers and phones with "reduce motion" (Windows: animation effects off) set. They now always play, unless you turn them off in Options > Transitions.

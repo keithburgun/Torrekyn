@@ -5,7 +5,7 @@
  */
 import { sfx } from './sfx';
 
-/** one run of it, over the whole window: nothing under it can be pressed; a tap finishes whatever is moving */
+/** one run of it, over the game: nothing under it can be pressed; a tap finishes whatever is moving */
 export class Opening {
   private el = document.createElement('div');
   private canvas = document.createElement('canvas');
@@ -13,6 +13,8 @@ export class Opening {
   private hurry = false;
   constructor(private stage: HTMLElement) {
     this.el.className = 'scene-tx opening-veil';
+    const st = stage.getBoundingClientRect();
+    this.el.style.cssText = `left:${st.left}px;top:${st.top}px;width:${st.width}px;height:${st.height}px`;
     this.el.appendChild(this.canvas);
     this.el.addEventListener('pointerdown', () => { this.hurry = true; for (const a of this.moving) a.finish(); });
     document.body.appendChild(this.el);
@@ -56,9 +58,11 @@ export class Opening {
     const c = el ? this.centre(el) : { x: window.innerWidth / 2, y: window.innerHeight / 2 };
     return this.iris(c, 0, null, 480).then(() => { this.canvas.style.display = 'none'; });
   }
-  /** a round hole in the dark, made of big pixels with a rim; its size goes from one radius to another (null: the whole window) */
+  /** a round hole in the dark, made of big pixels with a rim; its size goes from one radius to another (null: the whole game) */
   private async iris(at: { x: number; y: number }, from: number | null, to: number | null, ms: number) {
-    const W = window.innerWidth, H = window.innerHeight, px = Math.max(3, Math.round(Math.min(W, H) / 150));
+    const st = this.el.getBoundingClientRect(), W = st.width, H = st.height;
+    at = { x: at.x - st.left, y: at.y - st.top };
+    const px = Math.max(3, Math.round(Math.min(W, H) / 150));
     const w = Math.ceil(W / px), h = Math.ceil(H / px), cv = this.canvas, full = Math.hypot(Math.max(at.x, W - at.x), Math.max(at.y, H - at.y)) + px * 4;
     cv.width = w; cv.height = h;
     cv.style.cssText = `width:${w * px}px;height:${h * px}px`;

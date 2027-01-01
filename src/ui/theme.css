@@ -1223,6 +1223,10 @@ html.bg-sad #stage .cv-full { background-image: url('../assets/ui/game_bg.png');
 #stage.portrait .options .opt-cols { grid-template-columns: 1fr; gap: calc(3 * var(--u)); }
 #stage.portrait .options .opt-line { flex-direction: column; align-items: flex-start; gap: calc(1 * var(--u)); }
 #stage.portrait .options .opt-label { flex: none; }
+/* the short On/Off rows side by side, so it all fits a short phone or a tablet; if it still can't, it scrolls */
+#stage.portrait .options .opt-col:nth-child(2) { display: grid; grid-template-columns: 1fr 1fr; }
+#stage.portrait .options .opt-col:nth-child(2) .opt-line:last-child { grid-column: 1 / -1; }
+#stage .options:not(.match-log) { max-height: calc(100% - 12px); overflow-y: auto; }
 #stage.portrait .options .seg .btn { min-height: 0; font-size: var(--fs-text) !important; }
 #stage.portrait .options .opt-cloud .opt-row { flex-wrap: wrap; }
 
