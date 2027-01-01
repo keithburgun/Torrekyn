@@ -112,6 +112,10 @@ def check():
         e = (forward(X[held])[2] - y[held]) ** 2
         for d in (0, 1): se[d] += e[done[held] == bool(d)].sum(); cnt[d] += (done[held] == bool(d)).sum()
     return se.sum() / cnt.sum(), se[0] / max(1, cnt[0]), se[1] / max(1, cnt[1])
+def save():
+    with open(a.out + '.part', 'w') as f:
+        json.dump({**shape, 'yMean': yMean, 'yStd': yStd, 'layers': [{'rows': int(w.shape[0]), 'cols': int(w.shape[1]), 'b': [round(float(x), 5) for x in b], 'w': [round(float(x), 5) for x in w.reshape(-1)]} for w, b in zip(W, B)]}, f)
+    os.replace(a.out + '.part', a.out)
 total = int(a.epochs * n * 24 / 25 / a.batch); step = 0; t0 = time.time()
 ep = 0
 while step < total:
@@ -136,7 +140,8 @@ while step < total:
                 M[k] = 0.9 * M[k] + 0.1 * gk; V[k] = 0.999 * V[k] + 0.001 * gk * gk
                 P[k] -= lr * (M[k] / (1 - 0.9 ** step)) / (np.sqrt(V[k] / (1 - 0.999 ** step)) + 1e-8)
     ep += 1
+    save()  # every pass, so a run that is stopped keeps what it learned
     al, mid, dn = check()
     print(f'pass {ep}: step {step}/{total}, held-back error {al:.4f} (explains {100 * (1 - al):.2f}%; mid-turn {mid:.4f}, turn over {dn:.4f}), {time.time() - t0:.0f}s', flush=True)
-json.dump({**shape, 'yMean': yMean, 'yStd': yStd, 'layers': [{'rows': int(w.shape[0]), 'cols': int(w.shape[1]), 'b': [round(float(x), 5) for x in b], 'w': [round(float(x), 5) for x in w.reshape(-1)]} for w, b in zip(W, B)]}, open(a.out, 'w'))
+    if total - step < 0.01 * total / max(1, a.epochs): break  # only leftover part-batches remain
 print('wrote', a.out)
