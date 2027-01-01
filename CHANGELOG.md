@@ -2,6 +2,12 @@
 
 Newest first. The version shows on the title screen.
 
+## 0.16.511 — 2027-01-01
+
+- Dancer now also has Taunt.
+- Honeysuckle is now called Pal Finder, and is 12/14.
+- New stats: Bunnker 2/5, Charlie 4/4, Defender 3/8, Medic 5/10, Beast Vine 5/12, Enchantress 10/40, Tennor 6/1, Contractor 5/2, Bulldozer 7/7, Purveyor 6/3, Specialist 2/12, Exploit 25/1, CEO 40/20.
+
 ## 0.16.510 — 2027-01-01
 
 - Aerial Drone is now 11/11.

@@ -569,7 +569,7 @@ describe('v0.12.3 Kindred', () => {
     }
   });
 
-  it('Honeysuckle: Tier 4 20/14; Deathrattle gains a random Kindred unit (Golden: 2)', () => {
+  it('Pal Finder: Tier 4; Deathrattle gains a random Kindred unit (Golden: 2)', () => {
     for (const golden of [false, true]) {
       const { g, p, o } = setup();
       p.hand = [];
@@ -1105,7 +1105,8 @@ describe('new units (v0.12.39)', () => {
       const n = golden ? 4 : 2;
       expect([a.atk, a.hp]).toEqual([1 + 2 * n, 1 + 2 * n]); // 1 other Golden unit: twice
       const gb = p.board[2];
-      expect([gb.atk, gb.hp]).toEqual([6 * (golden ? 2 : 1), 6 * (golden ? 2 : 1)]); // not itself
+      const plain = U(g, 'golbana', undefined, undefined, golden);
+      expect([gb.atk, gb.hp]).toEqual([plain.atk, plain.hp]); // not itself
     }
   });
 

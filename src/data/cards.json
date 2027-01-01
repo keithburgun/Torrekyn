@@ -363,8 +363,8 @@
    "name": "Contractor",
    "tribe": "demons",
    "tier": 4,
-   "atk": 2,
-   "hp": 7,
+   "atk": 5,
+   "hp": 2,
    "keywords": [],
    "text": "Arrive: Give a unit +1 Health for each Gold you spent this turn.",
    "goldenText": "Arrive: Give a unit +2 Health for each Gold you spent this turn."
@@ -451,8 +451,8 @@
    "name": "Medic",
    "tribe": "kindred",
    "tier": 4,
-   "atk": 9,
-   "hp": 9,
+   "atk": 5,
+   "hp": 10,
    "text": "Arrive: Gain 1 Health for each Health your hero is missing.",
    "goldenText": "Arrive: Gain 2 Health for each Health your hero is missing.",
    "keywords": []
@@ -486,9 +486,11 @@
    "tier": 2,
    "atk": 4,
    "hp": 4,
-   "text": "Start of Combat: Give your Kindred units +2/+2.",
-   "goldenText": "Start of Combat: Give your Kindred units +4/+4.",
-   "keywords": []
+   "text": "Taunt. Start of Combat: Give your Kindred units +2/+2.",
+   "goldenText": "Taunt. Start of Combat: Give your Kindred units +4/+4.",
+   "keywords": [
+    "taunt"
+   ]
   },
   {
    "id": "pink_gem",
@@ -508,8 +510,8 @@
    "name": "Defender",
    "tribe": "kindred",
    "tier": 4,
-   "atk": 6,
-   "hp": 6,
+   "atk": 3,
+   "hp": 8,
    "keywords": [],
    "text": "Whenever you play a Kindred unit, give it Bubble until next turn.",
    "goldenText": "Whenever you play a Kindred unit, give it Bubble until next turn."
@@ -595,10 +597,10 @@
   },
   {
    "id": "honeysuckle_kindred",
-   "name": "Honeysuckle",
+   "name": "Pal Finder",
    "tribe": "kindred",
    "tier": 4,
-   "atk": 20,
+   "atk": 12,
    "hp": 14,
    "text": "Deathrattle: Gain a random Kindred unit.",
    "goldenText": "Deathrattle: Gain 2 random Kindred units.",
@@ -803,8 +805,8 @@
    "name": "Enchantress",
    "tribe": "brambor",
    "tier": 5,
-   "atk": 30,
-   "hp": 30,
+   "atk": 10,
+   "hp": 40,
    "text": "Flurry. Rally: Improve your Potato Gems.",
    "goldenText": "Flurry. Rally: Improve your Potato Gems twice.",
    "keywords": [
@@ -1300,7 +1302,7 @@
    "tribe": "demons",
    "tier": 4,
    "atk": 6,
-   "hp": 6,
+   "hp": 3,
    "text": "Arrive and End of Turn: Gain a Red Gem.",
    "goldenText": "Arrive and End of Turn: Gain 2 Red Gems.",
    "keywords": []
@@ -1323,8 +1325,8 @@
    "name": "Bulldozer",
    "tribe": "demons",
    "tier": 4,
-   "atk": 4,
-   "hp": 15,
+   "atk": 7,
+   "hp": 7,
    "text": "Rally: Play a Red Gem and get another.",
    "goldenText": "Rally: Play 2 Red Gems and get 2 more.",
    "keywords": []
@@ -1335,7 +1337,7 @@
    "tribe": "demons",
    "tier": 6,
    "atk": 40,
-   "hp": 40,
+   "hp": 20,
    "text": "End of Turn: Gain +1/+1 for each Gold you spent this turn.",
    "goldenText": "End of Turn: Gain +2/+2 for each Gold you spent this turn.",
    "keywords": []
@@ -1345,8 +1347,8 @@
    "name": "Specialist",
    "tribe": "demons",
    "tier": 5,
-   "atk": 20,
-   "hp": 20,
+   "atk": 2,
+   "hp": 12,
    "text": "Your Red Gems trigger an extra time.",
    "goldenText": "Your Red Gems trigger two extra times.",
    "keywords": []
@@ -1356,8 +1358,8 @@
    "name": "Exploit",
    "tribe": "demons",
    "tier": 5,
-   "atk": 3,
-   "hp": 25,
+   "atk": 25,
+   "hp": 1,
    "text": "When you sell this, gain a Quest: Buy 8 Business Demons to gain 12 Gold.",
    "goldenText": "When you sell this, gain a Quest: Buy 8 Business Demons to gain 12 Gold.",
    "keywords": []
@@ -1821,8 +1823,8 @@
    "name": "Beast Vine",
    "tribe": "brambor",
    "tier": 5,
-   "atk": 10,
-   "hp": 10,
+   "atk": 5,
+   "hp": 12,
    "text": "Arrive and Deathrattle: Gain 2 random Gems.",
    "goldenText": "Arrive and Deathrattle: Gain 4 random Gems.",
    "keywords": [],
@@ -1938,7 +1940,7 @@
    "tribe": "demons",
    "tier": 3,
    "atk": 6,
-   "hp": 6,
+   "hp": 1,
    "text": "Arrive: Give your other units +2/+2. Repeat for every Golden unit you have.",
    "goldenText": "Arrive: Give your other units +4/+4. Repeat for every Golden unit you have.",
    "keywords": []
@@ -2084,8 +2086,8 @@
    "name": "Bunnker",
    "tribe": "kindred",
    "tier": 2,
-   "atk": 3,
-   "hp": 3,
+   "atk": 2,
+   "hp": 5,
    "text": "Activate (1): Get a random Tier 2 Spell.",
    "goldenText": "Activate (1): Get 2 random Tier 2 Spells.",
    "keywords": []
@@ -2108,8 +2110,8 @@
    "name": "Charlie",
    "tribe": "kindred",
    "tier": 4,
-   "atk": 5,
-   "hp": 3,
+   "atk": 4,
+   "hp": 4,
    "text": "Deathrattle: Improve your Pink Gems.",
    "goldenText": "Deathrattle: Improve your Pink Gems twice.",
    "keywords": []

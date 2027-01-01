@@ -274,7 +274,7 @@ describe('Crystal Mage in combat', () => {
 });
 
 describe('"Get a random ..." stays at or below your Tier', () => {
-  it('Headhunter, Honeysuckle, Robot Boy and Crystal Mage never give a card above your Tier', async () => {
+  it('Headhunter, Pal Finder, Robot Boy and Crystal Mage never give a card above your Tier', async () => {
     const { triggerDeathrattleInShop } = await import('../src/engine/combat');
     let got = 0;
     for (let seed = 1; seed <= 40; seed++) {

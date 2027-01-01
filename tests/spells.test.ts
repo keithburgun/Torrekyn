@@ -246,16 +246,16 @@ describe('Spells', () => {
     }
   });
 
-  it('Medic (Tier 4 Kindred 9/9): Arrive: +1 Health per Health your hero is missing (Golden +2), for good', () => {
+  it('Medic: Arrive: +1 Health per Health your hero is missing (Golden +2), for good', () => {
     for (const golden of [false, true]) {
       const { g, p } = setup();
       p.maxHealth = 25; p.health = 15; p.board = [];
-      const m = makeUnit(g, 'medic', golden);
+      const m = makeUnit(g, 'medic', golden), hp = m.hp;
       p.hand = [m];
       play(g, p, 0, 0);
-      expect(m.hp).toBe((golden ? 18 : 9) + 10 * (golden ? 2 : 1));
+      expect(m.hp).toBe(hp + 10 * (golden ? 2 : 1));
       p.health = 25; // healing later doesn't take it away
-      expect(m.hp).toBe((golden ? 18 : 9) + 10 * (golden ? 2 : 1));
+      expect(m.hp).toBe(hp + 10 * (golden ? 2 : 1));
     }
   });
 
