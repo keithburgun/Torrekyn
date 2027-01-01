@@ -206,6 +206,21 @@ describe('cards rewritten without slots', () => {
     expect(c2.frames[afterSoc(c2)].sides[0].length).toBe(7); // Golden wants four, only one fits
   });
 
+  it('The Mayor with a full army: the units he could not fit join as spots open up, even after he dies', () => {
+    for (const golden of [false, true]) for (const mayorFirst of [false, true]) {
+      const { g, p, o } = setup();
+      const weak = () => U(g, 'skel', 1, 1), mayor = U(g, 'the_mayor', 1, mayorFirst ? 1 : 999, golden);
+      if (mayorFirst) mayor.kw = ['taunt'];
+      const c = fight(g, p, o, [mayor, ...Array.from({ length: 6 }, weak)], [U(g, 'skel', 2, 9999)]);
+      c.run();
+      expect(c.frames[afterSoc(c)].sides[0].length).toBe(7);
+      const notes = c.frames.filter((f) => f.note?.startsWith('The Mayor: Summon'));
+      expect(notes.length).toBe(golden ? 4 : 2);
+      expect(c.frames.every((f) => f.sides[0].length <= 7)).toBe(true);
+      expect(notes.every((f) => f.sides[0].some((u) => def(u.cardId).tier === 5))).toBe(true);
+    }
+  });
+
   it('Cursed Vines: Rally plays a Potato Gem (Golden: 2): Shop units +2 Health each time', () => {
     for (const golden of [false, true]) {
       const { g, p, o } = setup();

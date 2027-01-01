@@ -50,6 +50,8 @@ export interface Side {
   vesperOut?: number;
   /** Beetle Basket: Taunt Beetles still waiting for room in this battle (taken from the player when the battle starts) */
   basket?: number;
+  /** The Mayor: Tier 5 units still waiting for room in this battle, each with the Mayor who called it */
+  mayor?: CUnit[];
   /** Virus: enemy units whose Health becomes 1 at the start of this battle */
   virus?: number;
 }
@@ -684,6 +686,7 @@ export class Combat {
     }
     // Band Leader: units that act when there's room
     for (const u of [...s.units]) if (EFFECTS[u.cardId]?.whenRoom && u.hp > 0 && s.units.length < CONFIG.boardSize && this.enemy(s).units.some((e) => e.hp > 0)) EFFECTS[u.cardId]!.whenRoom!(this.ctx(u));
+    this.mayorCalls(s);
     // Vesper's Reflection (from Turn 7): once each battle, when there's room, a copy of your highest-Attack unit
     if (!s.vesperOut && this.g.round >= VESPER_TURN && powersOf(s.owner).some((h) => h.id === 'vesper')
       && s.units.length < CONFIG.boardSize && this.enemy(s).units.some((u) => u.hp > 0)) {
@@ -716,6 +719,20 @@ export class Combat {
       this.snap('trigger', { source: cu.id, note: `Doom Bauble: FIRE ${def(u.cardId).name}!` });
       this.attackNow(cu);
       this.resolveDeaths();
+    }
+  }
+
+  /** The Mayor: his Tier 5 units join while there's room, right of him (at the end of the line once he's gone); the rest wait for a spot */
+  mayorCalls(s: Side) {
+    const last = new Map<CUnit, CUnit>(); // (several at once stand in the order they came)
+    while (s.mayor?.length && s.units.length < CONFIG.boardSize && this.enemy(s).units.some((u) => u.hp > 0)) {
+      const by = s.mayor.shift()!;
+      const id = pick(this.g, CARDS.filter((d) => d.tier === 5 && !d.token && !d.spell).map((d) => d.id));
+      const at = s.units.indexOf(last.get(by) ?? by);
+      const cu = id && this.spawn(s, id, false, at < 0 ? s.units.length : at + 1);
+      if (!cu) break;
+      last.set(by, cu);
+      this.snap('trigger', { source: by.hp > 0 ? by.id : cu.id, note: `The Mayor: Summon ${def(cu.cardId).name}` });
     }
   }
 

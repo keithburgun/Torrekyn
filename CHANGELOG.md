@@ -2,6 +2,10 @@
 
 Newest first. The version shows on the title screen.
 
+## 0.16.503 — 2027-01-01
+
+- Fixed: The Mayor never summoned anything if your army was full at Start of Combat. His Tier 5 units now wait and join as soon as there is room, even if he has died.
+
 ## 0.16.502 — 2027-01-01
 
 - The best rivals play a little better: the network they weigh their moves with is bigger and learned from more games. Rival ratings were measured again.

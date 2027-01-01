@@ -1695,15 +1695,10 @@ export const EFFECTS: Record<string, Effect> = {
     soc: (c) => { c.side.alabaster = (c.side.alabaster ?? 0) + 3 * c.m; },
   },
   the_mayor: {
-    // two random Tier 5 units (Golden: four), if there's room
+    // two random Tier 5 units (Golden: four): those that don't fit wait for room, even if he dies (combat.ts mayorCalls)
     soc: (c) => {
-      let pos = c.side.units.indexOf(c.self) + 1;
-      for (let i = 0; i < 2 * c.m; i++) {
-        const id = pick(c.g, CARDS.filter((d) => d.tier === 5 && !d.token && !d.spell).map((d) => d.id));
-        if (!id || !c.c.spawn(c.side, id, false, pos)) break;
-        c.c.snap('trigger', { note: `The Mayor: Summon ${def(id).name}` });
-        pos++;
-      }
+      (c.side.mayor ??= []).push(...Array<CUnit>(2 * c.m).fill(c.self));
+      c.c.mayorCalls(c.side);
     },
   },
   archnode: {
