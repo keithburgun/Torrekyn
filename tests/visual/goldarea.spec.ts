@@ -13,6 +13,7 @@ test('phone: nothing overlaps under your Gold', async ({ page }) => {
     await page.goto('/');
     await page.waitForFunction(() => !!(window as any).torrekin);
     await page.evaluate(() => { const a = (window as any).torrekin; a.newGame(); a.screen = 'hero'; a.render(); });
+    await page.waitForSelector('[data-act="hero-pick"]'); // (once the dealt cards have covered the title)
     await page.waitForTimeout(400);
     await page.evaluate(() => (document.querySelector('[data-act="hero-pick"]') as HTMLElement).click());
     await page.waitForTimeout(1200);

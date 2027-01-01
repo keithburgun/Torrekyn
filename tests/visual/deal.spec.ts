@@ -1,0 +1,55 @@
+/** 0.16.513: card backs (two kinds, in a checkerboard) are dealt over the change from the title into a match and back. */
+import { test, expect, type Page } from '@playwright/test';
+
+async function title(page: Page) {
+  await page.addInitScript(() => { localStorage.setItem('torrekin-tutorial', 'seen'); localStorage.setItem('torrekin-onboard', '{"n":10,"seen":10,"all":true}'); });
+  await page.goto('/');
+  await page.waitForSelector('[data-act="new"], [data-act="play"], .logo');
+}
+const go = (page: Page) => page.evaluate(() => (window as any).torrekin.newGame());
+const screen = (page: Page) => page.evaluate(() => ({ logo: !!document.querySelector('#stage .logo'), announce: !!document.querySelector('#stage .announce'), cards: document.querySelectorAll('.scene-tx.deal img').length, busy: (window as any).torrekin.busy }));
+
+test('into a match: the title stays until covered, then the match; no holes, checkerboard', async ({ page }) => {
+  await title(page);
+  // every card is in its place at the moment the screen is changed
+  await page.evaluate(() => new MutationObserver(() => {
+    const w = window as any;
+    if (w.atSwap === undefined && document.querySelector('#stage')!.classList.contains('under-cards')) w.atSwap = Math.max(...[...document.querySelectorAll('.scene-tx.deal img')].map((e) => Math.abs(e.getBoundingClientRect().top - (e as HTMLElement).offsetTop)));
+  }).observe(document.querySelector('#stage')!, { attributes: true, attributeFilter: ['class'] }));
+  await go(page);
+  const first = await screen(page);
+  expect(first).toMatchObject({ logo: true, announce: false, busy: true });
+  expect(first.cards).toBeGreaterThan(3);
+  const deck = await page.$$eval('.scene-tx.deal img', (els) => els.map((e) => ({ x: (e as HTMLElement).offsetLeft, y: (e as HTMLElement).offsetTop, w: (e as HTMLElement).offsetWidth, h: (e as HTMLElement).offsetHeight, src: (e as HTMLImageElement).src })));
+  const vp = page.viewportSize()!;
+  expect(Math.min(...deck.map((d) => d.x))).toBeLessThanOrEqual(0);
+  expect(Math.min(...deck.map((d) => d.y))).toBeLessThanOrEqual(0);
+  expect(Math.max(...deck.map((d) => d.x + d.w))).toBeGreaterThanOrEqual(vp.width);
+  expect(Math.max(...deck.map((d) => d.y + d.h))).toBeGreaterThanOrEqual(vp.height);
+  for (const a of deck) for (const b of deck) if ((a.x === b.x) !== (a.y === b.y) && Math.abs(a.x - b.x) < a.w && Math.abs(a.y - b.y) < a.h) expect(a.src).not.toBe(b.src);
+  await expect.poll(async () => (await screen(page)).cards, { timeout: 5000 }).toBe(0);
+  expect(await page.evaluate(() => (window as any).atSwap)).toBe(0);
+  expect(await screen(page)).toMatchObject({ logo: false, announce: true, busy: false });
+  expect(await page.evaluate(() => document.querySelector('#stage')!.classList.contains('under-cards'))).toBe(false);
+});
+
+test('out to the title, even if the screen changes while the cards come down; not between screens of a match', async ({ page }) => {
+  await title(page);
+  await go(page);
+  await expect.poll(async () => (await screen(page)).cards, { timeout: 5000 }).toBe(0);
+  await page.evaluate(() => { const a = (window as any).torrekin; a.screen = 'hero'; a.render(); });
+  expect((await screen(page)).cards).toBe(0);
+  await page.evaluate(() => (document.querySelector('[data-act="hero-pick"]') as HTMLElement).click());
+  await page.waitForTimeout(600);
+  await page.evaluate(() => { const a = (window as any).torrekin; a.screen = 'title'; a.render(); setTimeout(() => { a.screen = 'shop'; a.render(); }, 200); });
+  expect((await screen(page)).cards).toBeGreaterThan(3);
+  await expect.poll(async () => (await screen(page)).cards, { timeout: 5000 }).toBe(0);
+  expect((await screen(page)).logo).toBe(true);
+});
+
+test('reduced motion: no cards', async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  await title(page);
+  await go(page);
+  expect(await screen(page)).toMatchObject({ announce: true, cards: 0, busy: false });
+});

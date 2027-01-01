@@ -2,6 +2,10 @@
 
 Newest first. The version shows on the title screen.
 
+## 0.16.513 — 2027-01-01
+
+- New screen transition: cards are dealt over the screen when you start or continue a match, and when you leave one for the title screen. Tap to hurry it.
+
 ## 0.16.512 — 2027-01-01
 
 - The title logo has a new purple shadow.

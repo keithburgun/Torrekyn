@@ -3,9 +3,12 @@
  * underneath can be swapped while it is covered. Tap to hurry them along.
  *  - battleIntro: shop -> battle. The two heroes slam in from top and bottom, "VS", the round banner.
  *  - recruitWipe: battle -> shop. A quick sweep with the next round's number.
+ *  - dealCards: title <-> match. Card backs are dealt over the whole window, then carry on off it.
  */
 import { esc, heroArt } from './view';
 import { sfx } from './sfx';
+import back1 from '../assets/ui/deal_back1.png';
+import back2 from '../assets/ui/deal_back2.png';
 
 interface Who { hero?: string; name: string; health: number; sub?: string }
 
@@ -73,6 +76,58 @@ export async function recruitWipe(stage: HTMLElement, round: number, swap: () =>
   el.classList.add('out');
   await new Promise((r) => setTimeout(r, reduced() ? 10 : 380));
   el.remove();
+}
+
+// ---------- title <-> match: dealt cards ----------
+const BACK_W = 140, BACK_H = 178; // Keith's card backs, shown at a whole-number scale
+const backs = [back1, back2].map((src) => { const i = new Image(); i.src = src; return i; }); // (loaded before they're needed)
+/** Is this screen change one to deal cards over? (not with reduced motion: that keeps the quick fade) */
+export const canDeal = () => !reduced();
+/**
+ * Card backs, the two kinds in a checkerboard, are dealt over the whole window in a wave; `swap` runs once they cover
+ * it (draw the new screen then); they carry on off the far side, and `seen` runs when enough of the new screen shows
+ * for its own animations to start. Into a match they go up, out of one they go down. Tap to hurry.
+ */
+export async function dealCards(up: boolean, swap: () => void, seen: () => void) {
+  const vw = window.innerWidth, vh = window.innerHeight;
+  const s = Math.max(1, Math.round(Math.min(vw, vh) / 540));
+  const w = BACK_W * s, h = BACK_H * s, sx = w - 6 * s, sy = h - 6 * s; // (overlapping a little, so their cut corners leave no holes)
+  const cols = Math.ceil((vw + 6 * s) / sx), rows = Math.ceil((vh + 6 * s) / sy);
+  const x0 = Math.round((vw - (cols * sx + 6 * s)) / 2), y0 = Math.round((vh - (rows * sy + 6 * s)) / 2);
+  const el = document.createElement('div');
+  el.className = 'scene-tx deal';
+  const cards: { c: HTMLElement; n: number; y: number }[] = [];
+  for (let r = 0; r < rows; r++) for (let c = 0; c < cols; c++) {
+    const card = backs[(r + c) % 2].cloneNode() as HTMLImageElement;
+    card.draggable = false;
+    card.style.cssText = `left:${x0 + c * sx}px;top:${y0 + r * sy}px;width:${w}px;height:${h}px`;
+    el.appendChild(card);
+    cards.push({ c: card, n: (c + (up ? rows - 1 - r : r)) / Math.max(1, cols + rows - 2), y: y0 + r * sy });
+  }
+  document.body.appendChild(el);
+  const wait = waiter(el), SPREAD = 300, FLY = 260;
+  let moving: Animation[] = [];
+  el.addEventListener('pointerdown', () => moving.forEach((a) => a.finish()));
+  const fly = (out: boolean) => {
+    moving = cards.map(({ c, n, y }) => {
+      const off = `translateY(${(up !== out ? vh - y + 10 : -(y + h + 10))}px)`; // below the window, or above it
+      return c.animate(out ? [{ transform: 'none' }, { transform: off }] : [{ transform: off }, { transform: 'none' }],
+        { duration: FLY, delay: n * SPREAD, easing: out ? 'cubic-bezier(.5, 0, .9, .6)' : 'cubic-bezier(.1, .6, .4, 1)', fill: 'both' });
+    });
+  };
+  fly(false);
+  for (let i = 0; i < 4; i++) setTimeout(() => sfx.deal(), i * 95);
+  // (until the last card has truly landed; a page that isn't being drawn goes on by the clock)
+  await Promise.race([Promise.allSettled(moving.map((a) => a.finished)), new Promise((r) => setTimeout(r, SPREAD + FLY + 600))]);
+  try { swap(); } finally {
+    await wait(90);
+    fly(true);
+    sfx.whoosh();
+    await wait((SPREAD + FLY) * 0.5);
+    seen();
+    await wait((SPREAD + FLY) * 0.5);
+    el.remove();
+  }
 }
 
 // ---------- quick fades between scenes ----------

@@ -963,6 +963,10 @@ button.trinket-orb { appearance: none; border: 0; padding: 0; cursor: pointer; }
    ====================================================================================== */
 .scene-tx { position: fixed; z-index: 4000; transform-origin: 0 0; overflow: hidden; pointer-events: auto; cursor: pointer; font-family: var(--text); color: var(--ink); }
 .scene-tx * { pointer-events: none; }
+/* dealt cards (title <-> match): over the whole window; the new screen's own animations wait until it can be seen */
+.scene-tx.deal { inset: 0; }
+.scene-tx.deal img { position: absolute; max-width: none; image-rendering: pixelated; will-change: transform; }
+#stage.under-cards, #stage.under-cards *, #stage.under-cards *::before, #stage.under-cards *::after { animation-play-state: paused !important; }
 
 /* shop -> battle: the opponent's panel drops from the top, yours rises from the bottom, they meet on a slanted seam */
 .scene-tx.battle .tx-panel { position: absolute; inset: 0; animation: 0.44s cubic-bezier(.2, 1.25, .45, 1) both; }

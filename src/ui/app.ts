@@ -35,7 +35,7 @@ import { playSlime, playTriple, type View as CardView } from './ceremony';
 import { placeBoardBg, placeHud } from './hud';
 import { dust } from './fx';
 import type { FxEvent } from '../engine/fx';
-import { battleIntro, recruitWipe, fadeOut, fadeClear, fadeIn } from './transitions';
+import { battleIntro, canDeal, dealCards, recruitWipe, fadeOut, fadeClear, fadeIn } from './transitions';
 import { getRating, isProvisional, rateGame, seatRating, setRatingDebug } from './rating';
 import { LADDER_HIGH, PERSONAS, personaById, personaElo } from '../engine/personas';
 import { bump, dailyTriesOn, dailyWonOn, evaluate, onUnlock, recordCombat, recordDaily, recordGameEnd, type AchievementDef } from './achievements';
@@ -164,7 +164,7 @@ export class App {
   /** games with an animation still to finish before you can act (a die rolling, a card sliding into another): one entry each */
   private held: GameState[] = [];
   /** a ceremony is playing (or something is held): nothing can be clicked, dragged or pressed */
-  get busy() { return this.ceremony || (!!this.g && this.held.includes(this.g)); }
+  get busy() { return this.ceremony || this.dealing !== null || (!!this.g && this.held.includes(this.g)); }
   set busy(v: boolean) { this.ceremony = v; }
   /** nothing can be done in this game until the function this gives back is called */
   private hold(): () => void {
@@ -269,6 +269,35 @@ export class App {
   // ---------------- rendering ----------------
   /** the screen the stage last showed (to fade in a new one) */
   private shownScreen: string | null = null;
+  private shownGame: GameState | null = null;
+  /** cards are being dealt over the screen (going into or out of a match): 'on' until they cover it (nothing is drawn till
+   *  then), and what to do once the new screen can be seen */
+  private dealing: 'on' | null = null;
+  private whenSeen: (() => void)[] = [];
+  private onSeen(fn: () => void) { if (this.dealing) this.whenSeen.push(fn); else fn(); }
+  /** going into a match from the title (or from the last match's results), or out of one: deal cards over the change */
+  private dealOver(): boolean {
+    const menu = (s: string) => s === 'title' || s === 'rules' || s === 'daily';
+    const was = this.shownScreen, now = this.screen, g = this.g;
+    if (was === null || was === 'replay' || now === 'replay' || !canDeal()) return false;
+    const out = !menu(was) && menu(now);
+    if (!out && !(menu(was) && !menu(now)) && !(was === 'over' && !menu(now) && now !== 'unlock' && this.shownGame !== g)) return false;
+    this.dealing = 'on';
+    void dealCards(!out, () => {
+      this.dealing = null;
+      // (a battle left while it was playing can end meanwhile: still out to the title)
+      if (out && this.g === g && !menu(this.screen)) this.screen = now;
+      this.stage.classList.add('under-cards');
+      fadeClear(this.stage);
+      this.noFade = true;
+      this.shownScreen = this.screen;
+      this.render();
+    }, () => {
+      this.stage.classList.remove('under-cards');
+      for (const fn of this.whenSeen.splice(0)) fn();
+    });
+    return true;
+  }
   /** the next screen change is already covered by a transition: no fade-in */
   private noFade = false;
   /** the unlocks already animated in (a redraw doesn't replay them) */
@@ -296,6 +325,7 @@ export class App {
 
   render(): void {
     if (this.preView && !this.viewing) { this.viewed(() => this.render()); return; }
+    if (this.dealing || (this.shownScreen !== this.screen && this.dealOver())) return;
     L = currentLayout();
     this.stage.classList.toggle('portrait', L.portrait);
     this.stage.classList.toggle('tall', !!L.tall);
@@ -321,6 +351,7 @@ export class App {
       this.shownScreen = this.screen;
     }
     this.noFade = false;
+    this.shownGame = this.g;
     let html = '';
     if (this.screen === 'title') html = this.titleHtml();
     else if (this.screen === 'rules') html = this.rulesHtml();
@@ -2741,11 +2772,14 @@ export class App {
     this.commit();
     // sounds timed with the announcement animation
     const inN = this.g.tribes.length, outN = ALL_TRIBES.length - inN - (this.g.locked?.length ?? 0);
-    for (let i = 0; i < inN; i++) setTimeout(() => this.screen === 'tribes' && sfx.reveal(), 260 + i * 220);
-    for (let i = 0; i < outN; i++) setTimeout(() => this.screen === 'tribes' && sfx.ban(), 1300 + i * 260);
-    // a failsafe: once the reveal is over, every badge is shown for certain (a reveal that stalled partway, as one did in a
-    // Common Ground game, left the last badge of each row invisible, still taking its space)
-    setTimeout(() => { if (this.screen === 'tribes') this.stage.querySelector('.announce')?.classList.add('revealed'); }, 3200);
+    this.onSeen(() => {
+      this.tribesAt = Date.now();
+      for (let i = 0; i < inN; i++) setTimeout(() => this.screen === 'tribes' && sfx.reveal(), 260 + i * 220);
+      for (let i = 0; i < outN; i++) setTimeout(() => this.screen === 'tribes' && sfx.ban(), 1300 + i * 260);
+      // a failsafe: once the reveal is over, every badge is shown for certain (a reveal that stalled partway, as one did in a
+      // Common Ground game, left the last badge of each row invisible, still taking its space)
+      setTimeout(() => { if (this.screen === 'tribes') this.stage.querySelector('.announce')?.classList.add('revealed'); }, 3200);
+    });
   }
 
   /** a game saved before a keyword was retired (Bounty Hunter): drop keywords the game no longer has */
