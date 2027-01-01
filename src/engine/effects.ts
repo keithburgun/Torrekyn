@@ -899,6 +899,7 @@ export const EFFECTS: Record<string, Effect> = {
     rally: (c) => { const n = privateerN(c.p) * c.m; for (const u of c.side.units) if (u.hp > 0 && isTribe(u, 'azure')) buff(u, n, n); },
     rallyShop: (c) => { const n = privateerN(c.p) * c.m; for (const u of c.board.filter((x) => isTribe(x, 'azure'))) buff(u, n, n); },
   },
+  // Game Designer: out of the game since 0.16.509, kept for matches saved before
   '1000_miles': {
     // Discover a unit of a faction you have no unit of (Golden: twice)
     // (a unit that's All Types, by itself or made so by Orange Cab, isn't counted as having them all)
@@ -1192,9 +1193,12 @@ export const EFFECTS: Record<string, Effect> = {
     },
   },
   aerial_drone: {
-    onBattlecry: (c) => buff(c.self, 2 * c.m, 4 * c.m),
+    // End of Turn: your units (itself too) +4/+4 for each card you've Merged this game (Golden +8/+8)
+    endTurn: (c) => { const n = 4 * c.m * (c.p.mergesGame ?? 0); if (n) for (const u of c.board) buff(u, n, n); },
   },
-  // Start of Turn: play a White Gem (Golden: two). (The Gem has no target; it's "played on" the Computer only for the bookkeeping)
+  defense_system: {}, // (a plain Bubble)
+  boxing_robot: {}, // what you Merge into another unit also Merges into this (game.ts mergeInto)
+  // (the Gem has no target; it's "played on" the Computer Tower only for the bookkeeping)
   computer: {
     // Start of Combat: play a White Gem (Golden: 2)
     soc: (c) => { const cc = cctx(c); for (let i = 0; i < c.m; i++) playGemOn(cc, 'white_gem', c.self); },
@@ -1484,8 +1488,12 @@ export const EFFECTS: Record<string, Effect> = {
   },
   swordsman: {}, // whenever it's attacked, +1 Attack permanently (Golden +2): combat.ts attackOnce
   archeologist: {
-    // Archaeologist. Start of Turn: gain a Blue Gem (Golden: 2)
-    startTurn: (c) => { for (let k = 0; k < c.m; k++) gain(c, 'tourmaline'); },
+    // Archaeologist. Start of Combat: gain a Blue Gem (Golden: 2; a real battle only)
+    soc: (c) => {
+      if (!c.side.persistent) return;
+      for (let k = 0; k < c.m; k++) gain(c, 'tourmaline');
+      c.c.snap('trigger', { source: c.self.id, note: `Archaeologist: Gain ${c.m > 1 ? '2 Blue Gems' : 'a Blue Gem'}` });
+    },
   },
   dj: {
     // Songwriter. Avenge (3): get a random Spell, up to your Tavern Tier as in the Shop (Golden: 2; a real battle only)

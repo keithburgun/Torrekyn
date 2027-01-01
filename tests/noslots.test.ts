@@ -410,24 +410,6 @@ it('Therapist: Arrive gives your Kindred units +2/+2, twice if you lost your las
   }
 });
 
-it('1000 Miles: Arrive Discovers a unit of a faction you have none of', async () => {
-  const { def, isTribe } = await import('../src/engine/core');
-  for (let n = 0; n < 15; n++) {
-    const { g, p } = setup();
-    p.tier = 4;
-    p.board = [U(g, 'doctor'), U(g, 'ash')];
-    p.hand = [U(g, '1000_miles')];
-    play(g, p, 0, 2);
-    const opts = p.discovers.flatMap((d) => d.options);
-    expect(opts.length).toBeGreaterThan(0);
-    for (const id of opts) {
-      expect(def(id).tribe).not.toBe('neutral');
-      expect(isTribe(id, 'kindred') || isTribe(id, def('ash').tribe as never)).toBe(false);
-      expect(def(id).tier).toBeLessThanOrEqual(4);
-    }
-  }
-});
-
 describe('v0.11.6 changes', () => {
   it('Horseman comes back from Reborn with its full stats', () => {
     const { g, p, o } = setup();

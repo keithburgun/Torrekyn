@@ -144,15 +144,15 @@ describe('rework', () => {
   });
 
 
-  it('Computer: 1/1, Start of Combat: play a White Gem (Golden: two)', () => {
+  it('Computer Tower: 1/1, Start of Combat: play a White Gem (Golden: two)', () => {
     for (const golden of [false, true]) {
       const { g, p, o } = setup();
       const comp = u(g, 'computer', 0, 999); comp.golden = golden;
-      const c = fight(g, p, o, [comp], [u(g, 'skel', 0, 999)]);
+      const c = fight(g, p, o, [comp, u(g, 'skel', 0, 999)], [u(g, 'skel', 0, 999)]);
       c.run();
-      // before anyone attacks, its White Gem gives it (the only unit of its faction) +6/+6 (twice if Golden)
+      // before anyone attacks, its White Gem gives the unit with a faction (it's Neutral itself) +6/+6 (twice if Golden)
       const first = c.frames.find((f) => f.kind === 'attack');
-      const at = c.frames.slice(0, first ? c.frames.indexOf(first) : undefined).map((f) => f.sides[0].find((x) => x.cardId === 'computer')?.atk ?? 0);
+      const at = c.frames.slice(0, first ? c.frames.indexOf(first) : undefined).map((f) => f.sides[0].find((x) => x.cardId === 'skel')?.atk ?? 0);
       expect(Math.max(...at)).toBe(golden ? 12 : 6);
       expect(comp.atk).toBe(0); // (for the battle only)
     }
@@ -369,11 +369,11 @@ describe('rework 2', () => {
     expect(p.hand.length).toBe(1);
   });
 
-  it('Mod: Start of Combat gives its stats to the unit on its right', () => {
+  it('Hacker: Start of Combat gives its stats to the unit on its right', () => {
     const { g, p, o } = setup();
     const c = fight(g, p, o, [u(g, 'mod', 8, 9), u(g, 'skel', 1, 1)], [u(g, 'skel', 0, 1)]);
     c.run();
-    const f = c.frames.find((x) => x.note === 'Mod: Start of Combat')!;
+    const f = c.frames.find((x) => x.note === 'Hacker: Start of Combat')!;
     expect(f.sides[0][1]).toMatchObject({ atk: 9, hp: 10 });
   });
 

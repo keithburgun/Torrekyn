@@ -340,6 +340,8 @@ export function bigCardHtml(u: { cardId: string; golden: boolean; atk: number; h
   const d = def(u.cardId);
   let text = u.golden ? d.goldenText : d.text;
   if (p) text = gemText(p, u.cardId, u.golden, text);
+  // Aerial Drone says what it gives now
+  if (p?.mergesGame && u.cardId === 'aerial_drone') { const n = 4 * (u.golden ? 2 : 1) * p.mergesGame; text += ` ${mod(`(+${n}/+${n})`)}`; }
   // Privateer says what it gives now (+1/+1, improved by each Azure unit you've played)
   if (p && u.cardId === 'privateer') {
     const n = privateerN(p) * (u.golden ? 2 : 1), base = u.golden ? 2 : 1;

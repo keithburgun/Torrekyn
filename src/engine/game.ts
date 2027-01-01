@@ -952,6 +952,12 @@ export function castSpell(g: GameState, p: Player, handIdx: number, targetUid?: 
  * and End of Turn (effects.ts mergedIn), and whatever it had picked up itself (units already Merged into it).
  */
 function mergeInto(g: GameState, p: Player, u: Unit, target: Unit) {
+  p.mergesGame = (p.mergesGame ?? 0) + 1;
+  absorb(g, p, u, target);
+  // Boxing Robot: it gets what was Merged into another unit too (Golden: twice)
+  for (const b of [...p.board]) if (b.cardId === 'boxing_robot' && b !== target) for (let i = 0; i < mult(b); i++) absorb(g, p, u, b);
+}
+function absorb(g: GameState, p: Player, u: Unit, target: Unit) {
   withFx(g, p, { unit: target }, 'Merged!', () => {
     p.board = p.board.filter((b) => b !== u);
     const st = effStats(p, u, 'board');

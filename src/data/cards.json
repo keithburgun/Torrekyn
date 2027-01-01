@@ -556,7 +556,9 @@
    "hp": 1,
    "text": "Arrive: Discover a unit of a type you don't control.",
    "goldenText": "Arrive: Discover 2 units of types you don't control.",
-   "keywords": []
+   "keywords": [],
+   "token": true,
+   "hidden": true
   },
   {
    "id": "barton",
@@ -1064,7 +1066,7 @@
   },
   {
    "id": "mod",
-   "name": "Mod",
+   "name": "Hacker",
    "tribe": "alcove",
    "tier": 4,
    "atk": 1,
@@ -1088,17 +1090,18 @@
    "id": "aerial_drone",
    "name": "Aerial Drone",
    "tribe": "alcove",
-   "tier": 3,
+   "tier": 6,
    "atk": 1,
    "hp": 1,
-   "text": "Whenever you trigger an Arrive, gain +2/+4.",
-   "goldenText": "Whenever you trigger an Arrive, gain +4/+8.",
-   "keywords": []
+   "text": "End of Turn: Give your units +4/+4 for each Merge you've done this game.",
+   "goldenText": "End of Turn: Give your units +8/+8 for each Merge you've done this game.",
+   "keywords": [],
+   "allTribes": true
   },
   {
    "id": "computer",
-   "name": "Computer",
-   "tribe": "alcove",
+   "name": "Computer Tower",
+   "tribe": "neutral",
    "tier": 3,
    "atk": 1,
    "hp": 1,
@@ -1539,8 +1542,8 @@
    "name": "Roadie",
    "tribe": "neutral",
    "tier": 4,
-   "atk": 1,
-   "hp": 2,
+   "atk": 6,
+   "hp": 11,
    "text": "Deathrattle: Trigger an adjacent unit's Arrive.",
    "goldenText": "Deathrattle: Trigger an adjacent unit's Arrive twice.",
    "keywords": []
@@ -2285,8 +2288,8 @@
    "tier": 2,
    "atk": 2,
    "hp": 2,
-   "text": "Start of Turn: Gain a Blue Gem.",
-   "goldenText": "Start of Turn: Gain 2 Blue Gems.",
+   "text": "Start of Combat: Gain a Blue Gem.",
+   "goldenText": "Start of Combat: Gain 2 Blue Gems.",
    "keywords": []
   },
   {
@@ -2456,6 +2459,30 @@
    "hp": 2,
    "text": "Mergeable. Deathrattle: Summon a random Twinbot.",
    "goldenText": "Mergeable. Deathrattle: Summon 2 random Twinbots.",
+   "keywords": []
+  },
+  {
+   "id": "defense_system",
+   "name": "Defense System",
+   "tribe": "alcove",
+   "tier": 3,
+   "atk": 1,
+   "hp": 4,
+   "text": "Bubble.",
+   "goldenText": "Bubble.",
+   "keywords": [
+    "divineShield"
+   ]
+  },
+  {
+   "id": "boxing_robot",
+   "name": "Boxing Robot",
+   "tribe": "alcove",
+   "tier": 6,
+   "atk": 4,
+   "hp": 11,
+   "text": "Whenever you Merge a unit to another unit, it also Merges to this.",
+   "goldenText": "Whenever you Merge a unit to another unit, it also Merges to this twice.",
    "keywords": []
   },
   {

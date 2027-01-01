@@ -83,15 +83,19 @@ describe('0.16.351', () => {
     expect(sw.atk).toBe(hits);
   });
 
-  it('Archaeologist: Start of Turn, gain a Blue Gem (Golden: 2); only from your army', async () => {
+  it('Archaeologist: Start of Combat, gain a Blue Gem (Golden: 2); only from your army, in a real battle', async () => {
     const { startTurn } = await import('../src/engine/game');
+    const { Combat } = await import('../src/engine/combat');
     expect(def('archeologist').name).toBe('Archaeologist');
-    for (const golden of [false, true]) {
-      const { g, p } = setup();
+    for (const golden of [false, true]) for (const persistent of [false, true]) {
+      const { g, p, o } = setup();
       const a = u(g, 'archeologist'); a.golden = golden;
       p.board = [a]; p.hand = [u(g, 'archeologist')]; // (the one in hand does nothing)
+      const gems = () => p.hand.filter((x) => x.cardId === 'tourmaline').length;
       startTurn(g, p);
-      expect(p.hand.filter((x) => x.cardId === 'tourmaline').length).toBe(golden ? 2 : 1);
+      expect(gems()).toBe(0);
+      new Combat(g, { p, board: p.board, tier: 1, persistent }, { p: o, board: [u(g, 'skel', 0, 1)], tier: 1, persistent: false }).run();
+      expect(gems()).toBe(!persistent ? 0 : golden ? 2 : 1);
     }
   });
 

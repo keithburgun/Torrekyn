@@ -137,8 +137,8 @@ describe('hero powers', () => {
     expect(f0[1]).toMatchObject({ atk: 1, hp: 1 });
     const attacks = c.frames.slice(i).filter((f) => f.kind === 'attack');
     expect([attacks[0].attacker, attacks[1].attacker]).toEqual([f0[0].id, f0[2].id]);
-    // both attacks come before the units' Start of Combat (Mod's)
-    const modAt = c.frames.findIndex((f) => f.note === 'Mod: Start of Combat');
+    // both attacks come before the units' Start of Combat (Hacker's)
+    const modAt = c.frames.findIndex((f) => f.note === 'Hacker: Start of Combat');
     expect(c.frames.indexOf(attacks[1])).toBeLessThan(modAt);
   });
 

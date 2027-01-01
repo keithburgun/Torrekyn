@@ -186,6 +186,8 @@ export interface Player {
   battlecryUnitsThisTurn?: number;
   /** Azure units played this game (Privateer) */
   azurePlayed?: number;
+  /** cards you've Merged into a unit this game (Aerial Drone); one going into Boxing Robot as well still counts once */
+  mergesGame?: number;
   /** Arrives that have happened in the Shop this turn, played or set off (Keeper): Derby Pocket's Coffee Run doubles the first */
   arrivesRunThisTurn?: number;
   battlecriesLastTurn: number;

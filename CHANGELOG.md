@@ -2,6 +2,15 @@
 
 Newest first. The version shows on the title screen.
 
+## 0.16.509 — 2027-01-01
+
+- New unit: Defense System (Alcove, Tier 3, 1/4). Bubble.
+- New unit: Boxing Robot (Alcove, Tier 6, 4/11). "Whenever you Merge a unit to another unit, it also Merges to this." (Golden: twice)
+- Aerial Drone is now Tier 6, has All Types, and is "End of Turn: Give your units +4/+4 for each Merge you've done this game." (Golden: +8/+8).
+- Archaeologist is now Start of Combat instead of Start of Turn.
+- Computer is now Computer Tower, a Neutral unit. Mod is now called Hacker. Roadie is now 6/11.
+- Game Designer is out of the game.
+
 ## 0.16.508 — 2027-01-01
 
 - Fixed: you could sell a Gambler (or do anything else) while its dice were still rolling. Now nothing can be done until they've landed. The same goes for the D6 Potion, a card Merging into a unit, and a unit dying and coming back in the Shop.

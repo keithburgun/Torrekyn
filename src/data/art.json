@@ -289,5 +289,7 @@
  "gem_digger": "art/cards/gem_digger.svg",
  "sensei": "art/cards/sensei.svg",
  "henrietta": "art/cards/henrietta.svg",
- "this_glow": "art/cards/this_glow.svg"
+ "this_glow": "art/cards/this_glow.svg",
+ "defense_system": "art/cards/defense_system.svg",
+ "boxing_robot": "art/cards/boxing_robot.svg"
 }

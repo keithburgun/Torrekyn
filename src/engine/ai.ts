@@ -72,7 +72,7 @@ const ECON: Record<string, number> = {
  * whole army. Battles can't see this (cardValues measures one turn), so it's set by hand. Golden doubles it.
  */
 const GROWTH: Record<string, [number, number]> = {
-  architect: [0, 2], chaos: [4, 4], aerial_drone: [3, 6], igloo_tank: [3, 0],
+  architect: [0, 2], chaos: [4, 4], igloo_tank: [3, 0],
   patchwork: [1, 4], warlock: [0, 4], funeral: [0, 2], vampire: [0, 6], locas: [2, 1], commitment: [3, 3],
   cfo: [3, 3], henrietta: [3, 6], ocean_sky: [2, 2], medic: [0, 4], intern: [0, 0], builder: [0, 4], peebnup_bubber: [0, 3], elemental: [2, 2],
 };
@@ -81,6 +81,7 @@ const GROWTH: Record<string, [number, number]> = {
 function growthScore(g: GameState, p: Player, u: Unit): number {
   let gr = GROWTH[u.cardId];
   if (u.cardId === 'bill_milton') gr = [maxGoldFor(g, p) / 2, maxGoldFor(g, p) / 2]; // (about half its Gold spent each turn)
+  if (u.cardId === 'aerial_drone') { const n = 4 * (p.mergesGame ?? 0) * Math.max(3, p.board.length); gr = [n, n]; } // (your whole army, for each Merge)
   if (!gr) return 0;
   const m = u.golden ? 2 : 1;
   const turns = Math.max(1, Math.min(knob(p, 'growthTurns'), 15 - g.round));
@@ -364,9 +365,10 @@ function mergeTarget(p: Player, u: Unit, cands = p.board.filter((b) => isTribe(b
 
 function playOne(g: GameState, p: Player, idx: number) {
   const u = p.hand[idx];
-  const pos = p.board.length; // (Mod goes on the right of what it feeds: the end)
+  const pos = p.board.length; // (Hacker goes on the right of what it feeds: the end)
   // a Mergeable unit with no target of its own Merges when the army is full (into the best Alcove unit, as Merge-o does)
-  const mergeFull = !EFFECTS[u.cardId]?.target && isMergeable(u.cardId) && p.board.length >= CONFIG.boardSize;
+  // (or whenever it pays: with an Aerial Drone or a Boxing Robot out)
+  const mergeFull = !EFFECTS[u.cardId]?.target && isMergeable(u.cardId) && (p.board.length >= CONFIG.boardSize || p.board.some((b) => b.cardId === 'aerial_drone' || b.cardId === 'boxing_robot'));
   const r = play(g, p, idx, pos, EFFECTS[u.cardId]?.target ? bestTarget(g, p, u) : mergeFull ? mergeTarget(p, u) : undefined);
   if (!r.ok) return false;
   while (p.discovers.length) chooseDiscover(g, p, aiChooseDiscover(g, p, p.discovers[0]));
@@ -1434,7 +1436,7 @@ export const PLANS: Plan[] = [
   // found by pop-off mining (tests/mine.test.ts): cards and pairs over-represented in armies that reached triple digits
   { id: 'deathrattles', pieces: ['warmech', 'tom_judith', 'necromancer', 'scientist', 'lich', 'invisible_hand', 'owl_summoner', 'may_danaris'], fuel: (id) => has(id, 'deathrattle') },
   { id: 'bill_milton', pieces: ['bill_milton', 'sarinee', 'investor'] },
-  { id: 'battlecries', pieces: ['chaos', 'life', 'aerial_drone'], fuel: (id) => has(id, 'battlecry') || id === 'sarinee' || id === 'organizer' },
+  { id: 'battlecries', pieces: ['chaos', 'life'], fuel: (id) => has(id, 'battlecry') || id === 'sarinee' || id === 'organizer' },
   { id: 'potato_gems', pieces: ['broken_land', 'organizer', 'peebnup_bubber', 'helliga'], fuel: (id) => id === 'ancient_name_brambor' || id === 'sarinee' },
 ];
 /** Gems that buff one unit (worth piling on a carry) */

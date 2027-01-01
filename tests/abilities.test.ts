@@ -22,6 +22,7 @@ function setup(seed: number) {
   p.spentThisTurn = 5; // (CEO grows by what you spent)
   p.lastOpponentBoard = ['ash', 'knight', 'mod'].map((id) => makeUnit(g, id));
   p.lastGem = 'tourmaline'; // (Corrivath Harp copies it)
+  p.mergesGame = 1; // (Aerial Drone)
   p.health -= 5; // (Medic: some Health missing)
   return { g, p, o: g.players[1] };
 }
@@ -101,7 +102,7 @@ describe('every ability changes something', () => {
   }
 
   it('every card with ability text has an ability', () => {
-    const PASSIVE = new Set(['cfo', 'bartender', 'defender', 'remember', 'vulnerability', 'root', 'larva', 'orange_ninja', 'pyro', 'treasure', 'warmech', 'gem_wizard', 'sarinee', 'tom_judith', 'horseman', 'shield_azure', 'roll_guard', 'white_ninja', 'peebnup_bubber', 'owl', 'memory', 'tree_man', 'different_power_time', 'corn_snail', 'deathberry_bush', 'igloo_tank', 'shotgun', 'trapdoor', 'gem_wizard_kindred', 'consumer', 'trained_drake', 'dwelling', 'library', 'chosen_name', 'invisible_hand', 'drill_sgt', 'growl', 'returner', 'starchmage', 'lake', 'planner', 'courier', 'devilsaur', 'pit_dog', 'egg_of_eggs', 'crystal_hollow', 'white_worm', 'rust_angel', 't_rex', 'mechazoid_omnicron', 'sea_queen', 'swordsman', 'mausoleum', 'esperanta', 'manager']);
+    const PASSIVE = new Set(['cfo', 'boxing_robot', 'defense_system', 'bartender', 'defender', 'remember', 'vulnerability', 'root', 'larva', 'orange_ninja', 'pyro', 'treasure', 'warmech', 'gem_wizard', 'sarinee', 'tom_judith', 'horseman', 'shield_azure', 'roll_guard', 'white_ninja', 'peebnup_bubber', 'owl', 'memory', 'tree_man', 'different_power_time', 'corn_snail', 'deathberry_bush', 'igloo_tank', 'shotgun', 'trapdoor', 'gem_wizard_kindred', 'consumer', 'trained_drake', 'dwelling', 'library', 'chosen_name', 'invisible_hand', 'drill_sgt', 'growl', 'returner', 'starchmage', 'lake', 'planner', 'courier', 'devilsaur', 'pit_dog', 'egg_of_eggs', 'crystal_hollow', 'white_worm', 'rust_angel', 't_rex', 'mechazoid_omnicron', 'sea_queen', 'swordsman', 'mausoleum', 'esperanta', 'manager']);
     const missing = CARDS.filter((c) => !c.token && c.text && !PASSIVE.has(c.id) && !Object.keys(EFFECTS[c.id] ?? {}).length).map((c) => c.id);
     expect(missing).toEqual([]);
   });
@@ -250,15 +251,10 @@ describe('every ability changes something', () => {
     }
   });
 
-  it('shop watchers: Aerial Drone, Soda Truck, Patchwork, Devotion', () => {
+  it('shop watchers: Soda Truck, Patchwork, Devotion', () => {
     const { g, p } = setup(7);
-    const drone = U(g, 'aerial_drone'), keep = U(g, 'shopkeep'), patch = U(g, 'patchwork');
-    p.board = [drone, keep, patch];
-    p.hand = [U(g, 'librarian')];
-    const before = drone.atk;
-    play(g, p, 0, 3); // an Arrive: Aerial Drone grows
-    expect(drone.atk).toBeGreaterThan(before);
-    p.discovers = [];
+    const keep = U(g, 'shopkeep'), patch = U(g, 'patchwork');
+    p.board = [keep, patch];
     // Patchwork: a Kindred unit gained grows its slot
     p.gold = 99; p.hand = [];
     for (const id of ['doctor', 'architect', 'hug', 'command']) { p.shop = [U(g, id)]; buy(g, p, 0); }
