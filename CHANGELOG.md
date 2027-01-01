@@ -2,6 +2,13 @@
 
 Newest first. The version shows on the title screen.
 
+## 0.16.514 — 2027-01-01
+
+- The title screen now starts black: the logo fades in, then the buttons one by one.
+- Cards are also dealt over the change from This Match to Choose Your Hero.
+- When you pick your hero, they move to the middle of the screen and an iris closes on them, then opens on the game.
+- A match now starts step by step: the players slide in from the left, then the buttons from the top and the sides, then the Shop is dealt, then "MATCH START!" and you have control. Tap to hurry it.
+
 ## 0.16.513 — 2027-01-01
 
 - New screen transition: cards are dealt over the screen when you start or continue a match, and when you leave one for the title screen. Tap to hurry it.

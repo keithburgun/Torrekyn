@@ -966,6 +966,16 @@ button.trinket-orb { appearance: none; border: 0; padding: 0; cursor: pointer; }
 /* dealt cards (title <-> match): over the whole window; the new screen's own animations wait until it can be seen */
 .scene-tx.deal { inset: 0; }
 .scene-tx.deal img { position: absolute; max-width: none; image-rendering: pixelated; will-change: transform; }
+/* the start of a match (opening.ts) */
+.scene-tx.opening-veil { inset: 0; }
+.scene-tx.opening-veil canvas { position: absolute; left: 0; top: 0; image-rendering: pixelated; }
+.hero-modal.picking > :not(.choices), .hero-modal.picking .herocard:not(.picked), .herocard.picked > :not(.hero-portrait), .herocard.picked .hp { opacity: 0 !important; transition: opacity 0.25s; }
+#stage .hero-modal.picking .herocard.picked { border-image: none !important; background: none !important; box-shadow: none !important; transform: none !important; overflow: visible; z-index: 5; }
+#stage.opening :is(.leader, .leader .row, .pstrip, .pstrip .pchip, .tavern-btn, .tavern-keeper, .turn-label, .end-turn, .side-btn, .gold-bar, .gear, #mute-btn, .tribes-chip, .card, .act-pill, .modal, .modal-return, .hint) { visibility: hidden; }
+/* the title when the game starts: black, then the logo, then the buttons one by one */
+.title-wrap.boot .logo, .title-wrap.boot .menu > *, .title-wrap.boot ~ .gear, .title-wrap.boot ~ .version, .title-wrap.boot ~ #mute-btn { animation: fade-in 0.24s steps(6) calc(0.55s + var(--n, 5) * 0.13s + var(--boot, 0ms)) backwards; }
+.title-wrap.boot .logo { animation-duration: 0.35s; animation-delay: calc(0.15s + var(--boot, 0ms)); }
+.title-wrap.boot .menu > :nth-child(1) { --n: 0; } .title-wrap.boot .menu > :nth-child(2) { --n: 1; } .title-wrap.boot .menu > :nth-child(3) { --n: 2; } .title-wrap.boot .menu > :nth-child(4) { --n: 3; } .title-wrap.boot .menu > :nth-child(5) { --n: 4; }
 #stage.under-cards, #stage.under-cards *, #stage.under-cards *::before, #stage.under-cards *::after { animation-play-state: paused !important; }
 
 /* shop -> battle: the opponent's panel drops from the top, yours rises from the bottom, they meet on a slanted seam */

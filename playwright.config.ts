@@ -34,7 +34,12 @@ export default defineConfig({
       stylePath: 'tests/visual/screenshot.css',
     },
   },
-  use: { baseURL: `http://localhost:${PORT}/`, colorScheme: 'dark' },
+  use: {
+    baseURL: `http://localhost:${PORT}/`, colorScheme: 'dark',
+    // the big scenes (dealt cards, the title's entrance, the start of a match) are off, except in the tests about them
+    // (deal.spec.ts, opening.spec.ts): everything else gets straight to its screen
+    storageState: { cookies: [], origins: [{ origin: `http://localhost:${PORT}`, localStorage: [{ name: 'torrekin-scenes', value: 'off' }] }] },
+  },
   projects: [
     { name: 'pc', use: { viewport: { width: 1366, height: 768 }, deviceScaleFactor: 1 } },
     { name: 'phone', use: { ...devices['iPhone 13'], deviceScaleFactor: 1, defaultBrowserType: 'chromium' } },

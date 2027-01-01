@@ -35,6 +35,7 @@ import { playSlime, playTriple, type View as CardView } from './ceremony';
 import { placeBoardBg, placeHud } from './hud';
 import { dust } from './fx';
 import type { FxEvent } from '../engine/fx';
+import { Opening } from './opening';
 import { battleIntro, canDeal, dealCards, recruitWipe, fadeOut, fadeClear, fadeIn } from './transitions';
 import { getRating, isProvisional, rateGame, seatRating, setRatingDebug } from './rating';
 import { LADDER_HIGH, PERSONAS, personaById, personaElo } from '../engine/personas';
@@ -275,13 +276,55 @@ export class App {
   private dealing: 'on' | null = null;
   private whenSeen: (() => void)[] = [];
   private onSeen(fn: () => void) { if (this.dealing) this.whenSeen.push(fn); else fn(); }
-  /** going into a match from the title (or from the last match's results), or out of one: deal cards over the change */
+  /** the match about to show its first Shop: the opening plays (opening.ts) */
+  private begin = false;
+  /** the title's entrance, when the game starts: when it began (0: not yet; -1: no entrance) */
+  private bootAt = 0;
+  /** your hero is picked: the iris closes on them and opens on the game */
+  private async pickHero(el: HTMLElement) {
+    const g = this.g!;
+    selectHero(g, el.dataset.id!);
+    if (!canDeal()) { this.screen = 'shop'; this.commit(); return; }
+    this.dealing = 'on'; // (nothing is drawn, or can be pressed, until the match has begun)
+    const o = new Opening(this.stage);
+    try { await o.closeOn(el); } finally {
+      this.dealing = null;
+      this.begin = true;
+      this.screen = this.shownScreen = 'shop';
+      this.noFade = true;
+      if (this.g === g) this.commit(); else this.render();
+      await this.openMatch(o, true);
+    }
+  }
+  /** the first Shop, drawn with its parts hidden (see `begin`): they come in one after another, then you have control */
+  private async openMatch(o: Opening, iris: boolean) {
+    this.begin = false;
+    this.dealing = 'on';
+    try {
+      if (iris) await o.openFrom(this.stage.querySelector('.my-hero .hero-portrait'));
+      await o.show(() => {
+        for (const c of this.stage.querySelectorAll<HTMLElement>('.card')) c.style.visibility = 'visible';
+        this.shopSeen.clear();
+        this.stage.classList.remove('opening');
+        for (const m of this.stage.querySelectorAll<HTMLElement>('.modal, .modal-return')) m.style.visibility = 'hidden'; // (a choice waits for the end)
+        this.dealShop();
+        return Math.max(0, this.dealUntil - performance.now()) + 120;
+      });
+    } finally {
+      o.end();
+      this.stage.classList.remove('opening');
+      this.dealing = null;
+      this.render();
+    }
+  }
+  /** going into a match from the title (or from the last match's results), out of one, or on to Choose Your Hero: deal cards over the change */
   private dealOver(): boolean {
     const menu = (s: string) => s === 'title' || s === 'rules' || s === 'daily';
     const was = this.shownScreen, now = this.screen, g = this.g;
     if (was === null || was === 'replay' || now === 'replay' || !canDeal()) return false;
     const out = !menu(was) && menu(now);
-    if (!out && !(menu(was) && !menu(now)) && !(was === 'over' && !menu(now) && now !== 'unlock' && this.shownGame !== g)) return false;
+    const pick = (was === 'tribes' || was === 'anomaly') && (now === 'hero' || now === 'shop');
+    if (!out && !pick && !(menu(was) && !menu(now)) && !(was === 'over' && !menu(now) && now !== 'unlock' && this.shownGame !== g)) return false;
     this.dealing = 'on';
     void dealCards(!out, () => {
       this.dealing = null;
@@ -295,7 +338,7 @@ export class App {
     }, () => {
       this.stage.classList.remove('under-cards');
       for (const fn of this.whenSeen.splice(0)) fn();
-    });
+    }).then(() => { if (this.begin && this.screen === 'shop') void this.openMatch(new Opening(this.stage), false); });
     return true;
   }
   /** the next screen change is already covered by a transition: no fade-in */
@@ -345,6 +388,7 @@ export class App {
     this.stage.classList.toggle('bg-night', this.screen === 'tribes');
     if ((this.screen === 'combat' || this.screen === 'replay') && this.combat) { this.renderOverlays(); return; } // the battle is playing on this screen; leave it be (but Options can open over it)
     this.stage.classList.toggle('in-battle', this.screen === 'combat');
+    this.stage.classList.toggle('opening', this.begin && this.screen === 'shop');
     // a new screen fades in quickly (shop and battle also fade out first; see afterEndTurn / startCombat)
     if (this.shownScreen !== this.screen) {
       if (this.shownScreen !== null && !this.noFade) fadeIn(this.stage);
@@ -597,6 +641,7 @@ export class App {
   private dealUntil = 0;
 
   private dealShop() {
+    if (this.stage.classList.contains('opening')) return; // (dealt at the end of the opening)
     const els = [...this.stage.querySelectorAll('.card[data-zone="shop"]')] as HTMLElement[];
     const prev = this.shopSeen;
     this.shopSeen = new Set(els.map((e) => Number(e.dataset.id)));
@@ -663,7 +708,10 @@ export class App {
   titleHtml() {
     const saved = loadSave();
     const canContinue = saved && saved.phase !== 'over';
-    return `<div class="title-wrap">
+    // the game starting: black, then the logo fades in, then the buttons one by one (a redraw meanwhile carries on from there)
+    if (!this.bootAt) this.bootAt = this.shownGame || this.g || !canDeal() ? -1 : performance.now();
+    const boot = this.bootAt > 0 ? performance.now() - this.bootAt : Infinity;
+    return `<div class="title-wrap${boot < 1600 ? ` boot" style="--boot:-${Math.round(boot)}ms` : ''}">
       <h1 class="logo"><img src="${art('art/logo.png')}" alt="Torrekin" draggable="false"></h1>
       <div class="menu">
         ${canContinue ? `<div class="continue-row"><button class="btn big primary" data-act="continue">Continue</button>${this.savePeekHtml(saved!)}<span class="rb-portrait">${this.ratingBadge()}</span></div>` : ''}
@@ -3202,7 +3250,7 @@ export class App {
         sfx.click();
         // an Anomaly: announced first (a white flash and a crack of lightning)
         if (this.screen === 'tribes' && this.g?.anomaly) { this.screen = 'anomaly'; this.anomalyFlashed = false; this.render(); sfx.lightning(); }
-        else if (this.g?.players[0].heroOffer?.length === 1) { selectHero(this.g, this.g.players[0].heroOffer[0]); this.screen = 'shop'; this.commit(); } // (a new player's first match: only Kerrick)
+        else if (this.g?.players[0].heroOffer?.length === 1) { selectHero(this.g, this.g.players[0].heroOffer[0]); this.begin = canDeal(); this.screen = 'shop'; this.commit(); } // (a new player's first match: only Kerrick)
         else { this.screen = 'hero'; this.render(); }
         break;
       case 'cards': this.closeZoom(); this.options = false; this.viewer = { fromGame: this.screen === 'shop' && !!this.g, onlyMatch: this.screen === 'shop', tribe: '', tier: 0, ability: '', golden: false, q: '' }; this.render(); break;
@@ -3232,7 +3280,7 @@ export class App {
       case 'rp-import': (this.stage.querySelector('#rp-file') as HTMLInputElement | null)?.click(); break;
       case 'rp-watch': if (this.replayView) this.watchReplay(this.replayView.rec, Number(el.dataset.i), el.dataset.all === '1'); break;
       case 'check-update': e.preventDefault(); checkForUpdates(true); break;
-      case 'hero-pick': selectHero(g!, el.dataset.id!); this.screen = 'shop'; this.commit(); break;
+      case 'hero-pick': void this.pickHero(el); break;
       case 'hero-more': { // (phones) show this hero's explanations; tap again to hide them
         const card = el.closest('.herocard, .trinketcard, .disccard');
         const was = card?.classList.contains('info-open');

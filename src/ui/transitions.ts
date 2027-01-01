@@ -3,7 +3,7 @@
  * underneath can be swapped while it is covered. Tap to hurry them along.
  *  - battleIntro: shop -> battle. The two heroes slam in from top and bottom, "VS", the round banner.
  *  - recruitWipe: battle -> shop. A quick sweep with the next round's number.
- *  - dealCards: title <-> match. Card backs are dealt over the whole window, then carry on off it.
+ *  - dealCards: title <-> match, and This Match -> Choose Your Hero. Card backs are dealt over the whole window, then carry on off it.
  */
 import { esc, heroArt } from './view';
 import { sfx } from './sfx';
@@ -81,8 +81,12 @@ export async function recruitWipe(stage: HTMLElement, round: number, swap: () =>
 // ---------- title <-> match: dealt cards ----------
 const BACK_W = 140, BACK_H = 178; // Keith's card backs, shown at a whole-number scale
 const backs = [back1, back2].map((src) => { const i = new Image(); i.src = src; return i; }); // (loaded before they're needed)
-/** Is this screen change one to deal cards over? (not with reduced motion: that keeps the quick fade) */
-export const canDeal = () => !reduced();
+/** Do the big scenes play: the dealt cards, the title's entrance, the start of a match? (not with reduced motion: that keeps
+ *  the quick fades; nor in the screen tests that are about something else, playwright.config.ts) */
+export const canDeal = () => {
+  try { if (localStorage.getItem('torrekin-scenes') === 'off') return false; } catch { /* no storage: they play */ }
+  return !reduced();
+};
 /**
  * Card backs, the two kinds in a checkerboard, are dealt over the whole window in a wave; `swap` runs once they cover
  * it (draw the new screen then); they carry on off the far side, and `seen` runs when enough of the new screen shows

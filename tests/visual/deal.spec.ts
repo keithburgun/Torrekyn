@@ -1,6 +1,8 @@
 /** 0.16.513: card backs (two kinds, in a checkerboard) are dealt over the change from the title into a match and back. */
 import { test, expect, type Page } from '@playwright/test';
 
+test.use({ storageState: { cookies: [], origins: [] } });
+
 async function title(page: Page) {
   await page.addInitScript(() => { localStorage.setItem('torrekin-tutorial', 'seen'); localStorage.setItem('torrekin-onboard', '{"n":10,"seen":10,"all":true}'); });
   await page.goto('/');
@@ -33,14 +35,14 @@ test('into a match: the title stays until covered, then the match; no holes, che
   expect(await page.evaluate(() => document.querySelector('#stage')!.classList.contains('under-cards'))).toBe(false);
 });
 
-test('out to the title, even if the screen changes while the cards come down; not between screens of a match', async ({ page }) => {
+test('This Match to Choose Your Hero; out to the title, even if the screen changes while the cards come down', async ({ page }) => {
   await title(page);
   await go(page);
   await expect.poll(async () => (await screen(page)).cards, { timeout: 5000 }).toBe(0);
   await page.evaluate(() => { const a = (window as any).torrekin; a.screen = 'hero'; a.render(); });
-  expect((await screen(page)).cards).toBe(0);
-  await page.evaluate(() => (document.querySelector('[data-act="hero-pick"]') as HTMLElement).click());
-  await page.waitForTimeout(600);
+  expect((await screen(page)).cards).toBeGreaterThan(3);
+  await expect.poll(async () => (await screen(page)).cards, { timeout: 5000 }).toBe(0);
+  expect(await page.locator('[data-act="hero-pick"]').count()).toBeGreaterThan(0);
   await page.evaluate(() => { const a = (window as any).torrekin; a.screen = 'title'; a.render(); setTimeout(() => { a.screen = 'shop'; a.render(); }, 200); });
   expect((await screen(page)).cards).toBeGreaterThan(3);
   await expect.poll(async () => (await screen(page)).cards, { timeout: 5000 }).toBe(0);

@@ -43,6 +43,7 @@
 }
 
 html, body { background: #202125; }
+html:has(#stage.title-bg), html:has(#stage.title-bg) body { background: #020202; } /* (the title is black to the window's edges) */
 #viewport { background: #202125; }
 #stage { background-color: var(--bg-flat); -webkit-font-smoothing: antialiased; image-rendering: auto; }
 #stage::before { display: none; }
