@@ -41,7 +41,7 @@ export interface FxEvent {
   raised?: { from: number; to: number }[];
   /** what it gave you that no card shows: free Refreshes, better Gems, bonuses in the Shop (boons.ts) */
   boons?: Boon[];
-  /** the Shop unit it vacuumed up (Vacummer): that card flies into it before its stats go up */
+  /** the Shop unit it vacuumed up (Vacuumer): that card flies into it before its stats go up */
   vacuum?: number;
   /** other units whose ability did part of it (The Tree Man, Deathberry Bush in a Deathrattle set off in the Shop): they flash white */
   lit?: number[];
@@ -172,7 +172,7 @@ export const fxRaised = (from: number, to: number) => { if (depth > 0) raised.pu
 /** the effect running now: this unit's passive ability had a part in it */
 let lit: number[] = [];
 let vac: number | undefined;
-/** (Vacummer) the running effect took this Shop unit */
+/** (Vacuumer) the running effect took this Shop unit */
 export const vacuumed = (uid: number) => { vac = uid; };
 export const fxLit = (uid: number) => { if (depth > 0 && !lit.includes(uid)) lit.push(uid); };
 /** the effect running now: show its buffs landing all at once */
@@ -185,7 +185,14 @@ export const fxTogether = () => { if (depth > 0) together = true; };
 /** (the old Lake's "once this has 6 Attack, Bubble" lived here; Haunted Lake has no such rule, so nothing to check) */
 export function lakeCheck(_p: Player) {}
 
+/** Do this once the effect that's running is done, as its own moment (straight away if none is): what a unit does because of it
+ *  then shows, and is listed under Enchantments, as that unit's own doing. */
+const after: (() => void)[] = [];
+export function afterFx(fn: () => void) { if (depth > 0) after.push(fn); else fn(); }
 export function withFx<T>(g: GameState, p: Player, who: { unit?: Unit; hero?: boolean; name?: string }, label: string, fn: () => T): T {
+  try { return runFx(g, p, who, label, fn); } finally { while (!depth && after.length) after.shift()!(); }
+}
+function runFx<T>(g: GameState, p: Player, who: { unit?: Unit; hero?: boolean; name?: string }, label: string, fn: () => T): T {
   const srcName = who.name ?? (who.unit ? def(who.unit.cardId).name : '');
   if (depth > 0) {
     depth++;

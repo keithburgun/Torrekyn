@@ -2238,14 +2238,12 @@
    "id": "cfo",
    "name": "CFO",
    "tribe": "demons",
-   "tier": 6,
-   "atk": 2,
-   "hp": 20,
-   "text": "Taunt. When you buy a Business Demon, gain 1 Gold.",
-   "goldenText": "Taunt. When you buy a Business Demon, gain 2 Gold.",
-   "keywords": [
-    "taunt"
-   ]
+   "tier": 5,
+   "atk": 3,
+   "hp": 7,
+   "text": "When you gain Gold, give your Business Demons +1/+1.",
+   "goldenText": "When you gain Gold, give your Business Demons +2/+2.",
+   "keywords": []
   },
   {
    "id": "ghostmage",
@@ -2348,7 +2346,7 @@
   },
   {
    "id": "enforcer",
-   "name": "Vacummer",
+   "name": "Vacuumer",
    "tribe": "brambor",
    "tier": 4,
    "atk": 4,
@@ -2818,9 +2816,9 @@
    "id": "pit_dog",
    "name": "Pit Dog",
    "tribe": "dragons",
-   "tier": 5,
-   "atk": 2,
-   "hp": 12,
+   "tier": 4,
+   "atk": 4,
+   "hp": 8,
    "text": "Resilient.",
    "goldenText": "Resilient.",
    "keywords": [

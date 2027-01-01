@@ -1,6 +1,6 @@
 import { say, logName, logList, isMergeable,
   ALL_TRIBES, CARDS, CONFIG, TMP_KW, addEnch, addKw, addTempKw, has, applyShopBuffs, tavernAura, cloneUnit, ownerBonus, def, displayName, effStats, handUnits, isSpell, isTribe, log, makeUnit, mult, pick, rand, randInt, sample, shuffle, handLimit } from './core';
-import { deathrattleOf, endTurnOf, EFFECTS, GEMS, battlecryTimes, gemTimes, hasBattlecry, withSpellBonus, spendGold, cardPlayed, spellOnUnit, snailsCount, handDeaths, flushDice } from './effects';
+import { deathrattleOf, endTurnOf, EFFECTS, GEMS, battlecryTimes, gemTimes, hasBattlecry, withSpellBonus, spendGold, gainGold, goldGained, cardPlayed, spellOnUnit, snailsCount, handDeaths, flushDice } from './effects';
 import { Combat, runCombat, triggerDeathrattleInShop } from './combat';
 import { aiTakeTurn, aiChooseDiscover, endTurnSort, finalSort } from './ai';
 import { setFxPhase, withFx, heroPing, unitPing, peebSync, lakeCheck } from './fx';
@@ -252,6 +252,7 @@ export function maxGoldFor(g: GameState, p: Player): number {
 export function startTurn(g: GameState, p: Player) {
   if (g.round > 1) p.upgradeCost = Math.max(0, p.upgradeCost - 1);
   const base = maxGoldFor(g, p);
+  const extraGold = p.goldNextTurn > 0;
   p.gold = base + p.goldNextTurn;
   p.goldNextTurn = 0;
   p.battlecriesLastTurn = p.battlecriesThisTurn;
@@ -267,6 +268,7 @@ export function startTurn(g: GameState, p: Player) {
   say(p, () => `${p.gold} Gold, ${p.health} Health, Shop Tier ${p.tier}.`);
   peebSync(g, p); // stats your units kept from the battle (Turtlepult): still part of the battle, so not animated in the Shop
   setFxPhase('start');
+  if (extraGold) goldGained(g, p); // (Invest, Red Gem: the "next turn" Gold is gained now, all at once; a turn's own Gold isn't)
   // Anomalies at the start of a turn
   if (anom(p, 'escalator') && g.round > 1 && g.round % 2 === 1 && p.tier < maxTierOf(p)) { techUp(p); heroHooks.onTierUp(g, p); log(p, `Escalator: your Shop is now Tier ${p.tier}.`); }
   if (anom(p, 'power_shuffle') && g.round > 1) {
@@ -482,7 +484,7 @@ export function gainNew(g: GameState, p: Player, cardId: string | undefined, gol
 
 function completeQuest(g: GameState, p: Player, kind: 'devotion' | 'bill', reward: number) {
   if (kind === 'bill') {
-    p.gold += reward;
+    gainGold(g, p, reward);
     log(p, `Quest complete: gained ${reward} gold.`);
   } else {
     // a free Trinket of your choice (after any Trinket choice that's already open): Lesser, or Greater from a Golden one
@@ -734,7 +736,7 @@ export function sellUnit(g: GameState, p: Player, u: Unit) {
   if (i < 0) return;
   p.board.splice(i, 1);
   say(p, () => `> Sold ${logName(u)} for ${sellValue(u, p)} Gold.`);
-  p.gold += sellValue(u, p);
+  gainGold(g, p, sellValue(u, p));
   returnToPool(g, u);
   const onSell = EFFECTS[u.cardId]?.onSell;
   if (onSell) withFx(g, p, { unit: u }, 'Sold', () => onSell({ g, p, self: u, m: mult(u), board: p.board }));

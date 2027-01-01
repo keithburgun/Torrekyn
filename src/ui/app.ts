@@ -2230,7 +2230,7 @@ export class App {
           after = Math.max(after, dur + (this.fxHurry ? 20 : 120));
         }
         const out = after ? src : undefined;
-        // Vacummer: the Shop unit is sucked up into it (with several, each takes the same one: the card stays until the last)
+        // Vacuumer: the Shop unit is sucked up into it (with several, each takes the same one: the card stays until the last)
         if (e.vacuum !== undefined && srcEl) {
           const el = this.stage.querySelector<HTMLElement>(`.card[data-id="${e.vacuum}"]:not(.ghost)`);
           if (el) {

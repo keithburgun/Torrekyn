@@ -2,6 +2,12 @@
 
 Newest first. The version shows on the title screen.
 
+## 0.16.505 — 2027-01-01
+
+- CFO is now Tier 5, 3/7, with "When you gain Gold, give your Business Demons +1/+1." (Golden: +2/+2). It no longer has Taunt or gives Gold. It counts each time you gain Gold, selling units too, but not the Gold each turn starts with.
+- Pit Dog is now Tier 4 and 4/8.
+- Vacummer is now spelled Vacuumer.
+
 ## 0.16.504 — 2027-01-01
 
 - Miniboss is now "Arrive: Your Crystal Eggs give an extra +2 Attack this game." (Golden: +4). It no longer has Taunt.

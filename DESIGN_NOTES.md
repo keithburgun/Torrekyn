@@ -216,4 +216,4 @@ board, especially Golden or with Sarinee, could reach 50 Gold a turn). Maximum G
 Sapling took over Farmer's "Arrive: Gain a Potato Gem", so the bots' learned values for Farmer moved to Sapling (aiLearned,
 aiJudge, aiValue, cardValues) and Farmer counts as a new card until the next training. Networks trained on games from
 before this still know the old cards: ship them with `v_train.py --ship model.json --as sapling=farmer`.
-0.16.504: the old Quill and Incubator are `quill_old` and `incubator_old` in aiJudge and aiValue (both cards count as new); in aiLearned Quill starts from Bristleback's values (same ability) and Incubator from its ECON value.
+0.16.504: the old Quill and Incubator are `quill_old` and `incubator_old` (0.16.505: `cfo_old`) in aiJudge and aiValue (both cards count as new); in aiLearned Quill starts from Bristleback's values (same ability) and Incubator from its ECON value.

@@ -7,7 +7,7 @@ import { anom, spellsFor } from './anomalies';
 import { say, logName, addKw, addEnch, onePerFaction, def, effStats, handUnits, isSpell, isTribe, log, makeUnit, noteHave, ownerBonus, pick, rand, sample, ALL_TRIBES, CONFIG, handLimit } from './core';
 import type { GameState, Player, Tribe, Unit } from './types';
 import type { CUnit, Side, Combat } from './combat';
-import { EFFECTS, GEMS, hasBattlecry, playEggs, rallyInTavern, spendGold } from './effects';
+import { EFFECTS, GEMS, hasBattlecry, playEggs, rallyInTavern, gainGold, spendGold } from './effects';
 import { fxHooks, withFx } from './fx';
 import { discoverOptions, drawFromPool, gainCard, gainNew, queueDiscover, queuePowerDiscover, randomCardOfTier, returnToPool } from './game';
 
@@ -283,7 +283,7 @@ export const HEROES: HeroDef[] = [
   {
     id: 'zara', name: 'Zara', title: 'Student of healing magic', power: 'Read the Material', avatar: 17, health: 70, passive: true, thisTurn: (g, p) => p.tier < CONFIG.maxTier,
     text: 'After you increase your Shop Tier, gain 2 Gold.',
-    onTierUp: (g, p) => { p.gold += 2; },
+    onTierUp: (g, p) => gainGold(g, p, 2),
   },
   {
     id: 'marn_torf', name: 'Marn Torf', title: 'Magic chef', power: 'Into the Pot', avatar: 18, health: 60, cost: 0, targetShop: true, thisTurn: false,
@@ -311,7 +311,7 @@ export const HEROES: HeroDef[] = [
     text: 'Roll a D6. Gain that much Gold. You can use this again after that many turns.',
     use: (g, p) => {
       const roll = 1 + Math.floor(rand(g) * 6);
-      p.gold += roll;
+      gainGold(g, p, roll);
       p.heroMem.potionWait = roll;
       log(p, `D6 Potion: rolled a ${roll}`);
     },
@@ -455,7 +455,7 @@ export const TRINKETS: TrinketDef[] = [
         if (id) gainNew(g, p, id);
       }
     } },
-  { id: 'lucky_coin', name: 'Lucky Coin', cost: 0, text: 'Gain 8 Gold.', onGain: (g, p) => { p.gold += 8; } },
+  { id: 'lucky_coin', name: 'Lucky Coin', cost: 0, text: 'Gain 8 Gold.', onGain: (g, p) => gainGold(g, p, 8) },
   { id: 'summit_key', name: 'Summit Key', cost: 1, text: 'End of Turn: Gain a free Refresh.',
     endTurn: (g, p) => { p.freeRerolls = (p.freeRerolls ?? 0) + 1; } },
   { id: 'double_thing', name: 'Double Thing', cost: 1, text: 'When you get your Greater Trinket, this becomes another copy of it.' }, // see pickTrinket

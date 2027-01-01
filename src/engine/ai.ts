@@ -74,7 +74,7 @@ const ECON: Record<string, number> = {
 const GROWTH: Record<string, [number, number]> = {
   architect: [0, 2], chaos: [4, 4], aerial_drone: [3, 6], igloo_tank: [3, 0],
   patchwork: [1, 4], warlock: [0, 4], funeral: [0, 2], vampire: [0, 6], locas: [2, 1], commitment: [3, 3],
-  henrietta: [3, 6], ocean_sky: [2, 2], medic: [0, 4], intern: [0, 0], builder: [0, 4], peebnup_bubber: [0, 3], elemental: [2, 2],
+  cfo: [3, 3], henrietta: [3, 6], ocean_sky: [2, 2], medic: [0, 4], intern: [0, 0], builder: [0, 4], peebnup_bubber: [0, 3], elemental: [2, 2],
 };
 
 /** stats a growing unit adds over the turns it will still play, in unit-score points */

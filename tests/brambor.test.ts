@@ -1,4 +1,4 @@
-/** Dwelling, Vacummer (was Enforcer), Quina, Helliga */
+/** Dwelling, Vacuumer (was Enforcer), Quina, Helliga */
 import { describe, it, expect } from 'vitest';
 import { newGame, selectHero, human, play, reroll, activate, endTurnEffects, buy, sell } from '../src/engine/game';
 import { TRINKETS } from '../src/engine/heroes';
@@ -21,7 +21,7 @@ const U = (g: GameState, id: string, atk?: number, hp?: number) => {
   return u;
 };
 
-describe('Brambor: Dwelling, Vacummer, Quina', () => {
+describe('Brambor: Dwelling, Vacuumer, Quina', () => {
   it('stats', () => {
     expect(['dwelling', 'enforcer', 'quina'].map((id) => [def(id).tribe, def(id).tier, def(id).atk, def(id).hp]))
       .toEqual([['brambor', 3, 3, 3], ['brambor', 4, 4, 5], ['brambor', 6, 12, 12]]);
@@ -49,7 +49,7 @@ describe('Brambor: Dwelling, Vacummer, Quina', () => {
     expect(effStats(p, u, 'hand').hp).toBe(base + 6); // keeps it once bought
   });
 
-  it('Vacummer: End of Turn, the highest-Health Tavern unit is vacuumed up and its stats gained', () => {
+  it('Vacuumer: End of Turn, the highest-Health Tavern unit is vacuumed up and its stats gained', () => {
     const { g, p } = setup();
     const e = U(g, 'enforcer');
     p.board = [e];
@@ -61,7 +61,7 @@ describe('Brambor: Dwelling, Vacummer, Quina', () => {
     expect(p.shop.length).toBe(2);
   });
 
-  it('two Vacummers take the same unit: both gain its stats, one unit leaves the Shop (with Sarinee: two)', () => {
+  it('two Vacuumers take the same unit: both gain its stats, one unit leaves the Shop (with Sarinee: two)', () => {
     for (const twice of [false, true]) {
       const { g, p } = setup();
       const e1 = U(g, 'enforcer', 1, 1), e2 = U(g, 'enforcer', 1, 1); e2.golden = true;

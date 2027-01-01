@@ -53,13 +53,10 @@ describe('0.16.351', () => {
     expect([b.atk, b.hp]).toEqual([3, 3]);
   });
 
-  it('CFO: buying a Business Demon gives 1 Gold; Haunted Lake costs 2 Health', () => {
+  it('Haunted Lake costs 2 Health', () => {
     const { g, p } = setup();
-    p.board = [u(g, 'cfo')]; p.hand = []; p.gold = 10;
-    p.shop = [u(g, 'rich_kid'), u(g, 'lake')];
-    const g0 = p.gold;
-    expect(buy(g, p, 0).ok).toBe(true);
-    expect(p.gold).toBe(g0 - 3 + 1);
+    p.board = []; p.hand = []; p.gold = 10;
+    p.shop = [u(g, 'lake')];
     const h0 = p.health;
     expect(buy(g, p, 0).ok).toBe(true);
     expect(p.health).toBe(h0 - 2);

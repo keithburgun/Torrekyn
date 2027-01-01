@@ -41,7 +41,6 @@
   "buzz_boink": -0.233,
   "castleabra": -0.139,
   "catapult": 0.065,
-  "cfo": 0.138,
   "chalk_digger": 0.055,
   "chaos": -0.181,
   "charlie": 0.032,
@@ -545,11 +544,6 @@
    0.046,
    -0.025,
    0.143
-  ],
-  "cfo": [
-   0.124,
-   0.136,
-   0.148
   ],
   "chalk_digger": [
    -0.035,
@@ -2265,11 +2259,6 @@
   "catapult@0": 1.4,
   "catapult@1": -0.7,
   "catapult@2": 5.1,
-  "cfo": 12.3,
-  "cfo#": 5.6,
-  "cfo@0": 2.0,
-  "cfo@1": 4.8,
-  "cfo@2": 1.2,
   "chalk_digger": 25.7,
   "chalk_digger#": -5.6,
   "chalk_digger@0": -2.8,

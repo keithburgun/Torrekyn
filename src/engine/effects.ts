@@ -11,7 +11,7 @@ import { ALL_TRIBES, TRIBE_NAMES, allTypes, addEnch, addKw, addTempKw, TMP_KW, a
 import type { CUnit, Combat, Side } from './combat';
 import { shopHooks } from './hooks';
 import { anom, spellsFor } from './anomalies';
-import { fxRaised, fxTogether, vacuumed, withFx } from './fx';
+import { afterFx, fxRaised, fxTogether, vacuumed, withFx } from './fx';
 import {
   destroyUnit, tavernDeathrattle, discoverOptions, gainNew, gainCard, inPlay, returnToPool, maxGoldFor, queueDiscover, randomCardOfTier, sellUnit, drawFromPool, runBattlecry, fitItemShop,
 } from './game';
@@ -445,6 +445,19 @@ export function cardPlayed(g: GameState, p: Player, card: Unit) {
   }
 }
 
+/** Every Gold you gain goes through here (not a turn's own Gold). CFO: each time, however much it is, your Business Demons get +1/+1 (Golden +2/+2) */
+export function gainGold(g: GameState, p: Player, n: number) {
+  if (n <= 0) return;
+  p.gold += n;
+  goldGained(g, p);
+}
+export function goldGained(g: GameState, p: Player) {
+  if (!p.board.some((b) => b.cardId === 'cfo')) return;
+  afterFx(() => {
+    for (const b of [...p.board]) if (b.cardId === 'cfo') withFx(g, p, { unit: b }, 'Ability', () => { for (const u of p.board) if (isTribe(u, 'demons')) buff(u, mult(b), mult(b)); });
+  });
+}
+
 /** Every Gold you spend goes through here (Drill Sgt. counts it) */
 export function spendGold(g: GameState, p: Player, n: number) {
   p.gold -= n;
@@ -520,7 +533,7 @@ export const EFFECTS: Record<string, Effect> = {
   },
   enforcer: {
     // End of Turn: the Shop unit with the most Health goes back to the pool, and this gains its stats (Golden: double).
-    // Several Vacummers all take the same unit (and with Sarinee, all the same second one), each gaining its stats
+    // Several Vacuumers all take the same unit (and with Sarinee, all the same second one), each gaining its stats
     endTurn: (c) => {
       const v = c.p.vacuum ?? { got: [], n: {} };
       const uid = (c.self as Unit).uid, i = v.n[uid] ?? 0;
@@ -705,7 +718,7 @@ export const EFFECTS: Record<string, Effect> = {
   lake: {}, // Haunted Lake: when you buy it, you take 2 damage (game.ts buy)
   rich_kid: { onSell: (c) => { for (let i = 0; i < c.m; i++) gain(c, 'coin'); } },
   bartender: { endTurn: (c) => { if (c.p.gold > 0) buff(c.self, c.m, 2 * c.m); } },
-  cfo: { onBuy: (c, u) => { if (u !== c.self && isTribe(u, 'demons')) c.p.gold += c.m; } },
+  cfo: {}, // gainGold
   esperanta: {}, // Flaming Yardstick: your Arrives trigger an extra time: battlecryTimes
   sea_queen: {}, // your Deathrattles and Arrives trigger twice: battlecryTimes, and the Deathrattle count in combat.ts
   mechazoid_omnicron: {}, // Mergeable (game.ts play)
@@ -1608,7 +1621,7 @@ export const EFFECTS: Record<string, Effect> = {
   },
 
   // ===== Spells (v0.14) =====
-  coin: { spell: (c) => { c.p.gold += 1; } },
+  coin: { spell: (c) => gainGold(c.g, c.p, 1) },
   alchemy: {
     // (Alchemy, an Anomaly's Spell) the chosen unit becomes Golden: its card's stats again on top of what it has
     target: 'notgolden',
@@ -1623,7 +1636,7 @@ export const EFFECTS: Record<string, Effect> = {
   growth_sprout: { spell: (c) => discover(c, (id) => def(id).tier === 1, 'Growth Sprout: Discover a Tier 1 unit', 1) },
   scope: { spell: (c) => { c.p.freeRerolls = (c.p.freeRerolls ?? 0) + 2; } },
   invest: { spell: (c) => { c.p.goldNextTurn += 2; } },
-  haste: { spell: (c) => { c.p.gold += 1; } }, // (bought with Health: see buy)
+  haste: { spell: (c) => gainGold(c.g, c.p, 1) }, // (bought with Health: see buy)
   strike_oil: { spell: (c) => { c.p.maxGoldBonus += 1; } },
   last_of_our_kind: {
     spell: (c) => {
