@@ -154,6 +154,7 @@ All together: Expert +78 Elo against the previous one (800 games, equal stats); 
 - Overruling "carrying on as usual" (the value of the position before the move, `vHyb` 1) by a margin: -131 at 0, -97 at 0.05, -35 at 0.15, +10 at 0.3.
 - Overruling the usual bot's actual move (`vHyb` 2), first judge (64,500 games, taught from the final place and from its own estimates of the moments that follow, `--td --lam 0.7`): -18 at 0.08, +30 and +39 at 0.16 (two tests), +35 at 0.24, +26 at 0.34.
 - Second judge (149,600 games): +30 over the first at 0.16, the same at 0.10, with the unjudged bot 30 below the first (5,093 games, +/-8). So about +60, and more games are what made it better.
+- Third judge (0.16.498, 261,900 games, 3 passes, taught from the second's estimates): +17 over the second at 0.12 and +16 at 0.07 (4,634 games, +/-7). In the 5,000-game ladder norikajims stayed at 1968, but that has an error of about 20 a rival.
 - The judge choosing Discovers (`vDisc`): +6 (+/-12), not used.
 
 **Training it again** (after many card changes; about 4 hours on 2 cores):

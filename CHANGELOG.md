@@ -2,6 +2,10 @@
 
 Newest first. The version shows on the title screen.
 
+## 0.16.498 — 2026-12-31
+
+- The best four rivals' turn judge has learned from 262,000 bot games instead of 150,000: norikajims is about 17 Elo stronger than with the last one (4,634 bot games). Every rival's rating was measured again.
+
 ## 0.16.497 — 2026-12-31
 
 - PC version: checking for updates works. It was looking on a site that was never set up. "Install update" now downloads the new version, swaps it in and restarts the game, keeping your progress. (Versions before this one can't update themselves: get this one by hand, once.)
