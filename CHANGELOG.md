@@ -2,6 +2,12 @@
 
 Newest first. The version shows on the title screen.
 
+## 0.16.510 — 2027-01-01
+
+- Aerial Drone is now 11/11.
+- A Merge that Boxing Robot copies counts as another Merge for Aerial Drone.
+- Defense System is now Mergeable.
+
 ## 0.16.509 — 2027-01-01
 
 - New unit: Defense System (Alcove, Tier 3, 1/4). Bubble.

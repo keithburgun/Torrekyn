@@ -27,7 +27,7 @@ describe('Boxing Robot', () => {
       expect(bot.mem.mg1_printer_3d).toBe(n);
       expect(deathrattleOf(bot)).toBeTruthy();
       expect(p.board).toEqual([bot, t, other]);
-      expect(p.mergesGame).toBe(1);
+      expect(p.mergesGame).toBe(1 + n); // (each one going into it is a Merge too)
     }
   });
   it('a card Merged into it goes in once', () => {
@@ -35,7 +35,7 @@ describe('Boxing Robot', () => {
     const bot = U(g, 'boxing_robot');
     p.board = [bot];
     merge(g, p, U(g, 'merge_o', 3, 5), bot);
-    expect([bot.atk, bot.hp]).toEqual([4, 6]);
+    expect([bot.atk, bot.hp, p.mergesGame]).toEqual([4, 6, 1]);
   });
 });
 
@@ -58,7 +58,11 @@ describe('Aerial Drone', () => {
   });
 });
 
-it('Defense System: an Alcove unit with Bubble', () => {
+it('Defense System: an Alcove unit with Bubble, Mergeable: the unit it goes into gets the Bubble', () => {
+  const { g, p } = setup(), t = U(g, 'hack_factory');
+  p.board = [t];
+  merge(g, p, makeUnit(g, 'defense_system'), t);
+  expect([t.atk, t.hp, t.kw, p.board.length]).toEqual([2, 5, ['divineShield'], 1]);
   expect(isTribe('defense_system', 'alcove')).toBe(true);
   expect(makeUnit(newGame(1), 'defense_system').kw).toEqual(['divineShield']);
 });

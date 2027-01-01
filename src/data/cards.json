@@ -1091,8 +1091,8 @@
    "name": "Aerial Drone",
    "tribe": "alcove",
    "tier": 6,
-   "atk": 1,
-   "hp": 1,
+   "atk": 11,
+   "hp": 11,
    "text": "End of Turn: Give your units +4/+4 for each Merge you've done this game.",
    "goldenText": "End of Turn: Give your units +8/+8 for each Merge you've done this game.",
    "keywords": [],
@@ -2468,8 +2468,8 @@
    "tier": 3,
    "atk": 1,
    "hp": 4,
-   "text": "Bubble.",
-   "goldenText": "Bubble.",
+   "text": "Bubble. Mergeable.",
+   "goldenText": "Bubble. Mergeable.",
    "keywords": [
     "divineShield"
    ]

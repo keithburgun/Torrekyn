@@ -1193,10 +1193,10 @@ export const EFFECTS: Record<string, Effect> = {
     },
   },
   aerial_drone: {
-    // End of Turn: your units (itself too) +4/+4 for each card you've Merged this game (Golden +8/+8)
+    // End of Turn: your units (itself too) +4/+4 for each Merge you've done this game (Golden +8/+8)
     endTurn: (c) => { const n = 4 * c.m * (c.p.mergesGame ?? 0); if (n) for (const u of c.board) buff(u, n, n); },
   },
-  defense_system: {}, // (a plain Bubble)
+  defense_system: {}, // (Bubble, Mergeable)
   boxing_robot: {}, // what you Merge into another unit also Merges into this (game.ts mergeInto)
   // (the Gem has no target; it's "played on" the Computer Tower only for the bookkeeping)
   computer: {
