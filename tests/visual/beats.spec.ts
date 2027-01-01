@@ -1,5 +1,5 @@
-/** Effects show what they do: the Refresh button and its words (Oracle), the Shop glowing (Root), Vacuumers taking the same
- *  unit, and a dot hopping to the unit Hideout gives its Attack before that unit's number goes up. */
+/** Effects show what they do: the Refresh button and its words (Oracle), the Shop glowing (Root), and
+ *  a dot hopping to the unit Hideout gives its Attack before that unit's number goes up. */
 import { test, expect, type Page } from '@playwright/test';
 
 async function start(page: Page, board: string[], hand: string[]) {

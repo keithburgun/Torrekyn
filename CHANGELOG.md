@@ -2,6 +2,10 @@
 
 Newest first. The version shows on the title screen.
 
+## 0.16.506 — 2027-01-01
+
+- Several Vacuumers no longer all take the same Shop unit: each vacuums up its own (the highest-Health one left), in army order.
+
 ## 0.16.505 — 2027-01-01
 
 - CFO is now Tier 5, 3/7, with "When you gain Gold, give your Business Demons +1/+1." (Golden: +2/+2). It no longer has Taunt or gives Gold. It counts each time you gain Gold, selling units too, but not the Gold each turn starts with.

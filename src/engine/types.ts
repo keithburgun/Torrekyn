@@ -177,8 +177,6 @@ export interface Player {
   beetleHp?: number;
   /** Monsters summoned (or played) this game (T-Rex) */
   monstersSummoned?: number;
-  /** (during End of Turn only) the Shop units vacuumed up so far, in order, and how many each Vacuumer (by uid) has had */
-  vacuum?: { got: { uid: number; atk: number; hp: number }[]; n: Record<number, number> };
   /** Beetle Basket: Taunt Beetles still waiting for room in your army */
   beetleBasket?: number;
   /** Virus: how many go off at the start of your next battle */

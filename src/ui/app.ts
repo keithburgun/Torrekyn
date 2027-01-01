@@ -2230,7 +2230,7 @@ export class App {
           after = Math.max(after, dur + (this.fxHurry ? 20 : 120));
         }
         const out = after ? src : undefined;
-        // Vacuumer: the Shop unit is sucked up into it (with several, each takes the same one: the card stays until the last)
+        // Vacuumer: the Shop unit is sucked up into it
         if (e.vacuum !== undefined && srcEl) {
           const el = this.stage.querySelector<HTMLElement>(`.card[data-id="${e.vacuum}"]:not(.ghost)`);
           if (el) {
@@ -2242,7 +2242,7 @@ export class App {
             fly.style.transition = 'none';
             fly.style.zIndex = '70';
             el.parentElement?.appendChild(fly);
-            if (!events.slice(events.indexOf(e) + 1).some((x) => x.vacuum === e.vacuum)) el.remove();
+            el.remove();
             const dx = src.x - c.x, dy = src.y - c.y;
             fly.animate([
               { transform: 'none' },

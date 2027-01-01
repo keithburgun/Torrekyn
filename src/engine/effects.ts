@@ -533,22 +533,16 @@ export const EFFECTS: Record<string, Effect> = {
   },
   enforcer: {
     // End of Turn: the Shop unit with the most Health goes back to the pool, and this gains its stats (Golden: double).
-    // Several Vacuumers all take the same unit (and with Sarinee, all the same second one), each gaining its stats
+    // With several Vacuumers each takes its own, in army order, until no units are left
     endTurn: (c) => {
-      const v = c.p.vacuum ?? { got: [], n: {} };
-      const uid = (c.self as Unit).uid, i = v.n[uid] ?? 0;
-      let t = v.got[i];
-      if (!t) {
-        const us = c.p.shop.filter((u) => !isSpell(u));
-        if (!us.length) return;
-        const u = us.reduce((a, b) => (b.hp > a.hp ? b : a));
-        c.p.shop.splice(c.p.shop.indexOf(u), 1);
-        returnToPool(c.g, u);
-        v.got.push(t = { uid: u.uid, atk: u.atk, hp: u.hp });
-      }
-      v.n[uid] = i + 1;
-      vacuumed(t.uid);
-      buff(c.self, t.atk * c.m, t.hp * c.m);
+      const us = c.p.shop.filter((u) => !isSpell(u));
+      if (!us.length) return;
+      const u = us.reduce((a, b) => (b.hp > a.hp ? b : a));
+      const { atk, hp } = u;
+      c.p.shop.splice(c.p.shop.indexOf(u), 1);
+      returnToPool(c.g, u);
+      vacuumed(u.uid);
+      buff(c.self, atk * c.m, hp * c.m);
     },
   },
 

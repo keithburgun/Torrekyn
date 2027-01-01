@@ -61,17 +61,17 @@ describe('Brambor: Dwelling, Vacuumer, Quina', () => {
     expect(p.shop.length).toBe(2);
   });
 
-  it('two Vacuumers take the same unit: both gain its stats, one unit leaves the Shop (with Sarinee: two)', () => {
+  it('two Vacuumers each take their own unit: the highest-Health one left, in army order (with Sarinee: twice); none left, nothing', () => {
     for (const twice of [false, true]) {
       const { g, p } = setup();
       const e1 = U(g, 'enforcer', 1, 1), e2 = U(g, 'enforcer', 1, 1); e2.golden = true;
       p.board = [e1, e2, ...(twice ? [U(g, 'sarinee')] : [])];
       p.shop = [U(g, 'skel', 5, 1), U(g, 'skel', 2, 9), U(g, 'skel', 1, 3)];
       endTurnEffects(g, p);
-      expect([e1.atk, e1.hp]).toEqual(twice ? [1 + 2 + 1, 1 + 9 + 3] : [1 + 2, 1 + 9]);
-      expect([e2.atk, e2.hp]).toEqual(twice ? [1 + 4 + 2, 1 + 18 + 6] : [1 + 4, 1 + 18]);
-      expect(p.shop.length).toBe(twice ? 1 : 2);
-      expect(p.vacuum).toBeUndefined();
+      const gained = [e1.atk - 1, e1.hp - 1, (e2.atk - 1) / 2, (e2.hp - 1) / 2];
+      if (!twice) expect(gained).toEqual([2, 9, 1, 3]);
+      else expect([gained[0] + gained[2], gained[1] + gained[3]]).toEqual([5 + 2 + 1, 1 + 9 + 3]); // each of the three once
+      expect(p.shop.length).toBe(twice ? 0 : 1);
     }
   });
 
