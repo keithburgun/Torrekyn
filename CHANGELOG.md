@@ -2,6 +2,10 @@
 
 Newest first. The version shows on the title screen.
 
+## 0.16.512 — 2027-01-01
+
+- The title logo has a new purple shadow.
+
 ## 0.16.511 — 2027-01-01
 
 - Dancer now also has Taunt.
