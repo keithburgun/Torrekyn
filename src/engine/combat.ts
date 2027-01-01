@@ -61,7 +61,7 @@ const MAX_STEPS = 400;
 const DAMAGED_EVEN_DYING = new Set(['frizzy_bird', 'beetle_ghost']);
 
 export class Combat {
-  /** a Deathrattle going off in the Shop (Mausoleum, Beetle Buster...): no real battle (Bomb doesn't hurt your army there) */
+  /** a Deathrattle going off in the Shop (Mausoleum, Samurai...): no real battle (Bomb doesn't hurt your army there) */
   tavern = false;
   g: GameState;
   sides: [Side, Side];
@@ -829,6 +829,16 @@ export class Combat {
 
   // ---------- main loop ----------
   run(): 0 | 1 | -1 {
+    // a card joining a hand mid-battle: Bartender gets its Health in this battle
+    shopHooks.cardInBattle = (p) => {
+      const s = this.sides.find((x) => x.persistent && x.owner === p);
+      for (const u of s?.units ?? []) if (u.cardId === 'bartender' && u.hp > 0) { u.hp += mult(u); this.light(u); }
+      return !!s;
+    };
+    shopHooks.alive = (p) => this.sides.find((x) => x.persistent && x.owner === p)?.units.filter((u) => u.hp > 0);
+    try { return this.fight(); } finally { delete shopHooks.cardInBattle; delete shopHooks.alive; }
+  }
+  private fight(): 0 | 1 | -1 {
     const [A, B] = this.sides;
     // Remember: the Azure units next to it when the battle starts keep what they gain in it
     const remembered: { cu: CUnit; m: number; src?: string }[] = [];
@@ -1055,7 +1065,7 @@ function runInShop(g: GameState, p: Player, u: Unit, run: (c: Combat, s: Side, c
   for (const fn of s.afterFns) fn();
   const board: Unit[] = [];
   // stats and keywords it gives last only until this turn's battle is over, as anything gained in battle does
-  // (Shine Like a Knife / Beetle Buster's Attack, Earthen Husk's Reborn): they wear off at the start of your next turn
+  // (Samurai's Attack, Earthen Husk's Reborn): they wear off at the start of your next turn
   const temp = (u: Unit, a: number, h: number) => {
     if (a <= 0 && h <= 0) return;
     u.atk += a; u.hp += h;

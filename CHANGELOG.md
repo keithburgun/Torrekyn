@@ -2,6 +2,16 @@
 
 Newest first. The version shows on the title screen.
 
+## 0.16.507 — 2027-01-01
+
+- Bartender is now 4/1 with "Whenever a card is added to your hand, gain +1 Health until next turn." (Golden: +2). Bought cards count.
+- Farmer is now "Every 3 turns, gain a random Brambor." (Golden: 2). It used to give only once.
+- Soda Truck is now 2/3, Yip Kite is Tier 4, and Beetle Ghost also has Reborn.
+- Beetle Buster is now called Samurai.
+- Purple Gem now costs 3 Gold. Red Gem is now Tier 2.
+- Fixed: Starchmage kept bringing extra Potato Gems in a battle after it died (and Patchwork kept growing).
+- Fixed: stats that last until next turn became permanent if the unit was combined into a Golden one.
+
 ## 0.16.506 — 2027-01-01
 
 - Several Vacuumers no longer all take the same Shop unit: each vacuums up its own (the highest-Health one left), in army order.

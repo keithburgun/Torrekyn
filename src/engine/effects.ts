@@ -711,7 +711,7 @@ export const EFFECTS: Record<string, Effect> = {
   // ===== Azure Order =====
   lake: {}, // Haunted Lake: when you buy it, you take 2 damage (game.ts buy)
   rich_kid: { onSell: (c) => { for (let i = 0; i < c.m; i++) gain(c, 'coin'); } },
-  bartender: { endTurn: (c) => { if (c.p.gold > 0) buff(c.self, c.m, 2 * c.m); } },
+  bartender: {}, // whenever a card is added to your hand (game.ts cardAdded)
   cfo: {}, // gainGold
   esperanta: {}, // Flaming Yardstick: your Arrives trigger an extra time: battlecryTimes
   sea_queen: {}, // your Deathrattles and Arrives trigger twice: battlecryTimes, and the Deathrattle count in combat.ts
@@ -948,17 +948,15 @@ export const EFFECTS: Record<string, Effect> = {
     battlecry: (c) => { for (let i = 0; i < c.m; i++) gain(c, 'ancient_name_brambor'); },
   },
   farmer: {
-    // At the end of its 3rd turn in your army: a random Brambor of your Tier or lower (Golden: 2), once. A turn counts once
+    // At the end of every 3rd turn in your army: a random Brambor of your Tier or lower (Golden: 2). A turn counts once
     // even when End of Turn effects go off an extra time; that gives an extra Brambor on the 3rd
     endTurn: (c) => {
       const m = c.self.mem;
-      if (m.at !== c.g.round) {
-        if (m.mDone) return;
-        m.at = c.g.round;
-        m.turns = (m.turns ?? 0) + 1;
-      }
-      if (m.turns < FARMER_TURNS) return;
-      m.mDone = 1;
+      if (m.mDone) { delete m.mDone; m.turns = 0; } // (a save from when it gave only once)
+      if (m.at !== c.g.round) { m.at = c.g.round; m.turns = (m.turns ?? 0) + 1; }
+      else if (m.paid !== c.g.round) return;
+      if (m.turns < FARMER_TURNS && m.paid !== c.g.round) return;
+      m.paid = c.g.round; m.turns = 0;
       for (let i = 0; i < c.m; i++) gain(c, drawFromPool(c.g, (id) => isTribe(id, 'brambor') && !def(id).spell && !def(id).token && def(id).tier <= c.p.tier));
     },
   },
@@ -1136,7 +1134,7 @@ export const EFFECTS: Record<string, Effect> = {
     },
   },
   shine_like_a_knife: {
-    // Beetle Buster: its Attack to two other friendly units (Golden: double its Attack), for this battle
+    // Samurai: its Attack to two other friendly units (Golden: double its Attack), for this battle
     deathrattle: (c) => {
       for (const u of sample(c.g, c.side.units.filter((x) => x.hp > 0 && x !== c.self), 2)) u.atk += c.self.atk * c.m;
     },

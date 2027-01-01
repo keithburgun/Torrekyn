@@ -39,18 +39,11 @@ describe('0.16.351', () => {
     expect([t.atk, t.hp]).toEqual([13, 20]);
   });
 
-  it('Rich Kid: sell it for a Coin; Bartender: +1/+2 at End of Turn with Gold left', () => {
+  it('Rich Kid: sell it for a Coin', () => {
     const { g, p } = setup();
     p.board = [u(g, 'rich_kid')]; p.hand = [];
     sell(g, p, 0);
     expect(p.hand.map((x) => x.cardId)).toEqual(['coin']);
-    const b = u(g, 'bartender');
-    p.board = [b]; p.gold = 1;
-    endTurnEffects(g, p);
-    expect([b.atk, b.hp]).toEqual([3, 3]);
-    p.gold = 0;
-    endTurnEffects(g, p);
-    expect([b.atk, b.hp]).toEqual([3, 3]);
   });
 
   it('Haunted Lake costs 2 Health', () => {

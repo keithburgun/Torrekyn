@@ -642,8 +642,8 @@
    "tier": 1,
    "atk": 1,
    "hp": 1,
-   "text": "At the end of 3 turns, gain a random Brambor.",
-   "goldenText": "At the end of 3 turns, gain 2 random Brambor.",
+   "text": "Every 3 turns, gain a random Brambor.",
+   "goldenText": "Every 3 turns, gain 2 random Brambor.",
    "keywords": []
   },
   {
@@ -1007,7 +1007,7 @@
   },
   {
    "id": "shine_like_a_knife",
-   "name": "Beetle Buster",
+   "name": "Samurai",
    "tribe": "cloister",
    "tier": 5,
    "atk": 25,
@@ -1204,8 +1204,8 @@
    "name": "Soda Truck",
    "tribe": "demons",
    "tier": 1,
-   "atk": 1,
-   "hp": 2,
+   "atk": 2,
+   "hp": 3,
    "text": "Arrive: Get a Soda.",
    "goldenText": "Arrive: Get 2 Sodas.",
    "keywords": []
@@ -1282,7 +1282,7 @@
    "id": "red_gem",
    "name": "Red Gem",
    "tribe": "neutral",
-   "tier": 3,
+   "tier": 2,
    "atk": 0,
    "hp": 0,
    "text": "Give a random unit +1 Attack. Gain 1 Gold next turn.",
@@ -1661,7 +1661,7 @@
    "goldenText": "Give a unit +2/+2. Also give it Reborn until next turn.",
    "keywords": [],
    "spell": true,
-   "cost": 2
+   "cost": 3
   },
   {
    "id": "invisible_hand",
@@ -2228,10 +2228,10 @@
    "name": "Bartender",
    "tribe": "demons",
    "tier": 1,
-   "atk": 2,
+   "atk": 4,
    "hp": 1,
-   "text": "End of Turn: If you have unspent Gold, gain +1/+2.",
-   "goldenText": "End of Turn: If you have unspent Gold, gain +2/+4.",
+   "text": "Whenever a card is added to your hand, gain +1 Health until next turn.",
+   "goldenText": "Whenever a card is added to your hand, gain +2 Health until next turn.",
    "keywords": []
   },
   {
@@ -3143,7 +3143,7 @@
    "id": "yip_kite",
    "name": "Yip Kite",
    "tribe": "monsters",
-   "tier": 5,
+   "tier": 4,
    "atk": 2,
    "hp": 2,
    "text": "Arrive: Your Beetles have +2/+1 this game. Deathrattle: Summon a 2/2 Beetle.",
@@ -3267,9 +3267,11 @@
    "tier": 5,
    "atk": 4,
    "hp": 7,
-   "text": "Whenever this takes damage, your Beetles have +2/+2 this game.",
-   "goldenText": "Whenever this takes damage, your Beetles have +4/+4 this game.",
-   "keywords": []
+   "text": "Reborn. Whenever this takes damage, your Beetles have +2/+2 this game.",
+   "goldenText": "Reborn. Whenever this takes damage, your Beetles have +4/+4 this game.",
+   "keywords": [
+    "reborn"
+   ]
   },
   {
    "id": "black_thatch",

@@ -267,6 +267,21 @@ export function startTurn(g: GameState, p: Player) {
   say(p, `# Turn ${g.round}`);
   say(p, () => `${p.gold} Gold, ${p.health} Health, Shop Tier ${p.tier}.`);
   peebSync(g, p); // stats your units kept from the battle (Turtlepult): still part of the battle, so not animated in the Shop
+  // "until your next turn" buffs wear off (Purple Gem, Pink Gem, Bartender): first of all, so what the start of this turn gives stays
+  for (const u of [...p.board, ...p.hand]) {
+    if (u.mem.tmpAtk || u.mem.tmpHp) {
+      u.atk = Math.max(0, u.atk - (u.mem.tmpAtk ?? 0));
+      u.hp = Math.max(1, u.hp - (u.mem.tmpHp ?? 0));
+      delete u.mem.tmpAtk; delete u.mem.tmpHp;
+      if (u.ench) u.ench = u.ench.filter((e) => !e.s.endsWith(UNTIL_NEXT));
+    }
+    for (const [k, flag] of Object.entries(TMP_KW) as [Keyword, string][]) {
+      if (!u.mem[flag]) continue;
+      u.kw = u.kw.filter((x) => x !== k);
+      delete u.mem[flag];
+    }
+  }
+  for (const u of p.board) { u.mem.pv = u.hp; u.mem.pa = u.atk; }
   setFxPhase('start');
   if (extraGold) goldGained(g, p); // (Invest, Red Gem: the "next turn" Gold is gained now, all at once; a turn's own Gold isn't)
   // Anomalies at the start of a turn
@@ -317,19 +332,6 @@ export function startTurn(g: GameState, p: Player) {
   if (p.frozen) { p.frozen = false; say(p, () => `Your frozen Shop: ${logList(p.shop)}.`); }
   else { rollShop(g, p); afterRefresh(g, p, false); }
   drainOverflow(g, p);
-  // "until your next turn" buffs wear off (Purple Gem, Pink Gem)
-  for (const u of [...p.board, ...p.hand]) {
-    if (u.mem.tmpAtk || u.mem.tmpHp) {
-      u.atk = Math.max(0, u.atk - (u.mem.tmpAtk ?? 0));
-      u.hp = Math.max(1, u.hp - (u.mem.tmpHp ?? 0));
-      delete u.mem.tmpAtk; delete u.mem.tmpHp;
-    }
-    for (const [k, flag] of Object.entries(TMP_KW) as [Keyword, string][]) {
-      if (!u.mem[flag]) continue;
-      u.kw = u.kw.filter((x) => x !== k);
-      delete u.mem[flag];
-    }
-  }
   for (const u of p.board) { u.mem.pv = u.hp; u.mem.pa = u.atk; } // stats lost as those wear off aren't a change Turtlepult tracks
   // (after last turn's temporary keywords wear off, so what it gives lasts through this turn's battle)
   // copies gained in last battle (a Rally's or Deathrattle's gift) triple now, at the start of the turn
@@ -436,6 +438,21 @@ export function fitItemShop(g: GameState, p: Player) {
 }
 
 // ---------------- gaining cards ----------------
+/** (the source's name under Enchantments for stats that wear off at the start of your next turn) */
+const UNTIL_NEXT = ' (until next turn)';
+/** a card joined your hand (bought, gained, or a Golden one from a triple). Bartender: +1 Health until next turn (Golden +2); in a battle, for that battle */
+function cardAdded(g: GameState, p: Player) {
+  if (shopHooks.cardInBattle?.(p)) return;
+  for (const b of p.board) {
+    if (b.cardId !== 'bartender') continue;
+    withFx(g, p, { unit: b }, 'Ability', () => {
+      b.hp += mult(b);
+      b.mem.tmpHp = (b.mem.tmpHp ?? 0) + mult(b);
+      addEnch(b, def(b.cardId).name + UNTIL_NEXT, 0, mult(b));
+    });
+  }
+}
+
 export function gainCard(g: GameState, p: Player, u: Unit, how: 'buy' | 'gain' = 'gain'): boolean {
   if (p.hand.length >= handLimit(p)) {
     // hand full: the card is lost (a unit's copy goes back to the pool)
@@ -444,16 +461,18 @@ export function gainCard(g: GameState, p: Player, u: Unit, how: 'buy' | 'gain' =
     return false;
   }
   p.hand.push(u);
+  cardAdded(g, p);
   // Consumer: whenever you buy a card (a Spell too), your units +1/+1 (Golden +2/+2)
   for (const b of how === 'buy' ? [...p.board] : []) {
     if (b.cardId !== 'consumer') continue;
     withFx(g, p, { unit: b }, 'Ability', () => { for (const x of p.board) { x.atk += mult(b); x.hp += mult(b); } });
   }
+  const alive = shopHooks.alive?.(p); // (in a battle, only units still alive in it do anything)
   // Starchmage: each Potato Gem you gain brings another (Golden: 2); the extra ones don't bring more
   if (u.cardId === 'ancient_name_brambor' && !u.mem.starch) {
-    for (const b of [...p.board]) {
+    for (const b of alive ?? [...p.board]) {
       if (b.cardId !== 'starchmage') continue;
-      withFx(g, p, { unit: b }, 'Ability', () => {
+      withFx(g, p, alive ? { name: def(b.cardId).name } : { unit: b as Unit }, 'Ability', () => {
         for (let i = 0; i < mult(b); i++) { const x = makeUnit(g, 'ancient_name_brambor'); x.mem.starch = 1; gainCard(g, p, x); }
       });
     }
@@ -461,6 +480,7 @@ export function gainCard(g: GameState, p: Player, u: Unit, how: 'buy' | 'gain' =
   if (isSpell(u)) return true; // (a Spell isn't a unit: "whenever you gain a unit" effects and Quests ignore it)
   for (const b of [...p.board]) {
     const e = EFFECTS[b.cardId]?.onGain;
+    if (alive && !alive.some((x) => x.src === b.uid)) continue;
     if (e) withFx(g, p, { unit: b }, 'Ability', () => e({ g, p, self: b, m: mult(b), board: p.board }, u, how));
   }
   if (how === 'buy') {
@@ -499,8 +519,8 @@ export function drainOverflow(g: GameState, p: Player) {
   while (p.overflow?.length && p.hand.length < handLimit(p)) gainCard(g, p, p.overflow.shift()!);
 }
 
-/** abilities a copy picked up (Deathrattles, Rallies, Leapfrog, Recurring Nightmare, Pumpkin's collection, Crystal Egg stats): added up */
-const TRIPLE_SUM = /^(rattle|nightmare|leap|balloon\d+|dr_.+|mg[12]_.+|eggA|eggH)$/;
+/** abilities a copy picked up (Deathrattles, Rallies, Leapfrog, Recurring Nightmare, Pumpkin's collection, Crystal Egg stats), and stats that wear off next turn: added up */
+const TRIPLE_SUM = /^(rattle|nightmare|leap|balloon\d+|dr_.+|mg[12]_.+|eggA|eggH|tmpAtk|tmpHp)$/;
 /** progress toward a goal: the Golden copy starts as far along as the furthest of the three (never set back by tripling) */
 const TRIPLE_PROGRESS: Record<string, string> = { mission: 'mDone', cards: '', spent8: '', turns: 'mDone' };
 /** marks that stay if any copy had them */
@@ -570,6 +590,7 @@ export function checkTriples(g: GameState, p: Player) {
     tripleMem(gold, three);
     gold.mem.tripleReward = 1;
     p.hand.push(gold);
+    cardAdded(g, p);
     if (p.human) (p.tripleEvents ??= []).push({ cardId: d.id, uids: three.map((u) => u.uid), goldenUid: gold.uid, units });
     log(p, `Tripled ${d.name}! Golden ${d.name} added to hand.`);
   }
@@ -1300,4 +1321,5 @@ export function combatDamage(tier: number, survivors: number, bonus = 0, round =
 }
 
 export type { CombatResult } from './types';
+import { shopHooks } from './hooks';
 import type { CombatResult } from './types';

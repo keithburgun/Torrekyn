@@ -31,8 +31,8 @@ describe('Spells', () => {
     for (const c of CARDS.filter((x) => x.spell)) expect(g.pool[c.id]).toBeUndefined();
   });
 
-  it('the conversions: Gems are Tier 2 to 5 Spells for 2, Banners Tier 2, Shield Tier 1 for 1', () => {
-    for (const [id, tier] of Object.entries({ tourmaline: 3, pink_gem: 3, red_gem: 3, green_gem: 2, ancient_name_brambor: 2, purple_gem: 4, white_gem: 5 })) expect([def(id).spell, def(id).tier, def(id).cost]).toEqual([true, tier, 2]);
+  it('the conversions: Gems are Tier 2 to 5 Spells for 2 (Purple: 3), Banners Tier 2, Shield Tier 1 for 1', () => {
+    for (const [id, tier] of Object.entries({ tourmaline: 3, pink_gem: 3, red_gem: 2, green_gem: 2, ancient_name_brambor: 2, purple_gem: 4, white_gem: 5 })) expect([def(id).spell, def(id).tier, def(id).cost]).toEqual([true, tier, id === 'purple_gem' ? 3 : 2]);
     expect(CARDS.some((c) => c.id === 'red_banner')).toBe(false);
   });
 

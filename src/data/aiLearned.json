@@ -22,7 +22,6 @@
   "authorant_venn": -0.199,
   "avenger": -0.078,
   "ballooneer": 0.136,
-  "bartender": 0.355,
   "barton": 0.09,
   "beast_vine": -0.256,
   "beetle_ghost": 0.178,
@@ -449,11 +448,6 @@
    0.089,
    0.168,
    0.095
-  ],
-  "bartender": [
-   0.336,
-   0.224,
-   0.086
   ],
   "barton": [
    0.089,
@@ -2158,11 +2152,6 @@
   "ballooneer@0": 2.5,
   "ballooneer@1": -5.7,
   "ballooneer@2": 1.8,
-  "bartender": -15.5,
-  "bartender#": 12.5,
-  "bartender@0": 1.9,
-  "bartender@1": -1.1,
-  "bartender@2": -6.1,
   "barton": -9.2,
   "barton#": 1.1,
   "barton@0": -0.1,

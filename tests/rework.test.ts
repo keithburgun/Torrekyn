@@ -88,7 +88,7 @@ describe('rework', () => {
     expect([a.atk, b.atk, p.goldNextTurn]).toEqual([2, 1, 1]);
   });
 
-  it('Starchmage: gaining a Potato Gem gains another (Golden: 2); Beetle Buster gives its Attack to two others, for that battle only', async () => {
+  it('Starchmage: gaining a Potato Gem gains another (Golden: 2); Samurai gives its Attack to two others, for that battle only', async () => {
     for (const golden of [false, true]) {
       const { g, p } = setup();
       const s = u(g, 'starchmage'); s.golden = golden;
