@@ -1110,7 +1110,8 @@ button.trinket-orb { appearance: none; border: 0; padding: 0; cursor: pointer; }
 @keyframes count-pop-c { 30% { transform: translateX(-50%) scale(1.45); filter: brightness(1.4) drop-shadow(0 0 10px #ffe38a); } }
 #stage.portrait .fx-label b { font-size: 24px; }
 #stage.portrait .fx-label .fx-count { font-size: 32px; }
-#stage.portrait .card .counter { font-size: 22px; }
+/* (phones: cards sit side by side, so a long label wraps to its own card's width) */
+#stage.portrait .card .counter { font-size: 22px; box-sizing: border-box; width: max-content; max-width: 100%; white-space: normal; text-align: center; line-height: 0.85; }
 @media (prefers-reduced-motion: reduce) { .fx-orb { display: none; } }
 
 .undo-btn { position: absolute; font-size: 17px; padding: 8px 16px; }

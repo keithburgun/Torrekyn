@@ -144,7 +144,7 @@ All together: Expert +78 Elo against the previous one (800 games, equal stats); 
 
 ### Turn judge (0.16.494)
 
-`src/engine/value.ts`: a network (1,296 inputs -> 192 -> 64 -> 1) that predicts a player's finishing place from everything they have at any moment of a turn: scalars (turn, Tier, Health, Gold, level cost, army size and stats on a log scale, pairs, hand, the others' Health/power/Tier, the "for the rest of the game" bonuses), keyword and faction counts, and one slot per card for each of army (count), army (stats), hand and Shop, plus hero and Trinkets. The army judge (`judge.ts`) sees the army only.
+`src/engine/value.ts`: a network (1,296 inputs -> 320 -> 64 -> 1) that predicts a player's finishing place from everything they have at any moment of a turn: scalars (turn, Tier, Health, Gold, level cost, army size and stats on a log scale, pairs, hand, the others' Health/power/Tier, the "for the rest of the game" bonuses), keyword and faction counts, and one slot per card for each of army (count), army (stats), hand and Shop, plus hero and Trinkets. The army judge (`judge.ts`) sees the army only.
 
 **How it's used** (`ai.ts valueStep`, knobs `vOn`, `vHyb` 2, `vEdge`): at each step of a judged bot's turn, the usual bot's own next move is made on a copy of the game, and so is every other move (each affordable buy, each sell, level, Refresh averaged over `vRR` 3 copies; stopping is judged as the turn being over). Another move is taken only when the judge puts it ahead of the usual one by `vEdge` places. The best persona has `vEdge` 0.12; the others with skill >= 0.5 need more (`0.12 + (1 - skill) * 0.6`), which keeps them apart. A buy of a card the judge was never trained on stands (it can't weigh it); new cards, heroes and Trinkets don't invalidate the file, a new faction or scalar does (tests/turn_judge.test.ts says so).
 
@@ -154,6 +154,7 @@ All together: Expert +78 Elo against the previous one (800 games, equal stats); 
 - Overruling the usual bot's actual move (`vHyb` 2), first judge (64,500 games, taught from the final place and from its own estimates of the moments that follow, `--td --lam 0.7`): -18 at 0.08, +30 and +39 at 0.16 (two tests), +35 at 0.24, +26 at 0.34.
 - Second judge (149,600 games): +30 over the first at 0.16, the same at 0.10, with the unjudged bot 30 below the first (5,093 games, +/-8). So about +60, and more games are what made it better.
 - Third judge (0.16.498, 261,900 games, 3 passes, taught from the second's estimates): +17 over the second at 0.12 and +16 at 0.07 (4,634 games, +/-7). In the 5,000-game ladder norikajims stayed at 1968, but that has an error of about 20 a rival.
+- Fourth judge (0.16.502, 318,050 games, first layer 320 instead of 192, `--hidden 320,64`): +11 over the third at 0.12 (5,360 games, +/-5 at 95%), no slower a turn (17 ms of work on a PC), 610 KB instead of 375 (387 zipped instead of 238). Each step up has brought less (+30, +17, +11): a fifth of the same kind isn't worth another half day.
 - The judge choosing Discovers (`vDisc`): +6 (+/-12), not used.
 
 **Training it again** (after many card changes; about 4 hours on 2 cores):

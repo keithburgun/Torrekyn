@@ -2,6 +2,11 @@
 
 Newest first. The version shows on the title screen.
 
+## 0.16.502 — 2027-01-01
+
+- The best rivals play a little better: the network they weigh their moves with is bigger and learned from more games. Rival ratings were measured again.
+- Fixed: on phones, a unit's "2 turns left" label could be cut off at the edge of the screen or cover its neighbour's. It now wraps to the width of its card.
+
 ## 0.16.501 — 2026-12-31
 
 - Sapling is now "Arrive: Gain a Potato Gem." (Golden: 2).
