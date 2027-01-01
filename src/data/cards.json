@@ -631,8 +631,8 @@
    "tier": 1,
    "atk": 3,
    "hp": 1,
-   "text": "Deathrattle: Gain 1 Gold next turn.",
-   "goldenText": "Deathrattle: Gain 2 Gold next turn.",
+   "text": "Arrive: Gain a Potato Gem.",
+   "goldenText": "Arrive: Gain 2 Potato Gems.",
    "keywords": []
   },
   {
@@ -642,11 +642,9 @@
    "tier": 1,
    "atk": 1,
    "hp": 1,
-   "text": "Taunt. Arrive: Gain a Potato Gem.",
-   "goldenText": "Taunt. Arrive: Gain 2 Potato Gems.",
-   "keywords": [
-    "taunt"
-   ]
+   "text": "At the end of 3 turns, gain a random Brambor.",
+   "goldenText": "At the end of 3 turns, gain 2 random Brambor.",
+   "keywords": []
   },
   {
    "id": "starchmage",
@@ -2915,8 +2913,8 @@
    "name": "Headhunter",
    "tribe": "dragons",
    "tier": 4,
-   "atk": 3,
-   "hp": 5,
+   "atk": 5,
+   "hp": 3,
    "text": "Rally: Get a random Dragon.",
    "goldenText": "Rally: Get 2 random Dragons.",
    "keywords": []
@@ -3042,8 +3040,8 @@
    "name": "Incubator",
    "tribe": "dragons",
    "tier": 4,
-   "atk": 2,
-   "hp": 4,
+   "atk": 3,
+   "hp": 8,
    "text": "End of Turn: A Crystal Egg in your hand hatches into a random Dragon.",
    "goldenText": "End of Turn: 2 Crystal Eggs in your hand hatch into random Dragons.",
    "keywords": []

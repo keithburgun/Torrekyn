@@ -21,11 +21,15 @@ ap.add_argument('--init')
 ap.add_argument('--td', help='a trained judge: each moment is taught from what that judge says of the moments after it, blended with the final place (--lam: how much of the later ones)')
 ap.add_argument('--lam', type=float, default=0.7)
 ap.add_argument('--ship', action='store_true')
+ap.add_argument('--as', dest='as_', default='', help='(--ship) after cards swapped jobs: sapling=farmer: Sapling takes what the judge knows of Farmer, and Farmer counts as new')
 ap.add_argument('--seed', type=int, default=1)
 a = ap.parse_args()
 
 if a.ship:
     m = json.load(open(a.out))
+    for pair in filter(None, a.as_.split(',')):
+        to, frm = pair.split('='); c = m['cards']; i, j = c.index(to), c.index(frm)
+        c[i], c[j] = to + '_old', to
     layers = []
     for l in m['layers']:
         w = np.asarray(l['w'], np.float64).reshape(l['rows'], l['cols'])

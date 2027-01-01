@@ -459,6 +459,7 @@ export function spendGold(g: GameState, p: Player, n: number) {
   }
 }
 
+const FARMER_TURNS = 3;
 /** a Spell that gives Shop units stats for good (Potato Gem, Favor): "your Spells give more" counts for these too */
 function spellShopBuff(p: Player, key: Tribe | 'all', atk: number, hp: number, src: string) {
   addShopBuff(p, key, atk + (p.spellAtk ?? 0), hp + (p.spellHp ?? 0), src);
@@ -927,12 +928,23 @@ export const EFFECTS: Record<string, Effect> = {
 
   // ===== Brambor =====
   sapling: {
-    // Deathrattle: Gain 1 Gold next turn (Golden: 2)
-    deathrattle: (c) => { if (c.side.persistent) c.p.goldNextTurn += c.m; },
-  },
-  farmer: {
     // Arrive: gain a Potato Gem (Golden: 2)
     battlecry: (c) => { for (let i = 0; i < c.m; i++) gain(c, 'ancient_name_brambor'); },
+  },
+  farmer: {
+    // At the end of its 3rd turn in your army: a random Brambor of your Tier or lower (Golden: 2), once. A turn counts once
+    // even when End of Turn effects go off an extra time; that gives an extra Brambor on the 3rd
+    endTurn: (c) => {
+      const m = c.self.mem;
+      if (m.at !== c.g.round) {
+        if (m.mDone) return;
+        m.at = c.g.round;
+        m.turns = (m.turns ?? 0) + 1;
+      }
+      if (m.turns < FARMER_TURNS) return;
+      m.mDone = 1;
+      for (let i = 0; i < c.m; i++) gain(c, drawFromPool(c.g, (id) => isTribe(id, 'brambor') && !def(id).spell && !def(id).token && def(id).tier <= c.p.tier));
+    },
   },
   organizer: {
     // Planter: Start of Combat: plays a Potato Gem (Golden: 2): Tavern units have +1 Health for good (a real battle only)

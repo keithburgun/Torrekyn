@@ -44,7 +44,6 @@ When the card text was ambiguous, Hearthstone: Battlegrounds conventions were us
 | Therapist / Organizer / Exploit | Targeted Arrive effects (you pick the unit). |
 | Honeysuckle (Kindred) / Ambush | The card summoned from hand is a temporary combat copy; it stays in your hand. |
 | Devotion | The quest starts when you play it (counts Kindred bought afterwards). |
-| Sapling | Becomes a Rootling for the rest of that combat. |
 | Honeysuckle (Brambor) / Root | "Random Brambor" = up to your current Tavern Tier. |
 | Andromeda Robin | Damage starts at 3 and goes up by 1 each time it fires (permanently). |
 | Green Gem | +3/+3 (the "+3" was read as +3/+3), permanent, to your army and hand; then Green Gem is removed from your army. |
@@ -211,3 +210,8 @@ Abragail) to 4.14 (Locas Clare). 10 Health is worth about 0.55 places, so each h
 ## Maximum Gold cap
 Investor and Warlord's Horn raise maximum Gold permanently; that used to have no ceiling (Investors kept on the
 board, especially Golden or with Sarinee, could reach 50 Gold a turn). Maximum Gold now stops at 20.
+
+## Sapling and Farmer swapped jobs (0.16.501)
+Sapling took over Farmer's "Arrive: Gain a Potato Gem", so the bots' learned values for Farmer moved to Sapling (aiLearned,
+aiJudge, aiValue, cardValues) and Farmer counts as a new card until the next training. Networks trained on games from
+before this still know the old cards: ship them with `v_train.py --ship model.json --as sapling=farmer`.

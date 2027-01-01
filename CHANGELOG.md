@@ -2,6 +2,12 @@
 
 Newest first. The version shows on the title screen.
 
+## 0.16.501 — 2026-12-31
+
+- Sapling is now "Arrive: Gain a Potato Gem." (Golden: 2).
+- Farmer is now "At the end of 3 turns, gain a random Brambor." (Golden: 2). It happens once, with a Brambor of your Shop Tier or lower; the card counts the turns left. It no longer has Taunt.
+- Incubator is now 3/8 and Headhunter 5/3.
+
 ## 0.16.500 — 2026-12-31
 
 - Fixed: a message from the last battle of your previous game ("Shop units: +3 Health") could pop up on turn 1 of a new game. It was only the message: your Shop never got the bonus.

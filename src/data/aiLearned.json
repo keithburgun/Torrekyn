@@ -81,7 +81,6 @@
   "esperanta": 0.214,
   "exploit": 0.382,
   "faris": 0.062,
-  "farmer": 0.14,
   "free_marketeer": 0.278,
   "frizzy_bird": 0.171,
   "front_and_center": -0.067,
@@ -191,7 +190,7 @@
   "royal_guard": 0.102,
   "rumbler": 0.027,
   "rust_angel": -0.097,
-  "sapling": -0.123,
+  "sapling": 0.14,
   "sarinee": 0.052,
   "scientist": 0.052,
   "scout": 0.188,
@@ -748,11 +747,6 @@
    0.121,
    -0.035
   ],
-  "farmer": [
-   0.107,
-   0.043,
-   -0.04
-  ],
   "free_marketeer": [
    0.242,
    0.286,
@@ -1299,9 +1293,9 @@
    -0.086
   ],
   "sapling": [
-   -0.207,
-   -0.025,
-   -0.147
+   0.107,
+   0.043,
+   -0.04
   ],
   "sarinee": [
    -0.12,
@@ -2490,11 +2484,6 @@
   "faris@0": -4.8,
   "faris@1": -0.6,
   "faris@2": -4.0,
-  "farmer": 3.7,
-  "farmer#": 20.5,
-  "farmer@0": 4.0,
-  "farmer@1": 0.9,
-  "farmer@2": 4.2,
   "favor": -28.8,
   "favor@0": -3.9,
   "favor@1": 0.2,
@@ -3065,11 +3054,6 @@
   "rust_angel@0": -3.5,
   "rust_angel@1": 1.6,
   "rust_angel@2": 1.9,
-  "sapling": 24.1,
-  "sapling#": -13.8,
-  "sapling@0": 4.3,
-  "sapling@1": 2.7,
-  "sapling@2": -4.9,
   "sarinee": 22.6,
   "sarinee@0": -2.1,
   "sarinee@1": 4.1,
@@ -3404,6 +3388,11 @@
   "yip_kite#": -9.6,
   "yip_kite@0": -1.4,
   "yip_kite@1": -1.0,
-  "yip_kite@2": -1.9
+  "yip_kite@2": -1.9,
+  "sapling": 3.7,
+  "sapling#": 20.5,
+  "sapling@0": 4.0,
+  "sapling@1": 0.9,
+  "sapling@2": 4.2
  }
 }

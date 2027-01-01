@@ -359,7 +359,7 @@ function newShopUnit(g: GameState, p: Player, tribe?: Tribe): Unit | null {
   if (!id) return null;
   const u = makeUnit(g, id);
   if (p.stuffieBonus && isTribe(u, 'kindred')) { u.atk += p.stuffieBonus; u.hp += p.stuffieBonus; } // Stuffie Magic
-  applyShopBuffs(p, u); // Potato Gem, Sapling
+  applyShopBuffs(p, u); // Potato Gem
   return u;
 }
 /** the tutorial: a Shop with exactly these units (taken from the pool, the old ones put back) and this Spell */
@@ -500,7 +500,7 @@ export function drainOverflow(g: GameState, p: Player) {
 /** abilities a copy picked up (Deathrattles, Rallies, Leapfrog, Recurring Nightmare, Pumpkin's collection, Crystal Egg stats): added up */
 const TRIPLE_SUM = /^(rattle|nightmare|leap|balloon\d+|dr_.+|mg[12]_.+|eggA|eggH)$/;
 /** progress toward a goal: the Golden copy starts as far along as the furthest of the three (never set back by tripling) */
-const TRIPLE_PROGRESS: Record<string, string> = { mission: 'mDone', spent: '', spent8: '', turns: '' };
+const TRIPLE_PROGRESS: Record<string, string> = { mission: 'mDone', spent: '', spent8: '', turns: 'mDone' };
 /** marks that stay if any copy had them */
 const TRIPLE_ANY = ['allTypes', 'starch'];
 

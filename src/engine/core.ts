@@ -48,7 +48,7 @@ export function isSpell(b: { cardId: string } | string): boolean {
   return !!BY_ID.get(typeof b === 'string' ? b : b.cardId)?.spell;
 }
 /**
- * "Units in the Tavern have +X/+Y for the rest of the game" (Potato Gem: all units; Sapling: Brambor). Kept on the
+ * "Units in the Tavern have +X/+Y for the rest of the game" (Potato Gem: all units). Kept on the
  * player by tribe ('all' for every unit); new Tavern units get it as they appear, and the ones there now get it too.
  */
 export function addShopBuff(p: Player, key: Tribe | 'all', atk: number, hp: number, src: string) {

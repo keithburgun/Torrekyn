@@ -41,14 +41,14 @@ describe('beats', () => {
     play(g, p, 0, 0);
     expect(boons(p.fx)).toEqual([{ at: 'src', text: 'All Gems improved!' }]);
   });
-  it('in battle: Enchantress improving your Potato Gems, Sapling\'s Gold, once each', () => {
+  it('in battle: Enchantress improving your Potato Gems, Gold next turn, once each', () => {
     const { g, p } = setup();
     const e = makeUnit(g, 'andromeda_robin'); e.atk = 0; e.hp = 999; e.kw = [];
-    const foe = makeUnit(g, 'skel'); foe.atk = 99; foe.hp = 5;
-    p.board = [makeUnit(g, 'sapling')];
-    const c = new Combat(g, { p, board: p.board, tier: 1, persistent: true }, { p: g.players[1], board: [foe], tier: 1, persistent: false });
-    c.run();
-    expect(c.frames.flatMap((f) => f.boons ?? [])).toEqual(['+1 Gold next turn']);
+    const c1 = new Combat(g, { p, board: [e], tier: 1, persistent: true }, { p: g.players[1], board: [makeUnit(g, 'skel')], tier: 1, persistent: false });
+    c1.snap('start');
+    p.goldNextTurn += 1;
+    c1.snap('trigger'); c1.snap('trigger');
+    expect(c1.frames.flatMap((f) => f.boons ?? [])).toEqual(['+1 Gold next turn']);
     const c2 = new Combat(g, { p, board: [e], tier: 1, persistent: true }, { p: g.players[1], board: [makeUnit(g, 'skel')], tier: 1, persistent: false });
     c2.snap('start');
     p.gemBonus = { ancient_name_brambor: 1 };

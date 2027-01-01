@@ -191,6 +191,7 @@ describe('every ability changes something', () => {
     c.run();
     expect(w.atk).toBe(0);
     const w2 = U(g, 'locas', 0, 100), mine = U(g, 'farmer', 0, 1);
+    mine.kw = ['taunt'];
     p.board = [mine, w2];
     new Combat(g, { p, board: p.board, tier: 1, persistent: true }, { p: o, board: [U(g, 'horseman', 5, 50)], tier: 1, persistent: false }).run();
     expect(w2.atk).toBe(2);
@@ -230,10 +231,10 @@ describe('every ability changes something', () => {
   });
 
 
-  it('Farmer: Arrive gains a Potato Gem (Golden: 2)', () => {
+  it('Sapling: Arrive gains a Potato Gem (Golden: 2)', () => {
     for (const golden of [false, true]) {
       const { g, p } = setup(7);
-      p.board = []; p.hand = [makeUnit(g, 'farmer', golden)];
+      p.board = []; p.hand = [makeUnit(g, 'sapling', golden)];
       play(g, p, 0, 0);
       expect(p.hand.filter((u) => u.cardId === 'ancient_name_brambor').length).toBe(golden ? 2 : 1);
     }
