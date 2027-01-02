@@ -2,6 +2,10 @@
 
 Newest first. The version shows on the title screen.
 
+## 0.16.519 — 2027-01-02
+
+- Sarinee is Tier 5.
+
 ## 0.16.518 — 2027-01-01
 
 - Missions are gone from the game.
