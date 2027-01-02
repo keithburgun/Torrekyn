@@ -1472,7 +1472,7 @@ export class App {
           ${row('Battle speed', seg('speed', SPEEDS.map((s) => [String(s.v), s.label]), String(speed), 'v'))}
         </div>
         <div class="opt-col">
-          ${row('Transitions', seg('scenes', [['on', 'On'], ['off', 'Off']], canDeal() ? 'on' : 'off'), 'Cards dealt between screens, and the start of a match.')}
+          ${row('Transitions', seg('scenes', [['on', 'On'], ['off', 'Off']], canDeal() ? 'on' : 'off'), 'Cards dealt between screens, and the start and end of a match.')}
           ${row('Quick Casting', seg('quickcast', [['on', 'On'], ['off', 'Off']], quickCastOn() ? 'on' : 'off'), 'Drop a Spell on a unit to cast it there.')}
           ${row('Anomalies', anomaliesUnlocked() ? seg('anomalies', [['on', 'On'], ['off', 'Off']], anomaliesOn() ? 'on' : 'off') : `<span class="opt-locked">${PIX.lock} After ${ONBOARD_MATCHES} matches</span>`, 'On: every new match has an Anomaly, a rule that changes the whole match.')}
           ${row('Cursor', seg('cursor', [['hand', 'Hand'], ['normal', 'Normal']], handCursor() ? 'hand' : 'normal'))}
@@ -1574,7 +1574,9 @@ export class App {
     switch (a) {
       case 'up': case 'down': case 'left': case 'right': moveFocus(root, a, primary()); return;
       case 'select': { const f = focusedEl(); if (f && cs().includes(f)) press(f); else moveFocus(root, 'down', primary()); return; }
-      case 'primary': press(primary()); return;
+      case 'primary':
+        if (this.overIn && this.screen === 'over' && !this.options) { this.overDone(); return; } // (the results are still coming in)
+        press(primary()); return;
       case 'refresh': press(find('[data-act="reroll"]')); return;
       case 'upgrade': press(find('[data-act="upgrade"]')); return;
       case 'freeze': press(find('[data-act="freeze"]')); return;
@@ -1938,9 +1940,39 @@ export class App {
       </div></div>`;
   }
 
+  /** The results coming in, step by step: the dark, your hero, army and the buttons; then the word; then your place; then
+   *  your rating and the stats one by one. Once per match. A tap or Space shows the rest at once (times in ms from the start) */
+  private overIn: { at: number } | null = null;
+  private static readonly OVER = { dark: 200, word: 1500, place: 2300, rating: 3300, stats: 3800, stat: 220, fade: 500 };
+  showResults(g: GameState) {
+    if (canDeal()) {
+      const T = App.OVER, p = g.players[0], run = this.overIn = { at: performance.now() };
+      const on = (ms: number, f: () => void) => setTimeout(() => { if (this.overIn === run && this.screen === 'over') f(); }, ms);
+      on(T.word, () => { if (p.placement === 1) unitSfx.fanfare(); else if (this.wonMatch(g)) sfx.win(); else sfx.lose(); });
+      on(T.place, () => sfx.shoom());
+      on(T.rating, () => sfx.shoom(1));
+      const n = 3 + (p.record?.d ? 1 : 0);
+      for (let i = 0; i < n; i++) on(T.stats + i * T.stat, () => sfx.shoom(2 + i));
+      setTimeout(() => { if (this.overIn === run) this.overDone(); }, T.stats + n * T.stat + T.fade);
+    } else if (g.players[0].placement === 1) unitSfx.fanfare(); // (first place!)
+    this.screen = 'over';
+    this.gameEnded(g);
+    this.commit();
+  }
+  /** all of the results are showing: achievements may pop up now */
+  private overDone() {
+    this.overIn = null;
+    if (this.screen === 'over') this.stage.querySelector('.over-modal')?.classList.remove('coming');
+    if (!this.achShowing) this.nextAchievementToast();
+  }
+  /** the top half (top 3 of 6) is a win; a Daily Challenge is won only by finishing 1st */
+  private wonMatch(g: GameState) {
+    const place = g.players[0].placement || 1;
+    return g.daily ? place === 1 : place <= Math.floor(g.players.length / 2);
+  }
+
   /** The game is over for you: achievements and your rating (once per game). */
   gameEnded(g: GameState) {
-    if (g.players[0].placement === 1) unitSfx.fanfare(); // (first place!)
     recordDaily(g);
     // (a Daily Challenge is unrated)
     const c = g.daily ? null : rateGame(g);
@@ -1957,10 +1989,10 @@ export class App {
     const rating = c ? `<div class="rating-change ${c.delta >= 0 ? 'up' : 'down'}">
         <span class="rc-label">Rating</span><span class="rc-from">${c.before}</span><span class="rc-arrow">${PIX.arrow}</span><span class="rc-to">${c.after}</span>
         <span class="rc-delta">${c.delta >= 0 ? '+' : ''}${c.delta}</span></div>` : '';
-    // the top half (top 3 of 6) is a win
-    // (a Daily Challenge is won only by finishing 1st)
-    const daily = this.g!.daily;
-    const won = daily ? place === 1 : place <= Math.floor(this.g!.players.length / 2);
+    const daily = this.g!.daily, won = this.wonMatch(this.g!);
+    // (coming in: each part's wait, less what has already passed, so a redraw in the middle carries on)
+    const T = App.OVER, past = this.overIn ? performance.now() - this.overIn.at : 0;
+    const coming = this.overIn ? ` coming" style="${(['dark', 'word', 'place', 'rating', 'stats'] as const).map((k) => `--t-${k}:${Math.round(T[k] - past)}ms`).join(';')};--t-stat:${T.stat}ms;--t-fade:${T.fade}ms` : '';
     const r = p.record ?? { w: 0, l: 0, d: 0 };
     const stat = (n: number, label: string, cls = '') => `<div class="over-stat ${cls}"><b>${n}</b><span>${label}</span></div>`;
     // your final army, whole cards (what they had at the end, with every bonus)
@@ -1975,7 +2007,7 @@ export class App {
     };
     const army = p.board.map((u, i) => `<div class="over-card">${bigCardHtml(unitView(p, u, 'board', i), '', p)}${lt(u)}</div>`).join('');
     const dailyLine = daily ? `<div class="dc-over">Daily Challenge · ${esc(dailyRuleName(daily))}${won ? '' : ' · finish 1st to win'}</div>` : '';
-    return `<div class="modal over-modal"><div class="over-head${won ? ' won' : ''}"><div class="over-hero" style="background-image:url('${heroArt(p.hero)}')"></div><div class="over-res"><h2 class="${won ? 'over-win' : 'over-lose'}">${daily ? (won ? 'Challenge Won!' : 'Challenge Failed') : won ? 'Victory!' : 'Defeat'}</h2>
+    return `<div class="modal over-modal${coming}"><div class="over-head${won ? ' won' : ''}"><div class="over-hero" style="background-image:url('${heroArt(p.hero)}')"></div><div class="over-res"><h2 class="${won ? 'over-win' : 'over-lose'}">${daily ? (won ? 'Challenge Won!' : 'Challenge Failed') : won ? 'Victory!' : 'Defeat'}</h2>
         <div class="over-label over-place">${PLACES[place - 1] ?? ordinal(place)} place</div></div></div>
       ${dailyLine}${rating}
       <div class="over-stats">${stat(this.g!.round, this.g!.round === 1 ? 'Turn played' : 'Turns played')}${stat(r.w, r.w === 1 ? 'Battle won' : 'Battles won', 'w')}${stat(r.l, r.l === 1 ? 'Battle lost' : 'Battles lost', 'l')}${r.d ? stat(r.d, r.d === 1 ? 'Tie' : 'Ties') : ''}</div>
@@ -2767,7 +2799,7 @@ export class App {
 
   achievementToast(a: AchievementDef) {
     this.achQueue.push(a);
-    if (!this.achShowing) this.nextAchievementToast();
+    if (!this.achShowing && !this.overIn) this.nextAchievementToast(); // (they wait for the results to come in)
   }
 
   private nextAchievementToast() {
@@ -3084,7 +3116,7 @@ export class App {
       recordCombat({ won: mine.winner === meSide, lost: mine.winner === 1 - meSide, damage: mine.damage });
       if (g.phase === 'over') {
         // fades back in on the results screen
-        void fadeOut(this.stage).then(() => { this.screen = 'over'; this.gameEnded(g); this.commit(); });
+        void fadeOut(this.stage).then(() => this.showResults(g));
         return;
       }
       // cards that reached your hand during the battle were already shown there: they're not new in the shop (no
@@ -3128,6 +3160,7 @@ export class App {
     const cvCell = this.viewer && e.button === 0 ? (e.target as HTMLElement).closest<HTMLElement>('.cv-cell') : null;
     if (cvCell) { this.cvFull(cvCell); return; }
     if (!el) {
+      if (this.overIn && this.screen === 'over') { this.overDone(); return; } // (the results: all of it now)
       // clicking anywhere else closes the enlarged card
       const t = e.target as HTMLElement;
       if (this.sel && !t.closest('#popover, .card, .sheet')) { this.sel = null; this.render(); }
@@ -3187,7 +3220,7 @@ export class App {
       case 'daily-again': { const d = this.g?.daily; this.dailyNext = d ? dailySetup(d.date) : dailySetup(); this.screen = 'daily'; this.render(); break; }
       case 'share-close': this.shareFallback = null; this.render(); break;
       case 'copied-close': this.shotCopied = false; this.render(); break;
-      case 'share-shot': void this.shareShot(); break;
+      case 'share-shot': if (this.overIn) this.overDone(); void this.shareShot(); break;
       case 'shot-close': if (this.shotFallback) URL.revokeObjectURL(this.shotFallback); this.shotFallback = null; this.render(); break;
       case 'new-yes': this.confirmNew = false; clearSave(); if (this.pendingDaily) { this.pendingDaily = false; this.openDaily(); } else if (this.pendingTut) { this.pendingTut = false; this.startTutorial(); } else this.startNew(); break;
       case 'new-no': this.confirmNew = false; this.pendingTut = false; this.pendingDaily = false; this.render(); break;

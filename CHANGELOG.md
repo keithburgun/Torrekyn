@@ -2,6 +2,10 @@
 
 Newest first. The version shows on the title screen.
 
+## 0.16.517 — 2027-01-01
+
+- The Victory and Defeat screens come in step by step: the dark, your hero, army and the buttons; then the word; then your place; then your rating and each stat. A tap or Space shows the rest at once. Achievements pop up afterwards.
+
 ## 0.16.516 — 2027-01-01
 
 - Turtlepult is 5/8.
