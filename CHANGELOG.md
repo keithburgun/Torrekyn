@@ -2,6 +2,18 @@
 
 Newest first. The version shows on the title screen.
 
+## 0.16.518 — 2027-01-01
+
+- Missions are gone from the game.
+- Dancer: Taunt. Start of Combat: Give your units +1/+1.
+- Crypt Drake is Tier 4: End of Turn: Gain 1 Attack for each card you played this turn.
+- Corn Snail: When this reaches 6 Health, give it Bubble permanently.
+- Devilsaur is 6/7, without Taunt: This always attacks the enemy unit with the lowest Attack.
+- Howler: Start of Combat: Give your Dragons +2 Attack.
+- Planner: Whenever another friendly Dragon attacks, give it +3/+1.
+- Bristleback is 6/14: Avenge (3): Give this unit's Attack to two friendly units.
+- White Worm is 2/6: Arrive: Gain a random Deathrattle unit.
+
 ## 0.16.517 — 2027-01-01
 
 - The Victory and Defeat screens come in step by step: the dark, your hero, army and the buttons; then the word; then your place; then your rating and each stat. A tap or Space shows the rest at once. Achievements pop up afterwards.

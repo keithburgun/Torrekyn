@@ -250,7 +250,7 @@ describe('0.16.376: Manager', () => {
     const { g, p, o } = setup();
     const mg = u(g, 'manager', 0, 50); const tank = u(g, 'corn_snail', 0, 50); tank.kw = ['taunt'];
     const plain = u(g, 'corn_snail', 0, 50); plain.kw = [];
-    const foe = u(g, 'corn_snail', 1, 100); foe.kw = [];
+    const foe = u(g, 'skel', 1, 100); foe.kw = [];
     const c = fight(g, p, o, [mg, tank, plain], [foe]);
     const mine = c.sides[0].units;
     const enemy = c.sides[1].units[0];
@@ -267,7 +267,7 @@ describe('0.16.380: Old Skull-Arms', () => {
     const sk = u(g, 'skull_arms', 0, 50); sk.kw = [];
     const mon = CARDS.find((d) => d.tribe === 'monsters' && d.tier === 1 && !d.token)!.id;
     const m = u(g, mon, 3, 50); m.kw = [];
-    const foe = u(g, 'corn_snail', 1, 100); foe.kw = [];
+    const foe = u(g, 'skel', 1, 100); foe.kw = [];
     p.board = [m, sk];
     const c = fight(g, p, o, [m, sk], [foe]);
     const [cm, csk] = c.sides[0].units;
@@ -347,9 +347,7 @@ describe('0.16.391: a triple never sets you back', () => {
     // never less than the best of the three either way: a fresh triple keeps the Golden 2 turns
     expect(unitCounter(triple(2, 'larva', [{}, {}, {}]))).toBe('2 turns left');
   });
-  it('progress toward a goal keeps the best of the three (Missions, Corn Snail, Sorrow Cave, Drill Sgt.)', () => {
-    expect(triple(3, 'crypt_drake', [{ mission: 7 }, { mission: 2 }, {}]).mem.mission).toBe(7);
-    expect(triple(4, 'corn_snail', [{ mission: 2 }, {}, { mission: 1 }]).mem.mission).toBe(2);
+  it('progress toward a goal keeps the best of the three (Sorrow Cave, Drill Sgt.)', () => {
     expect(triple(5, 'courier', [{}, { cards: 4 }, {}]).mem.cards).toBe(4);
     expect(triple(7, 'drill_sgt', [{ spent8: 6 }, {}, {}]).mem.spent8).toBe(6);
   });

@@ -47,15 +47,6 @@ describe('Dragons', () => {
     expect(cu.hp).toBe(def('pit_dog').hp - 1);
   });
 
-  it('Planner: 8 Spells on it finish the Mission (once)', () => {
-    const { g, p } = setup();
-    const pl = makeUnit(g, 'planner');
-    p.board = [pl];
-    for (let i = 0; i < 9; i++) { p.hand = [makeUnit(g, 'crystal_egg')]; castSpell(g, p, 0, pl.uid); }
-    expect(pl.mem.mDone).toBe(1);
-    expect(eggGives(p)).toEqual([3, 4]);
-  });
-
   it('Platinum makes the Shop cheaper this turn', () => {
     const { g, p } = setup();
     const pt = makeUnit(g, 'platinum');
@@ -149,22 +140,6 @@ describe('Monsters', () => {
     const b = c.sides[0].units.find((u) => u.cardId === 'beetle')!;
     expect([b.atk, b.hp]).toEqual([4, 3]);
   });
-  it("White Worm's Mission: 40 damage dealt, 3 White Gems (Golden: 6), once", async () => {
-    const { runCombat } = await import('../src/engine/combat');
-    for (const golden of [false, true]) {
-      const { g, p, o } = setup();
-      const w = makeUnit(g, 'white_worm', golden); w.atk = 30; w.hp = 500;
-      const foe = () => { const x = makeUnit(g, 'skel'); x.atk = 0; x.hp = 30; return x; };
-      p.board = [w]; p.hand = [];
-      const gems = () => p.hand.filter((x) => x.cardId === 'white_gem').length;
-      o.board = [foe()]; runCombat(g, p, o, false);
-      expect([gems(), w.mem.mission]).toEqual([0, 30]);
-      o.board = [foe()]; runCombat(g, p, o, false);
-      expect(gems()).toBe(golden ? 6 : 3);
-      o.board = [foe(), foe()]; runCombat(g, p, o, false);
-      expect(gems()).toBe(golden ? 6 : 3);
-    }
-  });
   it('Rust Angel: its Bubble takes 3 hits', () => {
     const { g, p, o } = setup();
     const c = fightM(g, p, o, [makeUnit(g, 'rust_angel')], [makeUnit(g, 'skel')]);
@@ -225,7 +200,7 @@ describe('Monsters', () => {
 });
 
 describe('Bristleback and Beetle Band', () => {
-  for (const id of ['bristleback', 'quill']) it(`${id}: every 2 friendly deaths, 2 Crystal Eggs on each Dragon`, () => {
+  for (const id of ['quill']) it(`${id}: every 2 friendly deaths, 2 Crystal Eggs on each Dragon`, () => {
     const { g, p, o } = setup();
     const c = fight(g, p, o, [makeUnit(g, 'skel'), makeUnit(g, 'skel'), makeUnit(g, id), makeUnit(g, 'pit_dog')], [makeUnit(g, 'skel')]);
     const dog = c.sides[0].units[3]; const [a, h] = [dog.atk, dog.hp];
@@ -303,7 +278,7 @@ describe('Bonker', () => {
     expect(eggFrames).toHaveLength(1);
     expect(eggFrames[0].fx!.filter((x: { k: string }) => x.k === 'gem')).toHaveLength(3);
   });
-  it('all at once even with units that react to Eggs (Growl, Corn Snail): the reactions come after', () => {
+  it('all at once even with units that react to Eggs (Growl): the reactions come after', () => {
     for (const golden of [false, true]) {
       const { g, p, o } = setup();
       const mk = (id: string, gold = false) => { const u = makeUnit(g, id, gold); u.atk = 1; u.hp = 99; return u; };
@@ -321,7 +296,6 @@ describe('Bonker', () => {
       const notes = frames.map((f) => f.note!);
       expect(notes.filter((x) => x.startsWith('Bonker'))).toHaveLength(1);
       expect(notes.some((x) => x.startsWith('Growl'))).toBe(true);
-      expect(notes.some((x) => x.startsWith('Corn Snail: Mission done'))).toBe(true);
     }
   });
 });

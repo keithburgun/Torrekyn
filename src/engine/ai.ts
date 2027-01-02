@@ -63,7 +63,7 @@ const ECON: Record<string, number> = {
   memory: 3, storyteller: 4, command: 5, remember: 10, librarian: 10, restore: 12, sapling: 3, farmer: 10, honeysuckle_brambor: 5,
   computer: 8, robot_boy: 10, robot_boy_buddy: 14, shopkeep: 4, intern: 3, purveyor: 10, miner: 6, gem_digger: 6, pickaxe: 6, scout: 4, grief: 8,
   exploit: 8, golden_light: 12, potato_lord: 10, jeweler: 3, distant_land: 8, larva: 12, adder: 6, invisible_hand: 0, builder: 5,
-  distributor: 6, life: 14, beast_vine: 16, hug: 6, organizer: 7, corrivath_harp: 10, corn_snail: 6, root: 10, andromeda_robin: 8, hack_factory: 9,
+  distributor: 6, life: 14, beast_vine: 16, hug: 6, organizer: 7, corrivath_harp: 10, white_worm: 8, root: 10, andromeda_robin: 8, hack_factory: 9,
   helliga: 8, incubator: 5, shadow_place: 8, ancient_name_neverending: 6,
 };
 
@@ -72,7 +72,7 @@ const ECON: Record<string, number> = {
  * whole army. Battles can't see this (cardValues measures one turn), so it's set by hand. Golden doubles it.
  */
 const GROWTH: Record<string, [number, number]> = {
-  architect: [0, 2], chaos: [4, 4], igloo_tank: [3, 0],
+  architect: [0, 2], crypt_drake: [5, 0], chaos: [4, 4], igloo_tank: [3, 0],
   patchwork: [1, 4], warlock: [0, 4], funeral: [0, 2], vampire: [0, 6], locas: [2, 1], commitment: [3, 3],
   cfo: [3, 3], henrietta: [3, 6], ocean_sky: [2, 2], medic: [0, 4], intern: [0, 0], builder: [0, 4], peebnup_bubber: [0, 3], elemental: [2, 2],
 };
@@ -128,7 +128,7 @@ export function unitScore(p: Player, u: Unit, zone: 'board' | 'hand' | 'shop' = 
   // (with an army of its faction round it: `id#`)
   if (d.tribe !== 'neutral' && (LEARNED.es || prof(p).d) && p.board.filter((b) => b !== u && isTribe(b, d.tribe as Tribe)).length >= 3) s += tuned(p, `${u.cardId}#`);
   if (on(p, 'econ')) {
-    let e = (u.mem.done || u.mem.mDone ? 0 : ECON[u.cardId] ?? 0) * knob(p, 'econK') * (u.golden ? 1.8 : 1);
+    let e = (u.mem.done ? 0 : ECON[u.cardId] ?? 0) * knob(p, 'econK') * (u.golden ? 1.8 : 1);
     if (u.cardId === 'grief' && p.tier >= CONFIG.maxTier) e = 0;
     // Arrive effects and Discovers pay off when played; once on the board only recurring effects still matter
     if (zone === 'board' && ['command', 'remember', 'librarian'].includes(u.cardId)) e = 0;

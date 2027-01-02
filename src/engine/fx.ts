@@ -63,15 +63,12 @@ export function heroPing(g: GameState, p: Player, name: string, label: string, f
 export function unitCounter(u: Unit): string | null {
   // a finished one-time ability shows no counter: its card text says "(Done!)" instead (bigCardHtml)
   if (u.cardId === 'larva') { if (u.mem.done) return null; const left = (u.golden ? 2 : 3) - (u.mem.turns ?? 0); return `${left} turn${left === 1 ? '' : 's'} left`; }
-  if (u.cardId === 'farmer') { const left = 3 - (u.mem.mDone ? 0 : u.mem.turns ?? 0); return `${left} turn${left === 1 ? '' : 's'} left`; }
+  if (u.cardId === 'farmer') { const left = 3 - (u.mem.turns ?? 0); return `${left} turn${left === 1 ? '' : 's'} left`; }
   if (u.cardId === 'mausoleum') return u.golden ? null : `${u.mem.deaths ?? 0}/15`;
   if (u.cardId === 'scout') return `T${Math.min(CONFIG.maxTier, 1 + (u.mem.age ?? 0) * (u.golden ? 2 : 1))}`;
   if (u.cardId === 'ocean_sky') { const n = (2 + (u.mem.imp ?? 0)) * (u.golden ? 2 : 1); return `+${n}/+${n}`; }
   if (u.cardId === 'commitment') { const n = (1 + (u.mem.imp ?? 0)) * (u.golden ? 2 : 1); return `+${n}/+${n}`; }
   if (u.cardId === 'green_gem') { const n = (1 + (u.mem.imp ?? 0)) * (u.golden ? 2 : 1); return `+${n}/+${n}`; }
-  // Missions: progress until it's done
-  const need = ({ crypt_drake: 18, planner: 8, devilsaur: 60, white_worm: 40, corn_snail: 3 } as Record<string, number>)[u.cardId];
-  if (need) return u.mem.mDone ? null : `${Math.min(need, u.mem.mission ?? 0)}/${need}`;
   if (u.cardId === 'egg_of_eggs') { const left = 2 - (u.mem.turns ?? 0); return left <= 0 ? '6 Eggs' : `${left} turn${left === 1 ? '' : 's'} to 6 Eggs`; }
   if (u.cardId === 'courier') return `${u.mem.cards ?? 0}/5`;
   if (u.cardId === 'pumpkin') {
@@ -183,7 +180,14 @@ export const fxTogether = () => { if (depth > 0) together = true; };
  * inside another effect count toward the outer one.
  */
 /** (the old Lake's "once this has 6 Attack, Bubble" lived here; Haunted Lake has no such rule, so nothing to check) */
-export function lakeCheck(_p: Player) {}
+/** Corn Snail: once it has 6 Health (in your army or hand), Bubble for good */
+export function snailCheck(p: Player) {
+  for (const zone of ['board', 'hand'] as const) for (const u of p[zone]) {
+    if (u.cardId !== 'corn_snail' || u.mem.snail || effStats(p, u, zone).hp < 6) continue;
+    u.mem.snail = 1;
+    addKw(u, 'divineShield');
+  }
+}
 
 /** Do this once the effect that's running is done, as its own moment (straight away if none is): what a unit does because of it
  *  then shows, and is listed under Enchantments, as that unit's own doing. */
@@ -201,7 +205,7 @@ function runFx<T>(g: GameState, p: Player, who: { unit?: Unit; hero?: boolean; n
   const eb = enchSnap(p);
   if (!tracking(g, p)) {
     depth++;
-    try { return fn(); } finally { depth--; noteEnch(p, eb, srcName); peebSync(g, p); lakeCheck(p); }
+    try { return fn(); } finally { depth--; snailCheck(p); noteEnch(p, eb, srcName); peebSync(g, p); }
   }
   const before = snap(g, p), boons0 = boonSnap(p);
   vac = undefined;
@@ -214,7 +218,7 @@ function runFx<T>(g: GameState, p: Player, who: { unit?: Unit; hero?: boolean; n
     return fn();
   } finally {
     depth--;
-    lakeCheck(p);
+    snailCheck(p);
     noteEnch(p, eb, srcName);
     const after = snap(g, p);
     const ev: FxEvent = {

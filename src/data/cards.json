@@ -442,8 +442,8 @@
    "tier": 1,
    "atk": 2,
    "hp": 2,
-   "text": "Mission: Play 3 Spells to gain +6/+6.",
-   "goldenText": "Mission: Play 3 Spells to gain +12/+12.",
+   "text": "When this reaches 6 Health, give it Bubble permanently.",
+   "goldenText": "When this reaches 6 Health, give it Bubble permanently.",
    "keywords": []
   },
   {
@@ -486,8 +486,8 @@
    "tier": 2,
    "atk": 4,
    "hp": 4,
-   "text": "Taunt. Start of Combat: Give your Kindred units +2/+2.",
-   "goldenText": "Taunt. Start of Combat: Give your Kindred units +4/+4.",
+   "text": "Taunt. Start of Combat: Give your units +1/+1.",
+   "goldenText": "Taunt. Start of Combat: Give your units +2/+2.",
    "keywords": [
     "taunt"
    ]
@@ -2815,8 +2815,8 @@
    "tier": 2,
    "atk": 1,
    "hp": 4,
-   "text": "Start of Combat: Give your Dragons +1 Attack.",
-   "goldenText": "Start of Combat: Give your Dragons +2 Attack.",
+   "text": "Start of Combat: Give your Dragons +2 Attack.",
+   "goldenText": "Start of Combat: Give your Dragons +4 Attack.",
    "keywords": []
   },
   {
@@ -2858,11 +2858,11 @@
    "id": "crypt_drake",
    "name": "Crypt Drake",
    "tribe": "dragons",
-   "tier": 3,
+   "tier": 4,
    "atk": 5,
    "hp": 6,
-   "text": "Mission: Once 18 friendly units die, your Dragons have +10 Attack this game.",
-   "goldenText": "Mission: Once 18 friendly units die, your Dragons have +20 Attack this game.",
+   "text": "End of Turn: Gain 1 Attack for each card you played this turn.",
+   "goldenText": "End of Turn: Gain 2 Attack for each card you played this turn.",
    "keywords": []
   },
   {
@@ -2894,8 +2894,8 @@
    "tier": 3,
    "atk": 3,
    "hp": 3,
-   "text": "Mission: Once 8 Spells are cast on this, your Crystal Eggs give an extra +2/+3 this game.",
-   "goldenText": "Mission: Once 8 Spells are cast on this, your Crystal Eggs give an extra +4/+6 this game.",
+   "text": "Whenever another friendly Dragon attacks, give it +3/+1.",
+   "goldenText": "Whenever another friendly Dragon attacks, give it +6/+2.",
    "keywords": []
   },
   {
@@ -2951,13 +2951,11 @@
    "name": "Devilsaur",
    "tribe": "dragons",
    "tier": 4,
-   "atk": 10,
-   "hp": 10,
-   "text": "Taunt. Mission: Once this deals 60 damage, get a random Tier 7 unit.",
-   "goldenText": "Taunt. Mission: Once this deals 60 damage, get 2 random Tier 7 units.",
-   "keywords": [
-    "taunt"
-   ]
+   "atk": 6,
+   "hp": 7,
+   "text": "This always attacks the enemy unit with the lowest Attack.",
+   "goldenText": "This always attacks the enemy unit with the lowest Attack.",
+   "keywords": []
   },
   {
    "id": "razorfin",
@@ -3228,10 +3226,10 @@
    "name": "White Worm",
    "tribe": "monsters",
    "tier": 3,
-   "atk": 3,
-   "hp": 7,
-   "text": "Mission: Once this deals 40 damage, get 3 White Gems.",
-   "goldenText": "Mission: Once this deals 40 damage, get 6 White Gems.",
+   "atk": 2,
+   "hp": 6,
+   "text": "Arrive: Gain a random Deathrattle unit.",
+   "goldenText": "Arrive: Gain 2 random Deathrattle units.",
    "keywords": []
   },
   {
@@ -3379,10 +3377,10 @@
    "name": "Bristleback",
    "tribe": "dragons",
    "tier": 5,
-   "atk": 3,
-   "hp": 10,
-   "text": "Avenge (2): This plays 2 Crystal Eggs on each of your Dragons.",
-   "goldenText": "Avenge (2): This plays 4 Crystal Eggs on each of your Dragons.",
+   "atk": 6,
+   "hp": 14,
+   "text": "Avenge (3): Give this unit's Attack to two friendly units.",
+   "goldenText": "Avenge (3): Give double this unit's Attack to two friendly units.",
    "keywords": []
   }
  ]

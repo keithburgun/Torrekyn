@@ -147,7 +147,6 @@ function playGemOn(c: Ctx, gemId: string, target: Body | undefined) {
   // Gem Wizard (Kindred): +5/+5 each time you play a Gem (for this battle, when it happens in one)
   for (const b of c.board) if (b.cardId === 'gem_wizard_kindred' && b.hp > 0) { c.combat?.light(b as CUnit); buff(b, 5 * mult(b), 5 * mult(b)); }
   for (const b of c.board) if (b.cardId === 'crystal_hollow' && b.hp > 0) { c.combat?.light(b as CUnit); buff(b, 0, 3 * mult(b)); }
-  spellOnUnit(c.g, c.p, target, c.combat); // (Planner)
   if (c.combat) for (const b of c.board) if (b.hp > 0 && ((b.cardId === 'gem_wizard' && gemId === 'red_gem') || b.cardId === 'invisible_hand')) c.combat.light(b as CUnit);
   for (let i = 0; i < times; i++) {
     const before = c.combat ? new Map(c.board.map((u) => [u, `${u.atk}/${u.hp}/${u.kw.join()}`])) : null;
@@ -159,7 +158,6 @@ function playGemOn(c: Ctx, gemId: string, target: Body | undefined) {
       c.combat.snap('trigger', { source: source?.id, note: `${source ? def(source.cardId).name + ': ' : ''}${def(gemId).name}` });
     }
   }
-  snailsCount(c.g, c.p, c.board, 1, c.combat);
 }
 
 /**
@@ -231,55 +229,14 @@ export function gamblerRoll(g: GameState, p: Player, roll: { uid: number; n: num
 }
 export function flushDice(g: GameState, p: Player) { for (const r of [...(p.pendingDice ?? [])]) gamblerRoll(g, p, r); }
 
-// ---------------- Dragons: Crystal Eggs and Missions ----------------
-/** what a Crystal Egg gives right now: +1/+1, plus this game's extras (Miniboss, Wizened Bird, Planner, Wyvern (id refiner)) */
+// ---------------- Dragons: Crystal Eggs ----------------
+/** what a Crystal Egg gives right now: +1/+1, plus this game's extras (Miniboss, Wizened Bird, Wyvern (id refiner)) */
 export function eggGives(p: Player): [number, number] {
   return [1 + (p.eggAtk ?? 0), 1 + (p.eggHp ?? 0)];
 }
 export function improveEggs(p: Player, a: number, h: number) {
   p.eggAtk = (p.eggAtk ?? 0) + a;
   p.eggHp = (p.eggHp ?? 0) + h;
-}
-
-/** the persistent unit behind a unit (itself in the Shop; in a battle, the army unit it stands for, if it's yours for good) */
-function lasting(g: GameState, p: Player, b: Body, combat?: Combat): Unit | undefined {
-  if (!combat) return b as Unit;
-  const cu = b as CUnit;
-  const s = combat.sides[cu.side];
-  if (!s?.persistent || cu.src === null) return undefined;
-  return s.owner.board.find((x) => x.uid === cu.src);
-}
-
-/** Mission progress: `n` more toward `need`; true the moment it's reached (then it's Done!) */
-function missionStep(u: Unit, n: number, need: number): boolean {
-  if (u.mem.mDone) return false;
-  u.mem.mission = (u.mem.mission ?? 0) + n;
-  if (u.mem.mission < need) return false;
-  u.mem.mDone = 1;
-  return true;
-}
-export const MISSION_NEED: Record<string, number> = { crypt_drake: 18, planner: 8, devilsaur: 60, corn_snail: 3, white_worm: 40 };
-
-/** Corn Snail's Mission: `n` Spells were played (cast by you, or Gems and Crystal Eggs your units play, in the Shop or in a
- *  battle) while it's alive in your army. +6/+6 for good, once (a copy that's only in this battle: for the battle) */
-export function snailsCount(g: GameState, p: Player, board: Body[], n: number, combat?: Combat) {
-  for (const b of [...board]) {
-    if (b.cardId !== 'corn_snail' || b.hp <= 0 || b.mem.mDone) continue;
-    const done = missionStep(b as Unit, n, MISSION_NEED.corn_snail);
-    const by = 6 * mult(b);
-    if (!combat) {
-      if (done) withFx(g, p, { unit: b as Unit }, 'Mission done!', () => { b.atk += by; b.hp += by; });
-      continue;
-    }
-    const u = lasting(g, p, b, combat);
-    if (u) { u.mem.mission = b.mem.mission; if (done) u.mem.mDone = 1; }
-    if (!done) continue;
-    const hook = combat.hook;
-    combat.hook = 'Corn Snail'; // (named in the Enchantments panel)
-    combat.perm(b as CUnit, (x) => { x.atk += by; x.hp += by; }, by, by);
-    combat.hook = hook;
-    combat.snap('trigger', { source: (b as CUnit).id, note: `Corn Snail: Mission done! +${by}/+${by}` });
-  }
 }
 
 /** a unit's Rally, triggered in the Shop (Slinger, Ruupart's Blade): its Shop version if it has one; otherwise its battle
@@ -292,28 +249,13 @@ export function rallyInTavern(g: GameState, p: Player, u: Unit) {
   for (const w of p.board) if (w.cardId === 'warlock') w.hp += 3 * mult(w);
 }
 
-/** a Spell was cast (or a Gem or Crystal Egg played) on this unit: Planner's Mission counts it */
-export function spellOnUnit(g: GameState, p: Player, target: Body | undefined, combat?: Combat) {
-  if (!target || target.cardId !== 'planner' || target.hp <= 0) return;
-  const u = lasting(g, p, target, combat);
-  if (!u) return;
-  if (combat) target.mem.mission = (u.mem.mission ?? 0) + 1; // (the battle copy shows the count too)
-  if (missionStep(u, 1, MISSION_NEED.planner)) {
-    if (combat) target.mem.mDone = 1;
-    improveEggs(p, 2 * mult(u), 3 * mult(u));
-    log(p, `Planner's Mission is done: Crystal Eggs give an extra +${2 * mult(u)}/+${3 * mult(u)}.`);
-  }
-}
-
-/** a Spell cast by a unit in a battle (Helliga's This Glow): its effect with your Spell bonuses, for the battle; it counts as a
- *  Spell played, as the Gems and Crystal Eggs units play do (Corn Snail) */
+/** a Spell cast by a unit in a battle (Helliga's This Glow): its effect with your Spell bonuses, for the battle */
 function castInBattle(c: CCtx, id: string, times: number) {
   const x = cctx(c), spell: Body = { cardId: id, golden: false, atk: 0, hp: 0, kw: [], mem: {} } as unknown as Body;
   for (let i = 0; i < times; i++) {
     withSpellBonus(c.p, [...x.board], () => EFFECTS[id]?.spell?.({ ...x, self: spell as Unit, m: 1 }));
     c.c.snap('trigger', { source: c.self.id, note: `${def(c.self.cardId).name}: ${def(id).name}` });
   }
-  snailsCount(c.g, c.p, x.board, times, c.c);
 }
 
 /** the stats Crystal Eggs have given this unit (Creature of Egg) */
@@ -354,13 +296,11 @@ export function playEggs(c: Ctx, target: Body | undefined, n: number, forGood = 
     } else withSpellBonus(c.p, [...c.board], () => buff(target, a, h));
     eggOnUnit(c, target);
     noteEggs(target, a, h);
-    spellOnUnit(c.g, c.p, target, c.combat);
     if (c.combat) c.combat.gemFx([(target as CUnit).id], source?.id, c.side!);
   }
   // (quiet: the caller shows several at once, as one step)
   if (c.combat && n > 0 && !quiet) c.combat.snap('trigger', { source: source?.id, note: `${source ? def(source.cardId).name + ': ' : ''}${n > 1 ? `${n} Crystal Eggs` : 'Crystal Egg'}` });
   if (eggBatch) return; // (playEggsOnAll does these for the lot)
-  snailsCount(c.g, c.p, c.board, n, c.combat);
 }
 
 /** while Eggs are landing on many units at once: what reacts to an Egg (Growl), kept for after they've all landed */
@@ -374,7 +314,6 @@ function playEggsOnAll(c: Ctx, targets: Body[], n: number, note: string) {
   try { for (const u of targets) playEggs(c, u, n, false, true); } finally { eggBatch = null; }
   if (c.combat) c.combat.snap('trigger', { source: (c.self as CUnit).id, note });
   else fxTogether();
-  snailsCount(c.g, c.p, c.board, n * targets.length, c.combat);
   for (const f of after) f();
 }
 
@@ -436,6 +375,7 @@ function resurrect(g: GameState, p: Player, t: Unit, by: Unit) {
 
 /** Sorrow Cave (id courier): you played a card (a unit or a Spell, Gems and Crystal Eggs too) while it was in your army: every 5th gives your units +2/+2 (Golden +4/+4) */
 export function cardPlayed(g: GameState, p: Player, card: Unit) {
+  p.cardsTurn = (p.cardsTurn ?? 0) + 1; // (Crypt Drake)
   for (const b of [...p.board]) {
     if (b.cardId !== 'courier' || b === card) continue; // (itself doesn't count)
     b.mem.cards = (b.mem.cards ?? 0) + 1;
@@ -848,8 +788,8 @@ export const EFFECTS: Record<string, Effect> = {
     onGain: (c, u) => { if (isTribe(u, 'kindred')) buff(c.self, 5 * c.m, 5 * c.m); },
   },
   hug: {
-    // Dancer (was Stuffie Magic): Start of Combat: your Kindred units +2/+2 for this battle (Golden +4/+4)
-    soc: (c) => { for (const u of c.side.units) if (u.hp > 0 && isTribe(u, 'kindred')) buff(u, 2 * c.m, 2 * c.m); },
+    // Dancer (was Stuffie Magic): Start of Combat: your units +1/+1 for this battle (Golden +2/+2)
+    soc: (c) => { for (const u of c.side.units) if (u.hp > 0) buff(u, c.m, c.m); },
   },
   pink_gem: {
     // +3 Health for good (+2 per improvement), and Taunt until next turn
@@ -953,7 +893,6 @@ export const EFFECTS: Record<string, Effect> = {
     // even when End of Turn effects go off an extra time; that gives an extra Brambor on the 3rd
     endTurn: (c) => {
       const m = c.self.mem;
-      if (m.mDone) { delete m.mDone; m.turns = 0; } // (a save from when it gave only once)
       if (m.at !== c.g.round) { m.at = c.g.round; m.turns = (m.turns ?? 0) + 1; }
       else if (m.paid !== c.g.round) return;
       if (m.turns < FARMER_TURNS && m.paid !== c.g.round) return;
@@ -1596,7 +1535,7 @@ export const EFFECTS: Record<string, Effect> = {
     },
   },
   shotgun: {}, // see castSpell (game.ts): other units +2 Attack per Spell
-  corn_snail: {}, // Mission: counted in snailsCount (castSpell, playGemOn, playEggs)
+  corn_snail: {}, // at 6 Health it gets Bubble for good: snailCheck (fx.ts) in the Shop, Combat.snailCheck in battle
   medic: {
     // Arrive: +1 Health (Golden +2) for each Health your hero is missing, for good (Health was doubled: 1 keeps it as strong)
     battlecry: (c) => {
@@ -1836,7 +1775,16 @@ export const EFFECTS: Record<string, Effect> = {
   wyvern: { battlecry: (c) => summonBeside(c, 'pepper', c.m === 2) },
   dweller: { battlecry: (c) => { for (let i = 0; i < c.m; i++) gain(c, 'crystal_egg'); } },
   growl: {}, // a Crystal Egg played on it plays Crystal Eggs on 3 other friendly units: eggOnUnit
-  bristleback: dragonEggs,
+  bristleback: {
+    // Avenge (3): its Attack (Golden: double) to two other friendly units
+    avenge: [3, 3],
+    avengeFn: (c) => {
+      const n = c.self.atk * c.m;
+      const to = sample(c.g, c.side.units.filter((u) => u !== c.self && u.hp > 0), 2);
+      for (const u of to) u.atk += n;
+      if (to.length) c.c.snap('trigger', { source: c.self.id, note: `Bristleback: +${n} Attack` });
+    },
+  },
   incubator: {
     // End of Turn: a Crystal Egg in your hand becomes 3 (Golden: 2 Eggs each do)
     endTurn: (c) => {
@@ -1845,7 +1793,7 @@ export const EFFECTS: Record<string, Effect> = {
     },
   },
   howler: {
-    soc: (c) => { for (const u of c.side.units) if (u.hp > 0 && isTribe(u, 'dragons')) u.atk += c.m; c.c.snap('trigger', { source: c.self.id, note: `Howler: Dragons +${c.m} Attack` }); },
+    soc: (c) => { for (const u of c.side.units) if (u.hp > 0 && isTribe(u, 'dragons')) u.atk += 2 * c.m; c.c.snap('trigger', { source: c.self.id, note: `Howler: Dragons +${2 * c.m} Attack` }); },
   },
   miniboss: { battlecry: (c) => improveEggs(c.p, 2 * c.m, 0) },
   charza: {
@@ -1853,28 +1801,22 @@ export const EFFECTS: Record<string, Effect> = {
     rallyShop: (c) => { for (let i = 0; i < c.m; i++) gain(c, 'crystal_egg'); },
   },
   crypt_drake: {
-    // Mission: 18 friendly units die (while it's alive in your battles) -> your Dragons +10 Attack this game (Golden +20)
-    onDeathAny: (c, dead) => {
-      if (dead.side !== c.self.side || !c.side.persistent) return;
-      const u = lasting(c.g, c.p, c.self, c.c);
-      if (!u) return;
-      const done = missionStep(u, 1, MISSION_NEED.crypt_drake);
-      c.self.mem.mission = u.mem.mission;
-      if (!done) return;
-      c.self.mem.mDone = 1;
-      const n = 10 * mult(u);
-      c.p.tribeAtk.dragons = (c.p.tribeAtk.dragons ?? 0) + n;
-      noteHave(c.p, 'tribe:dragons', 'Crypt Drake', n, 0);
-      for (const x of c.side.units) if (x.hp > 0 && isTribe(x, 'dragons')) x.atk += n;
-      c.c.snap('trigger', { source: c.self.id, note: `Crypt Drake: Mission done! Dragons +${n} Attack` });
-    },
+    // +1 Attack for each card you played this turn (Golden +2)
+    endTurn: (c) => { c.self.atk += c.m * (c.p.cardsTurn ?? 0); },
   },
   distributor: { // Egg Stork. Arrive: get 3 Crystal Eggs. Deathrattle: play a Crystal Egg on a friendly unit (Golden: 6, 2)
     battlecry: (c) => { for (let i = 0; i < 3 * c.m; i++) gain(c, 'crystal_egg'); },
     deathrattle: (c) => { const cc = cctx(c); const t = pick(c.g, cc.board.filter((u) => u !== c.self && u.hp > 0)); if (t) playEggs(cc, t, c.m); },
   },
   wizened_bird: { deathrattle: (c) => { if (c.side.persistent) improveEggs(c.p, c.m, 0); } },
-  planner: {}, // Mission: counted in spellOnUnit (castSpell, playGemOn, playEggs)
+  planner: {
+    // whenever another friendly Dragon attacks, before the blow: +3/+1 for this battle (Golden +6/+2)
+    onFriendlyAttack: (c, u) => {
+      if (u === c.self || u.hp <= 0 || !isTribe(u, 'dragons')) return;
+      buff(u, 3 * c.m, c.m);
+      c.c.snap('trigger', { source: c.self.id, note: `Planner: ${def(u.cardId).name} +${3 * c.m}/+${c.m}` });
+    },
+  },
   bonker: {
     // Crystal Eggs on your other units, all landing at once (one step of the battle, not one per unit)
     rally: (c) => {
@@ -1892,7 +1834,7 @@ export const EFFECTS: Record<string, Effect> = {
     rally: (c) => { for (let i = 0; i < c.m; i++) gain(c, drawFromPool(c.g, (id) => isTribe(id, 'dragons') && !def(id).spell && def(id).tier <= c.p.tier)); }, // up to your Tier
     rallyShop: (c) => { for (let i = 0; i < c.m; i++) gain(c, drawFromPool(c.g, (id) => isTribe(id, 'dragons') && !def(id).spell && def(id).tier <= c.p.tier)); },
   },
-  devilsaur: {}, // Mission: damage it deals, counted after each battle (combat.ts)
+  devilsaur: {}, // attacks the enemy unit with the lowest Attack: Combat.chooseTarget
   razorfin: {
     rally: (c) => playEggs(cctx(c), c.self, 4 * c.m, true),
     rallyShop: (c) => playEggs(c, c.self, 4 * c.m),
@@ -1901,7 +1843,7 @@ export const EFFECTS: Record<string, Effect> = {
     rally: (c) => { if (c.side.persistent) improveEggs(c.p, c.m, c.m); },
     rallyShop: (c) => improveEggs(c.p, c.m, c.m),
   },
-  quill: dragonEggs, // (the same as Bristleback)
+  quill: dragonEggs,
   // ===== Monsters =====
   spider: { deathrattle: (c) => c.c.spawnMany(c.side, 'spiderling', c.m === 2, 2, c.pos) },
   chalk_digger: { deathrattle: (c) => c.c.spawnMany(c.side, 'beetle', false, c.m, c.pos) },
@@ -1921,7 +1863,10 @@ export const EFFECTS: Record<string, Effect> = {
       for (let i = 0; i < c.m; i++) gain(c, pick(c.g, pool));
     },
   },
-  white_worm: {}, // Mission: damage it deals, counted after each battle (combat.ts)
+  white_worm: {
+    // a random unit with a Deathrattle, up to your Tier, from the pool
+    battlecry: (c) => { for (let i = 0; i < c.m; i++) gain(c, drawFromPool(c.g, (id) => !def(id).spell && def(id).tier <= c.p.tier && !!EFFECTS[id]?.deathrattle)); },
+  },
   bomb: { deathrattle: (c) => { if (c.c.tavern) return; for (let k = 0; k < c.m; k++) for (const s of c.c.sides) for (const u of s.units.filter((x) => x.hp > 0)) c.c.damage(u, 1); } },
   coconut_crab: {
     // whenever you summon a unit during combat, double its Attack (Golden: triple)

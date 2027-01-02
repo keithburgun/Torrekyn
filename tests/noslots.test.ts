@@ -1148,11 +1148,11 @@ describe('new units (v0.12.39)', () => {
     p.board = [k]; p.hand = [U(g, 'trooper')];
     play(g, p, 0, 1);
     expect([k.atk, k.hp]).toEqual([2, 2]);
-    // Trained Drake keeps what it gained in battle (Howler's Start of Combat +1 Attack here)
+    // Trained Drake keeps what it gained in battle (Howler's Start of Combat +2 Attack here)
     const dr = U(g, 'trained_drake', 4, 50);
     p.board = [dr, U(g, 'howler', 1, 50)];
     fight(g, p, o, p.board, [U(g, 'skel', 0, 1)]).run();
-    expect(dr.atk).toBe(5);
+    expect(dr.atk).toBe(6);
     // Academic: Rally: your Spells give +1 Health more
     p.spellHp = 0;
     fight(g, p, o, [U(g, 'academic', 1, 50)], [U(g, 'skel', 0, 99)]).run();

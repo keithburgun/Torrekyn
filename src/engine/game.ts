@@ -1,9 +1,9 @@
 import { repeater, say, logName, logList, isMergeable,
   ALL_TRIBES, CARDS, CONFIG, TMP_KW, addEnch, addKw, addTempKw, has, applyShopBuffs, tavernAura, cloneUnit, ownerBonus, def, displayName, effStats, handUnits, isSpell, isTribe, log, makeUnit, mult, pick, rand, randInt, sample, shuffle, handLimit } from './core';
-import { deathrattleOf, endTurnOf, EFFECTS, GEMS, battlecryTimes, gemTimes, hasBattlecry, withSpellBonus, spendGold, gainGold, goldGained, cardPlayed, spellOnUnit, snailsCount, handDeaths, flushDice } from './effects';
+import { deathrattleOf, endTurnOf, EFFECTS, GEMS, battlecryTimes, gemTimes, hasBattlecry, withSpellBonus, spendGold, gainGold, goldGained, cardPlayed, handDeaths, flushDice } from './effects';
 import { Combat, runCombat, triggerDeathrattleInShop } from './combat';
 import { aiTakeTurn, aiChooseDiscover, endTurnSort, finalSort } from './ai';
-import { setFxPhase, withFx, heroPing, unitPing, peebSync, lakeCheck } from './fx';
+import { setFxPhase, withFx, heroPing, unitPing, peebSync, snailCheck } from './fx';
 import { ANOMALIES, anom, canReroll, onlyFaction, spellsFor } from './anomalies';
 import { PERSONAS, matchPersonas, personaProfile, pickHero, picksHero } from './personas';
 import { TRINKETS, HEROES, freshPowers, heroHealth, buyCost, gainPower, heroDef, heroEndTurn, heroHooks, hasTrinket, trinketCount, offerTrinkets, shopBonus, GREATER_TRINKET_TURN, LESSER_TRINKET_TURN } from './heroes';
@@ -257,6 +257,7 @@ export function startTurn(g: GameState, p: Player) {
   const extraGold = p.goldNextTurn > 0;
   p.gold = base + p.goldNextTurn;
   p.goldNextTurn = 0;
+  p.cardsTurn = 0;
   p.battlecriesLastTurn = p.battlecriesThisTurn;
   p.battlecriesThisTurn = 0;
   p.battlecryUnitsThisTurn = 0;
@@ -524,7 +525,7 @@ export function drainOverflow(g: GameState, p: Player) {
 /** abilities a copy picked up (Deathrattles, Rallies, Leapfrog, Recurring Nightmare, Pumpkin's collection, Crystal Egg stats), and stats that wear off next turn: added up */
 const TRIPLE_SUM = /^(rattle|nightmare|leap|balloon\d+|dr_.+|mg[12]_.+|eggA|eggH|tmpAtk|tmpHp)$/;
 /** progress toward a goal: the Golden copy starts as far along as the furthest of the three (never set back by tripling) */
-const TRIPLE_PROGRESS: Record<string, string> = { mission: 'mDone', cards: '', spent8: '', turns: 'mDone' };
+const TRIPLE_PROGRESS = ['cards', 'spent8', 'turns'];
 /** marks that stay if any copy had them */
 const TRIPLE_ANY = ['allTypes', 'starch'];
 
@@ -532,14 +533,7 @@ const TRIPLE_ANY = ['allTypes', 'starch'];
 function tripleMem(gold: Unit, three: Unit[]) {
   for (const u of three) for (const [k, n] of Object.entries(u.mem)) if (TRIPLE_SUM.test(k)) gold.mem[k] = (gold.mem[k] ?? 0) + n;
   for (const k of TRIPLE_ANY) if (three.some((u) => u.mem[k])) gold.mem[k] = 1;
-  for (const [k, doneKey] of Object.entries(TRIPLE_PROGRESS)) {
-    // a copy that already finished (a Mission done) got its reward: the Golden one works on its own,
-    // bigger reward from the best of the others; it's only finished if all three were
-    const open = doneKey ? three.filter((u) => !u.mem[doneKey]) : three;
-    if (doneKey && !open.length) { gold.mem[doneKey] = 1; gold.mem[k] = Math.max(...three.map((u) => u.mem[k] ?? 0)); continue; }
-    const best = Math.max(0, ...open.map((u) => u.mem[k] ?? 0));
-    if (best) gold.mem[k] = best;
-  }
+  for (const k of TRIPLE_PROGRESS) { const best = Math.max(0, ...three.map((u) => u.mem[k] ?? 0)); if (best) gold.mem[k] = best; }
   // Slime: counts turns toward a goal that's shorter when Golden (3 turns, Golden 2): it keeps the fewest turns left
   // of the three (two with 1 turn left make a Golden one with 1 turn left), never more than its own 2
   if (gold.cardId === 'larva') {
@@ -933,7 +927,6 @@ export function castSpell(g: GameState, p: Player, handIdx: number, targetUid?: 
   p.spellsCast = (p.spellsCast ?? 0) + 1;
   (p.castLog ??= []).push(u.cardId); // (the Spells you've cast, in order: bot learning, tests/learn.test.ts)
   heroHooks.onCast(g, p); // (Stalagmite)
-  if (target && p.board.includes(target)) withFx(g, p, { unit: target }, 'Ability', () => spellOnUnit(g, p, target)); // (Planner's Mission)
   // Vivi, Wizard Tower: each Spell you cast improves it
   for (const b of p.board) if (b.cardId === 'commitment' || b.cardId === 'ocean_sky') b.mem.imp = (b.mem.imp ?? 0) + 1;
   // Shotgun: whenever you play a Spell, your other units get +2 Attack (Golden +4)
@@ -941,7 +934,6 @@ export function castSpell(g: GameState, p: Player, handIdx: number, targetUid?: 
     if (b.cardId !== 'shotgun') continue;
     withFx(g, p, { unit: b }, 'Ability', () => { for (const o of p.board) if (o !== b) o.atk += 2 * mult(b); });
   }
-  snailsCount(g, p, p.board, 1); // (Corn Snail's Mission)
   cardPlayed(g, p, u); // (Sorrow Cave)
   drainOverflow(g, p);
   return OK;
@@ -1174,7 +1166,7 @@ export function endTurnEffects(g: GameState, p: Player) {
   }
   heroEndTurn(g, p);
   botBonus(g, p);
-  lakeCheck(p);
+  snailCheck(p);
 }
 
 /**

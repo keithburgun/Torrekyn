@@ -231,21 +231,6 @@ describe('Spells', () => {
     for (const pl of players) expect(pl.hand.filter((u) => isSpell(u)).length).toBeLessThanOrEqual(CONFIG.handSize);
   });
 
-  it('Corn Snail (Tier 1 Kindred 2/2): after 3 Spells played while it is in your army, +6/+6, only once; Librarian is a Tier 3 2/4', () => {
-    for (const golden of [false, true]) {
-      const { g, p } = setup();
-      const s = makeUnit(g, 'corn_snail', golden);
-      p.board = [s];
-      cast(g, p, 'coin'); cast(g, p, 'coin');
-      expect(s.atk).toBe(def('corn_snail').atk * (golden ? 2 : 1));
-      cast(g, p, 'coin');
-      const m = golden ? 2 : 1;
-      expect([s.atk, s.hp]).toEqual([(2 + 6) * m, (2 + 6) * m]);
-      for (let i = 0; i < 4; i++) cast(g, p, 'coin');
-      expect([s.atk, s.hp]).toEqual([(2 + 6) * m, (2 + 6) * m]); // only once
-    }
-  });
-
   it('Medic: Arrive: +1 Health per Health your hero is missing (Golden +2), for good', () => {
     for (const golden of [false, true]) {
       const { g, p } = setup();

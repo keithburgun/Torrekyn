@@ -46,6 +46,7 @@ describe('every ability changes something', () => {
             p.board = FILL.slice(0, 4).map((x) => makeUnit(g, x));
             p.hand = ['librarian', 'patchwork', 'secret', 'crystal_egg'].map((x) => makeUnit(g, x));
             p.shop = ['skel', 'knight'].map((x) => makeUnit(g, x)); // (Vacuumer eats one)
+            p.cardsTurn = 2; // (Crypt Drake)
             const self = makeUnit(g, id, golden);
             p.board.splice(2, 0, self);
             if (id === 'ancient_name_neverending') p.board[1] = makeUnit(g, 'castleabra'); // (Resurrector: something of its faction to raise)

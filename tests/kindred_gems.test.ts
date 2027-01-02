@@ -47,11 +47,11 @@ describe('Kindred and Gems', () => {
     expect(w.atk).toBe(6);
   });
 
-  it('Dancer: Start of Combat, your Kindred units +2/+2', () => {
+  it('Dancer: Start of Combat, your units +1/+1', () => {
     const { g, p, o } = setup();
     const c = fight(g, p, o, [U(g, 'hug', 1, 1), U(g, 'charlie', 1, 1), U(g, 'skel', 1, 1)], [U(g, 'skel', 0, 99)]);
     c.run();
-    const f = c.frames.find((x) => x.sides[0].some((u) => u.cardId === 'charlie' && u.atk === 3))!;
-    expect(f.sides[0].map((u) => u.atk)).toEqual([3, 3, 1]);
+    const f = c.frames.find((x) => x.sides[0].some((u) => u.cardId === 'charlie' && u.atk === 2))!;
+    expect(f.sides[0].map((u) => u.atk)).toEqual([2, 2, 2]);
   });
 });

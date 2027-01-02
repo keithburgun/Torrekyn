@@ -217,3 +217,4 @@ Sapling took over Farmer's "Arrive: Gain a Potato Gem", so the bots' learned val
 aiJudge, aiValue, cardValues) and Farmer counts as a new card until the next training. Networks trained on games from
 before this still know the old cards: ship them with `v_train.py --ship model.json --as sapling=farmer`.
 0.16.504: the old Quill and Incubator are `quill_old` and `incubator_old` (0.16.505: `cfo_old`; 0.16.507: `bartender_old`; 0.16.509: `aerial_drone_old`) in aiJudge and aiValue (both cards count as new); in aiLearned Quill starts from Bristleback's values (same ability) and Incubator from its ECON value.
+0.16.518: Missions removed; `crypt_drake_old`, `corn_snail_old`, `devilsaur_old`, `planner_old`, `bristleback_old` and `white_worm_old` in aiJudge and aiValue, and no values in aiLearned (all six count as new cards until the next training).

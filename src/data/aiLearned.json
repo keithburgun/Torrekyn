@@ -31,7 +31,6 @@
   "bomb": 0.165,
   "bonker": 0.102,
   "bramble": 0.141,
-  "bristleback": 0.081,
   "broken_land": -0.269,
   "builder": 0.067,
   "bully": 0.192,
@@ -51,10 +50,8 @@
   "conjurer": 0.068,
   "consumer": -0.325,
   "contractor": 0.078,
-  "corn_snail": 0.081,
   "corrivath_harp": -0.083,
   "courier": 0.075,
-  "crypt_drake": 0.126,
   "crystal_hollow": 0.227,
   "crystal_mage": -0.069,
   "cursed_vines": -0.091,
@@ -62,7 +59,6 @@
   "deathberry_bush": 0.096,
   "defender": 0.26,
   "desert_peeper": -0.009,
-  "devilsaur": 0.057,
   "devotion": 0.17,
   "disciple": 0.185,
   "distant_land": -0.058,
@@ -157,7 +153,6 @@
   "phalanx": -0.072,
   "pickaxe": 0.004,
   "pit_dog": 0.153,
-  "planner": 0.417,
   "platinum": 0.241,
   "poison": 0.141,
   "potato_lord": 0.043,
@@ -232,7 +227,6 @@
   "warlock": 0.114,
   "warmech": -0.25,
   "white_ninja": 0.034,
-  "white_worm": 0.088,
   "wishing_well": 0.079,
   "witch": 0.003,
   "wizened_bird": 0.134,
@@ -493,11 +487,6 @@
    0.209,
    0.137
   ],
-  "bristleback": [
-   0.115,
-   0.16,
-   0.07
-  ],
   "broken_land": [
    -0.284,
    -0.787,
@@ -593,11 +582,6 @@
    0.139,
    0.04
   ],
-  "corn_snail": [
-   0.013,
-   0.173,
-   0.128
-  ],
   "corrivath_harp": [
    -0.033,
    -0.173,
@@ -607,11 +591,6 @@
    0.096,
    0.155,
    0.066
-  ],
-  "crypt_drake": [
-   0.207,
-   0.105,
-   0.251
   ],
   "crystal_hollow": [
    0.167,
@@ -647,11 +626,6 @@
    0.044,
    -0.005,
    0.062
-  ],
-  "devilsaur": [
-   0.031,
-   -0.042,
-   0.143
   ],
   "devotion": [
    0.136,
@@ -1123,11 +1097,6 @@
    0.216,
    0.164
   ],
-  "planner": [
-   0.118,
-   0.463,
-   0.194
-  ],
   "platinum": [
    0.196,
    0.362,
@@ -1497,11 +1466,6 @@
    -0.124,
    0.056,
    0.059
-  ],
-  "white_worm": [
-   0.101,
-   0.126,
-   -0.135
   ],
   "wishing_well": [
    0.063,
@@ -2199,11 +2163,6 @@
   "bramble@0": -2.4,
   "bramble@1": -1.6,
   "bramble@2": 2.8,
-  "bristleback": -2.6,
-  "bristleback#": 3.8,
-  "bristleback@0": 1.9,
-  "bristleback@1": -2.1,
-  "bristleback@2": 2.6,
   "broken_land": -2.0,
   "broken_land@0": -5.3,
   "broken_land@1": 1.5,
@@ -2300,11 +2259,6 @@
   "contractor@0": -1.0,
   "contractor@1": 4.6,
   "contractor@2": 4.4,
-  "corn_snail": 1.2,
-  "corn_snail#": 8.0,
-  "corn_snail@0": -1.2,
-  "corn_snail@1": 4.7,
-  "corn_snail@2": 1.3,
   "corrivath_harp": 3.4,
   "corrivath_harp#": 4.3,
   "corrivath_harp@0": -0.5,
@@ -2315,11 +2269,6 @@
   "courier@0": 0.7,
   "courier@1": 0.9,
   "courier@2": 2.4,
-  "crypt_drake": 1.5,
-  "crypt_drake#": 1.7,
-  "crypt_drake@0": 7.3,
-  "crypt_drake@1": 1.0,
-  "crypt_drake@2": -2.8,
   "crystal_hollow": -11.4,
   "crystal_hollow#": -0.9,
   "crystal_hollow@0": 0.1,
@@ -2355,11 +2304,6 @@
   "desert_peeper@0": -0.2,
   "desert_peeper@1": -5.0,
   "desert_peeper@2": -5.8,
-  "devilsaur": -0.3,
-  "devilsaur#": 5.6,
-  "devilsaur@0": -1.7,
-  "devilsaur@1": 1.8,
-  "devilsaur@2": -0.5,
   "devotion": 4.4,
   "devotion#": 6.4,
   "devotion@0": -2.7,
@@ -2860,11 +2804,6 @@
   "pit_dog@0": 1.2,
   "pit_dog@1": 1.1,
   "pit_dog@2": -3.3,
-  "planner": -10.1,
-  "planner#": 4.7,
-  "planner@0": 2.5,
-  "planner@1": -3.2,
-  "planner@2": -6.5,
   "platinum": 9.5,
   "platinum#": 4.1,
   "platinum@0": -1.0,
@@ -3311,11 +3250,6 @@
   "white_ninja@0": 0.5,
   "white_ninja@1": -2.6,
   "white_ninja@2": 4.0,
-  "white_worm": 12.8,
-  "white_worm#": 13.7,
-  "white_worm@0": 6.7,
-  "white_worm@1": 5.5,
-  "white_worm@2": -3.1,
   "wishing_well": 18.0,
   "wishing_well#": -8.7,
   "wishing_well@0": -2.9,

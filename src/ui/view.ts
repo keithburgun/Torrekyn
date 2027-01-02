@@ -52,7 +52,6 @@ export const KEYWORD_HELP: Record<string, string> = {
   Doomstrike: 'Destroys any unit it damages (once).',
   Flurry: 'Attacks twice.',
   Resilient: 'Takes half damage (rounded down).',
-  Mission: "This unit's own goal: when it's reached, the reward happens once, and the card says Done!",
   Arrive: 'Happens when you play it from your hand.',
   Deathrattle: 'Happens when it dies.',
   Rally: 'Happens whenever this attacks.',
@@ -233,7 +232,7 @@ export function formatText(text: string): string {
   // a number that's no longer its printed value (an improved Gem, Privateer's buff): green, like a buffed stat
   t = showMods(t);
   // (a plural is marked whole, its ending too: "Arrives", "Deathrattles", "Rallies")
-  t = t.replace(/(Arrives?|Spells?\b|Deathrattles?|Rall(?:y|ies)|Avenge ?\(\d+\)|Start of (Combat|Turn)|End of Turn|Bubbles?|Taunt|Reborn|Doomstrikes?|Discovers?|Quests?|Missions?|Flurry|Resilient|Mergeable|Merge)/g, '<b>$1</b>');
+  t = t.replace(/(Arrives?|Spells?\b|Deathrattles?|Rall(?:y|ies)|Avenge ?\(\d+\)|Start of (Combat|Turn)|End of Turn|Bubbles?|Taunt|Reborn|Doomstrikes?|Discovers?|Quests?|Flurry|Resilient|Mergeable|Merge)/g, '<b>$1</b>');
   return t.replace(/\n/g, '<br>');
 }
 
@@ -361,7 +360,6 @@ export function bigCardHtml(u: { cardId: string; golden: boolean; atk: number; h
   if (u.cardId === 'larva' && u.mem?.done) text += ' (Done!)';
   if (u.cardId === 'lake' && u.mem?.lakeBubbled) text += ' (Done!)';
   if (u.cardId === 'mausoleum' && u.golden && u.mem?.deaths) text += ' (Done!)';
-  if (u.mem?.mDone) text += ' (Done!)';
   // Treasure: whether it sells for more right now (not lost: greyed out)
   const off = u.cardId === 'treasure' && p?.lostLast === false;
   if (u.cardId === 'treasure' && p?.lostLast) text += ' (You lost your last battle.)';
@@ -388,7 +386,7 @@ export function bigCardHtml(u: { cardId: string; golden: boolean; atk: number; h
 
 export function unitView(p: Player, u: Unit, zone: 'board' | 'hand' | 'shop', i: number) {
   const st = effStats(p, u, zone);
-  return { ...u, atk: st.atk, hp: st.hp, kw: st.kw, note: gemNote(p, u) };
+  return { ...u, atk: st.atk, hp: st.hp, kw: st.kw, note: gemNote(p, u) ?? (u.cardId === 'crypt_drake' && zone === 'board' && p.cardsTurn ? `+${p.cardsTurn * (u.golden ? 2 : 1)}` : undefined) }; // (Crypt Drake: what it gains this End of Turn)
 }
 
 /** an improved Gem's ability text, with the numbers it gives now */
@@ -451,7 +449,7 @@ function gemNote(p: Player, u: Unit): string | undefined {
 
 export function frameUnitView(u: CombatFrameUnit) {
   const av = EFFECTS[u.cardId]?.avenge;
-  return { cardId: u.cardId, golden: u.golden, atk: u.atk, hp: u.hp, kw: u.kw, ...(u.tmp ? { tmp: u.tmp } : {}), ...(av && u.avenge !== undefined ? { avenge: `${u.avenge}/${av[u.golden ? 1 : 0]}` } : {}), ...(u.rattle ? { note: 'Rattler' } : u.note ? { note: u.note } : {}), ...(u.sellBonus || u.drs ? { mem: { ...(u.sellBonus ? { sellBonus: u.sellBonus } : {}), ...(u.drs ?? {}) } } : {}) };
+  return { cardId: u.cardId, golden: u.golden, atk: u.atk, hp: u.hp, kw: u.kw, ...(u.tmp ? { tmp: u.tmp } : {}), ...(av && u.avenge !== undefined ? { avenge: `${u.avenge}/${av[u.golden ? 1 : 0]}` } : {}), ...(u.rattle ? { note: 'Rattler' } : {}), ...(u.sellBonus || u.drs ? { mem: { ...(u.sellBonus ? { sellBonus: u.sellBonus } : {}), ...(u.drs ?? {}) } } : {}) };
 }
 
 /**

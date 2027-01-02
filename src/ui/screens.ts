@@ -136,7 +136,6 @@ const ABILITIES: [string, (c: CardDef) => boolean][] = [
   ['Avenge', (c) => !!EFFECTS[c.id]?.avenge || /\bavenge/i.test(c.text)],
   ['Start of Combat', (c) => !!EFFECTS[c.id]?.soc || /start of combat/i.test(c.text)],
   ['End of Turn', (c) => !!EFFECTS[c.id]?.endTurn || /end of turn/i.test(c.text)],
-  ['Mission', (c) => /\bmissions?\b/i.test(c.text)],
   ['Sell', (c) => !!EFFECTS[c.id]?.onSell || /\bsell/i.test(c.text)],
   ['Discover', (c) => /discover/i.test(c.text)],
   ['Taunt', (c) => c.keywords.includes('taunt') || /taunt/i.test(c.text)],

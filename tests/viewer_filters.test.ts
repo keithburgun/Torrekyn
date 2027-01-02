@@ -1,14 +1,13 @@
 import { describe, it, expect } from 'vitest';
-import type { ViewerState } from '../src/ui/screens';
+import { readFileSync } from 'node:fs';
 import { CARDS } from '../src/engine/core';
 
-describe('Card Viewer ability tags', () => {
-  it('Mission shows every unit with a Mission, and nothing else', async () => {
+describe('Missions are gone', () => {
+  it('no card names one, and neither does the Card Viewer or the keyword help', async () => {
     Object.assign(globalThis, { __ANDROID__: '', __APP_VERSION__: '', __BUILD__: '', __CLOUD__: '', __NO_UPDATES__: '' }); // (the build fills this in)
-    const { filteredCards } = await import('../src/ui/screens');
-    const v: ViewerState = { tab: 'units', fromGame: false, onlyMatch: false, tribe: '', tier: 0, ability: 'Mission', golden: false, q: '' };
-    const want = CARDS.filter((c) => !c.hidden && !c.spell && /\bmission\b/i.test(c.text)).map((c) => c.id).sort();
-    expect(want.length).toBeGreaterThan(3);
-    expect(filteredCards(v, null).map((c) => c.id).sort()).toEqual(want);
+    const { KEYWORD_HELP } = await import('../src/ui/view');
+    expect(CARDS.filter((c) => /mission/i.test(`${c.text} ${c.goldenText}`)).map((c) => c.id)).toEqual([]);
+    expect(Object.keys(KEYWORD_HELP).filter((k) => /mission/i.test(k))).toEqual([]);
+    expect(readFileSync('src/ui/screens.ts', 'utf8')).not.toMatch(/\bmissions?\b/i);
   });
 });
